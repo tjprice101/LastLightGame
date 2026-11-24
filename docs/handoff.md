@@ -2,8 +2,10 @@
 
 ## Complete menu rebuild, steps K0 to K3: kit, new shell, scene visible (D-497, 2026-11-24)
 
-**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed or
-released.** Client only; no authority change. Battles are unchanged.
+**Released as Release 1 (2026-11-24):** `main` and
+`overhaul/radiant-foundation` at `7929ae7e`; the deploy run succeeded and the
+hosted `version.json` reports that build. Client only; no authority change.
+Battles are unchanged. Owner feel review of the hosted build pending.
 
 **Owner direction (2026-11-24):** completely overhaul every UI screen to
 match Magnum Opus REBORN's polish. Answers: clean rebuild on one design
@@ -70,7 +72,6 @@ menus follow the device's reduce-motion setting.
   effect removes itself.
 
 **Not done:**
-- Release 1 (K4 is done, below).
 - K4 dialog frames not yet looked at in a browser.
 - No screen is rebuilt yet: interiors are the old screens over glass.
 - `actionFx` has no caller yet; purchases get it when Stores is rebuilt (G4).
@@ -83,9 +84,8 @@ menus follow the device's reduce-motion setting.
 - AGENTS.md still describes the old dock and a Menu drawer; update it with
   the owner's approval at K-final.
 
-**Next:** K4 (Sonnet), then Release 1: full `npm test`, build, push `main`
-and `overhaul/radiant-foundation`, verify the hosted build. Then G1 (Opus):
-Home and Play rebuilt on the kit.
+**Next:** G1 (Opus): Home and Play rebuilt on the kit, in sub-steps G1a to
+G1e, one release at the end (plan section 11).
 
 ## Living scenes framework, step R1: scene engine and backdrop (D-496, 2026-11-24)
 
