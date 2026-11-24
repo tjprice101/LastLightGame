@@ -74,8 +74,9 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
   (Burn/Weaken/Shield) explained once in the glossary. Use "Health" in prose.
 - Game text uses Lora via `interface.css --ui-font` (600 body, 700 headings);
   titles use Cinzel via `--display-font` (D-467). Never hardcode a font family.
-  UI text neutral white/gray on jewel surfaces; gold (`--gild-*`) is the frame/luster
-  metal; accents follow element (D-461 Jewel & Gold; tokens in `interface.css`).
+  Radiance look (D-498, supersedes D-461's palette): the UI recolours to the context
+  accent (leader/activity element, banner); bright living scenes carry the colour under
+  see-through glass; gold (`--gild-*`) is small trim only; tokens in `interface.css`.
   Green/red only for semantic gains/losses and sufficient/missing resources.
 
 ## Gameplay and economy contracts (details in system docs)
@@ -109,6 +110,10 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
 
 ## UI, motion and presentation
 
+- **The current UI look is rejected (D-498).** Every screen and the battle UI are being
+  rebuilt on the Radiance look, judged against Magnum Opus REBORN's real screens
+  (colourful, simple, see-through glass, glowing pill buttons); plan in Future Plans
+  `ui-vfx-polish-toolkit.md` section 12. Do not polish or extend the old look.
 - Every screen/action must feel alive, elegant and unique to Last Light: light, bloom,
   motion and reward choreography are acceptance criteria. Reuse shared reward/
   rarity-feedback/upgrade foundations (`reward-screen.ts`, `summon-presentation.ts`,
@@ -119,10 +124,12 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
 - No browser alert/confirm/prompt or OS Notifications; use `presentation/game-dialog.ts`.
 - Information is professionally organized, concise and nonredundant while keeping exact
   mechanics. Navigation has purpose; no disconnected half-finished panels.
-- Navigation/menu contract: docs/menus-and-inventory.md (persistent Home/Team/Summon/Play
-  dock, caller-based Back with in-memory history, Settings-only return to title, Menu
-  drawer). Use `button-style.ts/css` and `sanctuary-reference.css`; never restyle
-  artwork-backed buttons; text buttons are never round icon buttons. Keep 44px targets,
+- Navigation/menu contract: docs/menus-and-inventory.md (persistent left rail of six
+  destinations (D-498; the bottom dock until step N2), caller-based Back with in-memory
+  history, Settings-only return to title). New and rebuilt UI uses `src/ui-kit` only
+  (`lk-` classes); legacy stylesheets only shrink. Never paint over artwork; text
+  buttons are never round icon buttons. One title, one flavour line, one action group
+  and one scrolling body per screen; rules text lives in Information. Keep 44px targets,
   portrait DOM preservation and numeric containment (`numeric-layout.css`; exact numbers,
   no abbreviation).
 - Never use missing-image URLs: art-pending content uses honest neutral tiles, never

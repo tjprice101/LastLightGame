@@ -1,5 +1,44 @@
 # Decision log
 
+## Complete UI rework on the Radiance look (D-498, 2026-11-24)
+
+- **Owner direction (2026-11-24):** the whole current UI is rejected,
+  including the D-497 kit screens (Home G1a, Play G1b): "convoluted, the
+  colors are weird, the designs are bland and lacking". Everything is
+  reworked: backgrounds, colours, animations, shaders and layouts, for every
+  menu, dialog, opening screen and the battle UI. Target: Magnum Opus REBORN
+  as it actually is (audited from its code, not from the earlier "dark,
+  restrained, gold hairlines" summary, which was wrong). Plan:
+  [overhaul plan, section 12](Future%20Plans/ui-vfx-polish-toolkit.md#12-complete-ui-rework-radiance-approved-2026-11-24-d-498).
+- **Owner answers:**
+  - Scope: everything, battle UI included.
+  - The live game keeps its current screens until the rework is ready; no
+    release until the owner approves.
+  - Loved in REBORN: click animations, simple screens, dynamic changing
+    backgrounds, everything fits, smooth scrolling where needed.
+  - Colour: the UI recolours by context (leader's element on Home, the
+    activity's element in Play, the banner in Summon); gold is small trim only.
+  - Navigation: a left rail replaces the bottom dock; the top bar keeps
+    currencies and settings. Back behaviour is unchanged.
+  - Click effects: every button lifts, glows and presses; the full ring,
+    sparks and scene pulse plays on important actions (Enter, Summon, Level
+    up, Buy, Claim, Equip, battle actions). Tabs, Back and filters stay quiet.
+- **Supersedes (look only):** D-461 neutral-text and gold-frame palette and
+  "selection is gold"; D-496 and D-497 "gold frames", blur on panels only and
+  the stat-row template; the gold framing in D-462 (results), D-463 (title),
+  D-464 (summon receipt) and D-469 (battle HUD); the persistent bottom dock;
+  "use `button-style.ts/css` and `sanctuary-reference.css`"; the 960px
+  minimum width (removed). Steps G1c to G5 and K-final of D-497 are replaced
+  by steps N1 to N10.
+- **Unchanged:** D-467 fonts via tokens, 44px targets, exact numbers,
+  green/red only for gains and losses, Reduce motion (in-game or device),
+  D-495 input-live arrival, no browser dialogs, save before celebration, no
+  celebration on failure, artwork is never painted over, honest art-pending
+  tiles, live-first (no demo pages), WebGL 1, no new engines or paid tools,
+  every `data-*` hook and the Back snapshot, all mechanics and economy rules.
+- **Status:** plan approved 2026-11-24; N0 (this record) done. Nothing built.
+  Look review 1 (Home, step N4) gates every later screen.
+
 ## Complete menu rebuild on one design system (D-497, 2026-11-24)
 
 - **Owner direction (2026-11-24):** a complete overhaul of every UI screen so

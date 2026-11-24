@@ -1,5 +1,31 @@
 # Current state and handoff
 
+## Complete UI rework approved: Radiance (D-498, 2026-11-24)
+
+**Docs only (step N0); nothing built.** The owner rejected the whole current
+UI look, including kit Home (G1a) and Play (G1b), and approved a complete
+rework of every menu, dialog, opening screen and the battle UI.
+Plan: [section 12](Future%20Plans/ui-vfx-polish-toolkit.md#12-complete-ui-rework-radiance-approved-2026-11-24-d-498);
+decision D-498; AGENTS.md visual rules amended.
+
+**Audit finding:** the kit followed a wrong summary of Magnum Opus REBORN.
+REBORN recolours its whole UI by context, its bright scenes carry the colour
+under see-through glass, buttons are filled glowing pills, and each screen is
+one title, one action group and one scrolling body with identical simple cards.
+
+**Owner answers:** everything in scope; live game unchanged until the rework
+is approved; UI recolours by context; left rail replaces the dock; full click
+effect on important actions only.
+
+**Carries over:** `migratedPages`, the `lk-` isolation rule, `html.ts`, the
+scene engine, Home/Play data and hooks, tests. **Replaced:** every kit
+stylesheet's look, the shell layout, scene art direction, each screen's layout.
+G1c to G5 and K-final are replaced by N1 to N10.
+
+**Next:** N1 (Opus): new tokens, kit CSS, `fx-canvas.ts`, three-colour
+`applyAccent`. Then N2 shell, N3 scenes (Fable), N4 Home and owner look
+review 1 on the local branch before any other screen.
+
 ## Menu rebuild step G1b: Play frame and four categories on the kit (D-497, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

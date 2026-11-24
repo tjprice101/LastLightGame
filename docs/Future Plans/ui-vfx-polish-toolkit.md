@@ -229,6 +229,10 @@ moves the summon steps after R4. Scene details:
 
 ## 11. Complete menu rebuild (approved 2026-11-24, D-497)
 
+**Look and remaining steps superseded by section 12 (D-498, 2026-11-24).** K0 to
+K4, Release 1, G1a and G1b happened as recorded below; G1c to G5 and K-final are
+replaced by N1 to N10. The isolation rule, `migratedPages` and `html.ts` carry over.
+
 **Why:** an audit of both games (2026-11-24) found that REBORN looks clean
 because it is small and strict (about 1,900 lines: one glass panel, one
 accent, one screen template). Last Light's menus are ten theme layers that
@@ -314,3 +318,186 @@ review of the hosted game gates the next group.
 **Open:** blur and accent-fade cost is unmeasured (K3 measures it; no blur is
 the fallback); no phone or low-end GPU check; the 960px minimum width
 (D-463) and a graphics-quality option remain owner decisions.
+
+## 12. Complete UI rework: Radiance (approved 2026-11-24, D-498)
+
+### Context
+
+The owner rejected the whole current UI, including the D-497 kit screens (Home G1a,
+Play G1b): "convoluted, the colors are weird, the designs are bland and lacking".
+The target is Magnum Opus REBORN. The kit was built from a wrong summary of REBORN
+("dark, restrained, gold hairlines"). A full read of REBORN's code shows what it
+actually does, and where Last Light differs:
+
+| REBORN (measured) | Last Light today |
+|---|---|
+| Whole UI recolours to the context accent over 600 ms; gold is only the fallback | Selection and buttons always gold; accent barely used |
+| Backgrounds are the main colour: 16 lit, saturated, animated scenes; one per context; 1.4 s crossfade; brighter on the hub | 10 dim scenes at intensity .12, three-colour only, mostly hidden under panels |
+| Glass is see-through (55-72% opaque, blur 14px) so the scene tints every panel | Glass is darker (56-70%) and panels cover almost the whole screen |
+| Buttons are solid bright gradient pills with dark text; hover lifts and grows the glow; press drops to .98 in 150 ms | Only the primary is filled; secondary buttons are dark tiles |
+| Glow is the "you can act" signal (cards, selected rows, headings) | Hairline borders carry state |
+| Key action: ring + spark burst + rising number + scene pulse (+ shake on big hits) from a 2D overlay canvas | `actionFx` exists (`src/ui-kit/fx.ts`) but nothing calls it |
+| Every screen: title + one flavour line + one action group + ONE scrolling body; every card the same anatomy (glyph, name, one stat line, one button); about 6 elements per view | Rail + picker + tabs + two panels; nested scroll areas; long text on screen |
+| Fixed viewport (`position: fixed; inset: 0`), one scroll body, `scrollbar-gutter: stable`, slim themed scrollbar | Mixed: several scrollers per screen, five scrollbar styles, 960px min-width |
+| Left rail (232px, icons-only when narrow) + top bar | Top bar + bottom dock |
+
+Owner decisions (2026-11-24):
+- Everything is in scope: all menus, dialogs, opening screens and the battle UI.
+- The live game keeps its current screens until the rework is ready (no release
+  until the owner approves).
+- Loved in REBORN: click animations, simple screens, dynamic changing backgrounds,
+  everything fits, scrolling is smooth where needed.
+- Colour: the UI recolours by context (leader's element on Home, the activity's
+  element in Play, the banner in Summon ...); gold only as small trim.
+- Navigation: left rail like REBORN; top bar keeps currencies and settings.
+- Click effects: every button lifts/glows/presses; the full ring + sparks + scene
+  pulse plays on important actions (Enter, Summon, Level up, Buy, Claim, Equip,
+  battle actions). Tabs, Back and filters stay quiet.
+
+What carries over from G1a/G1b: the migration switch (`migratedPages`,
+`src/main.ts`), the `lk-` isolation rule, `src/ui-kit/html.ts` helpers, the scene
+engine (`src/scene/`), `play-screen.ts`/`home-screen.ts` data and hooks, the legacy
+embed bridge, and the tests. What is replaced: every kit stylesheet's look, the
+shell layout, the scene art direction, and each screen's layout.
+
+### The new look ("Radiance") in one page
+
+1. **Colour.** Tokens in `src/interface.css` gain `--accent`, `--accent-2`,
+   `--accent-glow` (registered with `@property`, 600 ms fade; `--ui-accent`
+   becomes an alias). `applyAccent` (`src/ui-kit/accent.ts`) sets all three from a
+   context palette. Base surfaces move from navy/gold to a deep neutral ink that
+   takes the scene's tint. Text: warm white primary, two dimmer steps. Gold
+   (`--gild-*`) only for the wordmark, rarity and small trim. Green/red stay
+   reserved for gain/loss (AGENTS rule kept). Element and rarity colours become
+   brighter, more saturated values shared by scene palettes and UI.
+2. **Backgrounds.** Scenes become the star: intensity raised (hub .45, others
+   .25), panels cover less. `src/scene/scene-glsl.ts` gets a richer set
+   (multi-hue allowed via a shared `hue()`), with more variety per context:
+   one per element (6, reworked brighter), Home hub, Summon gate per banner,
+   Story regions (6), Training field, Machines, Oblivion, War, Events (Rose),
+   Shop, Collections, Social, Title. Scene follows the selected item inside a
+   screen (choosing a dungeon or banner crossfades the scene and recolours the
+   UI). WebGL 1 and the existing engine, crossfade, quality guard and
+   reduced-motion still frame are kept. Battle: painted arena stays; a light
+   atmosphere layer and the same accent drive the battle HUD.
+3. **Surfaces.** One see-through glass panel (lighter than today), no nested
+   panels. Cards are flat tinted tiles with an accent glow when actionable or
+   selected, dimmed and desaturated when locked.
+4. **Buttons.** `.lk-button` becomes a filled gradient pill in the accent
+   (primary) or a soft glass pill (secondary); hover lifts 1px and grows the
+   glow, press drops to scale .98 in 150 ms with a spring back. Same recipe for
+   rail items, tabs, chips, picks. All at least 44px.
+5. **Action effects.** New `src/ui-kit/fx-canvas.ts`: one pointer-transparent 2D
+   canvas above the DOM with pooled `ring`, `burst` (sparks + small light motes),
+   and `text` (exact rising number), additive blending, density lowered under
+   load, nothing under Reduce motion (static confirmed highlight instead).
+   `actionFx` (`src/ui-kit/fx.ts`) is rewritten on it and keeps `sceneKick`.
+   Called only after a saved success (AGENTS rule kept) from the important
+   actions listed above; entering a battle or screen plays it on press because
+   nothing is saved.
+6. **Simple screens.** One template enforced by `screen()` in `html.ts`: title,
+   one flavour line, one action group, one scrolling body. Every card shares
+   one anatomy: art or glyph, name, one stat line, one action. Rules text,
+   drop tables and long descriptions move behind the existing Information
+   dialogs and tooltips (exact numbers preserved there). Target: a screen's
+   first view shows one decision and about 6-8 elements.
+7. **Fit and scroll.** Shell is `position: fixed; inset: 0`: top bar (currencies,
+   settings, help), left rail (six destinations, icons-only under 900px), one
+   content area. Exactly one scroll body per screen (`scrollbar-gutter: stable`,
+   one slim accent scrollbar, soft fade mask at the scroll edges); a side list
+   may scroll only where a screen is a list + detail. The 960px `min-width` is
+   removed; layouts collapse to one column instead.
+8. **Motion.** Screen change: 280 ms rise (kept under 250 ms to first input,
+   D-495). Accent fade 600 ms, scene crossfade 1.4 s, cards stagger in once per
+   arrival, numbers count up to the exact value, idle shimmer on the wordmark
+   and the primary action. All finite or ambient-slow; static under Reduce
+   motion.
+9. **Type.** Cinzel for titles and buttons (wide tracking), Lora for body
+   (existing tokens; no font change proposed).
+
+### Steps (branch `ui-vfx-shader-kit`; no release until the owner approves)
+
+Each step is its own local commit with a handoff entry. Opus for layout/TS,
+Fable for GLSL scenes only (cost flagged before each scene batch).
+
+| Step | Work | Owner gate |
+|---|---|---|
+| **N0** | Docs: record the new decision (D-498) superseding the look rules of D-461, D-496 and D-497; amend AGENTS.md visual rules (list below); add section 12 to `docs/Future Plans/ui-vfx-polish-toolkit.md` (this plan) and mark section 11's G1c-G5 as replaced; no new competing document | |
+| **N1** | Foundation: new tokens; rewrite `kit.css`, `controls.css`, `overlay.css`, `motion.css`; `fx-canvas.ts` + `actionFx`; `applyAccent` three-colour; scrollbar and edge-fade utility; update `kit.test.ts` rules that no longer hold (panel-only blur count, gold selection) | |
+| **N2** | Shell: left rail + top bar, fixed viewport, single scroll body, remove 960px min-width; legacy screens keep rendering inside the legacy host under the new shell (bridge rules updated) | |
+| **N3** | Scenes batch 1 (Fable): Home hub + six element scenes at the new brightness; context-follow API (`backdrop.show` accepts a palette override for the selected item) | |
+| **N4** | **Home**, rebuilt to the simple template on the new look | **Look review 1:** owner runs the branch locally (`npm run dev`) and approves or redirects the look before any other screen is built |
+| **N5** | **Play**: one flow instead of rail + picker + tabs. Category cards, then the activity list, then one activity view with Enter; Story map, Machines, Oblivion, War, Events, Calamity all on the kit; scenes batch 2 (activities, Story regions) | Review 2 |
+| **N6** | **Team**: roster grid, Element-Bearer detail (art forward, stats, kit behind tabs), level/evolve/ascend with action effects, squad, loadouts, Conduits, captured Devourers | Review 3 |
+| **N7** | **Summon** hub and the reveal/receipt on the new look (the WebGL summon sequence S2-S6 stays a later plan); **Inventory, Stores, Conduit Store/Upgrade, Collections/Codex** | Review 4 |
+| **N8** | **Social/Profile/Chat/Calendar/Mail, Settings, Help, every dialog** (`game-dialog.ts`, `information.ts`, `selection-panel.ts`, `reward-screen.ts`, toasts), **Title, sign-in, starter selection** (React components restyled with the same tokens/classes) | Review 5 |
+| **N9** | **Battle UI**: HUD, squad cards, skill fan, health/energy bars, enemy banner, combo/damage numbers, Haul, results and outcome word, battle menu, on the new tokens and accent; atmosphere layer; `reducedMotion()` unified with `motionAllowed()`. Mechanics, timing and `battle-flurry-overhaul.md` behaviour unchanged | Review 6 |
+| **N10** | Delete all legacy CSS and helpers (`menu-reference*`, `bubble-ui`, `sanctuary-*`, `reference-layout`, `button-style`, `*-luster`, `legacy-host.css`, dead legacy battle CSS), performance pass (blur cost, low-end quality switch actually set), full test run and build | Final review, then one release to `main` + `overhaul/radiant-foundation` (client only) |
+
+Per-screen rule for N4-N9: keep every `data-*` hook, id and handler contract the
+inventory lists (Back snapshot in `menuSnapshot`/`backMenu`, `data-page`,
+`#open-settings`, balance ids, stage selects, `data-radiant-*` ...); change
+markup classes and layout only. Add each page to `migratedPages`; delete that
+screen's legacy rules in the same commit and lower `legacy-budget.test.ts`.
+
+### Rules to amend in N0 (owner direction overrides them)
+
+- AGENTS.md "UI text neutral white/gray on jewel surfaces; gold is the frame/luster
+  metal" (D-461) -> context accent drives the UI; gold is trim only.
+- "Selection stays gold" (menus doc, `controls.css`) -> selection uses the accent.
+- "Blur on panels only" and the one-template wording in toolkit section 11 ->
+  replaced by the Radiance rules above.
+- "Use `button-style.ts/css` and `sanctuary-reference.css`" -> kit buttons only;
+  "never restyle artwork-backed buttons" narrows to "never paint over artwork".
+- D-469/D-462/D-463/D-464 gold framing of battle HUD, results, title, summon
+  receipt -> follow the new look.
+- Persistent bottom dock (menus contract) -> left rail; Back behaviour unchanged.
+- Kept: Lora/Cinzel via tokens, 44px targets, exact numbers, green/red semantics,
+  Reduce motion, no browser dialogs, save-before-celebrate, no celebration on
+  failure, live-first (no demo pages), honest art-pending tiles, terminology.
+
+### Critical files
+
+- Tokens and kit: `src/interface.css`, `src/ui-kit/{kit,controls,shell,overlay,motion}.css`,
+  `src/ui-kit/{html,accent,fx,motion}.ts`, new `src/ui-kit/fx-canvas.ts`,
+  `src/ui-kit/screens/*.css`
+- Shell and routing: `src/main.ts` (`frame`, `renderMenu`, `migratedPages`,
+  `menuSnapshot`), `src/presentation/sanctuary.ts` (top bar, dock -> rail)
+- Scenes: `src/scene/{scene-glsl,scene-palettes,scene-engine,scene-backdrop}.ts`
+- Screens: `src/presentation/{home-screen,play-screen,gameplay,story,calamity,
+  rose-event,reference-team,hub,roster,saved-loadouts,conduit-loadout,inventory,
+  online-store-profile,conduit-store,conduit-upgrade,archives,social-calendar,
+  friend-chat,settings-panel,game-dialog,information,selection-panel,
+  reward-screen,summon-presentation,upgrade-result,status-toast}.ts`,
+  `src/ui/*.tsx` (title, account, starter)
+- Battle: `src/presentation/{battle-screen,battle-outcome,battle-cutin}.ts`,
+  `battle-screen.css`
+- Docs: `AGENTS.md`, `docs/decisions.md`, `docs/menus-and-inventory.md`,
+  `docs/handoff.md`, `docs/Future Plans/{ui-vfx-polish-toolkit,README}.md`
+- Reference only, never edited: `Magnum Opus REBORN/src/ui/styles/*.css`,
+  `src/render/{Fx,Background,shaders}.ts` (the owner's own project; patterns are
+  re-implemented for Last Light, scenes written new with no musical motifs)
+
+### Verification (every step)
+
+- `npx tsc --noEmit`; `npx vitest run src/ui-kit src/scene src/presentation`
+  (PowerShell); full `npm test` and `npm run build` before each owner review.
+- Browser, `?workspace=menu`, Playwright on the real GPU at 1690x785, 1440x900,
+  1280x720, 1000x760 and 390x844, full and Reduce motion: one `<h1>`, no
+  horizontal overflow, exactly one scroll body (plus an allowed side list),
+  no target under 44px, no console errors, screenshots reviewed.
+- Side-by-side capture against REBORN (its dev server, read-only) for the same
+  kind of screen: button states, panel see-through, background brightness.
+- Motion sampled over time: press feedback under 100 ms, arrival input-live at
+  once, action effect finite with no leftover nodes or RAF, accent fade and
+  scene crossfade complete, all still under Reduce motion.
+- Click-through per screen of every action with its saved result, Back restore,
+  and a battle entered and finished (N5, N9).
+- Owner look review on the local branch at each gate; nothing is pushed to
+  `main` until the final review.
+
+### Not in scope
+
+Game mechanics, balance, economy, server authority, Story content, event
+launches, new paid services or engines, the WebGL summon sequence (S2-S6),
+click sounds (can be added later if wanted), new character or item art.
