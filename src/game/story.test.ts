@@ -12,7 +12,7 @@ import { createCreatureCopy } from './character-instances';
 import { createSession } from '../presentation/battle-view';
 import { battleResults, encounterRewards } from '../presentation/battle-results';
 import { storyCampaign } from '../presentation/story';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { homeHub } from '../presentation/hub';
 import { getStarter } from '../content/starters';
 import { type ConduitLoadouts } from '../content/conduits';
@@ -404,7 +404,7 @@ describe('Story and Training presentation', () => {
 
   it('makes Story the Home campaign and preserves endless Training launch/rules separately', () => {
     expect(homeHub(getStarter('ember'), false, emptyAccount())).toContain('<strong>Continue story</strong>');
-    const html = gameplayHub();
+    const html = playScreenAllCategories();
     expect(html).toContain('data-story-view="map"');
     expect(html).toContain('Enter Training');
     expect(html).toContain('data-page="battle"');

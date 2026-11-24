@@ -37,15 +37,15 @@
   #app .ref-play .activity-card:has(> .activity-layout, > .activity-difficulty .activity-layout) { gap: .5rem; padding: .75rem; }
   #app .activity-difficulty:has([data-difficulty="normal"][aria-selected="true"]) > .activity-difficulty-tabs { margin-bottom: .5rem; padding-bottom: .35rem; }
 
-  #app .ref-play #gameplay-adventure .training-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-  #app .ref-play #gameplay-adventure .training-hero { height: auto; min-height: 100%; }
-  #app .ref-play #gameplay-adventure .training-hero > img { position: absolute; inset: 0; }
-  #app .ref-play #gameplay-adventure .training-details { gap: .6rem; padding: 1rem; align-content: start; }
-  #app .ref-play #gameplay-adventure .training-summary { flex-direction: column; align-items: stretch; gap: .6rem; }
-  #app .ref-play #gameplay-adventure .training-summary > p { font-size: .8rem; line-height: 1.5; }
-  #app .ref-play #gameplay-adventure .training-details h4 { margin: 0 0 .3rem; }
+  
+  
+  
+  
+  
+  
+  
   #app .ref-play #gameplay-adventure .enemy-strength { margin: 0; padding: .5rem .65rem; }
-  #app .ref-play #gameplay-adventure .training-entry { padding-top: .6rem; }
+  
 }
 
 #app .ref-play #gameplay-events .activity-picker::before { content: none; }

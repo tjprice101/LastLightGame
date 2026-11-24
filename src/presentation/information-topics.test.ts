@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { bindInformation, informationTopics } from './information';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 
 describe('Information topic menus', () => {
   it('opens Gameplay information as a topic menu and shows one topic at a time', () => {
     const host = document.createElement('div');
     document.body.append(host);
-    host.innerHTML = gameplayHub();
+    host.innerHTML = playScreenAllCategories();
     bindInformation(host);
     const dialog = host.querySelector<HTMLDialogElement>('#gameplay-information')!;
     dialog.showModal = function showModal() { this.setAttribute('open', ''); };

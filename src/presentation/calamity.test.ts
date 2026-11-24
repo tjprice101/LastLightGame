@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calamityActivities, calamityChest, calamityChestId, calamityEncounter, calamityLootTable, calamityWarning, rollCalamityChest } from '../content/calamity';
 import { emptyAccount } from '../game/account';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { inventoryView, bindInventory } from './inventory';
 import { bindActivityDifficulties, bindCalamityEntries, calamityLoot, calamityOpeningReward, calamitySection, calamityCadence } from './calamity';
 import { roseEvent } from './rose-event';
@@ -55,7 +55,7 @@ describe('Calamity presentation', () => {
   it.each(calamityActivities)('keeps one $id tier visible and preserves independent difficulty and stage choices', activity => {
     const account = emptyAccount();
     const before = structuredClone(account);
-    document.body.innerHTML = gameplayHub(account);
+    document.body.innerHTML = playScreenAllCategories(account);
     bindActivityDifficulties(document.body);
     const section = document.querySelector<HTMLElement>(`[data-calamity-tiers="${activity.id}"]`)!;
     const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-calamity-choice]'));
@@ -185,7 +185,7 @@ describe('Calamity presentation', () => {
   it('lists all 36 exact tiers in separate difficulty panels, never Story/Training/War', () => {
     const account = emptyAccount();
     account.characters.ember = { level: 105, evolution: 6 };
-    document.body.innerHTML = gameplayHub(account);
+    document.body.innerHTML = playScreenAllCategories(account);
     expect(document.querySelectorAll('[data-activity-difficulty]')).toHaveLength(12);
     expect(document.querySelectorAll('[data-difficulty-panel="calamity"][hidden]')).toHaveLength(12);
     expect(document.querySelectorAll('[data-calamity]')).toHaveLength(36);
@@ -215,7 +215,7 @@ describe('Calamity presentation', () => {
     account.characters.ember = { level: 105, evolution: 6 };
     account.normalFinalClears = { [activity.id]: true };
     const before = structuredClone(account);
-    document.body.innerHTML = gameplayHub(account);
+    document.body.innerHTML = playScreenAllCategories(account);
     bindActivityDifficulties(document.body);
     const group = document.querySelector<HTMLElement>(`[data-activity-difficulty="${activity.id}"]`)!;
     const normal = group.querySelector<HTMLElement>('[data-difficulty-panel="normal"]')!;
@@ -255,7 +255,7 @@ describe('Calamity presentation', () => {
   });
 
   it('supports roving keyboard tabs and isolates independent activity choices', () => {
-    document.body.innerHTML = gameplayHub(null);
+    document.body.innerHTML = playScreenAllCategories(null);
     bindActivityDifficulties(document.body);
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-activity-difficulty="heavens"] [role="tab"]');
     for (const [start, key, selected] of [[0, 'ArrowRight', 1], [1, 'ArrowRight', 0], [0, 'ArrowLeft', 1], [1, 'Home', 0], [0, 'End', 1]] as const) {

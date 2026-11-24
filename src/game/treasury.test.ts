@@ -12,7 +12,7 @@ import { createSession, BattleView } from '../presentation/battle-view';
 import { battleResults } from '../presentation/battle-results';
 import { characterCopyManagement, summonHub } from '../presentation/roster';
 import { archives } from '../presentation/archives';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { defaultBindings } from './hotkeys';
 import { conduits } from '../content/conduits';
 
@@ -131,9 +131,9 @@ describe('Phase9 Crownfall Treasury and Standard activation', () => {
     expect(view.host.innerHTML).toContain('assets/enemies/the-crown-beyond-dawn-gleamstone-slime.png');
     expect(view.host.innerHTML).not.toContain('enemies/undefined');
     const account = emptyAccount();
-    expect(gameplayHub(account)).toContain('data-infusion="treasury"');
-    expect(gameplayHub(account)).toContain('30,000-60,000 at Stage 25');
-    expect(gameplayHub(account)).toContain('assets/banners/treasury-banner.png');
+    expect(playScreenAllCategories(account)).toContain('data-infusion="treasury"');
+    expect(playScreenAllCategories(account)).toContain('30,000-60,000 at Stage 25');
+    expect(playScreenAllCategories(account)).toContain('assets/banners/treasury-banner.png');
     expect(archives(account).match(/data-archive-character=/g)).toHaveLength(192);
   });
   it('creates base EBs and material bundles with larger Rare duplicate conversions without modifying old progress', () => {

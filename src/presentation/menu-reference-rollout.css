@@ -537,7 +537,7 @@
   html[data-menu-workspace] .sanctuary-shell .ref-market:has(> .online-store-tabs [data-store-tab="cosmetics"][aria-pressed="true"]):not(#_) .profile-frame-preview { width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; font-size: 16px !important; }
   /* Gameplay activity cards: fill the panel; long detail columns scroll inside the card instead of spilling past it. */
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play > .activity-group:not([hidden]) .activity-card:not([hidden]):not(#_) { height: 100% !important; min-height: 0 !important; max-height: none !important; grid-template-rows: minmax(0, 1fr) !important; overflow: hidden !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play > .activity-group:not([hidden]) .activity-card:not(.dungeon-card):not(#_) > * { min-height: 0 !important; max-height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; }
+  
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card :is(dl, .activity-stats):not(#_) { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card :is(dl, .activity-stats) :is(dt, dd):not(#_) { overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }
 
@@ -548,9 +548,9 @@
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-world-map button:not(#_) { height: auto !important; min-height: 54px !important; flex: 0 0 auto !important; overflow: visible !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-region-panel:not([hidden]):not(#_) { flex: 0 0 auto !important; grid-template-rows: auto auto !important; min-height: auto !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-region-panel > *:not(#_) { min-height: auto !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card.dungeon-card:not([hidden]):not(#_) { display: flex !important; flex-direction: column !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card.dungeon-card > .activity-difficulty:not(#_) { display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card.dungeon-card > .activity-difficulty > :not(.activity-difficulty-tabs):not([hidden]):not(#_) { flex: 1 1 auto !important; min-height: 0 !important; }
+  
+  
+  
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .activity-layout:not(#_) { height: 100% !important; min-height: 0 !important; grid-template-rows: minmax(0, 1fr) !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .activity-layout > *:not(#_) { min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign > .story-chapter-title:not(#_) { padding-left: 4px !important; }

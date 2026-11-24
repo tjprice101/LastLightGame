@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sanctuaryDock, sanctuaryHeader, sanctuaryHelpDialog, sanctuaryContext, sanctuaryPages, isMenuPage, sanctuaryDestination } from './sanctuary';
 import { inventoryHub } from './hub';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { elements, infusionModes } from '../content/activities';
 import { emptyAccount } from '../game/account';
 
@@ -115,18 +115,19 @@ describe('full sanctuary UI', () => {
     expect(inventoryHub(null)).toContain('Resource inventory unavailable');
   });
   it('keeps canonical dungeon and infusion content while separating activity categories', () => {
-    const html = gameplayHub(undefined, { online: true, now: Date.parse('2026-11-08T00:00:00Z') });
+    const html = playScreenAllCategories(undefined, { online: true, now: Date.parse('2026-11-08T00:00:00Z') });
     for (const element of elements) expect(html).toContain(element.dungeon);
     for (const mode of infusionModes) expect(html).toContain(mode.name);
-    expect(html.match(/class="activity-group"/g)).toHaveLength(9);
+    expect(html.match(/data-play-group/g)).toHaveLength(9);
     expect(html).toContain('id="gameplay-oblivion"');
     expect(html).not.toContain('Dungeon not playable yet');
     expect(html.match(/data-dungeon="/g)).toHaveLength(6);
     expect(html.match(/data-infusion="/g)).toHaveLength(7);
     expect(html).toContain('data-page="battle"');
-    expect(html.match(/class="activity-picker"/g)).toHaveLength(5);
+    expect(html.match(/class="activity-picker"/g)).toHaveLength(2);
+    expect(html.match(/data-play-picker/g)).toHaveLength(3);
     expect(html.match(/data-activity-choice=/g)).toHaveLength(22);
-    expect(html).toContain('TRANQUILITIC · PRISMATICA');
+    expect(html).toContain('Tranquilitic · Prismatica');
     expect(html).not.toContain('LUMINOUS');
     expect(html).toContain('data-information="gameplay-information"');
   });

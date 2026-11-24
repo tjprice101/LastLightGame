@@ -12,7 +12,7 @@ import { formatStat } from '../content/combat';
 import { calibratedRadiantEnemyStats, liveRadiantCalibration } from '../content/enemy-calibration';
 import { adaptRadiantPressureEncounter } from '../game/enemy-pressure-encounters';
 import type { Activity } from '../online/server-game';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { storyCampaign, bindStoryNavigation } from './story';
 import { bindActivityDifficulties } from './calamity';
 import { bindEnemyStrength, enemyStrength } from './enemy-strength';
@@ -26,7 +26,7 @@ function expectStats(panel: Element, activity: Activity): void {
   const enemies = adaptRadiantPressureEncounter({ id: 'preview', family: 'preview', position: 'early', activity }, 1729, liveRadiantCalibration);
   const enemy = enemies[0];
   for (const other of enemies) expect(other.stats).toEqual(enemy.stats);
-  expect(panel.querySelector('h4')!.textContent).toBe(`Lv.${enemy.level} · ${enemy.category === 'ordinary' ? 'Standard enemy' : 'Boss'}`);
+  expect(panel.querySelector('h4, .lk-strength-head')!.textContent).toBe(`Lv.${enemy.level} · ${enemy.category === 'ordinary' ? 'Standard enemy' : 'Boss'}`);
   expect(Array.from(panel.querySelectorAll('dt')).map(cell => cell.textContent)).toEqual(['HP', 'Attack', 'Defense']);
   expect(Array.from(panel.querySelectorAll('dd')).map(cell => cell.textContent)).toEqual(
     [enemy.stats.hp, enemy.stats.attack, enemy.stats.defense].map(value => formatStat(value)));
@@ -110,13 +110,13 @@ describe('visible enemy strength', () => {
       neralis: 10, varkhel: 10, seravelle: 10, velmira: 10 };
     account.oblivionStage = 5;
     const before = structuredClone(account);
-    document.body.innerHTML = gameplayHub(account);
+    document.body.innerHTML = playScreenAllCategories(account);
     bindEnemyStrength(document.body);
     bindActivityDifficulties(document.body);
     const controls = document.querySelectorAll<HTMLSelectElement>('[data-dungeon-stage], [data-infusion-stage], [data-war-stage], [data-oblivion-stage]');
     expect(controls).toHaveLength(24);
     for (const control of Array.from(controls)) {
-      const panel = control.closest('[data-difficulty-panel], .activity-card')!;
+      const panel = control.closest('[data-difficulty-panel], [data-play-activity], .activity-card')!;
       for (const stage of [Number(control.value), 1, 5, Number(control.options[control.options.length - 1].value)]) {
         control.value = String(stage);
         control.dispatchEvent(new Event('change', { bubbles: true }));

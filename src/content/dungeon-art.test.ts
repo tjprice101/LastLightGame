@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { elements, materialRarities } from './activities';
 import { dungeonArt, legacyDungeonArt, elementAccents, materialArtNames } from './dungeon-art';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { characterDetail } from '../presentation/hub';
 import { starters } from './starters';
 import { dungeonEncounter } from './dungeons';
@@ -26,7 +26,7 @@ describe('supplied elemental dungeon artwork', () => {
       ...art.enemies.map((enemy) => `enemies/${enemy.art}.png`),
       ...materialArtNames.map((name) => `materials/${id}-${name.toLowerCase()}.png`),
     ];
-    const html = gameplayHub();
+    const html = playScreenAllCategories();
     for (const path of paths) {
       expect(existsSync(resolve('public', 'assets', path))).toBe(true);
     }
@@ -43,25 +43,27 @@ describe('supplied elemental dungeon artwork', () => {
     expect(html).toContain('Rewards across stages');
   });
   it('shows all supplied dungeon/mode banners while preserving unavailable-save gating', () => {
-    const html = gameplayHub();
-    expect(html.match(/class="dungeon-banner"/g)).toHaveLength(20);
+    const html = playScreenAllCategories();
+    // Dungeons, infusion and currency are on the kit (D-497 G1b); the other banners are still legacy.
+    expect(html.match(/<figure class="lk-play-banner"><img /g)).toHaveLength(11); // includes Training
+    expect(html.match(/class="dungeon-banner"/g)).toHaveLength(10);
     expect(html).toContain('banners/oblivion-banner.png');
     expect(html).toContain('banners/machines-banner.png');
     expect(html).toContain('banners/roses-banner.png');
     const dungeons = html.slice(html.indexOf('id="gameplay-dungeons"'), html.indexOf('id="gameplay-infusion"'));
-    expect(dungeons).not.toContain('banner-pending" aria-hidden="true">Artwork pending');
+    expect(dungeons).not.toContain('data-pending');
     expect(Object.keys(dungeonArt)).toHaveLength(elements.length);
-    expect(gameplayHub(null)).not.toContain('data-dungeon="');
-    expect(gameplayHub(null)).toContain('resolve the save error');
+    expect(playScreenAllCategories(null)).not.toContain('data-dungeon="');
+    expect(playScreenAllCategories(null)).toContain('resolve the save error');
   });
   it('keeps a future art-pending pack playable without requesting missing assets', () => {
     const supplied = dungeonArt.chaotic;
     if (!supplied) throw new Error('Valley art manifest is missing.');
     delete dungeonArt.chaotic;
     try {
-      const html = gameplayHub();
+      const html = playScreenAllCategories();
       expect(html).toContain('data-dungeon="chaotic"');
-      expect(html).toContain('banner-pending" aria-hidden="true">Artwork pending');
+      expect(html).toContain('<figure class="lk-play-banner" data-pending aria-label="Ruins of Chaos artwork pending"><span>Artwork pending</span>');
       expect(html).not.toContain('banners/ruins-of-chaos.png');
       expect(html).not.toContain('materials/chaotic-');
       expect(dungeonEncounter('chaotic', 35).background).toBeNull();

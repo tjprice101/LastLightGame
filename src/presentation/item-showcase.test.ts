@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as dungeonArtwork from '../content/dungeon-art';
 import { emptyAccount } from '../game/account';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { itemShowcase } from './item-showcase';
 
 describe('activity item artwork', () => {
@@ -35,7 +35,7 @@ describe('activity item artwork', () => {
     } finally { art.mockRestore(); }
   });
   it('shows only the currencies and materials associated with each activity', () => {
-    const html = gameplayHub(emptyAccount());
+    const html = playScreenAllCategories(emptyAccount());
     const group = (id: string, next: string) => html.slice(html.indexOf(`id="gameplay-${id}"`), html.indexOf(`id="gameplay-${next}"`));
     expect(group('adventure', 'dungeons')).toContain('currencies/fractalis.png');
     expect(group('adventure', 'dungeons')).not.toContain('currencies/lycalis.png');
@@ -48,15 +48,15 @@ describe('activity item artwork', () => {
     expect(infusion).not.toContain('abyss-voidfang-of-ruin.png');
     expect(infusion).toContain('data-showcase-item="heavens-evolution"');
     expect(infusion).toContain('data-showcase-item="abyss-evolution"');
-    const farms = group('currency', 'story');
+    const farms = group('currency', 'machines');
     const treasury = farms.slice(0, farms.indexOf('assets/banners/sanctuary-banner.png'));
     expect(treasury).toContain('currencies/fractalis.png');
     expect(treasury).not.toContain('currencies/lycalis.png');
     expect(farms).toContain('currencies/lycalis.png');
   });
   it('references only existing exported PNGs on activity reward displays', () => {
-    const html = gameplayHub(emptyAccount());
-    const sections = html.match(/<section class="item-showcase"[\s\S]*?<\/section>/g) ?? [];
+    const html = playScreenAllCategories(emptyAccount());
+    const sections = html.match(/<section class="(?:item-showcase|lk-loot)"[\s\S]*?<\/section>/g) ?? [];
     expect(sections).toHaveLength(31);
     expect(html.match(/class="story-boss-preview"/g)).toHaveLength(6);
     expect(sections.some((section) => section.includes('Broken Mechanical Components') && section.includes('currencies/mechanical-components.png'))).toBe(true);

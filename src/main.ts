@@ -80,7 +80,7 @@ import { unlockedWarStage } from './game/account';
 import { characterLevelCost, characterEvolutionCost, convergentLightRankCost, displayEvolution, evolutionRarity } from './content/progression';
 import { materialName } from './content/dungeon-art';
 import { capturedProgress } from './game/character-instances';
-import { gameplayHub, bindGameplayNavigation } from './presentation/gameplay';
+import { bindPlayNavigation, playCategoryFromHash, playScreen } from './presentation/play-screen';
 import { bindEnemyStrength } from './presentation/enemy-strength';
 import { storyCampaign, bindStoryNavigation } from './presentation/story';
 import { storyEncounter, storyRules } from './content/story';
@@ -160,6 +160,7 @@ import './ui-kit/shell.css';
 import './ui-kit/motion.css';
 import './ui-kit/overlay.css';
 import './ui-kit/screens/home.css';
+import './ui-kit/screens/play.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -521,7 +522,7 @@ function menuSnapshot(): MenuSnapshot {
     summonRateStars: app.querySelector<HTMLButtonElement>('[data-rate-stars][aria-pressed="true"]')?.dataset.rateStars,
     gallery: app.querySelector<HTMLElement>('[data-archive-gallery][aria-pressed="true"]')?.dataset.archiveGallery,
     activities: Array.from(app.querySelectorAll<HTMLButtonElement>('[data-activity-choice][aria-pressed="true"]')).map((button) => ({
-      group: button.closest('.activity-group')?.id ?? '', index: button.dataset.activityChoice ?? '',
+      group: button.closest('[data-play-group]')?.id ?? '', index: button.dataset.activityChoice ?? '',
     })),
     difficulties: Array.from(app.querySelectorAll<HTMLButtonElement>('[data-difficulty][aria-selected="true"]')).map(button => ({
       activity: button.closest<HTMLElement>('[data-activity-difficulty]')!.dataset.activityDifficulty!,
@@ -531,7 +532,7 @@ function menuSnapshot(): MenuSnapshot {
       activity: button.closest<HTMLElement>('[data-calamity-tiers]')!.dataset.calamityTiers!,
       tier: button.dataset.calamityChoice!,
     })),
-    controls: Array.from(app.querySelectorAll<HTMLSelectElement>('.sanctuary-content select:not([data-conduit-slot]):not([data-capture-conduit])')).map((control) => ({
+    controls: Array.from(app.querySelectorAll<HTMLSelectElement>(':is(.sanctuary-content, .lk-screen) select:not([data-conduit-slot]):not([data-capture-conduit])')).map((control) => ({
       attributes: Array.from(control.attributes).filter((attribute) => attribute.name === 'id' || attribute.name.startsWith('data-') && attribute.name !== 'data-selection-source').map((attribute) => [attribute.name, attribute.value]),
       value: control.value,
     })),
@@ -608,7 +609,7 @@ async function backMenu(): Promise<void> {
     for (const saved of previous.calamityTiers) app.querySelector<HTMLButtonElement>(`[data-calamity-tiers="${saved.activity}"] [data-calamity-choice="${saved.tier}"]`)?.click();
     if (previous.gallery) app.querySelector<HTMLButtonElement>(`[data-archive-gallery="${previous.gallery}"]`)?.click();
     for (const saved of previous.controls) {
-      const control = Array.from(app.querySelectorAll<HTMLSelectElement>('.sanctuary-content select')).find((candidate) =>
+      const control = Array.from(app.querySelectorAll<HTMLSelectElement>(':is(.sanctuary-content, .lk-screen) select')).find((candidate) =>
         saved.attributes.every(([name, value]) => candidate.getAttribute(name) === value));
       if (!control || !Array.from(control.options).some((option) => option.value === saved.value && !option.disabled)) continue;
       control.value = saved.value;
@@ -943,7 +944,7 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home']);
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story']);
 let lastRenderedPage: MenuPage | null = null;
 
 function renderMenu(): void {
@@ -985,7 +986,9 @@ function renderMenu(): void {
   const walletAlert = walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : '';
   const screenHtml = menuPage === 'home'
     ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)
-    : '';
+    : menuPage === 'gameplay' || menuPage === 'story'
+      ? playScreen(account, { category: playCategoryFromHash(location.hash), arrive, eventAccess: eventAccess() })
+      : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -997,7 +1000,7 @@ function renderMenu(): void {
   app.querySelector(`[data-character-category="${characterCategory}"]`)?.setAttribute('aria-current', 'page');
   applyConduitSearch(app, conduitSearch);
   bindConduitLoadout(app, request => { void changeConduitLoadout(request); });
-  bindGameplayNavigation(app);
+  bindPlayNavigation(app, () => { renderMenu(); });
   bindMachineLootFocus(app, async (rarity, id) => {
     account = playMode === 'online'
       ? (await performOnline({ kind: 'setMachineLootFocus', rarity, id })).account
@@ -1721,8 +1724,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
   if (page === 'archives' || page === 'glossary') return archives(account, page === 'glossary' ? 'creatures' : 'characters');
   if (page === 'summon') return summonHub(account, selectedBanner, eventAccess());
   if (page === 'special-banner-archive') return summonHub(account, selectedBanner === 'standard' ? 'roses' : selectedBanner, eventAccess(), true);
-  if (page === 'gameplay') return gameplayHub(account, eventAccess());
-  if (page === 'story') return gameplayHub(account, eventAccess());
   if (page === 'events') return roseEvent(account, true, eventAccess());
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }

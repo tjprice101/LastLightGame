@@ -43,16 +43,20 @@ export function enemyStrengthModifiers(encounter: EnemyStrength): string {
   return scalingMarkup(encounter, strengthValues(encounter));
 }
 
-export function enemyStrength(encounter: EnemyStrength, kind: 'stage' | 'calamity' = 'stage'): string {
+function strengthNumbers(encounter: EnemyStrength, kind: 'stage' | 'calamity') {
   const category = kind === 'calamity' ? 'calamity' : encounter.boss ? 'boss' : 'ordinary';
   const authored = kind === 'calamity' ? encounter.stats : stageBossStats(encounter.stats, encounter.boss);
   const actual = calibratedRadiantEnemyStats(authored, encounter.level, category, liveRadiantCalibration);
   const standard = calibratedRadiantEnemyStats(enemyCombatStats(encounter.level, false), encounter.level, 'ordinary', liveRadiantCalibration);
-  const values = [
+  return [
     ['HP', actual.hp, standard.hp],
     ['Attack', actual.attack, standard.attack],
     ['Defense', actual.defense, standard.defense],
   ] as const;
+}
+
+export function enemyStrength(encounter: EnemyStrength, kind: 'stage' | 'calamity' = 'stage'): string {
+  const values = strengthNumbers(encounter, kind);
   return `<section class="enemy-strength" data-enemy-strength aria-label="Enemy strength">
     <h4>Lv.${encounter.level} · ${encounter.boss ? 'Boss' : 'Standard enemy'}</h4>
     <dl>${values.map(([label, value]) => `<div><dt>${label}</dt><dd>${formatStat(value)}</dd></div>`).join('')}</dl>
@@ -60,9 +64,26 @@ export function enemyStrength(encounter: EnemyStrength, kind: 'stage' | 'calamit
     </section>`;
 }
 
+/** Interface-kit enemy strength (D-497): the same exact numbers as `enemyStrength`, on kit markup. */
+export function kitEnemyStrength(encounter: EnemyStrength, kind: 'stage' | 'calamity' = 'stage'): string {
+  const values = strengthNumbers(encounter, kind);
+  const differences = values.filter(([, value, base]) => value !== base);
+  return `<section class="lk-strength" data-enemy-strength="kit" aria-label="Enemy strength">
+    <p class="lk-strength-head"><strong>Lv.${encounter.level}</strong> · ${encounter.boss ? 'Boss' : 'Standard enemy'}</p>
+    <dl class="lk-stats">${values.map(([label, value]) => `<div class="lk-stat"><dt class="lk-stat-label">${label}</dt><dd class="lk-stat-value">${formatStat(value)}</dd></div>`).join('')}</dl>
+    <p class="lk-strength-scaling" data-enemy-scaling>${differences.length
+      ? `<span>${encounter.boss ? 'Boss' : 'Activity'} scaling vs standard Lv.${encounter.level} enemy:</span> ${differences.map(([label, value, base]) => {
+        const change = (value / base - 1) * 100;
+        const magnitude = Number(Math.abs(change).toFixed(1));
+        return `<span class="lk-strength-change" data-direction="${change > 0 ? 'up' : 'down'}" data-scaled-stat="${label}">${label} ${change > 0 ? '+' : '-'}${magnitude || '&lt;0.1'}%</span>`;
+      }).join(' ')}`
+      : `<span>Standard Lv.${encounter.level} stats</span>`}</p>
+  </section>`;
+}
+
 export function bindEnemyStrength(host: HTMLElement): void {
   host.querySelectorAll<HTMLSelectElement>('[data-dungeon-stage], [data-infusion-stage], [data-war-stage], [data-oblivion-stage]').forEach(control => {
-    const panel = control.closest('[data-difficulty-panel], .activity-card');
+    const panel = control.closest('[data-difficulty-panel], [data-play-activity], .activity-card');
     if (!panel?.querySelector('[data-enemy-strength]')) throw new Error('Activity enemy strength panel is missing.');
     control.addEventListener('change', () => {
       const stage = Number(control.value);
@@ -76,7 +97,7 @@ export function bindEnemyStrength(host: HTMLElement): void {
       if (!encounter) throw new Error('Unknown activity enemy strength.');
       const strength = panel.querySelector<HTMLElement>('[data-enemy-strength]');
       if (!strength) throw new Error('Activity enemy strength panel is missing.');
-      strength.outerHTML = enemyStrength(encounter);
+      strength.outerHTML = strength.dataset.enemyStrength === 'kit' ? kitEnemyStrength(encounter) : enemyStrength(encounter);
     });
   });
 }

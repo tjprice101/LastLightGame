@@ -10,7 +10,7 @@ import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
 import { onlineProfile, onlineStores } from './online-store-profile';
 import { storyCampaign } from './story';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { storyEncounter, storyRules } from '../content/story';
 import { assetUrl } from './portrait';
 import { getCreature } from '../content/creatures';
@@ -44,27 +44,27 @@ describe('replacement reference screen structures', () => {
   it('gives Training its own scenery header, compact facts and real entry without a location picker', () => {
     const wallet = account();
     const before = structuredClone(wallet);
-    const html = gameplayHub(wallet);
+    const html = playScreenAllCategories(wallet);
     const training = html.slice(html.indexOf('id="gameplay-adventure"'), html.indexOf('id="gameplay-dungeons"'));
-    expect(training).toContain('activity-card training-card');
-    expect(training).toContain('class="training-hero"');
+    expect(training).toContain('data-play-activity');
+    expect(training).toContain('class="lk-play-banner"');
     expect(training).toContain(assetUrl('backgrounds/grassy-field.png'));
-    expect(training).toContain('class="training-details"');
-    expect(training.match(/<dt>/g)).toHaveLength(6);
-    expect(training).toContain('Lv.1 · Standard enemy');
+    // Three facts (Stages, Enemy levels, Drops) and three first-wave stats (HP, Attack, Defense).
+    expect(training.match(/<dt class="lk-stat-label">/g)).toHaveLength(6);
+    expect(training).toContain('<strong>Lv.1</strong> · Standard enemy');
     expect(training).toContain('First wave');
-    expect(training).toContain('class="training-entry"');
+    expect(training).toContain('class="lk-panel lk-play-enter"');
     expect(training.match(/data-page="battle"/g)).toHaveLength(1);
-    expect(training).not.toContain('activity-picker');
+    expect(training).not.toContain('data-activity-choice');
     expect(wallet).toEqual(before);
   });
   it('organizes Play into activity groups and Story into regions, stages, boss rewards and a shared entry footer', () => {
     const wallet = account();
     wallet.storyCompleted = storyRules.regionStages + 8;
     const before = structuredClone(wallet);
-    const html = gameplayHub(wallet);
+    const html = playScreenAllCategories(wallet);
     for (const label of ['Story', 'Practice', 'Progression', 'Earn currency', 'Events']) {
-      expect(html).toContain(`<h3>${label}</h3>`);
+      expect(html).toContain(`<h2 class="lk-play-rail-heading">${label}</h2>`);
     }
     for (const category of ['story', 'adventure', 'dungeons', 'infusion', 'machines', 'war', 'currency', 'events']) {
       expect(html.match(new RegExp(`href="#gameplay-${category}"`, 'g'))).toHaveLength(1);

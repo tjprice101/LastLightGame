@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { emptyAccount } from '../game/account';
 import { bindActivityDifficulties } from './calamity';
-import { bindGameplayNavigation, gameplayHub } from './gameplay';
+import { bindPlayNavigation, playScreen } from './play-screen';
 
 const activeTime = Date.parse('2026-11-11T05:00:00Z');
 const closedTime = Date.parse('2026-12-01T01:00:00Z');
@@ -15,9 +15,8 @@ function renderEvents(online: boolean, now: number) {
   account.infusionStages.roses = 35;
   account.infusionStages.moon = 35;
   const before = structuredClone(account);
-  document.body.innerHTML = `<div class="sanctuary-shell">${gameplayHub(account, { online, now })}</div>`;
-  history.replaceState(null, '', '#gameplay-events');
-  bindGameplayNavigation(document.body);
+  document.body.innerHTML = playScreen(account, { category: 'events', eventAccess: { online, now } });
+  bindPlayNavigation(document.body, () => undefined);
   bindActivityDifficulties(document.body);
   const group = document.querySelector<HTMLElement>('#gameplay-events')!;
   const choices = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-activity-choice]'));

@@ -13,7 +13,7 @@ import { act, endTurn, nextStage, damageAmount, actionUnavailable, createBattle,
 import { ACCOUNT_KEY, emptyAccount, loadAccount, saveAccount, saveAccountRewards, equipConduit, summonCharacter, purchaseConduit, validateAccount } from './account';
 import { SAVE_KEY, type ProfileStorage } from './profile';
 import { createCreatureCopy, validateCapturedCharacters, resolveCapturedFighter } from './character-instances';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { inventoryView } from '../presentation/inventory';
 import { characterDetail } from '../presentation/hub';
 import { lootItems } from '../presentation/battle-loot';
@@ -348,7 +348,7 @@ describe('machine rewards and atomic saves', () => {
     expect(battleResults(final, [])).toContain('Activity complete');
     expect(battleResults(final, [])).not.toContain('data-result-continue');
     expect(saveAccountRewards(saved, { state: final, events: [] }, 'final').infusionStages.machines).toBe(machineRules.stages);
-    const markup = gameplayHub(loadAccount(saved));
+    const markup = playScreenAllCategories(loadAccount(saved));
     expect(markup).toContain(`<dd>${machineRules.stages} stages</dd>`);
     expect(markup).toContain('<dd>10-120</dd>');
     expect(markup).toContain(machineDropRatesText);

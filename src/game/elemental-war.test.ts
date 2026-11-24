@@ -13,7 +13,7 @@ import { SAVE_KEY, type ProfileStorage } from './profile';
 import { createCreatureCopy } from './character-instances';
 import { lootItems, lootArt } from '../presentation/battle-loot';
 import { battleResults } from '../presentation/battle-results';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { archives } from '../presentation/archives';
 import { abilityIcon } from '../presentation/ability-icon';
 import { createSession } from '../presentation/battle-view';
@@ -84,7 +84,7 @@ describe('Elemental War', () => {
     expect(encounter.enemyName).toBe(characterName(character, 6));
     expect(encounter.enemyName).toBe(`${epithet} ${getStarter(character).name}`);
     expect(encounter.name).not.toBe(epithet);
-    const html = gameplayHub(emptyAccount());
+    const html = playScreenAllCategories(emptyAccount());
     expect(html).toContain(`<h3>${name}</h3>`);
     expect(html).toContain(`aria-label="${name} stage"`);
   });
@@ -344,7 +344,7 @@ describe('Elemental War', () => {
       expect(archive.match(new RegExp(`data-archive-character="${id}"`, 'g'))).toHaveLength(6);
       expect(archive).toContain(`archive-form-locked" data-archive-character="${id}"`);
     }
-    const gameplay = gameplayHub(account);
+    const gameplay = playScreenAllCategories(account);
     expect(gameplay).toContain('data-war="orvella"');
     expect(gameplay).toContain('data-war="vaelor"');
     expect(gameplay).toContain('data-war="neralis"');

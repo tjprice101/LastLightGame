@@ -12,7 +12,7 @@ import { ACCOUNT_KEY, loadAccount, saveAccount, saveAccountRewards, creatureSale
 import { SAVE_KEY, type ProfileStorage } from './profile';
 import { createCreatureCopy, resolveCapturedFighter, capturedProgress, validateCapturedCharacters } from './character-instances';
 import { createInfusionBattle, act, endTurn, nextStage } from './battle';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { archives } from '../presentation/archives';
 import { characterCopyManagement, summonHub } from '../presentation/roster';
 import { creatureGlossary } from '../presentation/creature-glossary';
@@ -255,9 +255,9 @@ describe('Phase10 Rosethorn Sanctuary', () => {
     const account = loadAccount(saved);
     account.capturedCharacters = [createCreatureCopy('infusion:sanctuary:5')];
     account.creatures['infusion:sanctuary:5'] = { defeated: true };
-    expect(gameplayHub(account)).toContain('data-infusion="sanctuary"');
-    expect(gameplayHub(account)).toContain('guaranteed 1 per enemy at Stage 1 (Lv.65)');
-    expect(gameplayHub(account)).toContain('the final boss gives 25 guaranteed.');
+    expect(playScreenAllCategories(account)).toContain('data-infusion="sanctuary"');
+    expect(playScreenAllCategories(account)).toContain('guaranteed 1 per enemy at Stage 1 (Lv.65)');
+    expect(playScreenAllCategories(account)).toContain('the final boss gives 25 guaranteed.');
     expect(characterCopyManagement(account)).toContain('30,000 Prismatica + 30 Null-Prismatica');
     const glossary = creatureGlossary(account);
     expect(glossary).not.toContain('aria-label="Sale value"');
@@ -282,7 +282,7 @@ describe('Phase10 Rosethorn Sanctuary', () => {
     expect(view.host.innerHTML).toContain('assets/backgrounds/sanctuary-arena.png');
     expect(view.host.innerHTML).toContain('assets/enemies/the-flame-beyond-eternity-rosethorn-wisp.png');
     expect(view.host.innerHTML).not.toContain('enemies/undefined');
-    expect(gameplayHub(account)).toContain('assets/banners/sanctuary-banner.png');
+    expect(playScreenAllCategories(account)).toContain('assets/banners/sanctuary-banner.png');
     expect(capturedProgress(account.capturedCharacters[0]).tier).toBe(5);
   });
 });

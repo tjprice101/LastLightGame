@@ -48,10 +48,10 @@
 .sanctuary-shell .activity-card, .sanctuary-shell #gameplay-infusion .activity-card:nth-child(n) { background: linear-gradient(#252525, #111); border-color: #454545; }
 .sanctuary-shell #gameplay-infusion .activity-card { border-top: 3px solid #eee2af; }
 .sanctuary-shell #gameplay-infusion .activity-card:last-child { border-top-color: #ed8bbe; }
-.sanctuary-shell .dungeon-card { border-top: 4px solid var(--dungeon); background: #171717; overflow: hidden; padding: 0; }
-.sanctuary-shell .dungeon-card > :not(.dungeon-banner) { margin-left: 18px; margin-right: 18px; }
-.sanctuary-shell .dungeon-card > .eyebrow { color: var(--dungeon); margin-top: 14px; }
-.sanctuary-shell .dungeon-card > button { width: calc(100% - 36px); margin-bottom: 18px; min-height: 48px; }
+
+
+
+
 .sanctuary-shell #gameplay-dungeons .activity-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 20px; }
 .dungeon-banner { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 .banner-pending { display: grid; place-items: center; min-height: 120px; color: #bbb; background: linear-gradient(115deg, #303030, #111); border-bottom: 1px dashed #777; letter-spacing: .14em; font-size: 11px; }

@@ -8,7 +8,7 @@ import { machineOrigin, storyPurpose, worldHistory } from '../content/world-lore
 import { worldLore } from './world-lore';
 import { storyCampaign } from './story';
 import { sanctuaryHeader, sanctuaryHelpDialog } from './sanctuary';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { referenceTeam } from './reference-team';
 import { archives } from './archives';
 import { creatureGlossary } from './creature-glossary';
@@ -24,7 +24,7 @@ describe('canon across information and lore surfaces', { timeout: 30_000 }, () =
     const host = document.createElement('main');
     host.innerHTML = storyCampaign(account, 'ember');
     const prologues = [host.querySelector('#story-prologue-information'), host.querySelector('.story-prologue')];
-    for (const surface of [worldLore(), sanctuaryHelpDialog('home'), gameplayHub(account),
+    for (const surface of [worldLore(), sanctuaryHelpDialog('home'), playScreenAllCategories(account),
       ...prologues.map(prologue => prologue?.innerHTML ?? '')]) {
       for (const entry of worldHistory) expect(plain(surface).toLowerCase()).toContain(entry.text.toLowerCase());
       expect(plain(surface)).toContain(plain(bracketReferences(machineOrigin, false)));

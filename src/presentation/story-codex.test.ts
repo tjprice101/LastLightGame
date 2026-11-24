@@ -6,7 +6,7 @@ import { storyCodex } from './story-codex';
 import { archives, bindArchives } from './archives';
 import { storyCampaign } from './story';
 import { homeScreen } from './home-screen';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { getStarter } from '../content/starters';
 
 describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
@@ -47,7 +47,7 @@ describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
     const home = homeScreen(getStarter('ember'), account);
     expect(home).toContain(chapterOneTitle);
     expect(home).toContain('Story · Chapter 1');
-    expect(gameplayHub(account)).toContain(chapterOneTitle);
+    expect(playScreenAllCategories(account)).toContain(chapterOneTitle);
     expect(home).not.toContain('Chapter 2');
   });
 });

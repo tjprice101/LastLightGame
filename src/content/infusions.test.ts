@@ -9,7 +9,7 @@ import { ACCOUNT_KEY, emptyAccount, loadAccount, ownedProgress, saveAccount, sav
 import { SAVE_KEY, type ProfileStorage } from '../game/profile';
 import { act, createInfusionBattle, nextWave } from '../game/battle';
 import { createSession, BattleView } from '../presentation/battle-view';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { characterDetail, inventoryHub } from '../presentation/hub';
 import { starters } from './starters';
 import { unitFacing } from '../presentation/unit-facing';
@@ -124,7 +124,7 @@ describe('playable Heaven and Abyss', () => {
     expect(encounter.background).toBe(`${mode}-arena.png`);
     if (!encounter.background) throw new Error('Supplied infusion arena is missing.');
     expect(existsSync(resolve('public', 'assets', 'backgrounds', encounter.background))).toBe(true);
-    expect(gameplayHub(emptyAccount())).toContain(`assets/banners/${mode}-banner.png`);
+    expect(playScreenAllCategories(emptyAccount())).toContain(`assets/banners/${mode}-banner.png`);
   });
 
   it('preserves exact specialty bands and quantities without bonus elemental rolls', () => {
@@ -295,12 +295,12 @@ describe('playable Heaven and Abyss', () => {
     account.infusionStages = { heavens: stageCount, abyss: 13 };
     account.fractalis = 1000;
     account.materials = Object.fromEntries(specialtyMaterials.map((material) => [material.id, 100]));
-    const menu = gameplayHub(account);
+    const menu = playScreenAllCategories(account);
     expect(menu).toContain('data-infusion-stage="heavens"');
     expect(menu).toContain(`value="${stageCount}" selected`);
     expect(menu).toContain('value="13" selected');
     expect(menu).not.toContain('value="36"');
-    expect(gameplayHub(null)).not.toContain('data-infusion="');
+    expect(playScreenAllCategories(null)).not.toContain('data-infusion="');
     for (const material of specialtyMaterials) {
       expect(inventoryHub(account)).toContain(material.name);
       expect(inventoryHub(account)).toContain(`${material.art}.png`);

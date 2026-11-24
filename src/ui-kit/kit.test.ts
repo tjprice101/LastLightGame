@@ -14,7 +14,7 @@ const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('interface kit stylesheets keep the rules that make them clean', () => {
   it('has stylesheets to check', () => {
-    expect(kitCss).toEqual(expect.arrayContaining(['controls.css', 'kit.css', 'motion.css', 'screens/home.css']));
+    expect(kitCss).toEqual(expect.arrayContaining(['controls.css', 'kit.css', 'motion.css', 'screens/home.css', 'screens/play.css']));
   });
   it.each(kitCss)('%s uses no !important and no specificity guards', (name) => {
     const css = withoutComments(read(name));

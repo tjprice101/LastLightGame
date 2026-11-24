@@ -9,7 +9,7 @@ import { conduits, conduitEffect, getConduit } from '../content/conduits';
 import { readableEffect, referencedEffect } from './effect-copy';
 import { defaultBindings } from '../game/hotkeys';
 import { homeHub, characterHub } from './hub';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { roseEvent } from './rose-event';
 import { summonHub, squadHub } from './roster';
 import { archives } from './archives';
@@ -44,7 +44,7 @@ describe('visible UI copy', () => {
     const home = homeHub(openingStarters[0], false, account);
     expect(home).toContain('View rewards, rates and pity');
     expect(home).toContain('Buy materials, profile frames and Conduits');
-    const text = plain(textContent(gameplayHub(account)));
+    const text = plain(textContent(playScreenAllCategories(account)));
     for (const phrase of ['practice with your saved squad and earn Prismatica',
       'Defeat Infernic enemies for materials', 'Captured copies can also be sold for Prismatica',
       'Challenge fellow Element-Bearers for a chance to recruit them']) expect(text).toContain(phrase);
@@ -69,12 +69,12 @@ describe('visible UI copy', () => {
   });
   it('uses player-facing language in activity, loot, Inventory and summon descriptions', () => {
     const account = emptyAccount();
-    for (const html of [gameplayHub(account), roseEvent(account), inventoryView(account), summonHub(account)]) {
+    for (const html of [playScreenAllCategories(account), roseEvent(account), inventoryView(account), summonHub(account)]) {
       const text = textContent(html);
       expect(text).not.toMatch(/\bauthored\b|\batomically\b|independent weighted bundle rolls|linear interpolation|intentional difficulty walls|base quantity rounds|verified final-clear receipt/i);
     }
-    expect(gameplayHub(account)).toContain('Each victory earns one chest and a chance to recruit an Element-Bearer.');
-    expect(plain(gameplayHub(account))).toContain('Every Machine drops Broken Mechanical Components');
+    expect(playScreenAllCategories(account)).toContain('Each victory earns one chest and a chance to recruit an Element-Bearer.');
+    expect(plain(playScreenAllCategories(account))).toContain('Every Machine drops Broken Mechanical Components');
   });
   it('keeps developer notes, filler and advance system prompts out of rendered menus', () => {
     const account = emptyAccount();
@@ -87,7 +87,7 @@ describe('visible UI copy', () => {
     const battle = createBattle();
     battle.phase = 'cleared';
     const surfaces = [
-      gameplayHub(emptyAccount()), gameplayHub(account), roseEvent(account),
+      playScreenAllCategories(emptyAccount()), playScreenAllCategories(account), roseEvent(account),
       inventoryView(account), archives(account),
       conduitStore(emptyAccount(), undefined, 'Calamitic'),
       conduitStore(account, undefined, 'Calamitic'), conduitStore(account),
@@ -109,7 +109,7 @@ describe('visible UI copy', () => {
         expect(element.getAttribute('title') ?? '').not.toMatch(banned);
       }
     }
-    const gameplay = plain(gameplayHub(account));
+    const gameplay = plain(playScreenAllCategories(account));
     expect(gameplay).toContain('10% chance to recruit');
     expect(gameplay).toContain('Evo.2 (Uncommon) Lv.0');
     expect(gameplay).toContain('Rise’s constructs guard 25 floors.');
@@ -160,7 +160,7 @@ describe('visible UI copy', () => {
       expect(elementLabel(element.id)).toContain(`${element.name}</span>`);
       expect(elementLabel(element.id)).not.toMatch(suffix);
     }
-    for (const markup of [archives(account), gameplayHub(account), squadHub(account),
+    for (const markup of [archives(account), playScreenAllCategories(account), squadHub(account),
       summonHub(account, 'standard'), summonHub(account, 'roses'),
       referenceTeam(account, { view: 'bearers', selected: 'ember', element: '', sort: 'level' })]) {
       expect(markup).not.toMatch(suffix);
@@ -194,7 +194,7 @@ describe('visible UI copy', () => {
     expect(upgrades).toContain('Not enough Broken Mechanical Components.');
     expect(upgrades).toContain('Current');
     expect(upgrades).toContain('Next · +1');
-    const gameplay = gameplayHub(account);
+    const gameplay = playScreenAllCategories(account);
     expect(primary(gameplay)).not.toContain(machineComponentRulesText);
     expect(plain(gameplay)).toContain(plain(machineComponentRulesText));
     expect(primary(gameplay)).toContain(`Rare 5%-35% and Legendary 5%-20% from stage 1; Omnic 5%-15% from stage ${machineRules.omnicStage}. Each rate grows linearly to stage 35.`);
@@ -233,7 +233,7 @@ describe('visible UI copy', () => {
       inventoryView(account),
       homeHub(openingStarters[0], false, account),
       characterHub(openingStarters[0], 'upgrade-0', account),
-      conduitStore(account), gameplayHub(account), roseEvent(account),
+      conduitStore(account), playScreenAllCategories(account), roseEvent(account),
       summonHub(account, 'standard'), summonHub(account, 'roses'),
       itemShowcase([{ id: 'fractalis', amount: 12 }, { id: 'lycalis', amount: 2 }], 'Currencies'),
     ];
@@ -259,7 +259,7 @@ describe('visible UI copy', () => {
     const surfaces = [
       homeHub(openingStarters[0], false, account),
       characterHub(openingStarters[0], 'overview', account),
-      gameplayHub(account), roseEvent(account), squadHub(account),
+      playScreenAllCategories(account), roseEvent(account), squadHub(account),
       summonHub(account, 'standard'), summonHub(account, 'roses'),
       archives(account), settingsPanel('system', defaultBindings, 1),
       conduitStore(account), battleResults(battle, []),

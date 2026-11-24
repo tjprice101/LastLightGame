@@ -208,10 +208,14 @@ statements about the header, dock, collapse toggles and click feedback below.
   `src/ui-kit/html.ts` and owns the page's `<h1>`. A screen not yet rebuilt
   renders inside `.shell.sanctuary-shell.lk-legacy`, and the top bar carries
   a screen-reader `<h1>` for it. Rebuilt screens are listed in
-  `migratedPages` in `renderMenu()` (`src/main.ts`): Home so far (G1a). On a
+  `migratedPages` in `renderMenu()` (`src/main.ts`): Home (G1a) and Play
+  (`gameplay`, `story`; G1b). On a
   rebuilt screen the still-legacy Settings drawer, Help and Max Level dialogs
   render in a box-less legacy host (`.lk-legacy-dialogs`, `display:
   contents`) so their old styles still match; deleted with the bridge.
+  A still-legacy part inside a rebuilt screen (a Play category or Calamity
+  tab not yet rebuilt) renders in `.lk-legacy-embed`, which keeps its old
+  ancestor classes and draws no box (rules in `legacy-host.css`).
 - **Arrival** plays only when the page changes, not when a save re-renders
   the same page.
 - **Accent:** `--ui-accent` is the accent of the scene behind the screen and
@@ -691,6 +695,49 @@ for the compiled-style filter correction.
 failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
+
+## Play on the interface kit (D-497, step G1b, 2026-11-24)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the Play
+hub skin and motion in "Play hub, Story and shared dialogs" below for the
+rebuilt categories.
+
+- **Files:** `src/presentation/play-screen.ts` (`playScreen`,
+  `bindPlayNavigation`, `playCategoryFromHash`); styles in
+  `src/ui-kit/screens/play.css`. `gameplay.ts` now holds only the
+  categories not yet rebuilt (`legacyPlayGroup`) and the Gameplay
+  information topics.
+- **Title:** "Play", one flavour line; Information (the shared Gameplay
+  rules dialog) at the top right.
+- **Zone 1, category rail:** grouped Story / Practice / Progression / Earn
+  currency / Events, each link with its one-line summary; the current one is
+  gold. A link sets `#gameplay-<id>` and re-renders; only the selected
+  category is in the page. Focus moves to the category heading (to its rail
+  link when a legacy group hides its heading).
+- **Zone 2, the activity:** the category heading and, when it has several,
+  the activity picker; then Normal/Calamity tabs where Calamity exists, the
+  banner art (height follows the window), element and theme eyebrow, name,
+  one line of lore, exact Stages / Enemy levels / Drops, notes and the exact
+  reward items.
+- **Zone 3, Enter (sticky):** stage choice, each option showing its enemy
+  level (highest unlocked selected), the actual unlock requirement and your
+  highest level when locked, the Enter button, then the selected stage's
+  exact enemy HP, Attack and Defense and their scaling. Changing the stage
+  updates the numbers. Training shows the first wave instead.
+- **Rebuilt in G1b:** Training, Elemental dungeons, Evolution infusion,
+  Currency farms. **Still legacy (embedded):** Machines, Oblivion, War (G1c),
+  Story (G1d), Events and every Calamity tab (G1e).
+- **State:** category in the hash (restored by Back), activity per category
+  in session memory, stage and Calamity tab restored by Back; scroll of the
+  rail and activity column restored by Back.
+- **Motion:** page arrival is the kit rise. With full motion, a category or
+  activity switch rises in (220 ms) and a light sweep crosses the banner
+  once (about 1 s). Reduced motion: nothing moves.
+- **Widths:** the rail narrows under 1200px; under 900px Enter moves below
+  the activity; under 860px the rail becomes a scrolling row.
+- **Removed:** the legacy Training and dungeon-card rules (57 rules in 8
+  stylesheets); `legacy-budget.test.ts` ceilings lowered to 85 files, 6,329
+  `!important`, 1,079 guards.
 
 ## Home on the interface kit (D-497, step G1a, 2026-11-24)
 

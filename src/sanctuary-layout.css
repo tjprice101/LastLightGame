@@ -107,8 +107,8 @@
 .sanctuary-shell .gameplay-hub #gameplay-adventure .primary-button { min-height: 60px; padding: 14px 28px; font-size: 21px; }
 .sanctuary-shell .gameplay-hub .dungeon-banner { width: calc(100% + 52px); max-width: none; height: auto; max-height: 300px; object-fit: cover; margin: -26px -26px 22px; border-radius: 0; }
 .sanctuary-shell .gameplay-hub .banner-pending { min-height: 180px; }
-.sanctuary-shell .gameplay-hub .dungeon-card > :not(.dungeon-banner) { margin-inline: 0; }
-.sanctuary-shell .gameplay-hub .dungeon-card > .primary-button { margin-bottom: 0; }
+
+
 .sanctuary-shell .gameplay-hub #gameplay-currency .activity-card + .activity-card { margin-top: 0; }
 
 .sanctuary-shell .character-hub {

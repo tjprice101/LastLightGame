@@ -112,16 +112,16 @@ body:has(.sanctuary-shell) { min-width: 0; }
 .sanctuary-shell #gameplay-adventure .activity-card { min-height: 300px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; background: linear-gradient(#122e1890, #0d2429ef), var(--adventure-art) center / cover; }
 .sanctuary-shell .activity-card h3 { font-size: 28px; }
 .sanctuary-shell .activity-card p { color: #dce3ef; }
-.sanctuary-shell .dungeon-card { --dungeon: #bd5a35; border-top: 6px solid var(--dungeon); background: linear-gradient(150deg, color-mix(in srgb, var(--dungeon) 22%, #16213b), #0e1630 60%); }
-.dungeon-card[data-element-index="1"] { --dungeon: #398ad9; }
-.dungeon-card[data-element-index="2"] { --dungeon: #b98a4a; }
-.dungeon-card[data-element-index="3"] { --dungeon: #4eab68; }
-.dungeon-card[data-element-index="4"] { --dungeon: #d0b341; }
-.dungeon-card[data-element-index="5"] { --dungeon: #4dafa2; }
-.dungeon-card[data-element-index="6"] { --dungeon: #d1bf72; }
-.dungeon-card[data-element-index="7"] { --dungeon: #8e65ce; }
-.dungeon-card[data-element-index="8"] { --dungeon: #d180b2; }
-.dungeon-card[data-element-index="9"] { --dungeon: #c44786; }
+
+
+
+
+
+
+
+
+
+
 .sanctuary-shell #gameplay-infusion .activity-card:first-child { background: linear-gradient(140deg, #766231, #253858); }
 .sanctuary-shell #gameplay-infusion .activity-card:last-child { background: linear-gradient(140deg, #693056, #17122b); }
 .sanctuary-placeholder { width: min(100%, 780px); margin: 20px auto; padding: 30px; border: 1px solid var(--line); border-radius: 18px; background: #111a33ed; text-align: center; }

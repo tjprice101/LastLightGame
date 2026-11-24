@@ -4,7 +4,12 @@ import { staggerIn } from './luster';
 
 export function information(id: string, title: string, content: string, label = 'Information', triggerContent = label): string {
   return `<button type="button" class="text-button" data-information="${id}" aria-haspopup="dialog">${triggerContent}</button>
-    <dialog class="information-modal lk-dialog" id="${id}" aria-labelledby="${id}-heading">
+    ${informationDialog(id, title, content, label)}`;
+}
+
+/** The dialog alone, for screens that draw their own trigger with `data-information="<id>"`. */
+export function informationDialog(id: string, title: string, content: string, label = 'Information'): string {
+  return `<dialog class="information-modal lk-dialog" id="${id}" aria-labelledby="${id}-heading">
       <header class="drawer-heading"><h2 id="${id}-heading">${title}</h2>
         <button type="button" class="drawer-close" data-close-information aria-label="Close ${escapeDialogText(label)}">&times;</button></header>
       <div class="information-content">${bracketReferences(content)}</div>

@@ -410,32 +410,32 @@ html body .sanctuary-shell .ref-play :is(#gameplay-machines, #gameplay-events, #
 html body .sanctuary-shell .ref-play #gameplay-events > .activity-card { grid-row: auto; }
 html body .sanctuary-shell .ref-play #gameplay-events > .text-button { grid-column: 1; grid-row: auto; }
 html body .sanctuary-shell .ref-play #gameplay-adventure { grid-template-columns: minmax(0, 1fr); height: auto; overflow: visible; align-self: start; }
-html body .sanctuary-shell .ref-play #gameplay-adventure .training-card { grid-column: 1; height: auto; min-height: 0; padding: 0; background: #131314; overflow: hidden; display: block; }
-html body .sanctuary-shell .ref-play #gameplay-adventure .training-card::before { content: none; }
-.training-hero { position: relative; min-height: 12rem; height: clamp(12rem, 20vw, 17rem); overflow: hidden; }
-.training-hero > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.training-hero > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem; background: linear-gradient(transparent 30%, #131314ed); }
-html body .sanctuary-shell .ref-play #gameplay-adventure .training-hero h3 { margin: .35rem 0 0; font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1.2; color: #f4f1e9; }
-.training-details { display: grid; gap: 1.25rem; padding: 1.5rem; }
-html body .sanctuary-shell .ref-play .training-details .activity-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-.training-summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-.training-summary > p { max-width: 38rem; margin: 0; }
-.training-summary .item-showcase { flex: 0 0 auto; margin: 0; }
-html body .sanctuary-shell .training-summary .item-showcase { padding: .75rem; min-width: 0; }
-html body .sanctuary-shell .training-summary .item-showcase h4 { margin: 0 0 .4rem; }
-html body .sanctuary-shell .training-summary .item-showcase ul { margin: 0; display: block; }
-html body .sanctuary-shell .training-summary .item-showcase li { display: flex; align-items: center; gap: .75rem; min-width: 0; }
-html body .sanctuary-shell .training-summary .item-showcase-art { width: 72px; height: 72px; min-width: 72px; }
-html body .sanctuary-shell .training-summary .item-showcase-art img { width: 100%; height: 100%; object-fit: contain; }
-html body .sanctuary-shell .training-hero p { color: #fff; }
-.training-entry { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid #ffffff24; }
-.training-entry p { margin: 0; }
-html body .sanctuary-shell .ref-play #gameplay-adventure .training-entry .primary-button { min-height: 48px; font-size: 1rem; padding: .8rem 1.5rem; flex: 0 0 auto; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @media (max-width: 540px) {
   html body .sanctuary-shell .ref-inventory .inventory-currencies { grid-template-columns: minmax(0, 1fr); }
-  .training-details { padding: 1rem; }
-  .training-summary, .training-entry { flex-direction: column; align-items: stretch; }
-  .training-hero > div { padding: 1rem; }
+  
+  
+  
 }
 html body .sanctuary-shell .ref-play #gameplay-story { display: block; }
 html body .sanctuary-shell .mono-story-campaign { height: 100%; grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; gap: .9rem; }

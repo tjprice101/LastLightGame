@@ -16,7 +16,7 @@ interface PlayView {
 }
 
 const cascade = { stepMs: 40, maxSteps: 8, durationMs: 360 };
-const ACTIVITY_PARTS = '.activity-banner, .training-hero, .activity-facts > div, .item-showcase, .enemy-strength, .war-recruit-note, .activity-entry, .training-entry, .training-summary, .calamity-tier';
+const ACTIVITY_PARTS = '.activity-banner, .activity-facts > div, .item-showcase, .enemy-strength, .war-recruit-note, .activity-entry, .calamity-tier';
 
 function storyView(group: HTMLElement): PlayView | null {
   const main = group.querySelector<HTMLElement>('.ref-story-main');
@@ -45,7 +45,7 @@ function playView(host: ParentNode): PlayView | null {
     key: `${group.id}:${cards.indexOf(card)}:${difficulty}`,
     container: panel,
     selector: ACTIVITY_PARTS,
-    art: panel.querySelector<HTMLElement>('.activity-banner, .training-hero'),
+    art: panel.querySelector<HTMLElement>('.activity-banner'),
   };
 }
 

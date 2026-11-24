@@ -221,7 +221,7 @@
 .sanctuary-shell .activity-card p { font-size: 14px; }
 .sanctuary-shell .activity-card .primary-button { min-width: min(100%, 220px); }
 .sanctuary-shell .activity-card .dungeon-stage-label { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
-.sanctuary-shell .dungeon-card { padding: 0; }
+
 .sanctuary-shell #gameplay-currency .activity-card + .activity-card { margin-top: 24px; }
 .sanctuary-shell .inventory-section { margin: 0; padding: 20px; min-width: 0; border: 1px solid #ffffff1f; border-radius: 12px; background: #ffffff03; }
 .sanctuary-shell .inventory-section:last-child { grid-column: 1 / -1; }

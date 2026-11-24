@@ -11,7 +11,7 @@ import { emptyAccount } from '../game/account';
 import { assetUrl } from './portrait';
 import { conduitIcon } from './conduit-store';
 import { lootArt } from './battle-loot';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { unitFacing } from './unit-facing';
 
 describe('supplied machine artwork integration', () => {
@@ -51,7 +51,7 @@ describe('supplied machine artwork integration', () => {
   });
 
   it('registers real activity scenery without modifying the supplied image bytes', () => {
-    expect(gameplayHub(emptyAccount())).toContain(assetUrl('banners/machines-banner.png'));
+    expect(playScreenAllCategories(emptyAccount())).toContain(assetUrl('banners/machines-banner.png'));
     for (const [category, incoming, asset] of [
       ['banners', 'Machine Mode header.png', 'machines-banner'],
       ['backgrounds', 'Machine Mode Battle Arena.png', 'machines-arena'],

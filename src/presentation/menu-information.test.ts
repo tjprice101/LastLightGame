@@ -5,7 +5,7 @@ import { starters as allStarters } from '../content/starters';
 import { characterReleased } from '../content/release-visibility';
 const starters = allStarters.filter(character => characterReleased(character.id));
 import { archives } from './archives';
-import { gameplayHub } from './gameplay';
+import { playScreenAllCategories } from './play-screen';
 import { characterHub, characterInformation, characterTabs, inventoryHub } from './hub';
 import { summonHub } from './roster';
 import { bracketReferences } from './reference-text';
@@ -56,7 +56,7 @@ describe('shared menu information', () => {
     }
   });
   it('shares Gameplay rules without repeating dialogs on each activity', () => {
-    const html = gameplayHub(emptyAccount());
+    const html = playScreenAllCategories(emptyAccount());
     expect(html.match(/data-information="gameplay-information"/g)).toHaveLength(1);
     expect(plain(html)).toContain('data-information="story-prologue-information"');
     expect(plain(html)).toContain('data-information="gameplay-information"');

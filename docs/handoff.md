@@ -1,5 +1,60 @@
 # Current state and handoff
 
+## Menu rebuild step G1b: Play frame and four categories on the kit (D-497, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released** (Release 2 follows G1e). Client only;
+no authority change.
+
+**What changed:**
+- Play (`gameplay` and `story` pages) is a migrated kit screen
+  (`src/presentation/play-screen.ts`, `src/ui-kit/screens/play.css`): a
+  category rail, the selected activity, and a sticky Enter panel. Only the
+  selected category renders; a rail link sets `#gameplay-<id>` and
+  re-renders. Spec: [menus](menus-and-inventory.md#play-on-the-interface-kit-d-497-step-g1b-2026-11-24).
+- Rebuilt: Training, Elemental dungeons, Evolution infusion, Currency
+  farms. Stage options show their enemy level; the Enter panel shows the
+  exact unlock reason, Enter, then kit enemy strength that follows the
+  stage. New kit helpers: `kitEnemyStrength`, `kitItemShowcase`,
+  `informationDialog`.
+- Machines, Oblivion, War, Story, Events and every Calamity tab keep their
+  legacy markup inside a `.lk-legacy-embed` (bridge rules in
+  `legacy-host.css`) until G1c to G1e. `gameplay.ts` keeps only these
+  (`legacyPlayGroup`); `gameplayHub`/`bindGameplayNavigation` are gone.
+- Back snapshot: activity group found by `[data-play-group]`; selects
+  restored inside `.lk-screen` as well as `.sanctuary-content`.
+- Deleted 57 dead Training/dungeon-card rules in 8 legacy stylesheets;
+  budget ceilings now 85 files, 6,329 `!important`, 1,079 guards. Tests that
+  used `gameplayHub` use `playScreenAllCategories` (test helper, one screen
+  holding every category); assertions moved to the kit markup with the same
+  gates, levels, loot and hooks. New `play-screen.test.ts`.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds.
+- `npx vitest run src/ui-kit src/scene src/presentation src/content src/game`:
+  10,178 of 10,180; the two failures are the known load timeouts
+  (`acquisition-surfaces`, `archives-controls`), 8 of 8 when run alone.
+  New Play and kit tests: 59 of 59.
+- Dev server, `?workspace=menu`, Playwright on the real GPU, every category
+  at 1440x900, 1690x785 and 1000x760 (with Reduce motion): one `<h1>`, no
+  horizontal overflow, no target under 44px, no console errors. Stage
+  change updates enemy strength (Lv.120 Boss to Lv.38). Play to Team and
+  Back restores category, activity, Calamity tab and scroll. Training's
+  Enter starts a battle.
+- Motion sampled over time: a switch rises in under 200 ms and the banner
+  sweep ends in about 1 s with full motion; with Reduce motion nothing
+  animates.
+
+**Not done:**
+- Returning from a battle to Play not driven in the browser (Back code is
+  unchanged and passed the Team round trip).
+- Online play not checked in a browser (workspace is offline). Phone width:
+  shell minimum 960px (D-463, open). Blur frame time not measured.
+- `play-luster.ts` still animates the legacy categories; delete it once
+  G1e has rebuilt them.
+
+**Next:** G1c (Opus): Machines (loot focus), Oblivion and War on the kit.
+
 ## Menu rebuild step G1a: Home on the kit (D-497, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed or

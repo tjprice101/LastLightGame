@@ -19,7 +19,7 @@ import { ACCOUNT_KEY, emptyAccount, loadAccount, saveAccount, saveAccountRewards
   creatureSaleOffer, setSquad, evolutionFodderOptions, upgradeCharacter, maxLevelPlan, levelCharacterToMaximum } from './account';
 import { SAVE_KEY, saveStarter, type ProfileStorage } from './profile';
 import { createCreatureCopy, validateCapturedCharacters, capturedProgress, resolveCapturedFighter } from './character-instances';
-import { gameplayHub } from '../presentation/gameplay';
+import { playScreenAllCategories } from '../presentation/play-screen';
 import { roseEvent } from '../presentation/rose-event';
 import { characterHub } from '../presentation/hub';
 import { archives } from '../presentation/archives';
@@ -582,7 +582,7 @@ describe('Roses Under Sunny Skies and rose Element-Bearers', () => {
     const loaded = loadAccount(store.saved);
     expect(store.writes()).toBe(0);
     expect(setSquad(store.saved, ['rosetta', 'thornia', 'crinso']).squad).toEqual(['rosetta', 'thornia', 'crinso']);
-    const html = [roseEvent(loaded), gameplayHub(loaded), summonHub(loaded, 'roses'), characterCopyManagement(loaded, 'creatures'),
+    const html = [roseEvent(loaded), playScreenAllCategories(loaded), summonHub(loaded, 'roses'), characterCopyManagement(loaded, 'creatures'),
       archives(loaded), ...roseCharacters.map((character) => characterHub(character, 'overview', loaded))].join('');
     expect(html).toContain('data-infusion="roses"');
     expect(html).toContain('50% captures · Copies join at Lv.60');
