@@ -1,9 +1,12 @@
 /*
- * Interface kit motion (D-495, D-497). Arrival is CSS only: the destination is already rendered and
- * accepting input; its panels settle in under 250 ms. Nothing here delays, blocks or moves focus.
+ * Interface kit motion, Radiance look (D-495, D-497, D-498). Arrival is CSS only: the destination is already
+ * rendered and accepting input; its panels and cards settle in under 400 ms. Nothing here delays, blocks or
+ * moves focus. Every effect is finite or ambient-slow, and none of it runs under Reduce motion.
  */
 @keyframes lk-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes lk-sheen { 0% { transform: translateX(-120%) skewX(-20deg); } 16%, 100% { transform: translateX(260%) skewX(-20deg); } }
 
+/* Arrival: the heading and each body section rise; cards in a grid stagger in once. */
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-head { animation: lk-rise var(--motion-arrive) var(--ease-out) both; }
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-body > * { animation: lk-rise var(--motion-arrive) var(--ease-out) both; }
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-body > :nth-child(2) { animation-delay: 30ms; }
@@ -11,6 +14,27 @@
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-body > :nth-child(4) { animation-delay: 90ms; }
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-body > :nth-child(5) { animation-delay: 120ms; }
 :root[data-motion-effective="full"] .lk-screen[data-arrive] > .lk-screen-body > :nth-child(n + 6) { animation-delay: 150ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > * { animation: lk-rise var(--motion-arrive) var(--ease-out) both; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(2) { animation-delay: 25ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(3) { animation-delay: 50ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(4) { animation-delay: 75ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(5) { animation-delay: 100ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(6) { animation-delay: 125ms; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-grid > :nth-child(n + 7) { animation-delay: 150ms; }
+
+/* Idle shimmer: a slow light sweep across the primary action, once every seven seconds. */
+.lk-button[data-variant="primary"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 55%, transparent), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+:root[data-motion-effective="full"] .lk-button[data-variant="primary"]:not(:disabled)::after { animation: lk-sheen 7s var(--ease-out) 1.2s infinite; }
+.lk-button[data-variant="primary"]:disabled::after { display: none; }
 
 /* One switch for the whole kit: the in-game setting or the device setting (`ui-kit/motion.ts`). */
 :root[data-motion-effective="reduced"] :is(.lk-shell, .lk-dialog),
@@ -19,47 +43,22 @@
 :root[data-motion-effective="reduced"] :is(.lk-shell, .lk-dialog) *::after {
   animation-duration: 1ms;
   animation-delay: 0s;
+  animation-iteration-count: 1;
   transition-duration: 1ms;
 }
 
-/* Action feedback (`ui-kit/fx.ts`): ring, sparks and the exact number, from the control that succeeded. */
-@keyframes lk-fx-ring { from { opacity: .9; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
-@keyframes lk-fx-spark { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); } }
-@keyframes lk-fx-number { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.8); } 18% { opacity: 1; transform: translate(-50%, -70%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
-.lk-fx { position: fixed; z-index: 1200; width: 0; height: 0; pointer-events: none; --accent: var(--ui-accent); }
-.lk-fx[data-tone="gain"] { --accent: var(--tone-gain); }
-.lk-fx-ring {
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
-  animation: lk-fx-ring 520ms var(--ease-out) both;
+/* Action effects draw on one pointer-transparent canvas above the page (`ui-kit/fx-canvas.ts`). */
+.lk-fx-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
 }
-.lk-fx-spark {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--text-primary), var(--accent) 45%, transparent 70%);
-  mix-blend-mode: screen;
-  animation: lk-fx-spark 620ms var(--ease-out) both;
-}
-.lk-fx-number {
-  position: absolute;
-  font-family: var(--display-font);
-  font-size: var(--ui-title);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-  color: var(--text-primary);
-  text-shadow: 0 0 14px var(--accent), 0 2px 0 var(--surface-inset);
-  animation: lk-fx-number 900ms var(--ease-out) both;
-}
-/* Reduced motion: the control that succeeded holds a still highlight instead. */
+/* Reduced motion: the control that succeeded holds a still accent highlight instead. */
 [data-lk-confirmed].lk-button, [data-lk-confirmed].lk-card, [data-lk-confirmed].lk-icon-button, .lk-shell [data-lk-confirmed], .lk-dialog [data-lk-confirmed] {
-  outline: 2px solid var(--gild-light);
+  outline: 2px solid color-mix(in srgb, var(--accent, var(--ui-accent)) 70%, var(--text-primary));
   outline-offset: 2px;
-  box-shadow: var(--glow-gild);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--ui-accent)) 25%, transparent), 0 0 24px var(--ui-accent-glow);
 }

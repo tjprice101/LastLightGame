@@ -1,24 +1,26 @@
 /*
- * Interface kit overlays (D-497, K4): the one frame for every dialog and drawer. A dialog is a glass panel
- * floating over the scene with a gold edge; a drawer is the same panel docked to the right edge. Content
- * keeps its own layout. Toast frame uses the same tokens (`status-toast.css`, until Stores moves to the kit).
- * Tag a `<dialog>` with `lk-dialog`, and a docked one also with `lk-drawer`.
+ * Interface kit overlays, Radiance look (D-498): the one frame for every dialog and drawer. A dialog is the
+ * see-through glass panel floating over a dimmed, accent-tinted scene; a drawer is the same panel docked to
+ * the right edge. Content keeps its own layout. Toast frame uses the same glass tokens (`status-toast.css`
+ * until N8). Tag a `<dialog>` with `lk-dialog`, and a docked one also with `lk-drawer`.
  */
 @keyframes lk-dialog-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes lk-drawer-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 
 .lk-dialog[open] {
-  border: 1px solid var(--glass-edge);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-edge));
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--surface-base);
+  background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
   color: var(--text-primary);
-  box-shadow: var(--shadow-glass), 0 0 60px color-mix(in srgb, var(--accent) 14%, transparent), 0 30px 90px var(--surface-inset);
+  box-shadow: var(--shadow-glass), 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 70px var(--accent-glow);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 .lk-dialog::backdrop {
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 10%, var(--surface-inset)), var(--surface-inset));
-  opacity: .82;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ui-accent) 14%, var(--surface-inset)), var(--surface-inset));
+  opacity: .72;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }

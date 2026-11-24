@@ -1,11 +1,21 @@
 /*
- * Last Light interface kit (D-497): the one set of surfaces every rebuilt screen is made of.
+ * Last Light interface kit, Radiance look (D-498): the one set of surfaces every rebuilt screen is made of.
  * Rules: `lk-` classes only, unlayered, no `!important`, no specificity guards, tokens from `interface.css`.
  * A legacy stylesheet must never match this markup, and this file must never match legacy markup.
+ * The living scene is the colour: glass is see-through, the accent drives light and state, gold is trim only.
  */
 
-/* Accent: a card or panel may carry its own; everything inside follows it. */
-.lk-shell, .lk-dialog { --accent: var(--ui-accent); }
+/* Accent: the context accent fills the kit; a card, panel or chip may carry its own element and everything
+   inside follows it. A local accent derives its own deeper shade and halo. */
+.lk-shell, .lk-dialog, .lk-fx-root {
+  --accent: var(--ui-accent);
+  --accent-2: var(--ui-accent-2);
+  --accent-glow: var(--ui-accent-glow);
+}
+[data-accent] {
+  --accent-2: color-mix(in oklab, var(--accent) 80%, var(--accent-ink));
+  --accent-glow: color-mix(in srgb, var(--accent) 45%, transparent);
+}
 [data-accent="infernic"] { --accent: var(--element-infernic); }
 [data-accent="oceanic"] { --accent: var(--element-oceanic); }
 [data-accent="atmospheric"] { --accent: var(--element-atmospheric); }
@@ -14,11 +24,11 @@
 [data-accent="chaotic"] { --accent: var(--element-chaotic); }
 [data-accent="gild"] { --accent: var(--gild-mid); }
 
-/* Screen: title, flavour line, actions; then a body that scrolls on its own. */
+/* Screen: one title, one flavour line, one action group, then exactly one scrolling body. */
 .lk-screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -40,10 +50,10 @@
   font-size: var(--ui-display);
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: .08em;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gild-light);
-  text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 0 var(--surface-inset);
+  color: var(--text-primary);
+  text-shadow: 0 0 24px var(--accent-glow), 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), 0 2px 0 var(--surface-inset);
 }
 .lk-title:focus { outline: none; }
 .lk-flavour {
@@ -54,20 +64,31 @@
   color: var(--text-secondary);
 }
 .lk-screen-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* The one scroll body: stable gutter, one slim accent scrollbar, soft fade at both ends. `.lk-scroll` is the
+   same treatment for the single side list a list-and-detail screen may have. */
+.lk-screen-body, .lk-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--fade-edge), black calc(100% - var(--fade-edge)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade-edge), black calc(100% - var(--fade-edge)), transparent);
+  padding-block: var(--fade-edge);
+}
 .lk-screen-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   flex: 1;
-  min-height: 0;
-  padding-bottom: var(--space-6);
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gild-line) transparent;
+  margin-top: calc(var(--fade-edge) * -1);
+  padding-bottom: calc(var(--fade-edge) + var(--space-6));
 }
 
-/* Glass panel: the single surface. Blur lives here and on the shell, never on cards. */
+/* Glass panel: the single surface, see-through so the scene tints it. Blur lives here, on dialogs and on the
+   shell, never on cards. Panels never nest: an inner panel flattens into its parent. */
 .lk-panel {
   position: relative;
   display: flex;
@@ -90,13 +111,21 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+.lk-panel .lk-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .lk-panel[data-filigree]::before, .lk-panel[data-filigree]::after {
   content: "";
   position: absolute;
   width: 20px;
   height: 20px;
   border: 1px solid var(--gild-mid);
-  opacity: .7;
+  opacity: .55;
   pointer-events: none;
 }
 .lk-panel[data-filigree]::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
@@ -107,19 +136,21 @@
   font-family: var(--display-font);
   font-size: var(--ui-section);
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gild-light);
+  color: color-mix(in srgb, var(--accent) 55%, var(--text-primary));
+  text-shadow: 0 0 16px var(--accent-glow);
 }
 .lk-panel-aside { font-size: var(--ui-label); color: var(--text-muted); }
 .lk-divider {
   height: 1px;
   margin: 0;
   border: 0;
-  background: linear-gradient(90deg, transparent, var(--gild-line) 18%, var(--gild-line) 82%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent) 20%, color-mix(in srgb, var(--accent) 50%, transparent) 80%, transparent);
 }
 
-/* Card: a tile inside a panel or grid. Hairline and tint only; its state is carried by light. */
+/* Card: a flat tinted tile. Light carries its state: a glow when you can act, a brighter glow and fill when
+   chosen, dimmed and desaturated when locked. */
 .lk-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--lk-min, 280px), 100%), 1fr));
@@ -136,14 +167,14 @@
   min-width: 0;
   margin: 0;
   padding: var(--card-padding);
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--tile-tint)), var(--tile-shade));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--tile-tint)), color-mix(in srgb, var(--accent) 4%, var(--tile-shade)));
   box-shadow: var(--glass-highlight);
   color: var(--text-primary);
   font: inherit;
   text-align: left;
-  transition: transform var(--motion-press) var(--ease-out), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease, filter var(--motion-nav) ease;
 }
 .lk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .lk-card-title {
@@ -153,23 +184,27 @@
   line-height: 1.25;
   color: var(--text-primary);
 }
-.lk-card-aside { font-size: var(--ui-label); color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); white-space: nowrap; }
+.lk-card-aside { font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .lk-card-body { min-width: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
 .lk-card[data-state="actionable"] {
-  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
-  box-shadow: var(--glass-highlight), 0 0 26px color-mix(in srgb, var(--accent) 30%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 30px var(--accent-glow);
 }
-.lk-card[data-state="selected"] { border-color: var(--gild-mid); box-shadow: var(--glass-highlight), var(--glow-selected); }
-.lk-card[data-state="locked"] { filter: saturate(.45) brightness(.8); }
+.lk-card[data-state="selected"] {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, var(--tile-tint)), color-mix(in srgb, var(--accent) 10%, var(--tile-shade)));
+  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 36px var(--accent-glow);
+}
+.lk-card[data-state="locked"] { filter: saturate(.35) brightness(.72); }
 .lk-card[data-state="locked"] .lk-card-title { color: var(--text-muted); }
 button.lk-card, a.lk-card { min-height: 44px; cursor: pointer; text-decoration: none; }
 button.lk-card:not(:disabled):hover, a.lk-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 70%, var(--gild-light));
-  box-shadow: var(--glass-highlight), 0 10px 28px color-mix(in srgb, var(--accent) 26%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 34px var(--accent-glow);
 }
-button.lk-card:not(:disabled):active, a.lk-card:active { transform: scale(.985); }
-button.lk-card:focus-visible, a.lk-card:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
+button.lk-card:not(:disabled):active, a.lk-card:active { transform: scale(.98); transition-duration: 60ms; }
+button.lk-card:focus-visible, a.lk-card:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
 button.lk-card:disabled { cursor: not-allowed; opacity: 1; filter: grayscale(1) brightness(.75); }
 /* Artwork-backed tiles keep their art: the kit frames them and never paints over them. */
 .lk-card[data-art] { padding: 0; overflow: hidden; }
@@ -182,9 +217,9 @@ button.lk-card:disabled { cursor: not-allowed; opacity: 1; filter: grayscale(1) 
   min-width: 112px;
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--gild-hairline);
-  border-radius: var(--radius-sm);
-  background: var(--tile-shade);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 6%, var(--tile-shade));
 }
 .lk-stat-label {
   font-family: var(--display-font);
@@ -196,12 +231,12 @@ button.lk-card:disabled { cursor: not-allowed; opacity: 1; filter: grayscale(1) 
 }
 .lk-stat-value { margin: 0; font-size: var(--ui-title); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; color: var(--text-primary); }
 .lk-stat-sub { font-size: var(--ui-caption); color: var(--text-muted); }
-.lk-stat[data-tone="accent"] .lk-stat-value { color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); }
+.lk-stat[data-tone="accent"] .lk-stat-value { color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); text-shadow: 0 0 14px var(--accent-glow); }
 .lk-stat[data-tone="gain"] .lk-stat-value { color: var(--tone-gain); }
 .lk-stat[data-tone="loss"] .lk-stat-value { color: var(--tone-loss); }
 
 @media (max-width: 720px) {
-  .lk-screen { padding-inline: var(--space-3); gap: var(--space-3); }
-  .lk-title { letter-spacing: .05em; }
+  .lk-screen { padding-inline: var(--space-3); gap: var(--space-2); }
+  .lk-title { letter-spacing: .06em; }
   .lk-stat { min-width: 96px; }
 }

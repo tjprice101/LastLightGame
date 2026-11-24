@@ -57,26 +57,67 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     expect(arrive + lastDelay).toBeLessThanOrEqual(400);
     expect(arrive).toBeLessThan(250);
   });
-  it('blurs panels only, with a solid fallback', () => {
-    const css = read('kit.css');
+  it('blurs the glass panel and never a card, with a solid fallback and no nested glass', () => {
+    const css = withoutComments(read('kit.css'));
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0]!;
     expect(css.match(/backdrop-filter: var\(--glass-blur\)/g)).toHaveLength(2);
+    expect(rule('.lk-panel')).toContain('backdrop-filter: var(--glass-blur)');
+    expect(rule('.lk-panel .lk-panel')).toContain('backdrop-filter: none');
     expect(css).toContain('@supports not ((backdrop-filter: blur(1px))');
-    expect(css.slice(css.indexOf('.lk-card {')).split('}')[0]).not.toContain('backdrop-filter');
+    expect(rule('.lk-card')).not.toContain('backdrop-filter');
+  });
+  it('gives each screen one scroll body with a stable gutter, one slim accent scrollbar and faded edges', () => {
+    const rule = withoutComments(read('kit.css')).split('.lk-screen-body, .lk-scroll {')[1]!.split('}')[0]!;
+    for (const declaration of ['overflow-y: auto', 'scrollbar-gutter: stable', 'scrollbar-width: thin', 'scrollbar-color: color-mix(in srgb, var(--accent)', 'mask-image: linear-gradient'])
+      expect(rule).toContain(declaration);
+  });
+  it('lights selection, primary actions and chosen chips with the accent, not gold (D-498)', () => {
+    const controls = withoutComments(read('controls.css')), kit = withoutComments(read('kit.css'));
+    const rule = (css: string, selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0]!;
+    for (const [css, selector] of [
+      [controls, '.lk-seg button[aria-pressed="true"], .lk-seg button[aria-selected="true"], .lk-seg button[aria-current="true"]'],
+      [controls, '.lk-button[data-variant="primary"]'],
+      [controls, '.lk-chip[data-on]'],
+      [kit, '.lk-card[data-state="selected"]'],
+    ] as const) {
+      expect(rule(css, selector), selector).toContain('var(--accent');
+      expect(rule(css, selector), selector).not.toContain('gild');
+    }
+    expect(rule(controls, '.lk-button[data-variant="primary"]')).toContain('color: var(--accent-ink)');
+    expect(rule(controls, '.lk-button[data-variant="primary"]')).toContain('var(--accent-2)');
+  });
+  it('lifts on hover and presses to .98 on every pill control', () => {
+    const css = withoutComments(read('controls.css'));
+    expect(css).toContain('.lk-button:not(:disabled):hover {\n  transform: translateY(-1px);');
+    expect(css).toContain('.lk-button:not(:disabled):active { transform: translateY(1px) scale(.98);');
+    expect(css).toContain('.lk-seg button:not(:disabled):active { transform: scale(.98);');
+  });
+  it('runs the idle shimmer only with full motion and never on a disabled action', () => {
+    const css = read('motion.css');
+    expect(css.split('\n').filter(line => line.includes('animation: lk-sheen')).every(line => line.startsWith(':root[data-motion-effective="full"]') && line.includes(':not(:disabled)'))).toBe(true);
+    expect(css).toContain('animation-iteration-count: 1;');
   });
 });
 
 describe('interface tokens', () => {
   const tokens = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
-  it('registers the accent as a colour so it can fade, and stops the fade under reduced motion', () => {
-    expect(tokens).toContain("@property --ui-accent { syntax: '<color>'; inherits: true; initial-value: #f4f4f5; }");
-    expect(tokens).toContain('transition: --ui-accent var(--motion-retint) ease;');
+  it('registers the three accent channels as colours so they fade, and stops the fade under reduced motion', () => {
+    for (const channel of ['--ui-accent', '--ui-accent-2', '--ui-accent-glow'])
+      expect(tokens).toMatch(new RegExp(`@property ${channel} \\{ syntax: '<color>'; inherits: true; initial-value: #[0-9a-f]{6,8}; \\}`));
+    expect(tokens).toContain('transition: --ui-accent var(--motion-retint) ease, --ui-accent-2 var(--motion-retint) ease, --ui-accent-glow var(--motion-retint) ease;');
     expect(tokens).toContain(':root[data-motion-effective="reduced"] { transition: none; }');
   });
   it('defines every token the kit reads', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
-    const local = new Set(['--accent', '--lk-min', '--lk-fill', '--dx', '--dy']);
+    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill']);
+    const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
     for (const name of used)
-      if (!local.has(name)) expect(tokens, name).toContain(name === '--ui-accent' ? '@property --ui-accent ' : `${name}:`);
+      if (!local.has(name)) expect(tokens, name).toContain(registered.has(name) ? `@property ${name} ` : `${name}:`);
+  });
+  it('keeps glass see-through so the living scene tints every panel', () => {
+    const alpha = (name: string) => parseInt(new RegExp(`${name}: #[0-9a-f]{6}([0-9a-f]{2});`).exec(tokens)![1]!, 16) / 255;
+    expect(alpha('--glass-top')).toBeGreaterThanOrEqual(.5);
+    expect(alpha('--glass-bottom')).toBeLessThanOrEqual(.75);
   });
 });
 

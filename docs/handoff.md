@@ -1,5 +1,65 @@
 # Current state and handoff
 
+## UI rework step N1: Radiance foundation (D-498, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released** (no release until the owner approves the rework). Client
+only; no authority change.
+
+**What changed:**
+- Tokens (`src/interface.css`): three registered accent channels
+  `--ui-accent`, `--ui-accent-2`, `--ui-accent-glow`, all fading over
+  600 ms. Kit scope (`.lk-shell`, `.lk-dialog`, `.lk-fx-root`) reads them
+  as `--accent`, `--accent-2`, `--accent-glow`; the root `--accent` stays
+  unset because 205 legacy rules depend on its fallback. Glass is now
+  see-through neutral ink (55% top, 72% bottom) with a neutral edge;
+  new `--accent-ink`, `--fade-edge`; `--glow-selected` is the accent.
+- `applyAccent` (`src/ui-kit/accent.ts`) derives the deeper shade and the
+  halo from the scene accent (`accentChannels`); dark pill text keeps at
+  least 4.5:1 contrast on every scene and element accent (tested). The
+  battle white stays neutral. `main.ts` is unchanged.
+- Kit CSS rewritten: `kit.css` (accent scope, one scroll body with stable
+  gutter, slim accent scrollbar and faded edges, also `.lk-scroll`;
+  see-through panel, nested panels flatten; flat tinted cards whose state
+  is light; accent titles), `controls.css` (Cinzel pills: primary is an
+  accent gradient with dark text, secondary a soft glass pill; hover lifts
+  1px and grows the glow, press .98 with a spring back; accent segments
+  and chips; gradient bars), `overlay.css` (accent-lit glass dialog),
+  `motion.css` (card stagger on arrival, slow sheen on enabled primary
+  actions with full motion only, still accent highlight under Reduce
+  motion; iteration count forced to 1 under reduced).
+- New `src/ui-kit/fx-canvas.ts`: one pointer-transparent canvas with a
+  pooled ring, sparks, light motes and the exact rising number, drawn
+  additively; it leaves the page and stops its frame loop when the last
+  particle dies; density halves on low quality or slow frames.
+  `actionFx` (`fx.ts`) is rebuilt on it, keeps `sceneKick`, plays inside
+  an open dialog, and still shows a still highlight under Reduce motion.
+  **Nothing calls `actionFx` yet**: screens wire it as they are rebuilt
+  (N4 onward), only after a saved success.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (existing chunk
+  size warning only).
+- `npx vitest run src/ui-kit src/scene src/presentation`: 2,370 of 2,371;
+  the one failure is the known `acquisition-surfaces` load timeout, which
+  passes alone. New tests: `accent.test.ts`, `fx-canvas.test.ts`;
+  `fx.test.ts` and `kit.test.ts` rewritten for the new rules.
+- Dev server, `?workspace=menu`, Playwright on the real GPU at 1690x785,
+  1280x720 and 1000x760, full and Reduce motion: one `<h1>`, no horizontal
+  overflow, no target under 44px, no console errors, channels live on the
+  root. `actionFx` fired live: canvas appears, the ring ends by 400 ms,
+  motes drift, the canvas is gone after 2.2 s; under Reduce motion no
+  canvas and the still highlight clears.
+
+**Not done:**
+- Home and Play still carry their G1 screen stylesheets (gold Replay and
+  Enter buttons come from `screens/*.css`); replaced in N4 and N5. Shell
+  (top bar, dock) unchanged until N2.
+- Element colours not yet retuned brighter; moved to N3 with the scene
+  palettes they share. Arrival stays 220 ms (plan text says 280 ms; the
+  settle-under-250 ms rule wins). Blur frame time not measured; 390x844
+  not checked (shell minimum width until N2).
+
 ## Complete UI rework approved: Radiance (D-498, 2026-11-24)
 
 **Docs only (step N0); nothing built.** The owner rejected the whole current
@@ -22,8 +82,7 @@ scene engine, Home/Play data and hooks, tests. **Replaced:** every kit
 stylesheet's look, the shell layout, scene art direction, each screen's layout.
 G1c to G5 and K-final are replaced by N1 to N10.
 
-**Next:** N1 (Opus): new tokens, kit CSS, `fx-canvas.ts`, three-colour
-`applyAccent`. Then N2 shell, N3 scenes (Fable), N4 Home and owner look
+**Next:** N2 shell (Opus), then N3 scenes (Fable), N4 Home and owner look
 review 1 on the local branch before any other screen.
 
 ## Menu rebuild step G1b: Play frame and four categories on the kit (D-497, 2026-11-24)

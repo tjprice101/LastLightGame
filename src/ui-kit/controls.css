@@ -1,6 +1,14 @@
-/* Interface kit controls (D-497). Every interactive control is at least 44px tall. See kit.css for the rules. */
+/*
+ * Interface kit controls, Radiance look (D-498). Every interactive control is at least 44px tall and shares one
+ * recipe: a pill that lifts 1px and grows its glow on hover, and drops to .98 on press with a spring back.
+ * Primary actions are filled gradient pills in the accent with dark text; the rest are soft glass pills.
+ * Selection is the accent, never gold. See kit.css for the file rules.
+ */
 
 .lk-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -8,40 +16,44 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--space-6);
-  border: 1px solid var(--gild-line);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--glass-edge));
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--tile-tint), var(--tile-shade));
-  box-shadow: var(--glass-highlight);
-  color: var(--text-primary);
-  font-family: var(--ui-font);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--tile-tint)), color-mix(in srgb, var(--accent) 6%, var(--tile-shade)));
+  box-shadow: var(--glass-highlight), 0 2px 12px color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 35%, var(--text-primary));
+  font-family: var(--display-font);
   font-size: var(--ui-label);
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .12em;
   line-height: 1.2;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--motion-press) var(--ease-out), box-shadow var(--motion-nav) ease, border-color var(--motion-nav) ease, filter var(--motion-nav) ease;
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease, border-color var(--motion-nav) ease, background-color var(--motion-nav) ease, filter var(--motion-nav) ease;
 }
+.lk-button > * { position: relative; z-index: 1; }
 .lk-button:not(:disabled):hover {
   transform: translateY(-1px);
-  border-color: var(--gild-mid);
-  box-shadow: var(--glass-highlight), 0 6px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: var(--glass-highlight), 0 6px 24px var(--accent-glow);
 }
-.lk-button:not(:disabled):active { transform: translateY(1px) scale(.98); }
+.lk-button:not(:disabled):active { transform: translateY(1px) scale(.98); transition-duration: 60ms; }
 .lk-button:focus-visible, .lk-icon-button:focus-visible, .lk-seg button:focus-visible, .lk-input:focus-visible, .lk-select:focus-visible {
-  outline: 2px solid var(--gild-light);
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary));
   outline-offset: 2px;
 }
 .lk-button[data-variant="primary"] {
-  border-color: var(--gild-core);
-  background: var(--gild-fill);
-  box-shadow: var(--gild-inner), 0 4px 14px color-mix(in srgb, var(--gild-core) 25%, transparent);
-  color: var(--gild-ink);
+  border-color: color-mix(in srgb, var(--accent) 60%, white);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 52%, var(--accent-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, white 40%, transparent), 0 4px 18px var(--accent-glow);
+  color: var(--accent-ink);
 }
-.lk-button[data-variant="primary"]:not(:disabled):hover { filter: brightness(1.06); box-shadow: var(--gild-inner), 0 8px 24px color-mix(in srgb, var(--gild-light) 35%, transparent); }
+.lk-button[data-variant="primary"]:not(:disabled):hover {
+  filter: brightness(1.06);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, white 60%, transparent), 0 8px 30px var(--accent-glow), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
 .lk-button[data-variant="quiet"] { border-color: transparent; background: none; box-shadow: none; color: var(--text-secondary); }
-.lk-button[data-variant="quiet"]:not(:disabled):hover { border-color: var(--gild-hairline); background: var(--tile-tint); color: var(--text-primary); }
+.lk-button[data-variant="quiet"]:not(:disabled):hover { border-color: var(--glass-edge); background: var(--tile-tint); box-shadow: none; color: var(--text-primary); }
 .lk-button[data-variant="danger"] { border-color: var(--tone-loss-line); background: var(--danger-fill); color: var(--danger-ink); }
 .lk-button[data-variant="danger"]:not(:disabled):hover { box-shadow: var(--glass-highlight), var(--danger-glow); }
 /* Disabled is gray and fully opaque (D-224): readable, clearly inert, never a faded primary. */
@@ -50,60 +62,67 @@
   background: var(--disabled-fill);
   box-shadow: none;
   color: var(--text-disabled);
+  filter: none;
   opacity: 1;
   cursor: not-allowed;
 }
 
-/* Icon button: round, and only ever for an icon. Text buttons use .lk-button. */
+/* Icon button: round glass, and only ever for an icon. Text buttons use .lk-button. */
 .lk-icon-button {
   display: inline-grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid var(--glass-edge);
   border-radius: 50%;
-  background: var(--tile-shade);
-  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 8%, var(--tile-tint));
+  color: color-mix(in srgb, var(--accent) 45%, var(--text-primary));
   cursor: pointer;
-  transition: transform var(--motion-press) var(--ease-out), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease, background-color var(--motion-nav) ease;
 }
-.lk-icon-button:not(:disabled):hover { border-color: var(--gild-mid); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent); }
-.lk-icon-button:not(:disabled):active { transform: scale(.94); }
+.lk-icon-button:not(:disabled):hover {
+  transform: rotate(-8deg);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--tile-tint));
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+.lk-icon-button:not(:disabled):active { transform: scale(.94); transition-duration: 60ms; }
 
-/* Chip: a short state or tag. Not interactive. */
+/* Chip: a short state or tag. Not interactive. On, it fills with the accent. */
 .lk-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 26px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-pill);
-  background: var(--tile-shade);
+  background: var(--tile-tint);
   font-size: var(--ui-caption);
   font-weight: 700;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 .lk-chip[data-on] {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--accent) 70%, white);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent));
+  box-shadow: 0 0 14px var(--accent-glow);
+  color: var(--accent-ink);
 }
 .lk-chip[data-tone="gain"] { border-color: var(--tone-gain-line); color: var(--tone-gain); }
 .lk-chip[data-tone="loss"] { border-color: var(--tone-loss-line); color: var(--tone-loss); }
 
-/* Segmented control: tabs, filters and pickers. The selected option is gold (D-461). */
+/* Segmented control: tabs, filters and pickers on a glass track. The chosen option is an accent pill. */
 .lk-seg {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   max-width: 100%;
   padding: var(--space-1);
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-lg);
-  background: var(--well);
+  background: color-mix(in srgb, var(--accent) 5%, var(--well));
 }
 .lk-seg button {
   min-height: 44px;
@@ -112,43 +131,48 @@
   border-radius: var(--radius-pill);
   background: none;
   color: var(--text-secondary);
-  font-family: var(--ui-font);
+  font-family: var(--display-font);
   font-size: var(--ui-label);
   font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color var(--motion-nav) ease, border-color var(--motion-nav) ease, color var(--motion-nav) ease;
+  transition: transform var(--motion-press) var(--ease-out-back), background-color var(--motion-nav) ease, border-color var(--motion-nav) ease, color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
 }
-.lk-seg button:not(:disabled):hover { background: var(--tile-tint); color: var(--text-primary); }
+.lk-seg button:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 12%, var(--tile-tint)); color: var(--text-primary); }
+.lk-seg button:not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
 .lk-seg button[aria-pressed="true"], .lk-seg button[aria-selected="true"], .lk-seg button[aria-current="true"] {
-  border-color: var(--gild-mid);
-  background: color-mix(in srgb, var(--gild-mid) 14%, transparent);
-  box-shadow: var(--gild-inner);
-  color: var(--gild-light);
+  border-color: color-mix(in srgb, var(--accent) 60%, white);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 75%, white), var(--accent) 60%, var(--accent-2));
+  box-shadow: 0 0 16px var(--accent-glow);
+  color: var(--accent-ink);
 }
 
-/* Bar: progress toward a known maximum, filled in the accent. */
+/* Bar: progress toward a known maximum, a deep-to-bright accent fill that glows. */
 .lk-bar { display: grid; gap: var(--space-1); min-width: 0; }
 .lk-bar-label { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--ui-caption); color: var(--text-muted); font-variant-numeric: tabular-nums lining-nums; }
-.lk-bar-track { height: 8px; border-radius: var(--radius-pill); background: var(--well); box-shadow: inset 0 1px 2px var(--surface-inset); overflow: hidden; }
+.lk-bar-track { height: 8px; border-radius: var(--radius-pill); background: var(--tile-tint); box-shadow: inset 0 1px 2px var(--surface-inset); overflow: hidden; }
 .lk-bar-fill {
   display: block;
   width: calc(var(--lk-fill, 0) * 100%);
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, var(--surface-raised)), var(--accent));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  box-shadow: 0 0 10px var(--accent-glow);
   transition: width var(--motion-reveal) var(--ease-out);
 }
 
 .lk-input, .lk-select {
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--gild-line);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-pill);
-  background: var(--surface-inset);
+  background: var(--well);
   color: var(--text-primary);
   font-family: var(--ui-font);
   font-size: var(--ui-body);
   font-weight: 600;
+  transition: border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
 }
+.lk-input:focus, .lk-select:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px var(--accent-glow); }
 .lk-input::placeholder { color: var(--text-muted); }

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyAccent } from './accent';
 import { deviceReducedMotion, installMotion, motionAllowed } from './motion';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -51,14 +50,5 @@ describe('menu motion: in-game setting or device setting', () => {
     dispose();
     expect(windowListeners.size).toBe(0);
     expect(media.listener).toBeNull();
-  });
-});
-
-describe('interface accent channel', () => {
-  it('writes the accent to --ui-accent and rejects anything but a hex colour', () => {
-    const setProperty = vi.fn();
-    applyAccent({ style: { setProperty } }, '#c9b8ff');
-    expect(setProperty).toHaveBeenCalledWith('--ui-accent', '#c9b8ff');
-    expect(() => applyAccent({ style: { setProperty } }, 'red')).toThrow('hex colour');
   });
 });

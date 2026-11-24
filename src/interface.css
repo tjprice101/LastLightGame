@@ -1,6 +1,8 @@
-/* Interface accent channel (D-496, D-497): one colour per context, shared with the living scene.
-   Registered as a colour so a change of screen fades it instead of snapping. */
+/* Radiance accent channels (D-498): set together by `applyAccent` from the scene behind the screen, so the
+   whole interface recolours by context and fades instead of snapping. Kit markup reads them as `--accent*`. */
 @property --ui-accent { syntax: '<color>'; inherits: true; initial-value: #f4f4f5; }
+@property --ui-accent-2 { syntax: '<color>'; inherits: true; initial-value: #b9bac4; }
+@property --ui-accent-glow { syntax: '<color>'; inherits: true; initial-value: #f4f4f56b; }
 :root {
   /* Type (D-467): Lora for all reading text and numbers (Georgia-like width, so fitted layouts hold);
      Cinzel, an engraved display capital, for screen and dialog titles only. Both self-hosted. */
@@ -69,17 +71,20 @@
   --element-botanic: #b6e3aa;
   --element-tranquilitic: #d3c4ff;
   --element-chaotic: #edbeff;
-  /* Glass over living scenes (D-496, D-497): the one panel surface of the rebuilt menus (`src/ui-kit`).
-     `--glass-strong` is the same panel with no blur, for low quality and browsers without backdrop-filter. */
-  --glass-top: #1c183a8f;
-  --glass-bottom: #0b0a1cb3;
-  --glass-strong: #100e24f2;
-  --glass-edge: #f7e3a129;
-  --glass-blur: blur(14px) saturate(1.2);
-  --glass-highlight: inset 0 1px 0 #fff3cc1f;
-  --shadow-glass: 0 18px 44px #02030c99, var(--glass-highlight);
-  --ui-accent-glow: color-mix(in srgb, var(--ui-accent) 42%, transparent);
-  --glow-selected: var(--glow-gild);
+  /* Radiance glass (D-498): see-through neutral ink, 55 to 72 percent opaque, so the living scene tints every
+     panel. `--glass-strong` is the same panel with no blur, for low quality and browsers without backdrop-filter. */
+  --glass-top: #1b18268c;
+  --glass-bottom: #0a0911b8;
+  --glass-strong: #0e0d16f2;
+  --glass-edge: #ffffff21;
+  --glass-blur: blur(14px) saturate(1.35);
+  --glass-highlight: inset 0 1px 0 #ffffff17;
+  --shadow-glass: 0 10px 40px #00000073, var(--glass-highlight);
+  /* Dark text on accent-filled pills, chips and selected segments; `accent.ts` keeps every accent readable under it. */
+  --accent-ink: #120e18;
+  --glow-selected: 0 0 0 1px color-mix(in srgb, var(--ui-accent) 70%, transparent), 0 0 22px var(--ui-accent-glow);
+  /* Soft fade at the ends of a scroll body. */
+  --fade-edge: 16px;
   /* Meaning colours: gains and losses only (D-461). Disabled controls are gray and opaque (D-224). */
   --tone-gain: #9fe3a8;
   --tone-gain-line: #7fd18a66;
@@ -90,15 +95,15 @@
   --danger-glow: 0 6px 20px #ff5a5a40;
   --disabled-fill: #3a3c46;
   --disabled-line: #8b8e9866;
-  --tile-tint: #ffffff0a;
-  --tile-shade: #0000002b;
-  --well: #00000040;
+  --tile-tint: #ffffff0d;
+  --tile-shade: #00000029;
+  --well: #0000004d;
   --motion-arrive: 220ms;
   --motion-retint: 600ms;
   --topbar-h: 72px;
   --dock-h: 76px;
   --screen-pad: var(--space-6);
-  transition: --ui-accent var(--motion-retint) ease;
+  transition: --ui-accent var(--motion-retint) ease, --ui-accent-2 var(--motion-retint) ease, --ui-accent-glow var(--motion-retint) ease;
   font-family: var(--ui-font);
 }
 :root[data-motion-effective="reduced"] { transition: none; }
