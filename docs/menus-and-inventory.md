@@ -713,10 +713,15 @@ reference composition below (its carousel, six slots and quick-action row).
 - **Destinations:** Summon (standard banner name and exact single-draw
   cost, or "Banner artwork pending"), Elemental War (opens Play on War via
   `data-war-activity`), Events, and the Attendance strip (online: the
-  server's saved month, seven-day window and next claim; Review & claim
+  server's saved month, next claim, and a one-row seven-day window with
+  currency icons and exact amounts; Review & claim
   opens the real dialog and never claims; offline: Open Social). Nothing is
   hidden behind a carousel.
-- **Quick links:** Inventory, Collections, Exchange, Friends, labelled.
+- **Quick links:** Inventory, Collections, Exchange, Friends, labelled, in
+  the screen heading beside the title.
+- **Fit:** no scrolling at 1690x785 and 1440x900; the leader portrait,
+  squad art and Story card scale with window height, and spacing tightens
+  under 860px tall. Shorter windows scroll the screen body.
 - **Motion:** with full motion the leader drifts slowly and its halo
   breathes; the Story card's sheen crosses once on arrival and on hover or
   focus. Reduced motion: all still. Arrival is the kit rise (220 ms).

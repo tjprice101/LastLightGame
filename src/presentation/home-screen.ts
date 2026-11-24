@@ -19,6 +19,7 @@ import { assetUrl } from './portrait';
 import { radiantAllyArt } from './battle-art';
 import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout, radiantLeaderText } from './character-combat';
 import { socialRewardText } from './social-calendar';
+import { currencyIcon } from './currency-icon';
 
 type Icon = Parameters<typeof uiIcon>[0];
 
@@ -105,11 +106,10 @@ function destination(o: Destination): Html {
 function attendanceCard(online: boolean): Html {
   return card({
     attrs: 'data-home-attendance-card',
-    body: `<div class="lk-home-attendance" data-home-attendance>
+    body: `<div class="lk-home-attendance" data-home-attendance><div class="lk-home-attendance-info">
       <span class="lk-home-eyebrow">Daily rewards</span><strong class="lk-home-destination-title">Attendance</strong>
       <p>${online ? 'Loading attendance…' : 'Sign in online to claim attendance rewards.'}</p>
-      ${button({ label: online ? 'Review attendance' : 'Open Social', attrs: online ? 'data-social-calendar="attendance"' : 'data-page="profile"' })}
-    </div>`,
+    </div>${button({ label: online ? 'Review attendance' : 'Open Social', attrs: online ? 'data-social-calendar="attendance"' : 'data-page="profile"' })}</div>`,
   });
 }
 
@@ -145,8 +145,8 @@ export function homeScreen(starter: Starter, account: Account | null, online = f
   const links = `<nav class="lk-home-links" aria-label="Quick access">${quickLinks.map(([page, label, icon]) =>
     button({ label, icon: uiIcon(icon), variant: 'quiet', attrs: `data-page="${page}"` })).join('')}</nav>`;
   return screen({
-    page: 'home', title: 'Sanctuary', flavour: 'Your squad rests in the light between journeys.', arrive,
-    body: `${leaderPanel}${storyCard(account)}${destinations}${links}`,
+    page: 'home', title: 'Sanctuary', flavour: 'Your squad rests in the light between journeys.', arrive, actions: links,
+    body: `${leaderPanel}${storyCard(account)}${destinations}`,
   });
 }
 
@@ -162,12 +162,14 @@ export function updateHomeAttendance(root: ParentNode, view: SocialCalendarView)
     const reward = day === view.attendance + 1 ? view.nextReward : attendanceReward(day, 1);
     return `<li${day <= view.attendance ? ' data-saved' : ''}${day === ordinal ? ' aria-current="step"' : ''}>
       <small>Day ${day}${day <= view.attendance ? ' · Saved' : ''}</small>
-      <b>${reward.fractalis.toLocaleString('en-US')} Prismatica</b>${reward.lycalis ? `<b>${reward.lycalis.toLocaleString('en-US')} Null-Prismatica</b>` : ''}
+      <span class="lk-home-day-rewards"><b>${currencyIcon('fractalis')}${reward.fractalis.toLocaleString('en-US')}<span class="lk-sr-only"> Prismatica</span></b>${reward.lycalis ? `<b>${currencyIcon('lycalis')}${reward.lycalis.toLocaleString('en-US')}<span class="lk-sr-only"> Null-Prismatica</span></b>` : ''}</span>
     </li>`;
   }).join('');
-  host.innerHTML = `<span class="lk-home-eyebrow">Daily login bonus · ${text(view.month)}</span>
-    <strong class="lk-home-destination-title">Day ${ordinal} of ${view.daysInMonth}</strong>
-    <ol class="lk-home-days" aria-label="Monthly attendance rewards, days ${first} to ${Math.min(first + 6, view.daysInMonth)}">${days}</ol>
-    <p>${canClaim ? `Next claim: ${text(socialRewardText(view.nextReward))}. Monthly base rewards; the claim includes any streak bonus.` : 'Saved for today. Come back after the next reset.'}</p>
-    ${button({ label: canClaim ? 'Review &amp; claim' : 'View attendance', variant: canClaim ? 'primary' : 'secondary', attrs: 'data-social-calendar="attendance"' })}`;
+  host.innerHTML = `<div class="lk-home-attendance-info">
+      <span class="lk-home-eyebrow">Daily login bonus · ${text(view.month)}</span>
+      <strong class="lk-home-destination-title">Day ${ordinal} of ${view.daysInMonth}</strong>
+      <p>${canClaim ? `Next claim: ${text(socialRewardText(view.nextReward))}, including any streak bonus.` : 'Saved for today. Come back after the next reset.'}</p>
+    </div>
+    ${button({ label: canClaim ? 'Review &amp; claim' : 'View attendance', variant: canClaim ? 'primary' : 'secondary', attrs: 'data-social-calendar="attendance"' })}
+    <ol class="lk-home-days" aria-label="Monthly attendance rewards, days ${first} to ${Math.min(first + 6, view.daysInMonth)}">${days}</ol>`;
 }

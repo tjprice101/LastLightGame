@@ -52,6 +52,11 @@ release at the end of G1.
 - Profile shows two `<h1>`s (its own plus the top bar's); pre-existing, for G5.
 - Not checked: frame time with blur, low-end GPU.
 
+**Owner feedback pass (same day):** Home fits a 1690x785 window without
+scrolling (measured 548/548 with sample online attendance; 1440x900 also
+fits; 1280x720 still scrolls). Quick links moved beside the title; attendance
+is one row; destinations fixed at three columns.
+
 **Next:** G1b (Opus): Play three-zone frame with Training, Dungeons,
 Infusion and Currency.
 

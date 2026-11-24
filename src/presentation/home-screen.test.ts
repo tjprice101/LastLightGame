@@ -134,7 +134,7 @@ describe('Home attendance', () => {
     expect(panel.querySelectorAll('[data-saved]')).toHaveLength(6);
     expect(panel.querySelector('[aria-current="step"]')?.textContent).toContain('4,000');
     expect(panel.querySelector('[aria-current="step"]')?.textContent).toContain('10');
-    expect(panel.textContent).toContain('Next claim: 4,000 Prismatica + 10 Null-Prismatica');
+    expect(panel.textContent).toContain('Next claim: 4,000 Prismatica + 10 Null-Prismatica, including any streak bonus.');
     expect(panel.querySelector('[data-social-calendar="attendance"]')?.textContent).toContain('Review & claim');
     expect(panel.querySelector('[data-calendar-action]')).toBeNull();
     expect(view).toEqual(before);
