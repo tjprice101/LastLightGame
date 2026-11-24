@@ -1,0 +1,301 @@
+/*
+ * Home (D-497, step G1a). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no guards.
+ * Layout: the squad panel holds the leader's stage on the left; Continue Story, the destinations and the
+ * quick links stack on the right. One column under 860px, leader first.
+ */
+.lk-screen[data-menu-screen="home"] > .lk-screen-body {
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+  grid-template-areas: "leader story" "leader places" "leader links";
+  grid-template-rows: max-content max-content 1fr;
+  align-content: start;
+  align-items: start;
+}
+.lk-screen[data-menu-screen="home"] > .lk-screen-body > [data-home-leader] { grid-area: leader; }
+.lk-screen[data-menu-screen="home"] > .lk-screen-body > .lk-home-story { grid-area: story; }
+.lk-screen[data-menu-screen="home"] > .lk-screen-body > [data-home-destinations] { grid-area: places; }
+.lk-screen[data-menu-screen="home"] > .lk-screen-body > .lk-home-links { grid-area: links; }
+
+.lk-home-eyebrow {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: var(--ui-caption);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 60%, var(--text-secondary));
+}
+
+/* Leader stage: the one focal portrait, lit from behind in the leader's element. */
+.lk-home-stage { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.lk-home-portrait {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  flex: 0 0 210px;
+  height: 260px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  isolation: isolate;
+}
+.lk-home-stage[data-empty] .lk-home-portrait { cursor: default; place-items: center; }
+.lk-home-portrait > svg { width: 72px; height: 72px; }
+.lk-home-portrait:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 4px; border-radius: var(--radius-md); }
+.lk-home-halo {
+  position: absolute;
+  inset: 8% 4% 10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 16%, transparent) 62%, transparent);
+  pointer-events: none;
+}
+/* The plinth: an ellipse of light the leader stands on. */
+.lk-home-portrait::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 12%;
+  right: 12%;
+  z-index: -1;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 70%, var(--text-primary)), color-mix(in srgb, var(--accent) 25%, transparent) 60%, transparent);
+  pointer-events: none;
+}
+/* Pinned to the box: inside a grid, a percentage height would fall back to the image's square ratio. */
+.lk-home-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 10px 14px var(--surface-inset));
+  transition: filter var(--motion-nav) ease;
+}
+.lk-home-portrait:hover img { filter: drop-shadow(0 10px 14px var(--surface-inset)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.lk-home-identity { display: grid; flex: 1 1 220px; gap: var(--space-2); min-width: 0; padding-bottom: var(--space-2); }
+.lk-home-name {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: var(--ui-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.lk-home-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+.lk-home-skill { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
+.lk-home-skill strong { display: block; color: var(--text-primary); }
+.lk-home-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--tone-loss-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--ui-label);
+  color: var(--text-primary);
+}
+
+/* Squad row: the formation in order, leader first. */
+.lk-home-squad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.lk-home-squad > .lk-card { align-items: center; gap: var(--space-1); padding: var(--space-2); text-align: center; }
+.lk-home-squad > .lk-card > .lk-card-body { display: grid; justify-items: center; gap: 2px; }
+.lk-home-member-art {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100px;
+  font-family: var(--display-font);
+  font-size: var(--ui-display);
+  color: var(--text-muted);
+}
+.lk-home-member-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.lk-home-member-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-label); font-weight: 700; color: var(--text-primary); }
+.lk-home-member-meta { font-size: var(--ui-caption); color: var(--text-muted); font-variant-numeric: tabular-nums lining-nums; }
+.lk-home-squad > .lk-card[data-empty] { border-style: dashed; }
+.lk-home-squad-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Continue Story: the clear next task. Region art under a scrim; the copy sits on the dark side. */
+.lk-home-story {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, var(--gild-line));
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface-raised)), var(--surface-base));
+  box-shadow: var(--glass-highlight), 0 0 30px color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform var(--motion-press) var(--ease-out), box-shadow var(--motion-nav) ease;
+}
+.lk-home-story-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--motion-reveal) var(--ease-out);
+}
+.lk-home-story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--surface-base) 0%, color-mix(in srgb, var(--surface-base) 78%, transparent) 46%, transparent 100%);
+  pointer-events: none;
+}
+/* A band of light crosses the card once when it arrives and again on hover or focus. */
+.lk-home-story::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--gild-light) 26%, transparent) 50%, transparent 62%);
+  opacity: 0;
+  translate: -100% 0;
+  pointer-events: none;
+}
+.lk-home-story:hover { transform: translateY(-2px); box-shadow: var(--glass-highlight), 0 12px 34px color-mix(in srgb, var(--accent) 34%, transparent); }
+.lk-home-story:hover .lk-home-story-art { transform: scale(1.03); }
+.lk-home-story:active { transform: scale(.99); }
+.lk-home-story:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
+.lk-home-story-copy { display: grid; gap: var(--space-2); width: min(100%, 440px); padding: var(--space-4) var(--space-6); }
+.lk-home-story-title { font-family: var(--display-font); font-size: var(--ui-display); font-weight: 700; line-height: 1.1; letter-spacing: .05em; color: var(--gild-light); }
+.lk-home-story-meta { font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-home-story .lk-bar-label { color: var(--text-secondary); }
+.lk-home-cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--gild-light);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--gild-light), var(--gild-mid));
+  box-shadow: var(--gild-inner);
+  font-weight: 700;
+  color: var(--gild-ink);
+}
+
+/* Destinations: three visible cards and the attendance strip beneath them. */
+.lk-home-destination {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: var(--space-1);
+  min-height: 150px;
+  margin: 0;
+  padding: var(--card-padding);
+  overflow: hidden;
+  border: 1px solid var(--gild-hairline);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--tile-tint)), var(--tile-shade));
+  box-shadow: var(--glass-highlight);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform var(--motion-press) var(--ease-out), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+}
+.lk-home-destination-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.lk-home-destination:has(.lk-home-destination-art)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, var(--surface-base) 10%, transparent 90%);
+  pointer-events: none;
+}
+.lk-home-destination-icon {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-inset));
+  color: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
+}
+.lk-home-destination-icon svg { width: 22px; height: 22px; }
+.lk-home-destination-title { font-size: var(--ui-section); font-weight: 700; line-height: 1.25; color: var(--text-primary); }
+.lk-home-destination-detail { font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-home-destination:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--gild-light));
+  box-shadow: var(--glass-highlight), 0 10px 28px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.lk-home-destination:active { transform: scale(.985); }
+.lk-home-destination:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
+
+.lk-grid[data-home-destinations] > .lk-card[data-home-attendance-card] { grid-column: 1 / -1; }
+.lk-home-attendance { display: grid; justify-items: start; gap: var(--space-2); }
+.lk-home-attendance p { margin: 0; color: var(--text-secondary); }
+.lk-home-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lk-home-days li {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 1px solid var(--gild-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--tile-shade);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.lk-home-days small { font-size: var(--ui-caption); color: var(--text-muted); }
+.lk-home-days b { font-size: var(--ui-caption); color: var(--text-primary); }
+.lk-home-days li[data-saved] { border-color: var(--tone-gain-line); }
+.lk-home-days li[aria-current="step"] { border-color: var(--gild-mid); box-shadow: var(--glow-selected); }
+
+/* Quick links: the remaining destinations, labelled, never icon-only. */
+.lk-home-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lk-home-links .lk-button svg { width: 18px; height: 18px; }
+
+/* Ambient life, full motion only: the leader breathes in its light; the story card catches a sheen. */
+@keyframes lk-home-float { from { translate: 0 0; } to { translate: 0 -6px; } }
+@keyframes lk-home-breathe { from { opacity: .6; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes lk-home-sheen { 0% { opacity: 0; translate: -100% 0; } 25% { opacity: 1; } 100% { opacity: 0; translate: 100% 0; } }
+:root[data-motion-effective="full"] .lk-home-portrait img { animation: lk-home-float 5.5s ease-in-out infinite alternate; }
+:root[data-motion-effective="full"] .lk-home-halo { animation: lk-home-breathe 6.5s ease-in-out infinite alternate; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-home-story::after { animation: lk-home-sheen 1.1s var(--ease-out) 320ms 1 both; }
+:root[data-motion-effective="full"] .lk-home-story:hover::after, :root[data-motion-effective="full"] .lk-home-story:focus-visible::after { animation: lk-home-sheen 1.1s var(--ease-out) 1 both; }
+
+@media (max-width: 1100px) {
+  .lk-screen[data-menu-screen="home"] > .lk-screen-body { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.2fr); }
+  .lk-home-portrait { flex-basis: 180px; height: 220px; }
+}
+@media (max-width: 860px) {
+  .lk-screen[data-menu-screen="home"] > .lk-screen-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "leader" "story" "places" "links";
+    grid-template-rows: none;
+  }
+  .lk-home-portrait { flex-basis: 150px; height: 190px; }
+  .lk-home-story { min-height: 170px; }
+  .lk-home-story-copy { padding: var(--space-3) var(--space-4); }
+}

@@ -31,7 +31,6 @@ html body .banner-showcase-grid h3 { font: 600 .85rem/1.3 var(--ui-font); }
 html body .banner-showcase-grid .element-emblem { width: 1.5rem; height: 1.5rem; }
 @media (hover: hover) {
   html body :is(.sanctuary-shell, .game-dialog, .information-modal, .online-account, .settings-drawer) button:hover:not(:disabled) { border-color: #707076; }
-  html body .sanctuary-shell :is(.ref-product, .ref-collection-card, .ref-member-row, .ref-home-shop):hover:not(:disabled) { background-color: #242427; }
 }
 
 #app .sanctuary-shell .ref-team:has(> .ref-team-navigation) { grid-template-columns: minmax(0, 1fr); }
@@ -90,29 +89,14 @@ html body .sanctuary-shell .ref-chip { display: inline-flex; align-items: center
 html body .sanctuary-shell button.ref-chip { min-height: 44px; }
 html body .sanctuary-shell .ref-white { background: #f4f4f5; color: #0b0b0c; border-color: #f4f4f5; }
 .ref-stars { letter-spacing: .15em; font-size: .85rem; }
-.ref-home { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
-.ref-home-leader { grid-column: 1 / 3; grid-row: 1 / 3; padding: 0; position: relative; overflow: hidden; }
 html body .sanctuary-shell .ref-home-art { position: absolute; inset: 0 0 9.5rem; display: grid; place-items: center; padding: 1rem; border: 0; background: none; width: 100%; }
 .ref-home-art :is(.hub-portrait, .character-idle) { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
 html body .sanctuary-shell .ref-home-art img { width: 94%; max-width: 94%; min-height: 0; max-height: 100%; height: 100%; object-fit: contain; }
-.ref-home-identity { position: absolute; inset: auto 0 0; padding: 1.4rem; background: linear-gradient(transparent, #0b0b0c 45%); pointer-events: none; }
-.ref-home-identity > p { font-size: .8rem; color: #a9a9ae; }
-.ref-home-identity h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.05; margin: .15rem 0 .6rem; }
 .ref-stat-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .9rem; }
 .ref-stat-strip > div { border: 1px solid #2d2d31; border-radius: .6rem; padding: .45rem .7rem; background: #131314cc; min-width: 0; overflow-wrap: anywhere; }
 .ref-stat-strip small { display: block; color: #707076; font-size: .68rem; }
 .ref-stat-strip b { font-size: 1.15rem; }
-html body .sanctuary-shell .ref-home-story { grid-column: 3 / 5; grid-row: 1; position: relative; isolation: isolate; overflow: hidden; background: #131314; color: #fff; text-align: left; justify-content: space-between; border-color: #2d2d31; }
-html body .sanctuary-shell .ref-home-story-arena { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; pointer-events: none; }
-.ref-home-story::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #000c, #0005), linear-gradient(0deg, #0006, transparent); pointer-events: none; }
-.ref-home-story .ref-panel-heading { color: #eee; }
-.ref-home-story strong { font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.1; display: block; }
-.ref-home-story small { display: block; color: #eee; font-size: .85rem; margin-top: .35rem; }
 .ref-go { align-self: flex-end; width: 3rem; height: 3rem; border-radius: 50%; background: #0b0b0c; color: white; display: grid; place-items: center; font-size: 1.3rem; }
-.ref-home-shops { grid-column: 3 / 5; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
-html body .sanctuary-shell .ref-home-shop { text-align: left; position: relative; justify-content: space-between; }
-.ref-home-shop b { display: block; font-size: .9rem; }
-.ref-home-shop small { display: block; color: #a9a9ae; font-size: .74rem; margin-top: .25rem; }
 .ref-shop-arrow { align-self: flex-end; font-size: 1.3rem; }
 .ref-team { grid-template-columns: 17.5rem minmax(0, 1fr); height: auto; min-height: 100%; align-items: start; }
 .ref-team-sidebar { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; overflow: auto; }
@@ -647,10 +631,6 @@ html body #summon-information .banner-rate-filters button { min-height: 44px; }
   html body .sanctuary-shell .sanctuary-dock button { justify-content: center; padding: .5rem .2rem; }
   html body .sanctuary-shell .sanctuary-content { height: auto; overflow: visible; padding: var(--space-3); }
   .ref-screen { height: auto; }
-  .ref-home { display: flex; flex-direction: column; }
-  .ref-home-leader { height: 34rem; flex: none; }
-  .ref-home-story { min-height: 13rem; }
-  .ref-home-shops { min-height: 12rem; }
   .ref-team { grid-template-columns: 1fr; }
   .ref-team-sidebar { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
   .ref-collection-sidebar { flex: none; }
@@ -704,7 +684,6 @@ html body #summon-information .banner-rate-filters button { min-height: 44px; }
   html body .sanctuary-shell .sanctuary-header .currency-strip > button { padding: var(--space-1) var(--space-2); min-width: 0; }
   html body .sanctuary-shell .sanctuary-header .currency-strip strong { flex-wrap: wrap; }
   .ref-team-sidebar { grid-template-columns: 1fr; }
-  .ref-home-shops { grid-template-columns: 1fr; }
 }
 
 /* Shared finish for the reference menus and both dialog implementations. */
@@ -788,12 +767,6 @@ html body .sanctuary-shell .ref-panel-heading > span { font-size: max(.78rem, 12
 html body .sanctuary-shell :is(.ref-member-row b, .ref-card-caption b, .ref-product b, .inventory-item strong, .archive-panel .archive-card h3) { font-size: var(--ui-section); line-height: 1.35; }
 html body .sanctuary-shell :is(.ref-store-detail h2, .ref-character-identity h2, .ref-story-main .story-map-heading h2) { line-height: 1.2; }
 html body .sanctuary-shell .ref-store-detail h2 { font-size: var(--ui-title); margin-block: var(--space-2); }
-html body .sanctuary-shell .ref-home-shop { padding: 1rem; gap: .9rem; }
-html body .sanctuary-shell .ref-home-shop b { font-size: 1.05rem; line-height: 1.45; }
-html body .sanctuary-shell .ref-home-shop small { font-size: .85rem; }
-html body .sanctuary-shell .ref-home-story { padding: 1.15rem; }
-html body .sanctuary-shell .ref-home-story strong { font-size: clamp(1.6rem, 2.35vw, 2.45rem); line-height: 1.2; }
-html body .sanctuary-shell .ref-home-story small { font-size: .9rem; line-height: 1.6; }
 html body .sanctuary-shell .ref-character-panels .hub-ability { padding-block: var(--space-3); }
 html body .sanctuary-shell .ref-character-panels .hub-ability h3 { font-size: var(--ui-section); line-height: 1.4; }
 html body .sanctuary-shell .ref-character-panels .hub-ability p { font-size: var(--ui-body); line-height: 1.6; }
@@ -882,7 +855,6 @@ html body .reward-art .master-chest-art { width: 100%; height: 100%; }
 html body .master-reward-art .master-art { width: 100%; height: 100%; }
 html body .unit-master-reserve img { width: 18px; height: 18px; vertical-align: middle; margin-right: var(--space-1); }
 html body .master-art-pending { display: grid; place-items: center; min-height: 80px; padding: var(--space-3); border: 1px dashed var(--menu-border); border-radius: .6rem; color: var(--menu-muted); font-size: var(--ui-label); }
-html body .sanctuary-shell :is(.ref-member-row, .ref-product, .ref-collection-card, .archive-gallery-button, .ref-home-shop) { transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
 @media (min-width: 961px) and (max-width: 1200px) {
   html body .sanctuary-shell .sanctuary-brand > div { display: none; }
   html body .sanctuary-shell .sanctuary-header { gap: var(--space-2); padding-inline: var(--space-3); }
@@ -898,7 +870,6 @@ html body .sanctuary-shell :is(.ref-member-row, .ref-product, .ref-collection-ca
   html body .sanctuary-shell .sanctuary-header .currency-strip { grid-column: 1 / -1; width: 100%; }
   html body .sanctuary-shell .sanctuary-content { padding: var(--space-4) var(--space-3); }
   html body .sanctuary-shell .sanctuary-dock { justify-content: stretch; }
-  html body .sanctuary-shell .ref-home-leader { height: clamp(26rem, 75vw, 34rem); }
   html body .sanctuary-shell .ref-summon-hero { height: auto; }
 }
 @media (max-width: 540px) {
@@ -912,7 +883,6 @@ html body .sanctuary-shell :is(.ref-member-row, .ref-product, .ref-collection-ca
   html body .sanctuary-shell .ref-character-header-actions { flex-direction: row; flex-wrap: wrap; width: 100%; }
   html body :is(.game-dialog, .information-modal, .selection-modal) { padding: var(--space-4); }
 }
-:root[data-motion="reduced"] body .sanctuary-shell :is(.ref-member-row, .ref-product, .ref-collection-card, .archive-gallery-button, .ref-home-shop) { transition: none; }
 html body .sanctuary-shell :is(.ref-profile-code small, .ref-profile-icons legend, .ref-slot-empty, .ref-copy-management .captured-abilities h4, .ref-copy-management .captured-equipment h4, .eyebrow) { color: #b5b5bc; }
 html body .sanctuary-shell .ref-character-progress { flex-wrap: wrap; }
 html body :is(.sanctuary-shell, .game-dialog, .information-modal, .online-account, .settings-drawer) :is(.primary-button, .game-confirm-button):disabled { opacity: 1; color: #b5b5bc; background: #242427; border-color: #55555b; }

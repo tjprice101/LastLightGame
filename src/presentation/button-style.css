@@ -75,10 +75,6 @@ html[data-motion="reduced"] body [data-button-surface]:not(#battle-root *):activ
 [data-button-surface="tile"] > :first-child { font-weight: 700 !important; }
 
 /* Home Market/Inventory tiles: heading top-left, details bottom-left, arrow bottom-right. */
-html body .sanctuary-shell :is(.ref-home-shop, .ref-home-story) { justify-content: flex-start !important; }
-html body .sanctuary-shell :is(.ref-home-shop, .ref-home-story) .ref-panel-heading { font-weight: 700; color: var(--ui-accent, #eee); }
-html body .sanctuary-shell :is(.ref-home-shop, .ref-home-story) > .ref-panel-heading + * { margin-top: auto; padding-right: 3.5rem; }
-html body .sanctuary-shell :is(.ref-home-shop, .ref-home-story) > :last-child { position: absolute; right: 1rem; bottom: 1rem; }
 
 /* D-224 Unavailable buttons read as gray everywhere: no leader/element/gold fill,
    no accent marker, muted label. Battle chrome keeps its own disabled states. */

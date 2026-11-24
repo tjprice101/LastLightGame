@@ -4,7 +4,6 @@ import { emptyAccount, type Account } from '../game/account';
 import { getStarter } from '../content/starters';
 import { createCreatureCopy } from '../game/character-instances';
 import { characterArt, characterName } from '../content/character-art';
-import { referenceHome, referenceHomeProfile } from './reference-home';
 import { referenceTeam, referenceTeamSidebar } from './reference-team';
 import { summonHub } from './roster';
 import { conduitStore } from './conduit-store';
@@ -120,7 +119,7 @@ describe('replacement reference screen structures', () => {
     expect(html).toContain(`character-faces/${characterArt('tide', 1).art}.png`);
   });
 
-  it('uses face crops in compact squad rows while Home keeps canonical full-form artwork', () => {
+  it('uses face crops in compact squad rows and the gallery', () => {
     const wallet = account();
     const state = { view: 'detail' as const, selected: 'tide' as const, element: '', sort: 'name' as const };
     const sidebar = referenceTeamSidebar(wallet, state);
@@ -133,98 +132,6 @@ describe('replacement reference screen structures', () => {
     expect(grid).not.toContain('>In squad<');
     expect(gallery).not.toContain('ref-team-sidebar');
     expect(grid).toContain(`aria-label="${characterName('tide', 1)}, level 20"`);
-    const home = referenceHome(getStarter('tide'), wallet);
-    const formation = home.slice(home.indexOf('class="home-squad-grid"'), home.indexOf('class="home-leader-skill"'));
-    expect(formation).toContain('class="radiant-ally-art"');
-    expect(formation).toContain(`characters/${characterArt('tide', 1).art}.png`);
-    expect(formation).not.toContain('character-faces/');
-  });
-
-  it('uses the acquired leader, real destinations and manually controlled featured panels without writes', () => {
-    const wallet = account();
-    wallet.storyCompleted = 25;
-    const before = structuredClone(wallet);
-    const html = referenceHome(getStarter('tide'), wallet);
-    expect(html).toContain('class="ref-screen ref-home home-dashboard"');
-    expect(html).toContain('data-team-character="tide"');
-    expect(html).toContain('data-team-character="ember"');
-    expect(html).toContain('2 / 3 Element-Bearers');
-    expect(html).toContain('class="home-squad-member is-leader"');
-    expect(html.indexOf('data-team-character="tide"')).toBeLessThan(html.indexOf('data-team-character="ember"'));
-    expect(referenceHomeProfile(getStarter('tide'), wallet)).toContain('radiant-attunement-chip');
-    expect(html).toContain('class="home-leader-skill"');
-    for (const wording of ['Frozen', 'Preview', 'preview', 'study', 'Radiant Encounters', 'data-page="radiant"']) expect(html).not.toContain(wording);
-    expect(html).toContain('Squad');
-    expect(html).not.toContain('Manage squad');
-    expect(referenceHomeProfile(getStarter('tide'), wallet)).toContain('Leader · Oceanic');
-    expect(referenceHomeProfile(getStarter('tide'), wallet)).toContain('data-team-character="tide"');
-    expect(html).toContain('Glasswater Reach');
-    expect(html).toContain(`25 / ${storyRules.stages} cleared`);
-    expect(html.match(/class="home-squad-member is-empty"/g)).toHaveLength(1);
-    for (const page of ['events', 'stores', 'inventory', 'collections', 'team', 'story', 'summon', 'gameplay']) expect(html).toContain(`data-page="${page}"`);
-    expect(html.match(/class="home-feature-slide(?: is-active)?"/g)).toHaveLength(4);
-    for (const index of [0, 1, 2, 3]) expect(html).toContain(`data-home-slide="${index}"`);
-    expect(html).toContain('class="home-attendance-panel"');
-    expect(html).toContain('class="home-quick-action"');
-    expect(html).toContain('Attendance and mailbox');
-    expect(html).toContain('data-home-carousel-step="-1"');
-    expect(html).toContain('data-home-carousel-index="3"');
-    expect(wallet).toEqual(before);
-  });
-
-  it('keeps the reference Home formation and actions compact at tablet and mobile widths', () => {
-    const css = readFileSync(new URL('../sanctuary-reference.css', import.meta.url), 'utf8');
-    expect(css).toContain('grid-template-rows: max-content max-content max-content;');
-    expect(css).toContain('grid-auto-columns: minmax(190px, 220px);');
-    expect(css).toContain('grid-auto-columns: 82px;');
-    expect(css).toContain('border-radius: 12px !important;');
-    expect(css).toContain('.home-feature-copy { gap: 4px; }');
-    expect(css).toContain('.home-feature-eyebrow { line-height: 1.2; }');
-    expect(css).toContain('.home-leader-skill { display: none; }');
-    expect(css).toContain('.home-feature-indicators { display: flex; }');
-  });
-
-
-  it('shows a stored pre-D-471 six-member squad as its first three without writing', () => {
-    const wallet = account();
-    const ids = ['tide', 'ember', 'sprout', 'atmoso', 'bruno', 'elise'] as const;
-    for (const id of ids) wallet.characters[id] ??= { level: 1, evolution: 1 };
-    wallet.squad = [...ids];
-    const before = structuredClone(wallet);
-    const html = referenceHome(getStarter('tide'), wallet);
-    expect(html.match(/class="home-squad-member(?: is-leader)?"/g)).toHaveLength(3);
-    expect(html).toContain('3 / 3 Element-Bearers');
-    expect(html).not.toContain('data-team-character="atmoso"');
-    expect(wallet).toEqual(before);
-  });
-  it('never shows captured Elemental-Devourers as Home squad members and asks for a replacement', () => {
-    const wallet = account();
-    const copy = createCreatureCopy('infusion:treasury:0', 1, 65);
-    wallet.capturedCharacters = [copy];
-    wallet.squad = [copy.instanceId];
-    const before = structuredClone(wallet);
-    const html = referenceHome(getStarter('ember'), wallet);
-    expect(html).not.toContain(`data-team-capture-detail="${copy.instanceId}"`);
-    expect(html).not.toContain(`data-team-character="${copy.instanceId}"`);
-    expect(html).toContain('One saved member is not an acquired Element-Bearer and cannot fight.');
-    expect(html.match(/class="home-squad-member is-empty"/g)).toHaveLength(3);
-    expect(wallet).toEqual(before);
-  });
-
-  it.each([0, 19, 20, 22, 39, 40, 59, 60, 79, 80, 99, 100, 119, 120])('shows the current Story arena after %i completed stages without changing progress', (completed) => {
-    const wallet = account();
-    wallet.storyCompleted = completed;
-    const before = structuredClone(wallet);
-    const encounter = storyEncounter(Math.min(storyRules.stages, completed + 1));
-    const html = referenceHome(getStarter('tide'), wallet);
-    const card = html.slice(html.indexOf('data-home-slide="0"'), html.indexOf('data-home-slide="1"'));
-    expect(card).toContain(`src="${assetUrl(`backgrounds/${encounter.background}`)}"`);
-    expect(card).toContain('class="home-feature-art"');
-    expect(card).toContain('alt="" draggable="false"');
-    expect(card).toContain('data-page="story"');
-    expect(card).toContain(`${completed} / ${storyRules.stages} cleared`);
-    expect(card).not.toContain('story-world-map.png');
-    expect(wallet).toEqual(before);
   });
 
   it('separates Team growth and equipment into persistent sub-menus and ability dialogs', () => {
@@ -359,7 +266,6 @@ describe('replacement reference screen structures', () => {
     const state = { view: 'detail', selected: 'sprout', element: '', sort: 'name' } as const;
     expect(() => referenceTeam(account(), state)).toThrow('owned Element-Bearer');
     expect(referenceTeam(null, state)).toContain('role="alert"');
-    expect(referenceHome(getStarter('ember'), null)).toContain('role="alert"');
     expect(() => referenceTeam(account(), { ...state, selected: 'ember', view: 'capture', capture: 'removed' })).toThrow('owned captured Elemental-Devourer');
   });
 

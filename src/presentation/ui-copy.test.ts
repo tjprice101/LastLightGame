@@ -25,7 +25,7 @@ import { sanctuaryHeader, sanctuaryHelpDialog } from './sanctuary';
 import { loadAccount, ACCOUNT_KEY, summonCharacter } from '../game/account';
 import { SAVE_KEY } from '../game/profile';
 import { elementLabel } from './element-label';
-import { referenceHome } from './reference-home';
+import { homeScreen } from './home-screen';
 import { referenceTeam } from './reference-team';
 import { portrait } from './portrait';
 import { onlineStores } from './online-store-profile';
@@ -154,7 +154,7 @@ describe('visible UI copy', () => {
       expect(starter.element).toBe(elements.find(element => element.id === starter.elementId)?.name);
       expect(portrait(starter)).not.toMatch(suffix);
       expect(characterHub(starter, 'overview', account)).not.toMatch(suffix);
-      expect(referenceHome(starter, { ...account, squad: [starter.id] })).not.toMatch(suffix);
+      expect(homeScreen(starter, { ...account, squad: [starter.id] })).not.toMatch(suffix);
     }
     for (const element of elements) {
       expect(elementLabel(element.id)).toContain(`${element.name}</span>`);

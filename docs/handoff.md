@@ -1,5 +1,60 @@
 # Current state and handoff
 
+## Menu rebuild step G1a: Home on the kit (D-497, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed or
+released** (Release 2 follows G1e, per the owner). Client only; no authority
+change.
+
+**Owner direction (2026-11-24):** G1 plan approved in Plan mode. Home
+"clean and dynamic, easy to follow, looks good"; Play in three zones; one
+release at the end of G1.
+
+**What changed:**
+- `migratedPages` in `renderMenu()` (`src/main.ts`): Home renders kit markup
+  straight into the stage. Settings, Help and Max Level stay legacy-styled
+  inside a box-less host (`.lk-legacy-dialogs`, rule in `legacy-host.css`).
+  Arrival plays only when the page changes.
+- `src/presentation/home-screen.ts` (was `reference-home.ts`) and
+  `src/ui-kit/screens/home.css`: leader stage with exact Leader Skill, squad
+  row, Manage squad and Loadouts; Continue Story (Replay when finished);
+  Summon, Elemental War (opens Play on War) and Events cards; attendance
+  strip; labelled quick links. No carousel. Ambient leader motion with full
+  motion only. Spec: [menus](menus-and-inventory.md#home-on-the-interface-kit-d-497-step-g1a-2026-11-24).
+- Top bar on Home shows the emblem; the leader chip is gone (the leader is
+  on the stage).
+- Deleted: 408 dead legacy Home rules in 7 stylesheets (about 470
+  `!important`, 45 guards) and orphaned `home-formation.css`.
+  `legacy-budget.test.ts` ceilings lowered to 85 files, 6,362 `!important`,
+  1,099 guards. Home tests moved to `home-screen.test.ts`; the carousel test
+  is removed.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds.
+- `npx vitest run src/ui-kit src/scene src/presentation`: 2,336 of 2,338;
+  the two failures are load timeouts (`acquisition-surfaces`,
+  `archives-controls`) that pass when run alone (8 of 8).
+- Dev server, `?workspace=menu`, Playwright on the real GPU: Home at
+  1440x900, 1000x760 and Reduce motion with no console errors, no
+  horizontal overflow, one `<h1>`, no target under 44px. Clicked: Story card
+  to Play (`#gameplay-story`), Back to Home, Elemental War to Play
+  (`#gameplay-war`), squad member to Team, Settings drawer opens and is
+  styled. Other dock screens still render with no errors.
+- Motion sampled over time: the leader drifts 4px and the halo breathes with
+  full motion; arrival opacity reaches 1 within about 200 ms; with Reduce
+  motion both are still and nothing animates on arrival.
+
+**Not done:**
+- Online attendance on Home not checked in a browser (the workspace is
+  offline); unit tests cover it.
+- Phone: the shell keeps its 960px minimum width (D-463, open), so 390px
+  shows a cropped layout on every screen, Home included.
+- Profile shows two `<h1>`s (its own plus the top bar's); pre-existing, for G5.
+- Not checked: frame time with blur, low-end GPU.
+
+**Next:** G1b (Opus): Play three-zone frame with Training, Dungeons,
+Infusion and Currency.
+
 ## Complete menu rebuild, steps K0 to K3: kit, new shell, scene visible (D-497, 2026-11-24)
 
 **Released as Release 1 (2026-11-24):** `main` and

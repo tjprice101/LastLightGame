@@ -195,8 +195,8 @@ statements about the header, dock, collapse toggles and click feedback below.
 
 - **Shell:** `.lk-shell` holds a top bar, a stage and a dock. Markup and
   styles come from `src/ui-kit/` and use only `lk-` classes.
-- **Top bar:** Back on every screen but Home (Home shows the squad leader
-  chip, or the emblem); the wordmark; both balances, exact, each opening
+- **Top bar:** Back on every screen but Home (Home shows the emblem; the
+  leader is on the Home stage itself); the wordmark; both balances, exact, each opening
   Inventory; Help, Collections, Settings, and Profile off Home. No collapse
   toggle.
 - **Dock:** Home, Elemental-Bearers, Play, Shop, Summon, Social. The current
@@ -207,7 +207,13 @@ statements about the header, dock, collapse toggles and click feedback below.
 - **Stage:** a rebuilt screen is a `.lk-screen` built with
   `src/ui-kit/html.ts` and owns the page's `<h1>`. A screen not yet rebuilt
   renders inside `.shell.sanctuary-shell.lk-legacy`, and the top bar carries
-  a screen-reader `<h1>` for it. No screen is rebuilt yet.
+  a screen-reader `<h1>` for it. Rebuilt screens are listed in
+  `migratedPages` in `renderMenu()` (`src/main.ts`): Home so far (G1a). On a
+  rebuilt screen the still-legacy Settings drawer, Help and Max Level dialogs
+  render in a box-less legacy host (`.lk-legacy-dialogs`, `display:
+  contents`) so their old styles still match; deleted with the bridge.
+- **Arrival** plays only when the page changes, not when a save re-renders
+  the same page.
 - **Accent:** `--ui-accent` is the accent of the scene behind the screen and
   fades over 600 ms. Selection stays gold.
 - **Feedback:** an ordinary click has no effect beyond hover, glow and
@@ -686,7 +692,43 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Home on the interface kit (D-497, step G1a, 2026-11-24)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the Home
+reference composition below (its carousel, six slots and quick-action row).
+
+- **File:** `src/presentation/home-screen.ts` (`homeScreen`,
+  `updateHomeAttendance`); styles in `src/ui-kit/screens/home.css` under the
+  kit rules (`kit.test.ts` now also checks `src/ui-kit/screens/`).
+- **Title:** "Sanctuary", one flavour line.
+- **Squad panel (left):** the leader's stage: the first eligible squad
+  member's full-form portrait on an element-lit plinth, display name,
+  element, level and attunement chips, and the exact Leader Skill text.
+  Below it the three squad slots in order (leader marked; empty slots open
+  Squad), the non-Bearer warning when a saved member cannot fight, and
+  Manage squad and Loadouts.
+- **Continue Story (right, first):** the current region's arena art, region
+  name, stage, enemy level, chapter title and an exact `cleared / 120` bar.
+  The button reads Continue, or Replay once every stage is cleared.
+- **Destinations:** Summon (standard banner name and exact single-draw
+  cost, or "Banner artwork pending"), Elemental War (opens Play on War via
+  `data-war-activity`), Events, and the Attendance strip (online: the
+  server's saved month, seven-day window and next claim; Review & claim
+  opens the real dialog and never claims; offline: Open Social). Nothing is
+  hidden behind a carousel.
+- **Quick links:** Inventory, Collections, Exchange, Friends, labelled.
+- **Motion:** with full motion the leader drifts slowly and its halo
+  breathes; the Story card's sheen crosses once on arrival and on hover or
+  focus. Reduced motion: all still. Arrival is the kit rise (220 ms).
+- **Under 860px:** one column, leader first. The shell's 960px minimum
+  width (D-463, open) still applies on phones.
+- **Removed:** the carousel and `bindHomeCarousel`, the top-bar leader chip
+  on Home, 408 dead legacy Home rules (about 470 `!important`) and the
+  orphaned `home-formation.css`.
+
 ## Live Home reference composition (2026-11-12)
+
+Superseded by the kit Home above (D-497, G1a).
 
 The supplied Home reference now defines the composition of the real Home
 route, not a mock-up: a compact current-leader card, centered gold wordmark,
@@ -718,7 +760,7 @@ checking the leader card, all six slots, eight quick actions, all five
 featured destinations, no page-level horizontal overflow, exact currency
 values, current live artwork/pending states, route actions and the six-item
 dock. The corresponding implementation is in
-[`reference-home.ts`](../src/presentation/reference-home.ts),
+`reference-home.ts` (now [`home-screen.ts`](../src/presentation/home-screen.ts)),
 [`sanctuary.ts`](../src/presentation/sanctuary.ts),
 [`main.ts`](../src/main.ts) and
 [`sanctuary-reference.css`](../src/sanctuary-reference.css).

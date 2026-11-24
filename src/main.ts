@@ -123,7 +123,7 @@ import { bindAcquisitionMarkers } from './presentation/acquisition-markers';
 import { acknowledgeAcquisitions, type AcquisitionMarkers } from './game/acquisition-markers';
 import { saveAccount } from './game/account';
 import './presentation/mono-reference.css';
-import { bindHomeCarousel, referenceHome, referenceHomeProfile, updateHomeAttendance } from './presentation/reference-home';
+import { homeScreen, updateHomeAttendance } from './presentation/home-screen';
 import { bindCaptureTabs, filterTeamCollection, referenceTeam, type ReferenceTeamView } from './presentation/reference-team';
 import './presentation/reference-layout.css';
 import './presentation/leader-theme.css';
@@ -159,6 +159,7 @@ import './ui-kit/controls.css';
 import './ui-kit/shell.css';
 import './ui-kit/motion.css';
 import './ui-kit/overlay.css';
+import './ui-kit/screens/home.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -686,7 +687,11 @@ function showError(message: string, tone: ToastTone = 'error'): void {
   }
 }
 
-function frame(body: string, battle = false, sanctuary = false, chrome: { top: string; dock: string } | null = null): void {
+/** Shell chrome. `migrated` screens are kit markup and render straight into the stage; `legacyDialogs` are the
+ * shared dialogs that are still legacy-styled (Settings, Help, Max Level), kept in a box-less legacy host. */
+interface ShellChrome { top: string; dock: string; migrated?: boolean; legacyDialogs?: string }
+
+function frame(body: string, battle = false, sanctuary = false, chrome: ShellChrome | null = null): void {
   disposeFriendChat?.();
   disposeFriendChat = null;
   disposeSocialCalendar?.();
@@ -710,7 +715,12 @@ function frame(body: string, battle = false, sanctuary = false, chrome: { top: s
   applyAccent(document.documentElement, accentFor(backgroundScreen, leader));
   // Menu shell (D-497): kit top bar and dock around the stage. A screen not yet rebuilt renders in the legacy host,
   // where its old stylesheets still match; nothing outside `.lk-legacy` uses a legacy class.
-  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
+  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome?.migrated ? `<div class="lk-shell" data-lk-page="${menuPage}">
+    ${chrome.top}
+    <div class="lk-stage">${body}<p id="status" class="status" role="alert"></p></div>
+    ${chrome.dock}
+    <div class="shell sanctuary-shell lk-legacy lk-legacy-dialogs">${chrome.legacyDialogs ?? ''}</div>
+  </div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
     <div class="lk-stage"><div class="shell sanctuary-shell lk-legacy">
       ${ambientBackground(backgroundScreen)}
@@ -922,7 +932,7 @@ function renderSelection(): void {
           journey.screen = 'menu';
         } else journey.confirm(gameStorage);
         menuPage = 'story';
-        renderMenu(true);
+        renderMenu();
         focusHeading();
       } catch (error) {
         console.error('Could not save Last Light starter', error);
@@ -932,7 +942,11 @@ function renderSelection(): void {
   });
 }
 
-function renderMenu(firstArrival = false): void {
+/** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home']);
+let lastRenderedPage: MenuPage | null = null;
+
+function renderMenu(): void {
   battleView?.destroy();
   battleView = null;
   radiantView?.dispose();
@@ -957,22 +971,28 @@ function renderMenu(firstArrival = false): void {
   }
   const homeLeader = account && menuPage === 'home' ? account.squad?.[0] ?? starter.id : starter.id;
   const informationPage = ['team', 'character', 'squad', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'summon', 'special-banner-archive'].includes(menuPage);
-  const homeProfile = menuPage === 'home' ? referenceHomeProfile(starter, account) : '';
-  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, homeProfile), dock: sanctuaryDock(menuPage) };
-  const sanctuary = `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}${menuPage === 'home' ? ' home-shell' : ''}" data-menu-screen="${menuPage}">
-    ${walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : ''}
-    ${menuPage !== 'home' ? menuContent(menuPage) : referenceHome(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile)}
-  </section>${sanctuaryHelpDialog(menuPage)}`;
-  frame(`${menuPage === 'battle' ? `${walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : ''}
-    <div id="battle-root"></div>` : sanctuary}
-    <dialog id="settings-drawer" class="settings-drawer lk-dialog lk-drawer" aria-labelledby="settings-heading">
+  // Rebuilt screens (D-497) render kit markup straight into the stage; the rest stay in the legacy host.
+  const migrated = migratedPages.has(menuPage);
+  const arrive = menuPage !== lastRenderedPage;
+  lastRenderedPage = menuPage;
+  const dialogs = `<dialog id="settings-drawer" class="settings-drawer lk-dialog lk-drawer" aria-labelledby="settings-heading">
     ${settingsPanel(motionPreference, bindings, speed, musicPreferences)}
     ${menuPage === 'battle' ? `<p class="currency-reward">${currencyIcon('fractalis')}<span>Prismatica <strong id="fractalis-balance">${fractalis ?? 'Unavailable'}</strong></span></p>` : ''}
     <p id="settings-error" class="status" role="alert"></p>
   </dialog>
-  ${menuPage === 'battle' ? '' : '<dialog id="max-level-dialog" class="information-modal lk-dialog" aria-labelledby="max-level-heading"><header class="drawer-heading"><button class="drawer-close" type="button" data-close-information aria-label="Close Max Level">&times;</button></header><div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>'}`, menuPage === 'battle', menuPage !== 'battle', chrome);
+  ${menuPage === 'battle' ? '' : '<dialog id="max-level-dialog" class="information-modal lk-dialog" aria-labelledby="max-level-heading"><header class="drawer-heading"><button class="drawer-close" type="button" data-close-information aria-label="Close Max Level">&times;</button></header><div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>'}`;
+  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), dock: sanctuaryDock(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
+  const walletAlert = walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : '';
+  const screenHtml = menuPage === 'home'
+    ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)
+    : '';
+  const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
+    ${walletAlert}
+    ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
+  </section>${sanctuaryHelpDialog(menuPage)}`;
+  frame(menuPage === 'battle' ? `${walletAlert}
+    <div id="battle-root"></div>${dialogs}` : migrated ? sanctuary : `${sanctuary}${dialogs}`, menuPage === 'battle', menuPage !== 'battle', chrome);
   pendingMaxLevel = null;
-  if (menuPage === 'home') bindHomeCarousel(app);
   bindSquadLoadouts(app);
   app.querySelector(`[data-character-category="${characterCategory}"]`)?.setAttribute('aria-current', 'page');
   applyConduitSearch(app, conduitSearch);
@@ -1201,6 +1221,7 @@ function renderMenu(firstArrival = false): void {
           }
           if (page === 'gameplay' && button.hasAttribute('data-machine-activity')) history.replaceState(null, '', '#gameplay-machines');
           if (page === 'gameplay' && button.hasAttribute('data-training-activity')) history.replaceState(null, '', '#gameplay-adventure');
+          if (page === 'gameplay' && button.hasAttribute('data-war-activity')) history.replaceState(null, '', '#gameplay-war');
           if (page === 'summon' && button.hasAttribute('data-rose-banner')) selectedBanner = 'roses';
           if (page === 'stores' && button.hasAttribute('data-cosmetic-store')) storeTab = 'cosmetics';
           renderMenu();

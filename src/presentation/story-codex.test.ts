@@ -5,7 +5,7 @@ import { storyCodexEntries, chapterOneTitle } from '../content/story-codex';
 import { storyCodex } from './story-codex';
 import { archives, bindArchives } from './archives';
 import { storyCampaign } from './story';
-import { referenceHome } from './reference-home';
+import { homeScreen } from './home-screen';
 import { gameplayHub } from './gameplay';
 import { getStarter } from '../content/starters';
 
@@ -44,7 +44,7 @@ describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
   it('labels Home and activity selection as Chapter 1 without advertising future chapters', () => {
     const account = emptyAccount();
     account.characters.ember = { level: 0, evolution: 1 };
-    const home = referenceHome(getStarter('ember'), account);
+    const home = homeScreen(getStarter('ember'), account);
     expect(home).toContain(chapterOneTitle);
     expect(home).toContain('Story · Chapter 1');
     expect(gameplayHub(account)).toContain(chapterOneTitle);

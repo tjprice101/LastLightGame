@@ -22,37 +22,6 @@
     color: var(--reference-text) !important;
     padding: 0 !important;
   }
-  :where(.sanctuary-shell) :where(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) {
-    font-family: var(--reference-font) !important;
-    color: var(--reference-text) !important;
-  }
-  :where(.sanctuary-shell) :where(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) :where(button, input, select, p, small, span, strong, b, label, dt, dd, h3, h4) {
-    font-family: var(--reference-font) !important;
-    text-shadow: none !important;
-    letter-spacing: normal !important;
-  }
-  :where(.sanctuary-shell) :where(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) :where(button, input, select) {
-    min-height: 44px !important;
-    border: 1px solid var(--reference-line) !important;
-    border-radius: 999px !important;
-    background: var(--reference-raised) !important;
-    color: var(--reference-text) !important;
-    box-shadow: none !important;
-    font-size: 14px !important;
-    line-height: 1.4 !important;
-    text-align: center !important;
-    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
-  }
-  :where(.sanctuary-shell) :where(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) button::before {
-    display: none !important;
-  }
-  .sanctuary-shell :is(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) button:not(:disabled):hover {
-    background-color: #ffffff16 !important;
-    border-color: #ffffff50 !important;
-  }
-  .sanctuary-shell :is(.sanctuary-header, .sanctuary-dock, .home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) button:not(:disabled):active {
-    box-shadow: inset 0 0 0 2px var(--reference-gild) !important;
-  }
   .sanctuary-shell :is(button, input, select, summary):focus-visible {
     outline: 2px solid var(--reference-mint) !important;
     outline-offset: 3px !important;
@@ -68,9 +37,6 @@
   html[data-menu-workspace] #app:has(.debug-profile-banner) .sanctuary-shell { padding-top: 32px !important; }
   html[data-menu-workspace] .sanctuary-shell[data-header-collapsed="true"] { --menu-header-height: 44px !important; }
   html[data-menu-workspace] .sanctuary-shell[data-dock-collapsed="true"] { --menu-dock-height: 44px !important; }
-  .sanctuary-content:has(.home-dashboard, .workspace-units, .ref-bearer-collection, .ref-bearer-detail[data-character-view^="upgrade-"], .ref-conduit-page) {
-    overflow: hidden !important;
-  }
   .sanctuary-header {
     position: relative !important;
     background: transparent !important;
@@ -101,13 +67,6 @@
   .sanctuary-header .sanctuary-wallet > button { flex: 0 0 48px !important; width: 48px !important; height: 48px !important; min-width: 48px !important; padding: 12px !important; }
   .sanctuary-header .bubble-back { width: max-content !important; min-width: 112px !important; gap: 12px !important; padding: 6px 18px 6px 6px !important; }
   .sanctuary-header .bubble-back-orb { width: 36px !important; height: 36px !important; background: linear-gradient(145deg, #97e7bb, #286550) !important; color: #10382b !important; box-shadow: none !important; }
-  .sanctuary-header .home-profile-card { max-width: 300px !important; width: max-content !important; height: 56px !important; padding: 4px 16px 4px 6px !important; border-radius: 999px !important; }
-  .sanctuary-header .home-profile-art { width: 44px !important; height: 44px !important; min-width: 44px !important; border-radius: 50% !important; }
-  .sanctuary-header .home-profile-copy { text-align: left !important; gap: 2px !important; }
-  .sanctuary-header .home-profile-copy > small:first-child { display: none !important; }
-  .sanctuary-header .home-profile-copy > b { font-size: 16px !important; }
-  .sanctuary-header .home-profile-copy > small:last-of-type { font-size: 11px !important; color: var(--reference-muted) !important; }
-  .sanctuary-header .home-profile-attunement { margin-left: 8px !important; }
   .sanctuary-shell .sanctuary-dock {
     align-self: center !important;
     justify-self: center !important;
@@ -130,65 +89,6 @@
   .sanctuary-shell[data-dock-collapsed="true"] .sanctuary-dock { height: 44px !important; }
   .sanctuary-shell[data-dock-collapsed="true"] .sanctuary-dock::before { color: var(--reference-muted) !important; }
   .sanctuary-shell[data-header-collapsed="true"] .sanctuary-header { padding-block: 0 !important; }
-
-  .sanctuary-shell .home-dashboard {
-    display: grid !important;
-    grid-template-columns: minmax(0, 2.25fr) minmax(340px, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr) 60px !important;
-    gap: 16px 28px !important;
-    height: 100% !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-  }
-  .home-dashboard .home-squad-panel { grid-column: 1 !important; grid-row: 1 / 3 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; padding: 24px 0 0 !important; gap: 8px !important; background: transparent !important; border: 0 !important; }
-  .home-dashboard .home-squad-grid { flex: 1 !important; min-height: 0 !important; width: 100% !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: end !important; gap: 16px !important; margin: 0 !important; }
-  .home-dashboard .home-squad-member { height: calc(100% - 44px) !important; min-height: 0 !important; display: grid !important; grid-template-rows: minmax(0, 1fr) 48px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important; box-shadow: none !important; padding: 0 !important; }
-  .home-dashboard .home-squad-member.is-leader { height: 100% !important; }
-  .home-dashboard .home-squad-art { position: relative !important; inset: auto !important; width: 100% !important; height: 100% !important; overflow: hidden !important; border-radius: 100px 100px 20px 20px !important; border: 1px solid color-mix(in srgb, var(--member-accent) 45%, transparent) !important; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--member-accent) 35%, transparent), transparent 85%), linear-gradient(180deg, #ffffff10, #00000038) !important; }
-  .home-dashboard .home-squad-art :is(img, .character-idle) { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; object-position: center !important; }
-  .home-dashboard .home-element-light { display: none !important; }
-  .home-dashboard::before, .home-dashboard .home-squad-member::after, .home-dashboard .home-squad-art::after { display: none !important; }
-  .home-dashboard .home-squad-caption { position: static !important; display: grid !important; justify-items: center !important; align-content: end !important; padding: 8px 0 0 !important; gap: 2px !important; background: transparent !important; }
-  .home-dashboard .home-squad-caption b { font-size: 14px !important; }
-  .home-dashboard .home-squad-caption small { font-size: 12px !important; color: var(--reference-muted) !important; }
-  .home-leader-badge { position: absolute !important; top: -28px !important; left: 50% !important; translate: -50% 0 !important; border-radius: 999px !important; padding: 4px 12px !important; background: var(--reference-gild-fill) !important; color: #261912 !important; font-size: 11px !important; text-transform: uppercase !important; letter-spacing: .12em !important; }
-  .home-dashboard .home-squad-member.is-empty { display: flex !important; justify-content: center !important; border: 1px dashed var(--reference-line) !important; border-radius: 100px 100px 20px 20px !important; margin-bottom: 48px !important; height: calc(100% - 92px) !important; background: #ffffff04 !important; color: var(--reference-muted) !important; }
-  .home-dashboard .home-shortcuts { grid-column: 1 !important; grid-row: 3 !important; display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
-  .home-dashboard .home-quick-action { width: 100% !important; min-width: 0 !important; height: 52px !important; min-height: 44px !important; padding: 8px !important; border-radius: 18px !important; }
-  .home-dashboard .home-shortcut-icon { display: none !important; }
-  .home-dashboard .home-quick-action b { font-size: 13px !important; }
-  .home-dashboard .home-featured { grid-column: 2 !important; grid-row: 1 !important; width: 100% !important; height: 100% !important; margin: 0 !important; min-height: 0 !important; display: grid !important; grid-template-rows: minmax(0, 1fr) 16px !important; gap: 4px !important; }
-  .home-dashboard .home-feature-carousel, .home-dashboard .home-feature-slide { height: 100% !important; min-height: 0 !important; }
-  .home-dashboard .home-feature-link { position: relative !important; display: flex !important; align-items: stretch !important; height: 100% !important; min-height: 0 !important; padding: 20px !important; border: 1px solid var(--reference-line) !important; border-radius: var(--reference-radius) !important; background: linear-gradient(130deg, #e0b45a24, #ffffff04) !important; overflow: hidden !important; text-align: left !important; }
-  .home-dashboard .home-feature-art { opacity: .2 !important; }
-  .home-dashboard .home-feature-copy { position: relative !important; inset: auto !important; width: 100% !important; padding: 0 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; text-align: left !important; gap: 8px !important; z-index: 1 !important; }
-  .home-dashboard .home-feature-copy > * { text-transform: none !important; }
-  .home-dashboard .home-feature-copy > strong { font: 700 clamp(24px, 2vw, 34px)/1.15 var(--display-font) !important; letter-spacing: 0 !important; color: var(--reference-text) !important; text-shadow: none !important; }
-  .home-dashboard .home-feature-copy > :is(span, p, small) { font-size: 12px !important; line-height: 1.45 !important; margin: 0 !important; color: var(--reference-muted) !important; }
-  .home-dashboard .home-feature-copy > .home-feature-eyebrow { text-transform: uppercase !important; color: var(--reference-gild) !important; font-size: 12px !important; letter-spacing: .12em !important; }
-  .home-dashboard .home-feature-cta { min-height: 48px !important; display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; padding: 12px 20px !important; border: 0 !important; border-radius: 999px !important; background: var(--reference-gild-fill) !important; color: #261912 !important; font-size: 15px !important; font-weight: 700 !important; }
-  .home-dashboard .home-feature-copy > .home-feature-cta { color: #261912 !important; }
-  .home-dashboard .home-story-meter { height: 6px !important; background: #ffffff26 !important; }
-  .home-dashboard .home-story-meter i { background: var(--reference-gild-fill) !important; }
-  .home-dashboard .home-feature-arrow { width: 44px !important; height: 44px !important; top: auto !important; bottom: -14px !important; transform: none !important; border: 0 !important; background: transparent !important; }
-  .home-dashboard .home-feature-arrow.is-previous { left: 0 !important; }
-  .home-dashboard .home-feature-arrow.is-next { right: 0 !important; }
-  .home-dashboard .home-feature-indicators { height: 16px !important; gap: 8px !important; position: relative !important; padding: 0 !important; }
-  .home-dashboard [data-home-carousel-index] { width: 20px !important; min-width: 20px !important; min-height: 16px !important; height: 16px !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
-  .home-dashboard [data-home-carousel-index]::after { content: '' !important; display: block !important; height: 4px !important; background: #ffffff36 !important; border-radius: 4px !important; }
-  .home-dashboard [data-home-carousel-index][aria-pressed="true"]::after { background: var(--reference-gild-fill) !important; }
-  .home-attendance-panel { grid-column: 2 !important; grid-row: 2 / 4 !important; min-height: 0 !important; }
-  .home-dashboard .home-feature-attendance { background: var(--reference-panel) !important; }
-  .home-dashboard .home-feature-attendance .home-feature-cta { background: var(--reference-raised) !important; color: var(--reference-text) !important; border: 1px solid var(--reference-line) !important; }
-  .home-dashboard .home-attendance-days { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; padding: 0 !important; gap: 4px !important; margin: 8px 0 !important; }
-  .home-dashboard .home-attendance-days li { min-width: 0 !important; padding: 8px 2px !important; border: 1px solid var(--reference-line) !important; border-radius: 12px !important; background: var(--reference-raised) !important; }
-  .home-dashboard .home-attendance-days li[aria-current] { border-color: var(--reference-gild) !important; }
-  .home-dashboard .home-attendance-days :is(small, b) { font-size: 10px !important; line-height: 1.4 !important; }
-  .home-dashboard .home-attendance-days img { width: 16px !important; height: 16px !important; }
-  .home-leader-reference { position: relative !important; align-self: flex-start !important; font-size: 12px !important; color: var(--reference-muted) !important; }
-  .home-leader-reference > button { padding: 0 8px !important; min-height: 28px !important; font-size: 11px !important; }
-  .home-dashboard .home-leader-skill { width: 100% !important; padding: 16px !important; border: 1px solid var(--reference-line) !important; border-radius: 16px !important; background: #302537 !important; font-size: 13px !important; }
 
   .workspace-units { display: grid !important; grid-template-rows: auto auto minmax(0, 1fr) !important; width: 100% !important; max-width: none !important; height: 100% !important; gap: 24px !important; margin: 0 !important; }
   .workspace-units > header h2, .ref-bearer-collection > header h2 { font: 700 36px/1.2 var(--display-font) !important; margin: 0 !important; color: var(--reference-text) !important; }

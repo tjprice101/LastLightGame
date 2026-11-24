@@ -5,13 +5,16 @@ import { bar, button, card, chip, divider, grid, iconButton, panel, screen, segm
 
 const kitDir = join(process.cwd(), 'src', 'ui-kit');
 /** `legacy-host.css` is the temporary bridge to un-rebuilt screens and is allowed to break the kit rules. */
-const kitCss = readdirSync(kitDir).filter(name => name.endsWith('.css') && name !== 'legacy-host.css');
+const kitCss = [
+  ...readdirSync(kitDir).filter(name => name.endsWith('.css') && name !== 'legacy-host.css'),
+  ...readdirSync(join(kitDir, 'screens')).filter(name => name.endsWith('.css')).map(name => `screens/${name}`),
+];
 const read = (name: string) => readFileSync(join(kitDir, name), 'utf8');
 const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('interface kit stylesheets keep the rules that make them clean', () => {
   it('has stylesheets to check', () => {
-    expect(kitCss).toEqual(expect.arrayContaining(['controls.css', 'kit.css', 'motion.css']));
+    expect(kitCss).toEqual(expect.arrayContaining(['controls.css', 'kit.css', 'motion.css', 'screens/home.css']));
   });
   it.each(kitCss)('%s uses no !important and no specificity guards', (name) => {
     const css = withoutComments(read(name));

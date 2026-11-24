@@ -214,21 +214,11 @@ html body [data-button-surface]:is(:disabled, [aria-disabled="true"])::after { d
 @keyframes cine-sheen { to { background-position: 200% 0; } }
 
 /* ---------- Home hub (D-433): leader in orbit, destinations as floating bubbles ---------- */
-html body .sanctuary-shell .ref-home.bubble-home { display: grid !important; grid-template-columns: minmax(280px, .72fr) minmax(0, 1.6fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 28px; align-items: center; min-height: 0; padding: 0 clamp(14px, 2.6vw, 40px) 14px !important; max-width: none !important; }
 html body .sanctuary-shell .bubble-home > .bubble-home-intro { grid-column: 1; grid-row: 1; }
 html body .sanctuary-shell .bubble-home > .bubble-home-orbit { grid-column: 2; grid-row: 1; overflow: visible; }
 html body .sanctuary-shell .bubble-home > .bubble-squad-rail { grid-column: 1 / -1; grid-row: 2; }
-html body .sanctuary-shell .bubble-home .ref-home-story { grid-column: auto; grid-row: auto; }
 html body .sanctuary-shell .bubble-home .ref-home-art { inset: auto; }
 html body .sanctuary-shell .bubble-home-intro { align-self: center; display: grid; gap: 16px; animation: bubble-rise .8s cubic-bezier(.2,1,.3,1) both; }
-html body .sanctuary-shell .bubble-home .ref-home-story { position: relative; display: flex !important; flex-direction: column; justify-content: flex-end !important; min-height: clamp(300px, 46vh, 460px); padding: 22px !important; overflow: hidden; border-radius: 32px !important; text-align: left; isolation: isolate; }
-html body .sanctuary-shell .bubble-home .ref-home-story-arena { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); animation: bubble-arena-pan 26s ease-in-out infinite alternate; }
-html body .sanctuary-shell .bubble-home .ref-home-story::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #05070c00 25%, #05070cb0 58%, #05070cf0 100%), radial-gradient(ellipse at 20% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%); }
-html body .sanctuary-shell .bubble-home .ref-home-story > .ref-panel-heading { position: absolute; top: 20px; left: 22px; padding: 6px 14px; border-radius: 99px; background: #0b0d14a8; border: 1px solid #ffffff1f; backdrop-filter: blur(6px); }
-html body .sanctuary-shell .bubble-home .ref-home-story strong { display: block; font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1.1; color: #fff; text-shadow: 0 2px 16px #000, 0 0 22px color-mix(in srgb, var(--accent) 40%, transparent); }
-html body .sanctuary-shell .bubble-home .ref-home-story small { display: block; margin-top: 6px; color: #e3ded6; text-shadow: 0 1px 6px #000; }
-html body .sanctuary-shell .bubble-home .ref-home-story > span:nth-of-type(2) { padding-right: 70px; }
-html body .sanctuary-shell .bubble-home .ref-home-story .ref-go { position: absolute; right: 20px; bottom: 20px; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; font-size: 1.4rem; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 60%, #000)) !important; color: #140e0a; box-shadow: inset 0 1px 1px #fffb, 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent); animation: bubble-primary-pulse 2.8s ease-in-out infinite; }
 html body .sanctuary-shell .bubble-story-meter { display: block; height: 6px; margin-top: 12px; border-radius: 99px; background: #ffffff1c; overflow: hidden; }
 html body .sanctuary-shell .bubble-story-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); box-shadow: 0 0 12px var(--accent); }
 
@@ -255,10 +245,6 @@ html body .sanctuary-shell .bubble-squad-caption { display: block; width: min(10
 html body .sanctuary-shell .bubble-squad-caption b, html body .sanctuary-shell .bubble-squad-caption small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html body .sanctuary-shell .bubble-squad-caption b { font-size: var(--ui-caption); }
 html body .sanctuary-shell .bubble-squad-caption small { margin-top: var(--space-1); color: #c6c7d0; font-size: var(--ui-caption); }
-html body .sanctuary-shell .bubble-home .ref-home-identity { position: relative; z-index: 2; text-align: center; margin-top: 8px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; inset: auto !important; }
-html body .sanctuary-shell .bubble-home .ref-home-identity > p { margin: 0; font-size: .74rem; letter-spacing: .14em; font-variant: small-caps; color: color-mix(in srgb, var(--accent) 55%, #fff); }
-html body .sanctuary-shell .bubble-home .ref-home-identity h2 { margin: 2px 0 6px; font-size: clamp(2.2rem, 3.4vw, 3.6rem); line-height: 1.02; letter-spacing: -.02em; }
-html body .sanctuary-shell .bubble-home .ref-home-identity .ref-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 
 html body .sanctuary-shell .hub-bubble { position: absolute; z-index: 4; translate: -50% -50%; width: clamp(104px, 8.6vw, 136px); aspect-ratio: 1; border-radius: 50%; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; color: #f4f1ec; cursor: pointer; overflow: visible;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, #ffffff26);
@@ -292,7 +278,6 @@ html body .sanctuary-shell .bubble-rail-edit { margin-left: auto; min-height: 48
 @keyframes bubble-formation-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
 @media (max-width: 960px) {
-  html body .sanctuary-shell .ref-home.bubble-home { grid-template-columns: 1fr; min-height: 0; }
   html body .sanctuary-shell .bubble-home > :is(.bubble-home-intro, .bubble-home-orbit, .bubble-squad-rail) { grid-column: 1; grid-row: auto; }
   html body .sanctuary-shell .bubble-home-orbit { order: -1; height: auto; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   html body .sanctuary-shell .bubble-portrait-universe { position: relative; inset: auto; width: 100%; height: auto; min-height: 0; margin-bottom: 12px; justify-content: flex-start; }
@@ -303,7 +288,6 @@ html body .sanctuary-shell .bubble-rail-edit { margin-left: auto; min-height: 48
   html body .sanctuary-shell .bubble-squad-figure:nth-child(-n+3) { opacity: .9; transform: scale(.9); transform-origin: 50% 100%; }
   html body .sanctuary-shell .bubble-squad-caption { width: 100%; }
   html body .sanctuary-shell .hub-bubble { position: relative; left: auto !important; top: auto !important; translate: none; width: min(104px, calc((100% - 30px) / 3)); }
-  html body .sanctuary-shell .bubble-home .ref-home-story { min-height: 220px; }
   html body .sanctuary-shell .bubble-rail-edit { margin-left: 0; width: 100%; }
 }
 
@@ -340,8 +324,6 @@ html[data-motion="reduced"] body #app .sanctuary-shell .bubble-home *,
 html[data-motion="reduced"] body #app .sanctuary-shell .bubble-home *::before,
 html[data-motion="reduced"] body #app .sanctuary-shell .bubble-home *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @keyframes bubble-portal-zoom { 0% { opacity: .5; transform: scale(.7); } 48% { opacity: .85; } 70% { opacity: .4; } 100% { opacity: 0; transform: scale(27); } }
-
-
 
 html body #app .sanctuary-shell .ref-story-region-heading { flex-wrap: nowrap !important; align-items: center !important; gap: 8px !important; }
 html body #app .sanctuary-shell .ref-story-region-heading > span { white-space: nowrap; }
@@ -513,8 +495,6 @@ html body .game-dialog .game-destructive:not(:disabled):not(#_) { color: var(--c
   html body .sanctuary-shell .currency-strip:not(#_) > button { flex: 1 1 0; min-width: 0; border-radius: 99px !important; }
   html body .sanctuary-shell .currency-strip:not(#_) > button :is(strong, span) { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 }
-
-
 
 /* Stats & Skills: mock-up glass ability cards and stat bubbles */
 html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; gap: var(--space-2) !important; }
