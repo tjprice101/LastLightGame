@@ -93,7 +93,7 @@ describe('Calamity presentation', () => {
   it('reports a failed boss image and retries its versioned URL without changing tiers or art identity', () => {
     document.body.innerHTML = calamitySection('machines', emptyAccount());
     bindActivityDifficulties(document.body);
-    const image = document.querySelector<HTMLImageElement>('.calamity-tier-boss')!;
+    const image = document.querySelector<HTMLImageElement>('.lk-calamity-boss')!;
     const error = document.querySelector<HTMLElement>('[data-calamity-art-error]')!;
     const original = new URL(image.src);
     image.dispatchEvent(new Event('error'));
@@ -150,7 +150,7 @@ describe('Calamity presentation', () => {
     const account = emptyAccount();
     account.creatures[`calamity:${activity}`] = { defeated: true };
     document.body.innerHTML = calamitySection(activity, account) + creatureGlossary(account);
-    const images = Array.from(document.querySelectorAll<HTMLImageElement>(`.calamity-tier-boss, [data-creature="calamity:${activity}"] .glossary-art img`));
+    const images = Array.from(document.querySelectorAll<HTMLImageElement>(`.lk-calamity-boss, [data-creature="calamity:${activity}"] .glossary-art img`));
     expect(images).toHaveLength(4);
     for (const image of images) {
       expect(image.getAttribute('src')).toBe(expected);
@@ -190,11 +190,11 @@ describe('Calamity presentation', () => {
     expect(document.querySelectorAll('[data-difficulty-panel="calamity"][hidden]')).toHaveLength(12);
     expect(document.querySelectorAll('[data-calamity]')).toHaveLength(36);
     for (const activity of calamityActivities) {
-      const section = document.querySelector(`[data-calamity="${activity.id}"]`)!.closest('.calamity-section')!;
-      expect(section.querySelectorAll('.calamity-tier-boss')).toHaveLength(3);
+      const section = document.querySelector(`[data-calamity="${activity.id}"]`)!.closest('.lk-calamity')!;
+      expect(section.querySelectorAll('.lk-calamity-boss')).toHaveLength(3);
       for (const tier of [1, 2, 3] as const) {
-        const card = section.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.calamity-tier')!;
-        expect(card.querySelector<HTMLImageElement>('.calamity-tier-arena')!.src).toContain(calamityArenaArt[tier]);
+        const card = section.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.lk-calamity-tier')!;
+        expect(card.querySelector<HTMLImageElement>('.lk-calamity-arena')!.src).toContain(calamityArenaArt[tier]);
         expect(card.querySelector<HTMLImageElement>('.calamity-chest-art')!.src).toContain(calamityChestArt[tier]);
         expect(section.textContent).toContain(calamityEncounter(activity.id, tier).name);
         expect(section.textContent).toContain(`Lv.${calamityEncounter(activity.id, tier).level}`);
@@ -235,8 +235,8 @@ describe('Calamity presentation', () => {
     expect(calamity.textContent).toContain('Each victory earns one chest and a chance to recruit an Element-Bearer');
     for (const tier of [1, 2, 3] as const) {
       const chest = calamityChest(activity.id, tier);
-      const card = calamity.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.calamity-tier')!;
-      const rewards = Array.from(card.querySelectorAll('.calamity-tier-reward li')).map(row => row.textContent);
+      const card = calamity.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.lk-calamity-tier')!;
+      const rewards = Array.from(card.querySelectorAll('.lk-calamity-reward li')).map(row => row.textContent);
       expect(rewards).toContain(`Prismatica${chest.fractalis.toLocaleString('en-US')}`);
       expect(rewards).toContain(`Null-Prismatica${chest.lycalis}`);
       expect(rewards).toContain(`Random rewards${chest.bundles}`);
@@ -244,7 +244,7 @@ describe('Calamity presentation', () => {
         `Broken Mechanical Components${chest.componentRange.min.toLocaleString('en-US')}-${chest.componentRange.max.toLocaleString('en-US')}`);
       expect(rewards.filter(row => row?.includes("Machine's Master Chests"))).toEqual(
         chest.masterChests ? [`Machine's Master Chests${chest.masterChests}`] : []);
-      expect(card.querySelector('.calamity-tier-actions [data-calamity]')).not.toBeNull();
+      expect(card.querySelector('.lk-calamity-actions [data-calamity]')).not.toBeNull();
     }
     tabs[0].click();
     expect(normal.hidden).toBe(false);

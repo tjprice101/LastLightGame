@@ -737,6 +737,53 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Play as one flow (D-498 step N5a, D-499 frames, 2026-11-24)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the G1b
+rail, picker and zones below, which keep only their history.
+
+- **Files:** `src/presentation/play-screen.ts` (routes, overview, lists,
+  `bindPlayNavigation`, `playSceneElement`), `play-activities.ts` (every
+  activity as one `ActivityView`: Training, dungeons, infusions, currency
+  farms, Machines, Oblivion, War), `rose-event.ts` (Crimson Roses and Moon
+  views), `calamity.ts` (Normal/Calamity tabs and the Calamity tiers on the
+  kit); styles in `src/ui-kit/screens/play.css`. `gameplay.ts` keeps the
+  category list, the Gameplay information topics and the Story embed.
+- **Levels and routes:** `#gameplay` shows one card per category (Story at
+  double width); `#gameplay-<category>` lists a category's activities as
+  cards; `#gameplay-<category>/<id>` opens one activity. Categories with one
+  activity (Story, Training, Machines, Oblivion) open straight into it. The
+  rail's Play opens the overview; Home's Events tile opens
+  `#gameplay-events`. Every move inside Play records a Back step, so Back
+  walks up the way the player came; breadcrumbs above the title jump up a
+  level. Returning from battle restores the exact view.
+- **Cards:** art, name, one line and one status line (`Stage n / total ·
+  Lv.x`, `Floor n / 25`, `n of m open`, or `Locked · requirement`); locked
+  cards are desaturated. Each card carries its activity's element as accent.
+- **Activity view:** the title is the activity's name and the flavour its
+  one line of lore. Normal/Calamity tabs where Calamity exists; the banner,
+  eyebrow with an information button (exact rules), Stages / Enemy levels /
+  Drops, the reward items and secondary actions (Conduit Upgrade and Focus
+  Loot on Machines; banner links on events; the War recruitment line). The
+  sticky Enter panel keeps the stage choice, unlock reason, Enter and the
+  selected stage's enemy strength. Enter lights on press (`data-lk-fx`);
+  Calamity Enter does not, because it asks for confirmation first.
+- **Calamity:** a tier tab bar (EX+1 to EX+3 with levels), the boss on its
+  arena with name and level, enemy strength, Boss abilities, the victory
+  chest and exact contents, the recruitment chance, Enter and View Loot.
+- **Colour and scene:** an open activity sets the screen accent and focuses
+  the living scene on its element (`sceneContext.focus`); the overview and
+  lists use Play's own scene.
+- **Still legacy:** the Story map (embedded until N5b). Dialog contents
+  (Focus Loot, View Loot, Information) wait for N8.
+- **Motion:** cards rise in one after another on arrival; the banner light
+  sweep plays once per view. Nothing moves under Reduce motion.
+- **Removed:** the category rail, in-place activity pickers and their Back
+  snapshot field; `activity-layout.ts/.css`, `activity-entry.ts`,
+  `activity-banner.ts`; the dead Calamity section rules in `calamity.css`
+  (91 lines). `legacy-budget.test.ts` ceilings lowered to 84 files, 6,258
+  `!important`, 1,059 guards.
+
 ## Play on the interface kit (D-497, step G1b, 2026-11-24)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the Play

@@ -136,7 +136,7 @@ describe('visible enemy strength', () => {
     for (const activity of calamityActivities) {
       const panel = document.querySelector(`[data-activity-difficulty="${activity.id}"] [data-difficulty-panel="calamity"]`)!;
       for (const tier of [1, 2, 3] as const) {
-        expectStats(panel.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.calamity-tier')!.querySelector('[data-enemy-strength]')!,
+        expectStats(panel.querySelector(`[data-calamity-tier="${tier}"]`)!.closest('.lk-calamity-tier')!.querySelector('[data-enemy-strength]')!,
           { kind: 'calamity', activity: activity.id, tier });
       }
     }

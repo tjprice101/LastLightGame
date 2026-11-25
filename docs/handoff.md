@@ -1,5 +1,49 @@
 # Current state and handoff
 
+## UI rework step N5a: Play as one flow (D-498, D-499, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change.
+
+**What changed:**
+- Play is one flow on the kit: category cards (`#gameplay`), a category's
+  activity cards (`#gameplay-dungeons`), one activity view with Enter
+  (`#gameplay-dungeons/infernic`). Breadcrumbs and Back walk up; returning
+  from battle restores the view. Rail Play opens the overview; Home's Events
+  tile opens Play's Events (the legacy Events page is no longer reached).
+- Machines, Oblivion, War, Crimson Roses, Moon and every Calamity tab are
+  rebuilt on the kit (`play-activities.ts`, `rose-event.ts`, `calamity.ts`).
+  Exact rules moved behind information buttons; all entry `data-*` hooks
+  and handlers are unchanged.
+- An open activity recolours the screen and focuses the scene on its
+  element. Enter lights on press (not Calamity Enter, which confirms first).
+- `screen()` gained `crumbs`. Legacy removed: rail, pickers, four orphaned
+  modules, dead Calamity CSS; budget ceilings lowered (84 / 6,258 / 1,059).
+- Copy: card lines and short category summaries rewritten; Moon gained a
+  lore line; Oblivion's lock reason reads as an instruction.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,314 of 11,316. The two failures are the known
+  load timeouts (`acquisition-surfaces`, `archives-controls`); both files
+  pass alone (8 of 8). Play, Events and Calamity tests rewritten for the new
+  markup with the same checks (hooks, exact numbers, no writes).
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1690x785,
+  1440x900, 1280x720, 1000x760 and 390x844, and under Reduce motion: one
+  `<h1>`, no sideways overflow or page scroll, one scroll body, no control
+  under 44px, no console errors on overview, list, view, Calamity, War,
+  Machines, Events and Story. Back from a view returns to its list; a
+  dungeon battle was entered from the view. Looked at the pixels; fixed a
+  frame that covered the view under 900px, split enemy numbers and an
+  unreadable selected tier label.
+
+**Not done:** N5b Story map on the kit; scenes batch 2 (Fable, cost
+estimate first); a battle played to the end from Play; dialog contents (N8);
+the legacy activity CSS still in shared stylesheets (N10).
+
+**Next:** N5b Story map (Opus, fresh session), then N6 Team.
+
 ## Radiance pass 2, P1-P2: luminous frames and Home copy (D-499, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

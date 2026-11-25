@@ -30,7 +30,7 @@ export function bindArtworkLoading(host: HTMLElement): () => void {
   };
   const failed = (event: Event): void => {
     const image = event.target;
-    if (!(image instanceof HTMLImageElement) || image.matches('.calamity-tier-boss')) return;
+    if (!(image instanceof HTMLImageElement) || image.matches('.lk-calamity-boss')) return;
     // AVIF copy unavailable or undecodable: fall back to the canonical PNG silently.
     const fallback = pngFallback(image.getAttribute('src') ?? '');
     if (fallback) {

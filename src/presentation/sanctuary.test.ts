@@ -130,9 +130,9 @@ describe('full sanctuary UI', () => {
     expect(html.match(/data-dungeon="/g)).toHaveLength(6);
     expect(html.match(/data-infusion="/g)).toHaveLength(7);
     expect(html).toContain('data-page="battle"');
-    expect(html.match(/class="activity-picker"/g)).toHaveLength(2);
-    expect(html.match(/data-play-picker/g)).toHaveLength(3);
-    expect(html.match(/data-activity-choice=/g)).toHaveLength(22);
+    // Activities are cards and routes now (D-498 N5), not in-place pickers.
+    expect(html).not.toContain('data-activity-choice');
+    expect(html.match(/data-play-category=/g)).toHaveLength(9);
     expect(html).toContain('Tranquilitic · Prismatica');
     expect(html).not.toContain('LUMINOUS');
     expect(html).toContain('data-information="gameplay-information"');

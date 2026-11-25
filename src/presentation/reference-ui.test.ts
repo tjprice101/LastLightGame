@@ -63,9 +63,7 @@ describe('replacement reference screen structures', () => {
     wallet.storyCompleted = storyRules.regionStages + 8;
     const before = structuredClone(wallet);
     const html = playScreenAllCategories(wallet);
-    for (const label of ['Story', 'Practice', 'Progression', 'Earn currency', 'Events']) {
-      expect(html).toContain(`<h2 class="lk-play-rail-heading">${label}</h2>`);
-    }
+    expect(html.match(/data-play-overview/g)).toHaveLength(1);
     for (const category of ['story', 'adventure', 'dungeons', 'infusion', 'machines', 'war', 'currency', 'events']) {
       expect(html.match(new RegExp(`href="#gameplay-${category}"`, 'g'))).toHaveLength(1);
     }

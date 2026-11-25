@@ -2,7 +2,8 @@ import { calamityActivities, calamityChest, calamityEncounter, calamityLootTable
   parseCalamityChestId, isCalamityActivityId, isCalamityTier, type CalamityActivityId, type CalamityTier } from '../content/calamity';
 import { type Account, type openCalamityChest } from '../game/account';
 import { activityAccess, assertActivityAccess } from '../game/activity-access';
-import { information } from './information';
+import { informationDialog } from './information';
+import { button, info } from '../ui-kit/html';
 import { imageSource, rarityPalette } from './bubble-ui';
 import { escapeDialogText, gameConfirm, gameDialogPending } from './game-dialog';
 import { materialArt, materialName, materialRarity } from '../content/dungeon-art';
@@ -12,7 +13,7 @@ import { calamityBossArt, calamityChestArt, calamityArenaArt } from '../content/
 import { assetUrl } from './portrait';
 import { pngFallback } from './image-format';
 import './calamity.css';
-import { enemyStrength } from './enemy-strength';
+import { kitEnemyStrength } from './enemy-strength';
 import { currencyIcon } from './currency-icon';
 import { conduitIcon } from './conduit-store';
 import { conduitElement } from './conduit-element';
@@ -29,16 +30,13 @@ function devourerReward(creatureId: string) {
     : '<span class="art-pending">Artwork pending</span>' };
 }
 
-export function activityDifficulty(activity: CalamityActivityId, normal: string, account: Account | null): string {
-  const name = calamityActivities.find(entry => entry.id === activity)?.name;
-  if (!name) throw new Error('Unknown difficulty activity.');
+/** Normal and Calamity as kit tabs (D-498 N5); `bindActivityDifficulties` drives them. */
+export function activityDifficulty(activity: CalamityActivityId, name: string, normal: string, account: Account | null): string {
+  if (!calamityActivities.some(entry => entry.id === activity)) throw new Error('Unknown difficulty activity.');
   const prefix = `difficulty-${activity}`;
-  return `<div class="activity-difficulty" data-activity-difficulty="${activity}">
-    <div class="activity-difficulty-tabs" role="tablist" aria-label="${escapeDialogText(name)} difficulty">
-      ${(['normal', 'calamity'] as const).map(difficulty => `<button type="button" role="tab" id="${prefix}-${difficulty}-tab"
-        data-difficulty="${difficulty}" aria-selected="${difficulty === 'normal'}" aria-controls="${prefix}-${difficulty}"
-        tabindex="${difficulty === 'normal' ? 0 : -1}">${difficulty === 'normal' ? 'Normal' : 'Calamity'}</button>`).join('')}
-    </div>
+  return `<div class="lk-play-difficulty" data-activity-difficulty="${activity}">
+    <div class="lk-seg" role="tablist" aria-label="${escapeDialogText(name)} difficulty">${(['normal', 'calamity'] as const).map(level =>
+      `<button type="button" role="tab" id="${prefix}-${level}-tab" data-difficulty="${level}" aria-selected="${level === 'normal'}" aria-controls="${prefix}-${level}" tabindex="${level === 'normal' ? 0 : -1}">${level === 'normal' ? 'Normal' : 'Calamity'}</button>`).join('')}</div>
     <div role="tabpanel" id="${prefix}-normal" aria-labelledby="${prefix}-normal-tab" data-difficulty-panel="normal">${normal}</div>
     <div role="tabpanel" id="${prefix}-calamity" aria-labelledby="${prefix}-calamity-tab" data-difficulty-panel="calamity" hidden>${calamitySection(activity, account)}</div>
   </div>`;
@@ -72,8 +70,8 @@ export function bindActivityDifficulties(host: HTMLElement): void {
     bindTabs(group, '[data-difficulty]', '[data-difficulty-panel]'));
   host.querySelectorAll<HTMLElement>('[data-calamity-tiers]').forEach(group =>
     bindTabs(group, '[data-calamity-choice]', '[data-calamity-panel]'));
-  host.querySelectorAll<HTMLImageElement>('.calamity-tier-boss').forEach(image => {
-    const scene = image.closest<HTMLElement>('.calamity-tier-scene')!;
+  host.querySelectorAll<HTMLImageElement>('.lk-calamity-boss').forEach(image => {
+    const scene = image.closest<HTMLElement>('.lk-calamity-scene')!;
     const error = scene.querySelector<HTMLElement>('[data-calamity-art-error]')!;
     const showError = (): void => {
       const fallback = pngFallback(image.getAttribute('src') ?? '');
@@ -124,9 +122,9 @@ export function calamityLoot(activity: CalamityActivityId, tier: CalamityTier): 
   </div>`;
 }
 
-function calamityChestContents(activity: CalamityActivityId, tier: CalamityTier): string {
+function calamityChestContents(activity: CalamityActivityId, tier: CalamityTier, list = 'calamity-reward-list'): string {
   const chest = calamityChest(activity, tier);
-  return `<ul class="calamity-reward-list">
+  return `<ul class="${list}">
     <li><span>Prismatica</span><strong>${chest.fractalis.toLocaleString('en-US')}</strong></li>
     <li><span>Null-Prismatica</span><strong>${chest.lycalis}</strong></li>
     <li><span class="currency-reward">${currencyIcon('calamitic-tokens')}Calamitic Tokens</span><strong>${chest.calamiticTokens}</strong></li>
@@ -138,42 +136,46 @@ function calamityChestContents(activity: CalamityActivityId, tier: CalamityTier)
   </ul>`;
 }
 
+/** One activity's Calamity (D-498 N5): three tiers as kit tabs, each with its boss, exact reward and Enter. */
 export function calamitySection(activity: CalamityActivityId, account: Account | null): string {
   const definition = calamityActivities.find(entry => entry.id === activity);
   if (!definition) throw new Error('Unknown Calamity activity.');
   const prefix = `calamity-${activity}`;
-  return `<section class="calamity-section" data-calamity-tiers="${activity}" aria-label="${escapeDialogText(definition.name)} Calamity">
-    <div class="calamity-heading"><div><h3>${escapeDialogText(definition.name)} · Calamity</h3>
-      <p>Free entry. Each victory earns one chest and a chance to recruit an Element-Bearer.</p></div>
-      ${information(`${prefix}-rules`, 'Calamity rules', '<p>Each victory earns one chest and a 10% chance to recruit the tier’s Element-Bearer at Evo.2 (Uncommon) Lv.0, if unowned. Owned characters give no recruitment reward. Open chests in Inventory. Entry and retries are free.</p>', 'Calamity rules')}</div>
-    <div class="calamity-tier-tabs" role="tablist" aria-label="Calamity tier">
-      ${([1, 2, 3] as const).map(tier => `<button type="button" role="tab" id="${prefix}-${tier}-tab" data-calamity-choice="${tier}"
-        aria-controls="${prefix}-${tier}-panel" aria-selected="${tier === 1}" tabindex="${tier === 1 ? 0 : -1}">
-        <strong>EX+${tier}</strong><span>Lv.${calamityEncounter(activity, tier).level}</span></button>`).join('')}
-    </div>
-    <div class="calamity-tiers">${([1, 2, 3] as const).map(tier => {
+  return `<section class="lk-calamity" data-calamity-tiers="${activity}" aria-label="${escapeDialogText(definition.name)} Calamity">
+    <header class="lk-calamity-head"><p class="lk-copy">Free entry. Each victory earns one chest and a chance to recruit an Element-Bearer.</p>
+      ${info({ label: 'Calamity rules', body: '<p>Each victory earns one chest and a 10% chance to recruit the tier’s Element-Bearer at Evo.2 (Uncommon) Lv.0, if unowned. Owned characters give no recruitment reward. Open chests in Inventory. Entry and retries are free.</p>' })}</header>
+    <div class="lk-seg" role="tablist" aria-label="Calamity tier">${([1, 2, 3] as const).map(tier =>
+      `<button type="button" role="tab" id="${prefix}-${tier}-tab" data-calamity-choice="${tier}" aria-controls="${prefix}-${tier}-panel" aria-selected="${tier === 1}" tabindex="${tier === 1 ? 0 : -1}"><strong>EX+${tier}</strong> <span class="lk-muted">Lv.${calamityEncounter(activity, tier).level}</span></button>`).join('')}</div>
+    ${([1, 2, 3] as const).map(tier => {
       const encounter = calamityEncounter(activity, tier);
       const chest = calamityChest(activity, tier);
       const access = account ? activityAccess(account, { kind: 'calamity', activity, tier }) : null;
       const art = calamityBossArt[activity];
-      return `<article class="calamity-tier" role="tabpanel" id="${prefix}-${tier}-panel" data-calamity-panel="${tier}" aria-labelledby="${prefix}-${tier}-tab" ${tier === 1 ? '' : 'hidden'}>
-        <div class="calamity-tier-scene">
-        <img class="calamity-tier-arena" draggable="false" src="${assetUrl(`backgrounds/${calamityArenaArt[tier]}`)}" alt="" width="1456" height="816">
-        ${art ? `<img class="calamity-tier-boss" draggable="false" src="${assetUrl(`enemies/${art}.png`)}" alt="${escapeDialogText(encounter.name)}" width="960" height="960">`
-          : `<span class="calamity-placeholder">${escapeDialogText(encounter.name)} · Artwork pending</span>`}
-        <header class="calamity-boss-heading"><h4>${escapeDialogText(encounter.name)}</h4><p>Lv.${encounter.level} · ${escapeDialogText(encounter.element)}</p></header>
-        <div class="calamity-art-error" data-calamity-art-error role="alert" hidden><p>Boss image could not load.</p><button type="button">Retry image</button></div></div>
-        <div class="calamity-tier-details">
-        <div class="calamity-boss-description">${enemyStrength({ ...encounter, boss: true }, 'calamity')}
-          ${information(`${prefix}-${tier}-mechanics`, `${escapeDialogText(encounter.name)} · Boss abilities`, `<p>${escapeDialogText(encounter.description)}</p>`, 'Boss abilities')}</div>
-        <section class="calamity-tier-reward" aria-label="Victory reward">
-          <div class="calamity-chest-heading">${calamityChestIcon(tier)}<div><h5>Victory reward</h5><p>1 ${escapeDialogText(chest.name.replace(`${definition.name} `, ''))}</p><small>Open in Inventory.</small></div></div>
-          ${calamityChestContents(activity, tier)}<p class="calamity-recruitment-chance">Each victory has a 10% chance to recruit ${escapeDialogText(getStarter(calamiticCharacterByTier[tier]).name)} at Evo.2 (Uncommon) Lv.0 if unowned.</p></section>
-        <footer class="calamity-tier-actions">
-        <button class="primary-button" data-calamity="${activity}" data-calamity-tier="${tier}" ${access?.unlocked ? '' : 'disabled'}>Enter EX+${tier}</button>
-        <p class="activity-unlock-hint">${access?.unlocked ? '' : account ? escapeDialogText(access!.requirement) : 'Cannot enter. Check the save error.'}</p>
-        ${information(`calamity-${activity}-${tier}-loot`, 'Calamity chest · View Loot', calamityLoot(activity, tier), 'View Loot')}</footer></div></article>`;
-    }).join('')}</div></section>`;
+      return `<article class="lk-calamity-tier" role="tabpanel" id="${prefix}-${tier}-panel" data-calamity-panel="${tier}" aria-labelledby="${prefix}-${tier}-tab" ${tier === 1 ? '' : 'hidden'}>
+        <figure class="lk-calamity-scene lk-frame">
+          <img class="lk-calamity-arena" draggable="false" src="${assetUrl(`backgrounds/${calamityArenaArt[tier]}`)}" alt="" width="1456" height="816">
+          ${art ? `<img class="lk-calamity-boss" draggable="false" src="${assetUrl(`enemies/${art}.png`)}" alt="${escapeDialogText(encounter.name)}" width="960" height="960">`
+            : `<span class="lk-calamity-pending">${escapeDialogText(encounter.name)} · Artwork pending</span>`}
+          <figcaption class="lk-calamity-caption"><strong class="lk-heading">${escapeDialogText(encounter.name)}</strong><span>Lv.${encounter.level} · ${escapeDialogText(encounter.element)}</span></figcaption>
+          <div class="lk-calamity-art-error" data-calamity-art-error role="alert" hidden><p>Boss image could not load.</p><button type="button" class="lk-button" data-variant="secondary"><span>Retry image</span></button></div>
+        </figure>
+        <div class="lk-calamity-side">
+          <div class="lk-calamity-strength">${kitEnemyStrength({ ...encounter, boss: true }, 'calamity')}
+            ${button({ label: 'Boss abilities', variant: 'quiet', attrs: `data-information="${prefix}-${tier}-mechanics" aria-haspopup="dialog"` })}${informationDialog(`${prefix}-${tier}-mechanics`, `${escapeDialogText(encounter.name)} · Boss abilities`, `<p>${escapeDialogText(encounter.description)}</p>`, 'Boss abilities')}</div>
+          <section class="lk-calamity-reward" aria-label="Victory reward">
+            <header class="lk-calamity-chest">${calamityChestIcon(tier)}<div><p class="lk-eyebrow">Victory reward</p><p class="lk-copy">1 ${escapeDialogText(chest.name.replace(`${definition.name} `, ''))} · open in Inventory</p></div></header>
+            ${calamityChestContents(activity, tier, 'lk-calamity-rewards')}
+            <p class="lk-play-note">Each victory has a 10% chance to recruit ${escapeDialogText(getStarter(calamiticCharacterByTier[tier]).name)} at Evo.2 (Uncommon) Lv.0 if unowned.</p>
+          </section>
+          <footer class="lk-calamity-actions">
+            ${button({ label: `Enter EX+${tier}`, variant: 'primary', disabled: !access?.unlocked, attrs: `data-calamity="${activity}" data-calamity-tier="${tier}"` })}
+            ${button({ label: 'View Loot', variant: 'quiet', attrs: `data-information="calamity-${activity}-${tier}-loot" aria-haspopup="dialog"` })}${informationDialog(`calamity-${activity}-${tier}-loot`, 'Calamity chest · View Loot', calamityLoot(activity, tier), 'View Loot')}
+            ${access?.unlocked ? '' : `<p class="lk-play-hint">${account ? escapeDialogText(access!.requirement) : 'Cannot enter. Check the save error.'}</p>`}
+          </footer>
+        </div>
+      </article>`;
+    }).join('')}
+  </section>`;
 }
 
 export async function confirmCalamity(activity: CalamityActivityId, tier: CalamityTier): Promise<boolean> {

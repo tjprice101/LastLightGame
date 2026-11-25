@@ -10,7 +10,7 @@ export type MenuPage = (typeof sanctuaryPages)[number];
 export type TeamArea = 'squad' | 'bearers' | 'creatures';
 
 export function sanctuaryDestination(page: MenuPage): MenuPage {
-  return page === 'character' || page === 'squad' ? 'team' : page;
+  return page === 'character' || page === 'squad' ? 'team' : page === 'events' ? 'gameplay' : page;
 }
 
 export function isMenuPage(value: unknown): value is MenuPage {

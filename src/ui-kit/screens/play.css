@@ -1,112 +1,112 @@
 /*
- * Play (D-497, step G1b). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no guards.
- * Three zones: the category rail, the selected activity, the Enter panel (sticky). The rail and the
- * activity scroll on their own so the rail never leaves the screen. Below 900px the Enter panel moves
- * under the activity; below 860px the rail becomes one scrolling row above it.
+ * Play (D-498 step N5, D-499 frames). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no guards.
+ * One flow in the screen's single scroll body: category cards, then a category's activity cards, then one
+ * activity (art, facts and rewards beside a sticky Enter panel; Normal and Calamity tabs above). Each card and
+ * view carries its activity's element as the accent, so the overview is a field of colours.
  */
-.lk-screen[data-menu-screen="gameplay"] > .lk-screen-body { overflow: hidden; padding-bottom: var(--space-4); }
-.lk-play {
-  display: grid;
-  grid-template-columns: minmax(220px, 264px) minmax(0, 1fr);
-  gap: var(--space-4);
-  flex: 1;
-  min-height: 0;
-}
 
-/* Zone 1: category rail. */
-.lk-play-rail {
-  gap: var(--space-4);
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gild-line) transparent;
-}
-.lk-play-rail-group { display: grid; gap: var(--space-1); }
-.lk-play-rail-heading {
-  margin: 0 0 var(--space-1);
-  padding-inline: var(--space-3);
+/* Breadcrumbs above the title: quiet links back up Play's levels. */
+.lk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-1); }
+.lk-crumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-1);
   font-family: var(--display-font);
   font-size: var(--ui-caption);
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: color-mix(in srgb, var(--accent) 55%, var(--text-secondary));
+  text-decoration: none;
+  transition: color var(--motion-nav) ease, text-shadow var(--motion-nav) ease;
 }
-.lk-play-link {
+.lk-crumb:hover { color: var(--text-primary); text-shadow: 0 0 12px var(--accent-glow); }
+.lk-crumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.lk-crumb-sep { color: var(--text-muted); }
+
+.lk-play { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* Cards: art above, name, one line and one status line below. The overview leads with Story at double width. */
+.lk-play-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lk-play-cards[data-play-overview] > .lk-play-cell:first-child { grid-column: span 2; }
+.lk-play-cell { display: grid; min-width: 0; }
+.lk-play-card {
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, color-mix(in srgb, var(--glass-strong) 82%, transparent)), color-mix(in srgb, var(--glass-strong) 92%, transparent));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease;
+}
+.lk-play-card:hover { transform: translateY(-2px); box-shadow: 0 10px 34px color-mix(in srgb, var(--accent) 32%, transparent); }
+.lk-play-card:active { transform: scale(.98); transition-duration: 60ms; }
+.lk-play-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-play-card-art {
   position: relative;
   display: grid;
-  gap: 2px;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: background-color var(--motion-nav) ease, border-color var(--motion-nav) ease, color var(--motion-nav) ease;
+  place-items: center;
+  height: clamp(88px, 14dvh, 132px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%);
 }
-.lk-play-link strong { font-size: var(--ui-body); font-weight: 700; color: var(--text-primary); }
-.lk-play-link small { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-muted); }
-.lk-play-link:hover { background: var(--tile-tint); border-color: var(--gild-hairline); }
-.lk-play-link:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
-.lk-play-link[aria-current="true"] {
-  border-color: var(--gild-mid);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gild-mid) 18%, transparent), transparent);
-  box-shadow: var(--gild-inner);
+.lk-play-card-art .lk-play-banner { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; }
+.lk-play-card-art img { transition: transform var(--motion-reveal) var(--ease-out); }
+.lk-play-card:hover .lk-play-card-art img { transform: scale(1.05); }
+.lk-play-card-pending { font-size: var(--ui-label); color: var(--text-muted); }
+.lk-play-card-copy { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-4) var(--space-3); }
+.lk-play-card-title { font-family: var(--display-font); font-size: var(--ui-section); font-weight: 700; letter-spacing: .05em; line-height: 1.25; }
+.lk-play-card-line { font-size: var(--ui-label); line-height: 1.35; color: var(--text-secondary); }
+.lk-play-card-status {
+  margin-top: var(--space-1);
+  font-size: var(--ui-caption);
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
 }
-.lk-play-link[aria-current="true"] strong { color: var(--gild-light); }
-.lk-play-link[aria-current="true"]::before {
-  content: "";
-  position: absolute;
-  top: 18%;
-  bottom: 18%;
-  left: -1px;
-  width: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--gild-fill);
-  box-shadow: var(--glow-gild);
-}
+.lk-play-card[data-state="locked"] { box-shadow: none; }
+.lk-play-card[data-state="locked"] .lk-play-card-art { filter: saturate(.35) brightness(.7); }
+.lk-play-card[data-state="locked"] .lk-play-card-status { color: var(--text-muted); }
+/* Cards rise in once per arrival, one after another; nothing under Reduce motion. */
+@keyframes lk-play-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-play-cell { animation: lk-play-rise var(--motion-arrive) var(--ease-out) both; animation-delay: calc(var(--lk-i, 0) * 40ms); }
 
-/* Zones 2 and 3 share one scrolling column. */
-.lk-play-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gild-line) transparent;
-}
+/* One activity: the art and facts beside a sticky Enter panel. */
 .lk-play-group { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.lk-play-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.lk-play-group-head .lk-section-title:focus { outline: none; }
-.lk-play-activity[hidden], .lk-play-difficulty [hidden] { display: none; }
-.lk-play-difficulty { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-play-view, .lk-play-difficulty { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .lk-play-difficulty > .lk-seg { align-self: flex-start; }
-
+.lk-play-difficulty [hidden], .lk-calamity [hidden] { display: none; }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-play-view { animation: lk-play-rise var(--motion-arrive) var(--ease-out) both; }
 .lk-play-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
   gap: var(--space-4);
   align-items: start;
 }
-
-/* Zone 2: the activity. */
 .lk-play-info { gap: var(--space-4); }
 .lk-play-banner {
   position: relative;
   margin: 0;
   height: clamp(120px, calc(100dvh - 600px), 260px);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--gild-hairline));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--glass-edge));
   border-radius: var(--radius-sm);
   background: var(--surface-inset);
   box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .lk-play-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lk-play-banner[data-pending] { display: grid; place-items: center; color: var(--text-muted); font-size: var(--ui-label); }
-/* One finite sweep of light across the art when the activity appears; nothing under Reduce motion. */
+/* One finite sweep of light across the art when the view arrives; nothing under Reduce motion. */
 .lk-play-banner::after {
   content: "";
   position: absolute;
@@ -116,37 +116,16 @@
   pointer-events: none;
 }
 @keyframes lk-play-sweep { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
-:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-play-banner::after,
-:root[data-motion-effective="full"] .lk-play-main[data-arrive] .lk-play-banner::after,
-:root[data-motion-effective="full"] .lk-play-activity[data-reveal] .lk-play-banner::after { animation: lk-play-sweep 900ms var(--ease-out) 120ms both; }
-@keyframes lk-play-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-:root[data-motion-effective="full"] .lk-play-main[data-arrive] > *,
-:root[data-motion-effective="full"] .lk-play-activity[data-reveal] { animation: lk-play-rise var(--motion-arrive) var(--ease-out) both; }
-
-.lk-play-heading { display: grid; gap: var(--space-1); }
-.lk-play-eyebrow {
-  margin: 0;
-  font-family: var(--display-font);
-  font-size: var(--ui-caption);
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 65%, var(--text-secondary));
-}
-.lk-play-name {
-  margin: 0;
-  font-family: var(--display-font);
-  font-size: var(--ui-title);
-  font-weight: 700;
-  letter-spacing: .06em;
-  color: var(--text-primary);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.lk-play-lore, .lk-play-note { margin: 0; font-size: var(--ui-body); line-height: 1.5; color: var(--text-secondary); }
-.lk-play-note { font-size: var(--ui-label); color: var(--text-muted); }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-play-banner::after { animation: lk-play-sweep 900ms var(--ease-out) 120ms both; }
+.lk-play-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lk-play-heading .lk-eyebrow { margin: 0; }
+/* The information button keeps its 44px target beside long text at any width. */
+.lk-play-heading > .lk-info, .lk-calamity-head > .lk-info { flex: 0 0 auto; }
 .lk-play-info .lk-stats, .lk-strength .lk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lk-play-info .lk-stat, .lk-strength .lk-stat { min-width: 0; }
 .lk-play-info .lk-stat-value { font-size: var(--ui-body); line-height: 1.35; overflow-wrap: anywhere; }
+.lk-play-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lk-play-note { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
 
 /* Rewards: the exact items, each on its own tile. */
 .lk-loot { display: grid; gap: var(--space-2); }
@@ -172,7 +151,7 @@
   place-items: center;
   width: 76px;
   height: 76px;
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
   border-radius: var(--radius-sm);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), var(--well));
 }
@@ -181,8 +160,8 @@
 .lk-loot-name { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
 .lk-loot-amount { font-variant-numeric: tabular-nums lining-nums; color: var(--text-primary); }
 
-/* Zone 3: Enter. Sticky beside the activity while it scrolls. */
-.lk-play-enter { position: sticky; top: 0; gap: var(--space-3); }
+/* Enter: sticky beside the activity while the body scrolls. */
+.lk-play-enter { position: sticky; top: var(--space-2); gap: var(--space-3); }
 .lk-play-enter > .lk-button[data-variant="primary"] { width: 100%; min-height: 52px; font-size: var(--ui-body); }
 .lk-play-field { display: grid; gap: var(--space-1); }
 .lk-play-field .lk-select { width: 100%; }
@@ -192,7 +171,7 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--gild-hairline);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
   border-radius: var(--radius-sm);
   background: var(--well);
 }
@@ -200,24 +179,68 @@
 .lk-strength-head strong { color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
 .lk-strength .lk-stat { padding: var(--space-1) var(--space-2); }
 .lk-strength .lk-stat-label { letter-spacing: .08em; }
-.lk-strength .lk-stat-value { font-size: var(--ui-body); overflow-wrap: anywhere; }
+/* Exact numbers stay whole (numeric containment): never split a value across lines. */
+.lk-strength .lk-stat-value { font-size: var(--ui-body); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.lk-play-enter .lk-strength .lk-stat-value { font-size: var(--ui-label); }
 .lk-strength-scaling { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--ui-caption); line-height: 1.4; color: var(--text-muted); }
 .lk-strength-change { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
 .lk-strength-change[data-direction="up"] { color: var(--tone-loss); }
 .lk-strength-change[data-direction="down"] { color: var(--element-oceanic); }
 
-@container stage (max-width: 1200px) {
-  .lk-play { grid-template-columns: minmax(196px, 228px) minmax(0, 1fr); gap: var(--space-3); }
+/* Calamity: the tier tabs, then the boss on its arena beside its strength, reward and Enter. */
+.lk-calamity { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-calamity-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lk-calamity-head .lk-copy { margin: 0; }
+.lk-calamity > .lk-seg { align-self: flex-start; }
+.lk-calamity > .lk-seg [aria-selected="true"] .lk-muted { color: inherit; opacity: .78; }
+.lk-calamity-tier { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--space-4); align-items: start; }
+.lk-calamity-scene { display: grid; place-items: center; min-height: 320px; margin: 0; overflow: hidden; }
+.lk-calamity-arena { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45) saturate(.8); }
+.lk-calamity-boss { position: absolute; inset: 0; width: 100%; height: 100%; padding: var(--space-3) var(--space-3) 72px; object-fit: contain; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.lk-calamity-pending { color: var(--text-muted); font-size: var(--ui-label); }
+.lk-calamity-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--surface-inset) 88%, transparent) 30%);
+}
+.lk-calamity-caption span { font-size: var(--ui-label); color: var(--text-secondary); text-transform: capitalize; }
+.lk-calamity-art-error { position: relative; display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-4); color: var(--text-secondary); }
+.lk-calamity-art-error p { margin: 0; }
+.lk-calamity-side { display: grid; gap: var(--space-3); min-width: 0; }
+.lk-calamity-strength { display: grid; gap: var(--space-2); justify-items: start; }
+.lk-calamity-strength > .lk-strength { justify-self: stretch; }
+.lk-calamity-reward {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-edge));
+  border-radius: var(--radius-sm);
+  background: var(--well);
+}
+.lk-calamity-chest { display: flex; align-items: center; gap: var(--space-3); }
+.lk-calamity-chest .lk-eyebrow, .lk-calamity-chest .lk-copy { margin: 0; }
+.lk-calamity-chest img { flex: 0 0 56px; width: 56px; height: 56px; margin: 0; object-fit: contain; }
+.lk-calamity-rewards { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.lk-calamity-rewards li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-calamity-rewards span { display: flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.lk-calamity-rewards strong { color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; text-align: right; }
+.lk-calamity-rewards img, .lk-calamity-rewards svg { flex: 0 0 22px; width: 22px; height: 22px; margin: 0; }
+.lk-calamity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lk-calamity-actions .lk-button[data-variant="primary"] { min-height: 52px; padding-inline: var(--space-6); }
+.lk-calamity-actions .lk-play-hint { flex-basis: 100%; }
+
+@container stage (max-width: 1000px) {
+  .lk-calamity-tier { grid-template-columns: minmax(0, 1fr); }
+  .lk-calamity-scene { min-height: 0; height: clamp(200px, 40vw, 300px); }
 }
 @container stage (max-width: 900px) {
   .lk-play-detail { grid-template-columns: minmax(0, 1fr); }
-  .lk-play-enter { position: static; }
+  .lk-play-enter { position: relative; top: auto; }
 }
-@container stage (max-width: 860px) {
-  .lk-screen[data-menu-screen="gameplay"] > .lk-screen-body { overflow-y: auto; }
-  .lk-play { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
-  .lk-play-rail { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
-  .lk-play-rail-group { grid-auto-flow: column; align-items: end; }
-  .lk-play-link { min-width: 150px; }
-  .lk-play-main { overflow: visible; }
+@container stage (max-width: 600px) {
+  .lk-play-cards[data-play-overview] > .lk-play-cell:first-child { grid-column: auto; }
+  .lk-play-info > .lk-play-banner { height: clamp(110px, 34cqi, 170px); }
 }

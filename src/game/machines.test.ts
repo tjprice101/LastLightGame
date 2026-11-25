@@ -349,8 +349,8 @@ describe('machine rewards and atomic saves', () => {
     expect(battleResults(final, [])).not.toContain('data-result-continue');
     expect(saveAccountRewards(saved, { state: final, events: [] }, 'final').infusionStages.machines).toBe(machineRules.stages);
     const markup = playScreenAllCategories(loadAccount(saved));
-    expect(markup).toContain(`<dd>${machineRules.stages} stages</dd>`);
-    expect(markup).toContain('<dd>10-120</dd>');
+    expect(markup).toContain(`lk-stat-value">${machineRules.stages}</dd>`);
+    expect(markup).toContain('lk-stat-value">10-120</dd>');
     expect(markup).toContain(machineDropRatesText);
     expect(plain(markup)).toContain('Every Machine drops Broken Mechanical Components: 3 at stage 1');
     expect(markup).toContain(`rising to 125 at stage ${machineRules.stages}`);

@@ -2,7 +2,7 @@ import { conduits, isConduitId, type ConduitId } from '../content/conduits';
 import { isMachineFocusRarity, machineFocusRarities, machineDropRatesText, type MachineFocusRarity } from '../content/machines';
 import type { Account } from '../game/account';
 import { conduitDetails, conduitIcon } from './conduit-store';
-import { information } from './information';
+import { information, informationDialog } from './information';
 import './machine-loot-focus.css';
 import { conduitElement, omnicTheme } from './conduit-element';
 
@@ -25,14 +25,23 @@ function focusChoices(account: Account | null, selected: MachineFocusRarity = 'R
     }).join('')}`;
 }
 
-export function machineLootFocus(account: Account | null): string {
-  return information('machine-loot-focus', 'Focus Loot', `
+function focusContent(account: Account | null): string {
+  return `
     <p>Your next drop in each focused rarity awards your choice. Focus changes the reward, not the drop rate.</p>
     <p>${machineDropRatesText} Independent rolls allow multiple Conduits per enemy.</p>
     <p>Obtaining your choice from any source clears that rarity's focus. Masters cannot be focused.</p>
     ${!account ? '<p role="alert">Loot focus unavailable. Check the save error.</p>' : ''}
     <div class="machine-focus-body">${focusChoices(account)}</div>
-    <p class="machine-focus-status" role="status"></p>`, 'Focus Loot');
+    <p class="machine-focus-status" role="status"></p>`;
+}
+
+export function machineLootFocus(account: Account | null): string {
+  return information('machine-loot-focus', 'Focus Loot', focusContent(account), 'Focus Loot');
+}
+
+/** The Focus Loot dialog alone, for screens that draw their own `data-information="machine-loot-focus"` trigger. */
+export function machineLootFocusDialog(account: Account | null): string {
+  return informationDialog('machine-loot-focus', 'Focus Loot', focusContent(account), 'Focus Loot');
 }
 
 export function bindMachineLootFocus(host: HTMLElement,

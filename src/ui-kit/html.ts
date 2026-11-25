@@ -22,6 +22,8 @@ export interface ScreenOptions {
   title: string;
   /** One line of flavour under the title. Never mechanics. */
   flavour?: string;
+  /** Links back up a screen's own levels (`<a class="lk-crumb">` parts), shown above the title. */
+  crumbs?: Html;
   /** Controls at the top right of the heading. */
   actions?: Html;
   body: Html;
@@ -34,7 +36,7 @@ export interface ScreenOptions {
 export function screen(o: ScreenOptions): Html {
   return `<section class="lk-screen" data-menu-screen="${text(o.page)}"${o.arrive ? ' data-arrive' : ''}${attr('data-accent', o.accent)}>
   <header class="lk-screen-head">
-    <div class="lk-screen-heading"><h1 class="lk-title" tabindex="-1">${text(o.title)}</h1>${o.flavour ? `<p class="lk-flavour">${text(o.flavour)}</p>` : ''}</div>
+    <div class="lk-screen-heading">${o.crumbs ? `<nav class="lk-crumbs" aria-label="Breadcrumb">${o.crumbs}</nav>` : ''}<h1 class="lk-title" tabindex="-1">${text(o.title)}</h1>${o.flavour ? `<p class="lk-flavour">${text(o.flavour)}</p>` : ''}</div>
     ${o.actions ? `<div class="lk-screen-actions">${o.actions}</div>` : ''}
   </header>
   <div class="lk-screen-body">${o.body}</div>

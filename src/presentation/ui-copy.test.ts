@@ -282,7 +282,8 @@ describe('visible UI copy', () => {
   });
   it('fixes the exact event caption and preserves numeric values and asset paths', () => {
     const html = roseEvent(emptyAccount());
-    expect(html).toContain('35 stages · Enemy levels 80-140');
+    expect(html).toContain('<dt class="lk-stat-label">Stages</dt><dd class="lk-stat-value">35</dd>');
+    expect(html).toContain('<dt class="lk-stat-label">Enemy levels</dt><dd class="lk-stat-value">80-140</dd>');
     expect(html).toContain('banners/roses-banner.png');
     expect(unitReadout(createBattle().allies[0])).toContain('HP 220 / 220');
   });

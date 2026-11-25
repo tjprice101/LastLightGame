@@ -1,76 +1,36 @@
-import { elements, elementalDungeonRules, elementalEnemyLevel, infusionModes, eventModes, infusionModeStageCount } from '../content/activities';
+import { elements, elementalDungeonRules, elementalEnemyLevel, infusionModes, infusionModeStageCount } from '../content/activities';
 /** Enemy level at the first Heaven/Abyss stage showing the given form tier. */
 function infusionFormLevel(tier: number): number {
   for (let stage = 1; stage <= infusionModeStageCount; stage++) { const encounter = infusionEncounter('heavens', stage); if (encounter.tier === tier) return encounter.level; }
   throw new Error('Missing Heaven form tier.');
 }
-import { elementAccents } from '../content/dungeon-art';
-import { unlockedWarStage, unlockedOblivionStage, ownedCharacters, type Account } from '../game/account';
+import { ownedCharacters, type Account } from '../game/account';
 import { treasuryPrismaticaText } from '../content/loot-random';
 import { infusionEnemyElements, treasurySalePrices, sanctuarySalePrices, infusionEncounter } from '../content/infusions';
 import { elementLabel } from './element-label';
 import { informationTopics } from './information';
-import { itemShowcase } from './item-showcase';
-import { roseEvent, roseEventRules, moonEvent } from './rose-event';
-import { machineRules, machineRulesText, machineDropRatesText } from '../content/machines';
-import { machineLootFocus } from './machine-loot-focus';
-import { activityBanner } from './activity-banner';
-import { activityLayout } from './activity-layout';
-import { infusionEntry } from './activity-entry';
-import { elementalWars, warEncounter, warRulesText } from '../content/elemental-war';
-import { getStarter } from '../content/starters';
+import { roseEventRules } from './rose-event';
+import { machineRulesText } from '../content/machines';
+import { warRulesText } from '../content/elemental-war';
 import { storyRules, storyRulesText } from '../content/story';
 import { chapterOneTitle } from '../content/story-codex';
 const storyBossStages = Array.from({ length: storyRules.stages / storyRules.regionStages }, (_, index) => (index + 1) * storyRules.regionStages);
 import { finalBossLootText } from '../content/final-boss-loot';
 import { storyCampaign } from './story';
-import { activityAccess } from '../game/activity-access';
-import { machineOrigin, storyPurpose, warLore } from '../content/world-lore';
+import { storyPurpose, warLore } from '../content/world-lore';
 import { worldLore } from './world-lore';
-import { activityDifficulty } from './calamity';
-import { enemyStrength } from './enemy-strength';
-import { gatesOfOblivionRules, oblivionBannerArt, oblivionEncounter, oblivionMaterialIds } from '../content/gates-of-oblivion';
-
-function oblivionEntry(account: Account | null): string {
-  if (!account) return '<button disabled>Gates of Oblivion unavailable: resolve the save error</button>';
-  const stage = unlockedOblivionStage(account);
-  const access = activityAccess(account, { kind: 'oblivion', stage });
-  return `${enemyStrength(oblivionEncounter(stage))}<footer class="activity-entry"><label class="dungeon-stage-label">Floor
-    <select data-oblivion-stage aria-label="Gates of Oblivion floor">${Array.from({ length: stage }, (_, index) => `<option value="${index + 1}" ${index + 1 === stage ? 'selected' : ''}>${index + 1}</option>`).join('')}</select></label>
-    <button class="primary-button" data-oblivion ${access.unlocked ? '' : 'disabled'}>${access.unlocked ? 'Enter floor' : 'Locked'}</button>
-    ${access.unlocked ? '' : `<p class="activity-unlock-hint">${access.requirement}.</p>`}</footer>`;
-}
 
 export const activityCategories = [
-  ['story', 'Story · Chapter 1', `${chapterOneTitle} · ${storyRules.stages} stages · Lv.1-55`, 'story'],
-  ['adventure', 'Training', 'Endless waves · Prismatica', 'gameplay'],
-  ['dungeons', 'Elemental dungeons', 'Upgrade materials', 'inventory'],
-  ['infusion', 'Evolution infusion', 'Heaven & Abyss', 'evolution'],
-  ['currency', 'Currency farms', 'Currencies', 'inventory'],
-  ['machines', 'Awaken the Machines', 'Conduits', 'inventory'],
-  ['oblivion', 'Gates of Oblivion', 'Calamitic Element-Bearer required · Calamity materials', 'gameplay'],
-  ['war', 'Elemental War', 'Rival challengers', 'gameplay'],
-  ['events', 'Events', 'Crimson Roses · Moon', 'events'],
+  ['story', 'Story', `${chapterOneTitle} · ${storyRules.stages} stages`, 'story'],
+  ['adventure', 'Training', 'Endless waves for Prismatica', 'gameplay'],
+  ['dungeons', 'Elemental dungeons', 'Materials to level and evolve', 'inventory'],
+  ['infusion', 'Evolution infusion', 'Evolution materials from Heaven and Abyss', 'evolution'],
+  ['currency', 'Currency farms', 'Prismatica and Null-Prismatica', 'inventory'],
+  ['machines', 'Awaken the Machines', 'Conduits and components', 'inventory'],
+  ['oblivion', 'Gates of Oblivion', 'Calamity materials · Calamitic Element-Bearer required', 'gameplay'],
+  ['war', 'Elemental War', 'Challenge Element-Bearers to recruit them', 'gameplay'],
+  ['events', 'Events', 'Limited-time stages and rewards', 'events'],
 ] as const;
-
-const displayedEventModes = eventModes.filter((mode) => mode.id === 'roses' || mode.id === 'moon');
-
-export const activitySections = [
-  ['Story', ['story']],
-  ['Practice', ['adventure']],
-  ['Progression', ['dungeons', 'infusion', 'machines', 'oblivion', 'war']],
-  ['Earn currency', ['currency']],
-  ['Events', ['events']],
-] as const;
-
-function activityPicker(entries: readonly { name: string }[]): string {
-  return `<nav class="activity-picker" aria-label="Choose activity">${entries.map((entry, index) =>
-    `<button type="button" data-activity-choice="${index}" aria-pressed="${index === 0}"><span>${entry.name}</span></button>`).join('')}</nav>`;
-}
-
-function activityFacts(stages: string, levels: string, drops: string): string {
-  return `<dl class="activity-facts"><div><dt>Stages</dt><dd>${stages}</dd></div><div><dt>Enemy levels</dt><dd>${levels}</dd></div><div><dt>Drops</dt><dd>${drops}</dd></div></dl>`;
-}
 
 export function gameplayInformation(): string {
   return informationTopics('gameplay-information', [
@@ -102,59 +62,12 @@ export function gameplayInformation(): string {
   ]);
 }
 
-export type LegacyPlayCategory = 'machines' | 'oblivion' | 'war' | 'story' | 'events';
-
 /**
- * Play categories not yet rebuilt on the interface kit (D-497 steps G1c to G1e). `play-screen.ts` embeds
- * the one selected group inside a legacy host so its existing styles still apply.
+ * Story keeps its legacy markup inside a legacy embed until step N5b rebuilds the world map on the kit. Every
+ * other Play category is a kit activity (`play-activities.ts`, `rose-event.ts`).
  */
-export function legacyPlayGroup(category: LegacyPlayCategory, account: Account | null, eventAccess?: import('../content/event-schedule').EventAccess): string {
-  if (category === 'machines') return `<section class="activity-group" data-play-group id="gameplay-machines"><h2>Awaken the Machines</h2><article class="activity-card">
-      ${activityDifficulty('machines', activityLayout(`
-      ${activityBanner('Awaken the Machines', 'banners/machines-banner.png', 'Awaken the Machines: a destroyed prototype from Let and Rise\'s collaboration awakens in an element-scorched wasteland.')}
-      <p>${machineOrigin}</p>
-      ${activityFacts(`${machineRules.stages} stages`, '10-120', 'Prismatica · Broken Mechanical Components · Conduits')}
-      <p>${machineDropRatesText}</p>
-      <p>Unowned Conduits only. Fully owned rarities drop nothing.</p>`, `
-      ${itemShowcase([{ id: 'mechanical-components' }], 'Conduit upgrade currency')}
-      <button class="text-button" data-page="conduit-upgrade">Conduit Upgrade &rarr;</button>
-      ${machineLootFocus(account)}
-      ${infusionEntry({ id: 'machines', name: 'Awaken the Machines' }, account)}`), account)}
-      </article></section>`;
-  if (category === 'oblivion') return `<section class="activity-group" data-play-group id="gameplay-oblivion"><h2>Gates of Oblivion</h2><article class="activity-card">
-      ${activityLayout(`${activityBanner('Gates of Oblivion', oblivionBannerArt, 'Gates of Oblivion: shattered black-and-white gates split by crimson light.', true)}
-      <p class="eyebrow">Rise’s constructs</p>
-      <p>Rise’s constructs guard 25 floors.</p>
-      ${activityFacts(`${gatesOfOblivionRules.stages} floors · Boss every 5th`, `${gatesOfOblivionRules.startingLevel}-${gatesOfOblivionRules.maximumLevel}`, 'Prismatica · Calamity materials · Fragment of Rise')}`, `
-      ${itemShowcase([{ id: 'fractalis' }, ...oblivionMaterialIds.map(id => ({ id })), { id: 'fragment-of-rise' }], 'Gates of Oblivion rewards')}
-      ${oblivionEntry(account)}`)}
-      </article></section>`;
-  if (category === 'war') return `<section class="activity-group" data-play-group id="gameplay-war"><h2>Elemental War</h2>
-      ${activityPicker(elementalWars)}
-      ${elementalWars.map((mode) => {
-        const unlocked = account ? unlockedWarStage(account, mode.character) : 1;
-        const access = account ? activityAccess(account, { kind: 'war', character: mode.character, stage: unlocked }) : null;
-        return `<article class="activity-card" style="--dungeon:${elementAccents[mode.element]}">${activityLayout(`
-          ${activityBanner(mode.name, warEncounter(mode.character, 1).banner
-            ? `banners/${warEncounter(mode.character, 1).banner}` : null, `${mode.name} activity banner`, true)}
-          <p class="eyebrow">${getStarter(mode.character).name} · ${elementLabel(mode.element)}</p>
-          <p>${getStarter(mode.character).description}</p><p>${warLore}</p>
-          ${activityFacts('10 stages · One boss each', '90-140', 'Prismatica · Null-Prismatica · Final-boss recruitment')}`, `
-          ${itemShowcase([{ id: 'fractalis' }, { id: 'lycalis' }], 'Currency rewards')}
-          <p class="war-recruit-note">Final boss: 5% base-form recruitment chance. Already-owned successful recruitment: 100 Null-Prismatica.</p>
-          ${account ? `${enemyStrength(warEncounter(mode.character, unlocked))}<footer class="activity-entry"><label class="dungeon-stage-label">Stage
-            <select data-war-stage="${mode.character}" aria-label="${mode.name} stage" ${account ? '' : 'disabled'}>${Array.from({ length: unlocked }, (_, index) =>
-              `<option value="${index + 1}" ${index + 1 === unlocked ? 'selected' : ''}>${index + 1} · Lv.${warEncounter(mode.character, index + 1).level}</option>`).join('')}</select></label>
-            <button class="primary-button" data-war="${mode.character}" ${access?.unlocked ? '' : 'disabled'}>${access?.unlocked ? 'Enter trial · Free' : 'Locked'}</button>
-            ${access?.unlocked ? '' : `<p class="activity-unlock-hint">Requires ${access?.requirement}. Your highest: Lv.${access?.level}.</p>`}</footer>`
-              : '<button disabled>Elemental War unavailable: resolve the save error</button>'}`)}
-        </article>`;
-      }).join('')}</section>`;
-  if (category === 'story') return `<section class="activity-group" data-play-group id="gameplay-story"><h2>Story</h2>
+export function legacyStoryGroup(account: Account | null): string {
+  return `<section class="activity-group" data-play-group id="gameplay-story"><h2>Story</h2>
       ${storyCampaign(account, account ? ownedCharacters(account)[0] ?? 'ember' : 'ember', false)}
       </section>`;
-  return `<section class="activity-group" data-play-group id="gameplay-events"><h2>Events</h2>
-      ${activityPicker(displayedEventModes)}
-      ${displayedEventModes.map((mode) => mode.id === 'roses'
-        ? roseEvent(account, false, eventAccess) : moonEvent(account, eventAccess)).join('')}</section>`;
 }

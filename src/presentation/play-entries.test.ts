@@ -1,28 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { activityBanner } from './activity-banner';
 import { playScreenAllCategories } from './play-screen';
 import { emptyAccount } from '../game/account';
 import { storyRules } from '../content/story';
 import { machineStageCount } from '../content/activities';
 import { elementalWars, warEncounter } from '../content/elemental-war';
 
-describe('reference activity banners', () => {
-  it('uses real base-aware artwork with a separate activity heading', () => {
-    const html = activityBanner('Awaken the Machines', 'banners/machines-banner.png', 'An ancient machine awakens.');
-    expect(html).toContain('class="activity-banner"');
-    expect(html).toContain('assets/banners/machines-banner.png');
-    expect(html).toContain('alt="An ancient machine awakens."');
-    expect(html).toContain('<h3>Awaken the Machines</h3>');
-    expect(html).not.toContain('loading="lazy"');
-    expect(activityBanner('City of Heaven', 'banners/heavens-banner.png', undefined, true)).toContain('loading="lazy"');
-  });
-  it('keeps missing-art activities named without requesting a missing image', () => {
-    const html = activityBanner('An authored dungeon', null);
-    expect(html).toContain('Artwork pending');
-    expect(html).toContain('<h3>An authored dungeon</h3>');
-    expect(html).not.toContain('<img');
-    expect(html).not.toContain('src=');
-  });
+describe('Play activity entries on the kit (D-498 N5)', () => {
   it('preserves all ten War entries, final-stage choices and free entry without mutating progress', () => {
     const account = emptyAccount();
     account.characters.ember = { level: 105, evolution: 6 };
@@ -31,31 +14,31 @@ describe('reference activity banners', () => {
     const html = playScreenAllCategories(account);
     const war = html.slice(html.indexOf('id="gameplay-war"'), html.indexOf('id="gameplay-events"'));
     for (const mode of elementalWars) {
-      expect(war).toContain(`<h3>${mode.name}</h3>`);
+      expect(war).toContain(`<h2 class="lk-heading">${mode.name}</h2>`);
       expect(war).toContain(`data-war-stage="${mode.character}"`);
-      expect(war).toContain(`data-war="${mode.character}" >Enter trial · Free`);
+      expect(war).toContain(`data-war="${mode.character}" data-lk-fx><span>Enter trial · Free</span>`);
       expect(war).toContain(`10 · Lv.${warEncounter(mode.character, 10).level}</option>`);
     }
-    expect(war.match(/class="activity-entry"/g)).toHaveLength(10);
-    expect(war).not.toContain('class="activity-unlock-hint"');
+    expect(war.match(/class="lk-panel lk-play-enter"/g)).toHaveLength(10);
+    expect(war).not.toContain('class="lk-play-hint"');
     expect(account).toEqual(before);
   });
   it('retains all staged entry selectors inside real entry footers and all named reward panels', () => {
     const account = emptyAccount();
     account.infusionStages.machines = machineStageCount;
     const html = playScreenAllCategories(account);
-    // Legacy footers: Machines, Oblivion, ten War trials, two events. Kit Enter panels (D-497 G1b): Training,
-    // six dungeons, two infusions, two currency farms.
-    expect(html.match(/class="activity-entry"/g)).toHaveLength(14);
-    expect(html.match(/class="lk-panel lk-play-enter"/g)).toHaveLength(11);
+    // Every Enter panel is on the kit (D-498 N5): Training, six dungeons, two infusions, two currency farms,
+    // Machines, Oblivion, ten War trials and two events.
+    expect(html).not.toContain('class="activity-entry"');
+    expect(html.match(/class="lk-panel lk-play-enter"/g)).toHaveLength(25);
     expect(html).toContain('id="gameplay-oblivion"');
     expect(html.match(/data-dungeon-stage=/g)).toHaveLength(6);
     expect(html.match(/data-infusion-stage=/g)).toHaveLength(7);
     expect(html).toContain(`value="${machineStageCount}" selected`);
     expect(html).toContain('data-infusion="machines"');
-    expect(html).toContain('class="activity-facts"');
-    expect(html).toContain('Conduit upgrade currency');
-    expect(html).toContain('Passion of Crimson Roses</h3>');
+    expect(html).toContain('data-play-facts');
+    expect(html).toContain('data-showcase-item="mechanical-components"');
+    expect(html).toContain('Passion of Crimson Roses</h2>');
     const events = html.slice(html.indexOf('id="gameplay-events"'));
     expect(events).not.toContain('data-page="events"');
     expect(events).not.toContain('Event details');

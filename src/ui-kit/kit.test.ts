@@ -140,7 +140,7 @@ describe('interface tokens', () => {
   });
   it('defines every token the kit reads', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
-    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot']);
+    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-i']);
     const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
     registered.add('--lk-edge-angle');
     for (const name of used)

@@ -85,7 +85,7 @@ describe('Elemental War', () => {
     expect(encounter.enemyName).toBe(`${epithet} ${getStarter(character).name}`);
     expect(encounter.name).not.toBe(epithet);
     const html = playScreenAllCategories(emptyAccount());
-    expect(html).toContain(`<h3>${name}</h3>`);
+    expect(html).toContain(`<h2 class="lk-heading">${name}</h2>`);
     expect(html).toContain(`aria-label="${name} stage"`);
   });
 

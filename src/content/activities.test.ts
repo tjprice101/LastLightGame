@@ -67,8 +67,8 @@ describe('activity and progression framework', () => {
     for (const mode of infusionModes) expect(markup).toContain(mode.name);
     expect(markup).not.toContain('Dungeon not playable yet');
     expect(markup.match(/data-dungeon="/g)).toHaveLength(6);
-    expect(markup.match(/>35 stages<\/dd>.*?>38-120<\/dd>/g)).toHaveLength(6);
-    expect(markup).toContain(`<dd>${machineStageCount} stages</dd>`);
+    expect(markup.match(/lk-stat-value">35<\/dd>.*?lk-stat-value">38-120<\/dd>/g)).toHaveLength(6);
+    expect(markup).toContain(`lk-stat-value">${machineStageCount}</dd>`);
     expect(markup.match(/data-infusion="/g)).toHaveLength(7);
     expect(markup).toContain('data-infusion="machines"');
     expect(markup).toContain('data-page="battle"');

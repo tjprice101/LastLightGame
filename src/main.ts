@@ -80,12 +80,11 @@ import { unlockedWarStage } from './game/account';
 import { characterLevelCost, characterEvolutionCost, convergentLightRankCost, displayEvolution, evolutionRarity } from './content/progression';
 import { materialName } from './content/dungeon-art';
 import { capturedProgress } from './game/character-instances';
-import { bindPlayNavigation, playCategoryFromHash, playScreen } from './presentation/play-screen';
+import { bindPlayNavigation, playRouteFromHash, playScreen, playSceneElement } from './presentation/play-screen';
 import { bindEnemyStrength } from './presentation/enemy-strength';
 import { storyCampaign, bindStoryNavigation } from './presentation/story';
 import { storyEncounter, storyRules } from './content/story';
 import { unlockedStoryStage } from './game/account';
-import { roseEvent } from './presentation/rose-event';
 import { isMenuPage, sanctuaryHeader, sanctuaryContext, sanctuaryDestination, sanctuaryRail, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
 import { MenuHistory } from './presentation/menu-history';
 import { gameChoose, gameConfirm, gameDialogPending, escapeDialogText } from './presentation/game-dialog';
@@ -500,7 +499,6 @@ interface MenuSnapshot {
   inventoryExpanded: InventorySections;
   inventoryFilters: InventoryFilters;
   gallery: string | undefined;
-  activities: { group: string; index: string }[];
   difficulties: { activity: string; difficulty: string }[];
   calamityTiers: { activity: string; tier: string }[];
   controls: { attributes: [string, string][]; value: string }[];
@@ -521,9 +519,6 @@ function menuSnapshot(): MenuSnapshot {
     inventoryFilters: menuPage === 'inventory' ? inventoryFilters(app) : { ...inventoryFilterState },
     summonRateStars: app.querySelector<HTMLButtonElement>('[data-rate-stars][aria-pressed="true"]')?.dataset.rateStars,
     gallery: app.querySelector<HTMLElement>('[data-archive-gallery][aria-pressed="true"]')?.dataset.archiveGallery,
-    activities: Array.from(app.querySelectorAll<HTMLButtonElement>('[data-activity-choice][aria-pressed="true"]')).map((button) => ({
-      group: button.closest('[data-play-group]')?.id ?? '', index: button.dataset.activityChoice ?? '',
-    })),
     difficulties: Array.from(app.querySelectorAll<HTMLButtonElement>('[data-difficulty][aria-selected="true"]')).map(button => ({
       activity: button.closest<HTMLElement>('[data-activity-difficulty]')!.dataset.activityDifficulty!,
       difficulty: button.dataset.difficulty!,
@@ -561,6 +556,9 @@ function visitMenu(page: MenuPage): void {
   if (page === 'squad') { characterCategory = 'squad'; teamView = 'formation'; }
   menuPage = destination;
   if (page === 'story') history.replaceState(null, '', '#gameplay-story');
+  // The rail's Play opens the overview; Home's Events tile opens Play's Events (D-498 N5).
+  if (page === 'gameplay') history.replaceState(null, '', '#gameplay');
+  if (page === 'events') history.replaceState(null, '', '#gameplay-events');
 }
 
 async function backMenu(): Promise<void> {
@@ -569,7 +567,7 @@ async function backMenu(): Promise<void> {
     if (menuPage === 'battle' && !await exitRadiantRun(true)) return;
     const fallback: MenuSnapshot = {
       ...menuSnapshot(), page: menuPage === 'battle' ? 'gameplay' : 'home', hash: '', gallery: undefined,
-      activities: [], difficulties: [], calamityTiers: [], controls: [], panels: [], scroll: 0,
+      difficulties: [], calamityTiers: [], controls: [], panels: [], scroll: 0,
     };
     const previous = menuHistory.back(fallback);
     battleSession = null;
@@ -604,7 +602,6 @@ async function backMenu(): Promise<void> {
       if (!filter) throw new Error('Saved banner rate filter is unavailable.');
       filter.click();
     }
-    for (const activity of previous.activities) app.querySelector<HTMLButtonElement>(`#${activity.group} [data-activity-choice="${activity.index}"]`)?.click();
     for (const saved of previous.difficulties) app.querySelector<HTMLButtonElement>(`[data-activity-difficulty="${saved.activity}"] [data-difficulty="${saved.difficulty}"]`)?.click();
     for (const saved of previous.calamityTiers) app.querySelector<HTMLButtonElement>(`[data-calamity-tiers="${saved.activity}"] [data-calamity-choice="${saved.tier}"]`)?.click();
     if (previous.gallery) app.querySelector<HTMLButtonElement>(`[data-archive-gallery="${previous.gallery}"]`)?.click();
@@ -989,7 +986,7 @@ function renderMenu(): void {
   const screenHtml = menuPage === 'home'
     ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)
     : menuPage === 'gameplay' || menuPage === 'story'
-      ? playScreen(account, { category: playCategoryFromHash(location.hash), arrive, eventAccess: eventAccess() })
+      ? playScreen(account, { route: playRouteFromHash(location.hash), arrive, eventAccess: eventAccess() })
       : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
@@ -1002,7 +999,18 @@ function renderMenu(): void {
   app.querySelector(`[data-character-category="${characterCategory}"]`)?.setAttribute('aria-current', 'page');
   applyConduitSearch(app, conduitSearch);
   bindConduitLoadout(app, request => { void changeConduitLoadout(request); });
-  bindPlayNavigation(app, () => { renderMenu(); });
+  if (menuPage === 'gameplay' || menuPage === 'story') {
+    // The open activity's element takes over the living scene and the accent (D-498); the overview uses Play's own.
+    const element = playSceneElement(app);
+    sceneContext.focus(element ? { element } : null);
+  }
+  bindPlayNavigation(app, hash => {
+    menuHistory.visit(menuSnapshot(), 'gameplay', true);
+    menuPage = 'gameplay';
+    history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+    renderMenu();
+    focusHeading();
+  });
   bindMachineLootFocus(app, async (rarity, id) => {
     account = playMode === 'online'
       ? (await performOnline({ kind: 'setMachineLootFocus', rarity, id })).account
@@ -1728,7 +1736,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
   if (page === 'archives' || page === 'glossary') return archives(account, page === 'glossary' ? 'creatures' : 'characters');
   if (page === 'summon') return summonHub(account, selectedBanner, eventAccess());
   if (page === 'special-banner-archive') return summonHub(account, selectedBanner === 'standard' ? 'roses' : selectedBanner, eventAccess(), true);
-  if (page === 'events') return roseEvent(account, true, eventAccess());
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
 
