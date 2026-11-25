@@ -1,5 +1,7 @@
 /* Radiance accent channels (D-498): set together by `applyAccent` from the scene behind the screen, so the
    whole interface recolours by context and fades instead of snapping. Kit markup reads them as `--accent*`. */
+/* The angle of the light that travels a luminous frame's edge (D-499); registered so it can animate. */
+@property --lk-edge-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --ui-accent { syntax: '<color>'; inherits: true; initial-value: #f4f4f5; }
 @property --ui-accent-2 { syntax: '<color>'; inherits: true; initial-value: #b9bac4; }
 @property --ui-accent-glow { syntax: '<color>'; inherits: true; initial-value: #f4f4f56b; }
@@ -47,6 +49,10 @@
   --panel-border: #7d6640;
   --radius-sm: 8px;
   --radius-md: 12px;
+  /* Luminous frame (D-499): the corner cut of panels and cards and the width of their lit edge. */
+  --frame-notch: 14px;
+  --frame-notch-sm: 10px;
+  --frame-edge: 1.5px;
   --radius-lg: 24px;
   --radius-pill: 999px;
   --panel-radius: var(--radius-md);

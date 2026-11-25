@@ -61,8 +61,8 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     const css = withoutComments(read('kit.css'));
     const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0]!;
     expect(css.match(/backdrop-filter: var\(--glass-blur\)/g)).toHaveLength(2);
-    expect(rule('.lk-panel')).toContain('backdrop-filter: var(--glass-blur)');
-    expect(rule('.lk-panel .lk-panel')).toContain('backdrop-filter: none');
+    expect(rule('.lk-panel::before')).toContain('backdrop-filter: var(--glass-blur)');
+    expect(rule('.lk-panel .lk-panel::before')).toContain('backdrop-filter: none');
     expect(css).toContain('@supports not ((backdrop-filter: blur(1px))');
     expect(rule('.lk-card')).not.toContain('backdrop-filter');
   });
@@ -110,6 +110,19 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     const workspace = readFileSync(join(process.cwd(), 'src', 'presentation', 'menu-workspace.css'), 'utf8');
     expect(workspace).not.toMatch(/body \{[^}]*min-width/);
   });
+  it('draws every panel, card and frame tile in the luminous frame, travelling only with full motion (D-499)', () => {
+    const css = withoutComments(read('kit.css'));
+    expect(css).toContain('.lk-panel, .lk-card, .lk-frame {');
+    expect(css).toContain('.lk-panel::before, .lk-card::before, .lk-frame::before {');
+    expect(css).toContain('.lk-panel::after, .lk-card::after, .lk-frame::after {');
+    expect(css).toMatch(/clip-path: polygon\(evenodd,/);
+    for (const line of css.split(/\r?\n/).filter(line => line.includes('animation: lk-edge-travel')))
+      expect(line).toContain(':root[data-motion-effective="full"]');
+    expect(css).toMatch(/:root\[data-scene-quality="low"\] \.lk-panel::after[^{]*\{ animation: none; \}/);
+    expect(css).not.toContain('data-filigree');
+    const tokens = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
+    expect(tokens).toContain("@property --lk-edge-angle { syntax: '<angle>';");
+  });
   it('runs the idle shimmer only with full motion and never on a disabled action', () => {
     const css = read('motion.css');
     expect(css.split('\n').filter(line => line.includes('animation: lk-sheen')).every(line => line.startsWith(':root[data-motion-effective="full"]') && line.includes(':not(:disabled)'))).toBe(true);
@@ -127,8 +140,9 @@ describe('interface tokens', () => {
   });
   it('defines every token the kit reads', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
-    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill']);
+    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot']);
     const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
+    registered.add('--lk-edge-angle');
     for (const name of used)
       if (!local.has(name)) expect(tokens, name).toContain(registered.has(name) ? `@property ${name} ` : `${name}:`);
   });

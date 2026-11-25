@@ -87,61 +87,146 @@
   padding-bottom: calc(var(--fade-edge) + var(--space-6));
 }
 
-/* Glass panel: the single surface, see-through so the scene tints it. Blur lives here, on dialogs and on the
-   shell, never on cards. Panels never nest: an inner panel flattens into its parent. */
-.lk-panel {
+/* Luminous frame (D-499): every panel, card and `.lk-frame` tile is see-through glass cut at the top-left and
+   bottom-right corners, with a lit edge. Two layers do the drawing so the element keeps its soft outer glow:
+   `::before` is the fill (glass, tint, and the light sweep on hover), clipped to the notched shape;
+   `::after` is the edge (a lit border, glints at the cut corners and, on live frames, a light that travels
+   the border), clipped to a thin ring of the same shape. Both ignore the pointer. The travelling light
+   stops under Reduce motion and on low quality. */
+.lk-panel, .lk-card, .lk-frame {
+  --lk-notch: var(--frame-notch);
+  --lk-edge-w: var(--frame-edge);
+  --lk-fill: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  --lk-edge-base: color-mix(in srgb, var(--accent) 34%, var(--glass-edge));
+  --lk-edge-hot: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
+  --lk-edge-speed: 14s;
+  --lk-edge-size: 0 0;
   position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+.lk-card { --lk-notch: var(--frame-notch-sm); }
+/* The shapes, declared where they are used so each frame computes them with its own notch size. */
+.lk-panel::before, .lk-card::before, .lk-frame::before, .lk-card[data-art], .lk-frame[data-art] {
+  clip-path: polygon(var(--lk-notch) 0, 100% 0, 100% calc(100% - var(--lk-notch)), calc(100% - var(--lk-notch)) 100%, 0 100%, 0 var(--lk-notch));
+}
+.lk-panel::after, .lk-card::after, .lk-frame::after {
+  clip-path: polygon(evenodd,
+    var(--lk-notch) 0, 100% 0, 100% calc(100% - var(--lk-notch)), calc(100% - var(--lk-notch)) 100%, 0 100%, 0 var(--lk-notch), var(--lk-notch) 0,
+    calc(var(--lk-notch) + var(--lk-edge-w) * .42) var(--lk-edge-w), calc(100% - var(--lk-edge-w)) var(--lk-edge-w),
+    calc(100% - var(--lk-edge-w)) calc(100% - var(--lk-notch) - var(--lk-edge-w) * .42), calc(100% - var(--lk-notch) - var(--lk-edge-w) * .42) calc(100% - var(--lk-edge-w)),
+    var(--lk-edge-w) calc(100% - var(--lk-edge-w)), var(--lk-edge-w) calc(var(--lk-notch) + var(--lk-edge-w) * .42), calc(var(--lk-notch) + var(--lk-edge-w) * .42) var(--lk-edge-w));
+}
+.lk-panel::before, .lk-card::before, .lk-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--accent) 22%, transparent) 47%, color-mix(in srgb, var(--text-primary) 16%, transparent) 50%, transparent 60%) -160% 0 / 250% 100% no-repeat,
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+    var(--lk-fill);
+  pointer-events: none;
+}
+.lk-panel::after, .lk-card::after, .lk-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    conic-gradient(from var(--lk-edge-angle), transparent 0deg 292deg, color-mix(in srgb, var(--lk-edge-hot) 40%, transparent) 318deg, var(--lk-edge-hot) 340deg, transparent 352deg) 0 0 / var(--lk-edge-size) no-repeat,
+    radial-gradient(circle at 0 0, var(--lk-edge-hot), transparent calc(var(--lk-notch) * 3)),
+    radial-gradient(circle at 100% 100%, var(--lk-edge-hot), transparent calc(var(--lk-notch) * 3)),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 60%, var(--glass-edge)), var(--lk-edge-base) 30%, var(--lk-edge-base) 70%, color-mix(in srgb, var(--accent) 50%, var(--glass-edge)));
+  pointer-events: none;
+}
+/* Live frames carry the travelling light: every panel, and cards you can act on or have chosen. */
+.lk-panel, .lk-card[data-state="actionable"], .lk-card[data-state="selected"], .lk-frame[data-live] { --lk-edge-size: 100% 100%; }
+:root[data-motion-effective="full"] .lk-panel::after,
+:root[data-motion-effective="full"] .lk-card[data-state="actionable"]::after,
+:root[data-motion-effective="full"] .lk-card[data-state="selected"]::after,
+:root[data-motion-effective="full"] .lk-frame[data-live]::after { animation: lk-edge-travel var(--lk-edge-speed) linear infinite; }
+:root[data-scene-quality="low"] .lk-panel::after, :root[data-scene-quality="low"] .lk-card::after, :root[data-scene-quality="low"] .lk-frame::after { animation: none; }
+@keyframes lk-edge-travel { from { --lk-edge-angle: 0deg; } to { --lk-edge-angle: 360deg; } }
+/* The light sweep crosses a pressable frame once on hover or keyboard focus. */
+button.lk-card:not(:disabled):hover::before, button.lk-card:focus-visible::before, a.lk-card:hover::before, a.lk-card:focus-visible::before,
+button.lk-frame:not(:disabled):hover::before, button.lk-frame:focus-visible::before, a.lk-frame:hover::before, a.lk-frame:focus-visible::before {
+  background-position: 160% 0, 0 0, 0 0;
+  transition: background-position 900ms var(--ease-out);
+}
+
+/* Glass panel: the single surface, see-through so the scene tints it. Blur lives on its fill, on dialogs and
+   on the shell, never on cards. Panels never nest: an inner panel flattens into its parent. */
+.lk-panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
-  box-shadow: var(--shadow-glass);
+  box-shadow: 0 14px 44px color-mix(in srgb, var(--surface-inset) 70%, transparent), 0 0 34px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.lk-panel::before {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lk-panel { background: var(--glass-strong); }
+  .lk-panel { --lk-fill: var(--glass-strong); }
 }
-:root[data-scene-quality="low"] .lk-panel {
-  background: var(--glass-strong);
+:root[data-scene-quality="low"] .lk-panel { --lk-fill: var(--glass-strong); }
+:root[data-scene-quality="low"] .lk-panel::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.lk-panel .lk-panel {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
+.lk-panel .lk-panel { padding: 0; box-shadow: none; }
+.lk-panel .lk-panel::before {
+  display: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.lk-panel[data-filigree]::before, .lk-panel[data-filigree]::after {
-  content: "";
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--gild-mid);
-  opacity: .55;
-  pointer-events: none;
+.lk-panel .lk-panel::after { display: none; }
+/* The lit header strip: a band of the accent across the panel top with the title's glyph and a hairline. */
+.lk-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  padding: var(--space-3) var(--space-4) var(--space-2) calc(var(--space-4) + var(--space-2));
+  clip-path: polygon(var(--lk-notch) 0, 100% 0, 100% 100%, 0 100%, 0 var(--lk-notch));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, transparent), color-mix(in srgb, var(--accent) 20%, transparent) 45%, transparent 85%) left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 55%, transparent);
 }
-.lk-panel[data-filigree]::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
-.lk-panel[data-filigree]::after { right: 6px; bottom: 6px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
-.lk-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.lk-panel .lk-panel > .lk-panel-head { margin: 0; padding: 0 0 var(--space-2); clip-path: none; }
 .lk-panel-title, .lk-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   font-family: var(--display-font);
   font-size: var(--ui-section);
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 55%, var(--text-primary));
+  color: var(--text-primary);
   text-shadow: 0 0 16px var(--accent-glow);
 }
-.lk-panel-aside { font-size: var(--ui-label); color: var(--text-muted); }
+/* The glyph: an accent diamond, or the panel's own icon. */
+.lk-panel-title::before, .lk-section-title::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent));
+  box-shadow: 0 0 10px var(--accent);
+}
+.lk-panel-title:has(.lk-panel-glyph)::before { display: none; }
+.lk-panel-glyph { display: inline-grid; place-items: center; width: 22px; height: 22px; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); filter: drop-shadow(0 0 6px var(--accent-glow)); }
+.lk-panel-glyph svg { width: 20px; height: 20px; }
+.lk-panel-aside { font-size: var(--ui-label); font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
 .lk-divider {
   height: 1px;
   margin: 0;
@@ -149,8 +234,8 @@
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent) 20%, color-mix(in srgb, var(--accent) 50%, transparent) 80%, transparent);
 }
 
-/* Card: a flat tinted tile. Light carries its state: a glow when you can act, a brighter glow and fill when
-   chosen, dimmed and desaturated when locked. */
+/* Card: a tinted glass tile in the luminous frame. Light carries its state: the travelling edge and a glow
+   when you can act, a brighter fill and full accent edge when chosen, dimmed and desaturated when locked. */
 .lk-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--lk-min, 280px), 100%), 1fr));
@@ -160,83 +245,102 @@
   list-style: none;
 }
 .lk-card {
-  position: relative;
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, color-mix(in srgb, var(--glass-strong) 78%, transparent)), color-mix(in srgb, var(--accent) 5%, color-mix(in srgb, var(--glass-strong) 88%, transparent)));
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
   margin: 0;
   padding: var(--card-padding);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--tile-tint)), color-mix(in srgb, var(--accent) 4%, var(--tile-shade)));
-  box-shadow: var(--glass-highlight);
   color: var(--text-primary);
   font: inherit;
   text-align: left;
-  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease, filter var(--motion-nav) ease;
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease, filter var(--motion-nav) ease;
 }
 .lk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .lk-card-title {
   margin: 0;
+  font-family: var(--display-font);
   font-size: var(--ui-section);
   font-weight: 700;
+  letter-spacing: .04em;
   line-height: 1.25;
   color: var(--text-primary);
 }
-.lk-card-aside { font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.lk-card-aside { font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .lk-card-body { min-width: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
 .lk-card[data-state="actionable"] {
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 30px var(--accent-glow);
+  --lk-edge-base: color-mix(in srgb, var(--accent) 60%, var(--glass-edge));
+  box-shadow: 0 0 28px var(--accent-glow);
 }
 .lk-card[data-state="selected"] {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, var(--tile-tint)), color-mix(in srgb, var(--accent) 10%, var(--tile-shade)));
-  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 36px var(--accent-glow);
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, color-mix(in srgb, var(--glass-strong) 75%, transparent)), color-mix(in srgb, var(--accent) 12%, color-mix(in srgb, var(--glass-strong) 85%, transparent)));
+  --lk-edge-base: var(--accent);
+  --lk-edge-speed: 7s;
+  box-shadow: 0 0 36px var(--accent-glow);
 }
 .lk-card[data-state="locked"] { filter: saturate(.35) brightness(.72); }
 .lk-card[data-state="locked"] .lk-card-title { color: var(--text-muted); }
-button.lk-card, a.lk-card { min-height: 44px; cursor: pointer; text-decoration: none; }
-button.lk-card:not(:disabled):hover, a.lk-card:hover {
+button.lk-card, a.lk-card, button.lk-frame, a.lk-frame { min-height: 44px; cursor: pointer; text-decoration: none; }
+button.lk-card:not(:disabled):hover, a.lk-card:hover, button.lk-frame:not(:disabled):hover, a.lk-frame:hover {
+  --lk-edge-base: color-mix(in srgb, var(--accent) 80%, var(--text-primary));
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
-  box-shadow: var(--glass-highlight), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 34px var(--accent-glow);
+  box-shadow: 0 10px 34px var(--accent-glow);
 }
-button.lk-card:not(:disabled):active, a.lk-card:active { transform: scale(.98); transition-duration: 60ms; }
-button.lk-card:focus-visible, a.lk-card:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+button.lk-card:not(:disabled):active, a.lk-card:active, button.lk-frame:not(:disabled):active, a.lk-frame:active { transform: scale(.98); transition-duration: 60ms; }
+button.lk-card:focus-visible, a.lk-card:focus-visible, button.lk-frame:focus-visible, a.lk-frame:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 3px; }
 button.lk-card:disabled { cursor: not-allowed; opacity: 1; filter: grayscale(1) brightness(.75); }
-/* Artwork-backed tiles keep their art: the kit frames them and never paints over them. */
-.lk-card[data-art] { padding: 0; overflow: hidden; }
+/* Artwork-backed tiles keep their art: the frame cuts its corners and lights its edge, never paints over it. */
+.lk-card[data-art], .lk-frame[data-art] { padding: 0; overflow: hidden; }
 
-/* Stat: a small engraved label over an exact value. */
-.lk-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; }
-.lk-stat {
-  display: grid;
-  gap: 2px;
-  min-width: 112px;
+/* Type: one hierarchy everywhere. Eyebrow (small caps in the accent) over a heading over one line of copy. */
+.lk-eyebrow {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 6%, var(--tile-shade));
-}
-.lk-stat-label {
   font-family: var(--display-font);
   font-size: var(--ui-caption);
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 60%, var(--text-primary));
+}
+.lk-heading { margin: 0; font-family: var(--display-font); font-size: var(--ui-title); font-weight: 700; letter-spacing: .05em; line-height: 1.15; color: var(--text-primary); text-shadow: 0 0 20px var(--accent-glow); }
+.lk-copy { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
+.lk-muted { color: var(--text-muted); }
+
+/* Stat: an exact value shown large, with its icon, over a small engraved label. No box: the value is the light. */
+.lk-stats { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; }
+.lk-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-width: 0; margin: 0; }
+.lk-stat-icon { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+.lk-stat-icon svg, .lk-stat-icon img { width: 30px; height: 30px; }
+.lk-stat-value {
+  grid-column: 2;
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: var(--ui-title);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+  text-shadow: 0 0 16px var(--accent-glow);
+}
+.lk-stat-label {
+  grid-column: 2;
+  grid-row: 2;
+  font-family: var(--display-font);
+  font-size: var(--ui-caption);
+  font-weight: 700;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.lk-stat-value { margin: 0; font-size: var(--ui-title); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; color: var(--text-primary); }
-.lk-stat-sub { font-size: var(--ui-caption); color: var(--text-muted); }
-.lk-stat[data-tone="accent"] .lk-stat-value { color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); text-shadow: 0 0 14px var(--accent-glow); }
-.lk-stat[data-tone="gain"] .lk-stat-value { color: var(--tone-gain); }
-.lk-stat[data-tone="loss"] .lk-stat-value { color: var(--tone-loss); }
+.lk-stat-sub { grid-column: 2; font-size: var(--ui-caption); color: var(--text-muted); }
+.lk-stat[data-tone="accent"] .lk-stat-value { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-stat[data-tone="gain"] .lk-stat-value { color: var(--tone-gain); text-shadow: none; }
+.lk-stat[data-tone="loss"] .lk-stat-value { color: var(--tone-loss); text-shadow: none; }
 
 @media (max-width: 720px) {
   .lk-screen { padding-inline: var(--space-3); gap: var(--space-2); }
   .lk-title { letter-spacing: .06em; }
-  .lk-stat { min-width: 96px; }
 }

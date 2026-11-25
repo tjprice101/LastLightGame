@@ -435,6 +435,17 @@ Fable for GLSL scenes only (cost flagged before each scene batch).
 | **N9** | **Battle UI**: HUD, squad cards, skill fan, health/energy bars, enemy banner, combo/damage numbers, Haul, results and outcome word, battle menu, on the new tokens and accent; atmosphere layer; `reducedMotion()` unified with `motionAllowed()`. Mechanics, timing and `battle-flurry-overhaul.md` behaviour unchanged | Review 6 |
 | **N10** | Delete all legacy CSS and helpers (`menu-reference*`, `bubble-ui`, `sanctuary-*`, `reference-layout`, `button-style`, `*-luster`, `legacy-host.css`, dead legacy battle CSS), performance pass (blur cost, low-end quality switch actually set), full test run and build | Final review, then one release to `main` + `overhaul/radiant-foundation` (client only) |
 
+**Pass 2 (D-499, owner direction at look review 1, 2026-11-24).** Home's
+theming is approved; boxes, text and descriptions are rebuilt everywhere, and
+the owner reviews once at the end instead of after each step.
+
+| Step | Work | Status |
+|---|---|---|
+| **P1** | Kit: luminous frames for `.lk-panel`, `.lk-card`, tiles and `.lk-dialog` (notched corners via `clip-path`/mask, lit header strip with glyph, accent edge light travelling the border, hover light sweep; static under Reduce motion and on low quality); type scale and value styles (`lk-value`: large number, icon, small label); `panel()` gains a glyph; copy rules (short lines, rules behind Information) written into `docs/menus-and-inventory.md` | Not started |
+| **P2** | Home on P1 with rewritten copy | Not started |
+| **N5-N9** | As in the table above, built directly on P1 with rewritten copy; no review between steps | Not started |
+| **Final** | One owner review of the finished set, then N10 cleanup and the release | |
+
 Per-screen rule for N4-N9: keep every `data-*` hook, id and handler contract the
 inventory lists (Back snapshot in `menuSnapshot`/`backMenu`, `data-page`,
 `#open-settings`, balance ids, stage selects, `data-radiant-*` ...); change

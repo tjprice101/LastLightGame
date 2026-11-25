@@ -50,16 +50,20 @@ describe('Home on the Radiance kit (D-498, N4)', () => {
     expect(stage.textContent).toContain('Oceanic');
     expect(stage.textContent).toContain('Lv.20');
     expect(stage.textContent).toContain('Leader Skill ·');
+    // The exact Leader Skill effect sits behind its information button, never dropped.
+    const tip = stage.querySelector<HTMLElement>('.lk-tip')!;
+    expect(stage.querySelector('.lk-info')?.getAttribute('popovertarget')).toBe(tip.id);
+    expect(tip.textContent).toContain('%');
     expect(stage.querySelector('.lk-home-figure')?.getAttribute('data-team-character')).toBe('tide');
     expect(stage.querySelector('img')?.getAttribute('src')).toContain(`characters/${characterArt('tide', 1).art}.png`);
     const members = Array.from(host.querySelectorAll<HTMLElement>('[data-home-member]'));
     expect(members.map(member => member.dataset.teamCharacter ?? 'empty')).toEqual(['tide', 'ember', 'empty']);
     expect(members[0]!.getAttribute('aria-label')).toContain('squad leader');
     expect(members[2]!.dataset.teamArea).toBe('squad');
-    expect(host.querySelector('[data-home-squad] .lk-panel-title')?.textContent).toBe('Squad · 2 / 3');
+    expect(host.querySelector('[data-home-squad] .lk-panel-title')?.textContent).toBe('Squad 2 / 3');
     expect(host.querySelector('[data-home-squad] [role="group"]')?.getAttribute('aria-label')).toBe('Your squad, 2 / 3 Element-Bearers');
     expect(host.querySelector('[data-home-loadouts]')?.getAttribute('data-page')).toBe('team');
-    expect(host.textContent).toContain('Manage squad');
+    expect(host.querySelector('[aria-label="Manage squad"]')?.getAttribute('data-team-area')).toBe('squad');
     for (const wording of ['Frozen', 'Preview', 'preview', 'study', 'Radiant Encounters', 'data-page="radiant"']) expect(host.innerHTML).not.toContain(wording);
     expect(wallet).toEqual(before);
   });
@@ -111,7 +115,7 @@ describe('Home on the Radiance kit (D-498, N4)', () => {
     expect(html).not.toContain(copy.instanceId);
     expect(html).toContain('One saved member is not an acquired Element-Bearer and cannot fight.');
     expect(mount(html).querySelectorAll('[data-home-member][data-empty]')).toHaveLength(3);
-    expect(html).toContain('No leader selected');
+    expect(html).toContain('No leader yet');
     expect(wallet).toEqual(before);
   });
 
@@ -124,7 +128,7 @@ describe('Home on the Radiance kit (D-498, N4)', () => {
     expect(story.dataset.page).toBe('story');
     expect(story.querySelector('img')?.getAttribute('src')).toBe(assetUrl(`backgrounds/${encounter.background}`));
     expect(story.textContent).toContain(`${completed} / ${storyRules.stages} cleared`);
-    expect(story.textContent).toContain(`Story · ${chapterOneTitle}`);
+    expect(story.querySelector('.lk-eyebrow')?.textContent).toBe(chapterOneTitle);
     expect(story.hasAttribute('data-lk-fx')).toBe(true);
     expect(story.textContent).toContain(chapterOneTitle);
     expect(story.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe(String(completed));

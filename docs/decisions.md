@@ -1,5 +1,33 @@
 # Decision log
 
+## Radiance pass 2: luminous frames, rewritten copy, every screen (D-499, 2026-11-24)
+
+- **Owner direction (look review 1, 2026-11-24):** Home's theming (scene,
+  context colour, brightness, layout direction) is approved. The boxes, text,
+  information and descriptions are not: "the boxes and the text and
+  everything like that also need to be completely overhauled ... rework
+  everything on every page to be better, more aesthetic, and more dynamic."
+- **Owner answers:**
+  - Box style: **luminous frames**: see-through glass with an accent edge
+    light that slowly travels the border, notched corners, a lit header strip
+    with a glyph, a light sweep on hover. Applies to every panel, card, tile
+    and dialog, Home included.
+  - Text: **rewrite and restyle**: every on-screen line rewritten short and
+    vivid; numbers shown as large labelled values with icons; exact rules and
+    long descriptions move to tooltips and Information panels (never
+    deleted, exact values kept); one clear type hierarchy everywhere.
+  - Pacing: **everything, review at the end**: rebuild every screen in a row
+    (Home again, then N5 to N9) and the owner reviews the finished set. Look
+    reviews 2 to 6 of D-498 are replaced by one final review.
+- **Unchanged:** everything D-498 keeps (fonts via tokens, 44px targets,
+  exact numbers, green/red semantics, Reduce motion, no browser dialogs, save
+  before celebration, artwork never painted over, live-first, hooks and Back
+  snapshot, mechanics and economy). Terminology and tooltip rules in AGENTS
+  still govern the rewritten copy. N3b (element scenes, Fable) still needs a
+  cost estimate before it starts. No release until the owner approves.
+- **Status:** accepted 2026-11-24. Plan: section 12, "Pass 2" in
+  [the overhaul plan](Future%20Plans/ui-vfx-polish-toolkit.md#12-complete-ui-rework-radiance-approved-2026-11-24-d-498).
+
 ## Complete UI rework on the Radiance look (D-498, 2026-11-24)
 
 - **Owner direction (2026-11-24):** the whole current UI is rejected,

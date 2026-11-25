@@ -7,10 +7,23 @@
 @keyframes lk-dialog-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes lk-drawer-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 
+/* Luminous frame on a dialog (D-499): the same notched shape as panels. A dialog scrolls its own content, so its
+   lit edge is drawn as background layers that stay put rather than as layers that would scroll away. */
 .lk-dialog[open] {
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-edge));
-  border-radius: var(--radius-lg);
-  background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  --lk-notch: var(--frame-notch);
+  --lk-dialog-edge: color-mix(in srgb, var(--accent) 60%, var(--glass-edge));
+  --lk-dialog-hot: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(var(--lk-notch) 0, 100% 0, 100% calc(100% - var(--lk-notch)), calc(100% - var(--lk-notch)) 100%, 0 100%, 0 var(--lk-notch));
+  background:
+    linear-gradient(135deg, transparent calc(50% - var(--frame-edge)), var(--lk-dialog-hot) calc(50% - var(--frame-edge)) calc(50% + var(--frame-edge)), transparent calc(50% + var(--frame-edge))) 0 0 / var(--lk-notch) var(--lk-notch) no-repeat,
+    linear-gradient(135deg, transparent calc(50% - var(--frame-edge)), var(--lk-dialog-hot) calc(50% - var(--frame-edge)) calc(50% + var(--frame-edge)), transparent calc(50% + var(--frame-edge))) 100% 100% / var(--lk-notch) var(--lk-notch) no-repeat,
+    linear-gradient(90deg, var(--lk-dialog-hot), var(--lk-dialog-edge) 30%, var(--lk-dialog-edge)) var(--lk-notch) 0 / calc(100% - var(--lk-notch)) var(--frame-edge) no-repeat,
+    linear-gradient(180deg, var(--lk-dialog-edge), var(--lk-dialog-edge)) 100% 0 / var(--frame-edge) calc(100% - var(--lk-notch)) no-repeat,
+    linear-gradient(270deg, var(--lk-dialog-hot), var(--lk-dialog-edge) 30%, var(--lk-dialog-edge)) 0 100% / calc(100% - var(--lk-notch)) var(--frame-edge) no-repeat,
+    linear-gradient(180deg, var(--lk-dialog-edge), var(--lk-dialog-edge)) 0 var(--lk-notch) / var(--frame-edge) calc(100% - var(--lk-notch)) no-repeat,
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
   color: var(--text-primary);
   box-shadow: var(--shadow-glass), 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 70px var(--accent-glow);
   scrollbar-width: thin;
@@ -24,10 +37,7 @@
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
-.lk-drawer[open] {
-  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-  border-right: 0;
-}
+.lk-drawer[open] { border-right: 0; }
 :root[data-motion-effective="full"] .lk-dialog[open] { animation: lk-dialog-in var(--motion-arrive) var(--ease-out) both; }
 :root[data-motion-effective="full"] .lk-drawer[open] { animation: lk-drawer-in var(--motion-arrive) var(--ease-out) both; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -38,3 +48,28 @@
   backdrop-filter: none;
   background: var(--glass-strong);
 }
+
+/* Information tooltip (`info()` in html.ts, D-499): a small framed card with the exact rules, opened by its
+   button and dismissed by Escape or a click outside. It floats in the middle of the window. */
+.lk-frame.lk-tip {
+  --lk-fill: var(--glass-strong);
+  position: fixed;
+  inset: 0;
+  display: none;
+  gap: var(--space-2);
+  width: min(440px, calc(100vw - var(--space-8)));
+  height: fit-content;
+  max-height: 70vh;
+  margin: auto;
+  padding: var(--space-4) var(--space-6);
+  overflow: auto;
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--surface-inset) 80%, transparent), 0 0 44px var(--accent-glow);
+  color: var(--text-primary);
+}
+.lk-frame.lk-tip:popover-open { display: grid; }
+.lk-tip::backdrop { background: color-mix(in srgb, var(--surface-inset) 45%, transparent); }
+.lk-tip .lk-copy p, .lk-tip .lk-copy ul { margin: 0 0 var(--space-2); }
+.lk-tip .lk-copy ul { padding-left: var(--space-4); }
+:root[data-motion-effective="full"] .lk-tip:popover-open { animation: lk-dialog-in var(--motion-arrive) var(--ease-out) both; }
+.lk-icon-button.lk-info { border-color: transparent; background: none; box-shadow: none; color: color-mix(in srgb, var(--accent) 60%, var(--text-secondary)); }
+.lk-icon-button.lk-info:hover { color: var(--text-primary); filter: drop-shadow(0 0 8px var(--accent-glow)); }

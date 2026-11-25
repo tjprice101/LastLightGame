@@ -13,11 +13,11 @@ import { storyEncounter, storyRegions, storyRules } from '../content/story';
 import { chapterOneTitle } from '../content/story-codex';
 import { equippedSquad, unlockedStoryStage, type Account } from '../game/account';
 import type { SocialCalendarView } from '../online/social-calendar';
-import { bar, button, card, chip, panel, screen, text, type Html } from '../ui-kit/html';
+import { bar, button, card, chip, info, panel, screen, text, type Html } from '../ui-kit/html';
 import { uiIcon } from './ui-icon';
 import { assetUrl } from './portrait';
 import { radiantAllyArt } from './battle-art';
-import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout } from './character-combat';
+import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout, radiantLeaderText } from './character-combat';
 import { currencyIcon } from './currency-icon';
 
 type Icon = Parameters<typeof uiIcon>[0];
@@ -33,14 +33,15 @@ function homeFormation(starter: Starter, account: Account) {
 
 const displayName = (loadout: RadiantLoadout) => characterName(loadout.starter, loadout.form, loadout.ascension.stats === true);
 
-/** The focal figure. The portrait is the control; the name plate over its feet ignores the pointer. */
+/** The focal figure. The portrait is the control; the name plate over its feet ignores the pointer except for
+ * its Leader Skill button, which opens the exact effect. */
 function leaderHero(leader: RadiantLoadout | undefined): Html {
   if (!leader) {
     return `<div class="lk-home-hero" data-home-leader data-empty>
       <button type="button" class="lk-home-figure" data-page="team" data-team-area="squad" aria-label="Choose a squad leader in Team">
         <span class="lk-home-halo" aria-hidden="true"></span><span class="lk-home-figure-empty" aria-hidden="true">${uiIcon('squad')}</span></button>
-      <div class="lk-home-plate"><p class="lk-home-eyebrow">Squad leader</p><h2 class="lk-home-name">No leader selected</h2>
-        <p class="lk-home-skill">Choose an acquired Element-Bearer in Manage squad.</p></div>
+      <div class="lk-home-plate lk-frame"><p class="lk-eyebrow">Squad leader</p><h2 class="lk-home-name">No leader yet</h2>
+        <p class="lk-copy">Choose an Element-Bearer to lead your squad.</p></div>
     </div>`;
   }
   const bearer = getStarter(leader.starter);
@@ -48,11 +49,11 @@ function leaderHero(leader: RadiantLoadout | undefined): Html {
   return `<div class="lk-home-hero" data-home-leader data-accent="${bearer.elementId}">
     <button type="button" class="lk-home-figure" data-page="team" data-team-area="bearers" data-team-character="${leader.starter}"
       aria-label="Open squad leader ${text(name)} in Team"><span class="lk-home-halo" aria-hidden="true"></span>${radiantAllyArt(leader)}</button>
-    <div class="lk-home-plate">
-      <p class="lk-home-eyebrow">Squad leader</p>
+    <div class="lk-home-plate lk-frame" data-live>
+      <p class="lk-eyebrow">Squad leader</p>
       <h2 class="lk-home-name">${text(name)}</h2>
       <p class="lk-home-tags">${chip(text(bearer.element), { accent: bearer.elementId, on: true })}${chip(`Lv.${leader.level}`)}${chip(text(radiantAttunementName(leader)))}</p>
-      <p class="lk-home-skill">Leader Skill · ${text(radiantBearerKits[leader.starter].leader)}</p>
+      <div class="lk-home-skill"><span>Leader Skill · ${text(radiantBearerKits[leader.starter].leader)}</span>${info({ label: `Leader Skill · ${radiantBearerKits[leader.starter].leader}`, body: `<p>${text(radiantLeaderText(leader))}</p>` })}</div>
     </div>
   </div>`;
 }
@@ -72,7 +73,7 @@ function emptySlot(index: number): Html {
   return card({
     as: 'button',
     attrs: `data-home-member data-empty data-page="team" data-team-area="squad" aria-label="Add an Element-Bearer to squad slot ${index + 1}"`,
-    body: `<span class="lk-home-member-art" aria-hidden="true">+</span><span class="lk-home-member-name">Empty</span><span class="lk-home-member-meta">Slot ${index + 1}</span>`,
+    body: `<span class="lk-home-member-art" aria-hidden="true">+</span><span class="lk-home-member-name">Open slot</span><span class="lk-home-member-meta">Add a member</span>`,
   });
 }
 
@@ -82,12 +83,13 @@ function storyCard(account: Account): Html {
   const encounter = storyEncounter(unlockedStoryStage(account));
   const region = storyRegions.find(entry => entry.element === encounter.element);
   const verb = completed >= storyRules.stages ? 'Replay' : 'Continue';
-  return `<button type="button" class="lk-home-story" data-accent="${encounter.element}" data-page="story" data-lk-fx aria-label="${verb} ${text(chapterOneTitle)}">
+  return `<button type="button" class="lk-home-story lk-frame" data-live data-art data-accent="${encounter.element}" data-page="story" data-lk-fx aria-label="${verb} ${text(chapterOneTitle)}">
     ${encounter.background ? `<img class="lk-home-story-art" src="${assetUrl(`backgrounds/${encounter.background}`)}" alt="" draggable="false">` : ''}
+    <span class="lk-home-story-scrim" aria-hidden="true"></span>
     <span class="lk-home-story-copy">
-      <span class="lk-home-eyebrow">Story · ${text(chapterOneTitle)}</span>
+      <span class="lk-eyebrow">${text(chapterOneTitle)}</span>
       <strong class="lk-home-story-title">${text(region?.name ?? encounter.name)}</strong>
-      <span class="lk-home-story-meta">Stage ${encounter.regionStage} · Lv.${encounter.level} · ${completed} / ${storyRules.stages} cleared</span>
+      <span class="lk-home-story-meta"><b>Stage ${encounter.regionStage}</b><b>Lv.${encounter.level}</b><b>${completed} / ${storyRules.stages} cleared</b></span>
       ${bar({ value: completed, max: storyRules.stages, ariaLabel: `Story progress, ${completed} / ${storyRules.stages} stages cleared` })}
       <span class="lk-home-cta">${verb} <span aria-hidden="true">&rarr;</span></span>
     </span>
@@ -98,7 +100,7 @@ interface Tile { icon: Icon; title: string; detail: string; attrs: string; art?:
 
 /** One tile anatomy: art or glyph, name, one line. Art is framed above the copy and never painted over. */
 function tile(o: Tile): Html {
-  return `<button type="button" class="lk-home-tile"${o.art ? ' data-art' : ''} ${o.attrs}>
+  return `<button type="button" class="lk-home-tile lk-frame"${o.art ? ' data-art' : ''} ${o.attrs}>
     <span class="lk-home-tile-visual" aria-hidden="true">${o.art
     ? `<img class="lk-home-tile-art" src="${o.art}" alt="" draggable="false">`
     : `<span class="lk-home-glyph">${uiIcon(o.icon)}</span>`}</span>
@@ -113,17 +115,17 @@ function squadPanel(loadouts: readonly RadiantLoadout[], excluded: number): Html
   return panel(`${excluded > 0 ? `<p class="lk-home-note" role="note">${excluded === 1 ? 'One saved member is' : `${excluded} saved members are`} not an acquired Element-Bearer and cannot fight. Replace them in Manage squad.</p>` : ''}
     <div class="lk-home-squad" role="group" aria-label="Your squad, ${loadouts.length} / ${squadMemberLimit} Element-Bearers">${members.join('')}</div>`,
   {
-    title: `Squad · ${loadouts.length} / ${squadMemberLimit}`, attrs: 'data-home-squad',
-    aside: `${button({ label: 'Manage squad', icon: uiIcon('squad'), attrs: 'data-page="team" data-team-area="squad"' })}${button({ label: 'Loadouts', variant: 'quiet', attrs: 'data-page="team" data-team-area="squad" data-home-loadouts' })}`,
+    title: `Squad ${loadouts.length} / ${squadMemberLimit}`, glyph: uiIcon('squad'), attrs: 'data-home-squad',
+    aside: `${button({ label: 'Manage', attrs: 'data-page="team" data-team-area="squad" aria-label="Manage squad"' })}${button({ label: 'Loadouts', variant: 'quiet', attrs: 'data-page="team" data-team-area="squad" data-home-loadouts' })}`,
   });
 }
 
 function attendancePanel(online: boolean): Html {
   return panel(`<div class="lk-home-attendance" data-home-attendance>
       <div class="lk-home-attendance-info"><strong class="lk-home-attendance-title">Attendance</strong>
-        <p>${online ? 'Loading attendance…' : 'Sign in online to claim attendance rewards.'}</p></div>
+        <p>${online ? 'Loading attendance…' : 'Sign in online to claim a reward every day.'}</p></div>
       ${button({ label: online ? 'Review attendance' : 'Open Social', attrs: online ? 'data-social-calendar="attendance"' : 'data-page="profile"' })}
-    </div>`, { title: 'Daily rewards', attrs: 'data-home-attendance-card' });
+    </div>`, { title: 'Daily rewards', glyph: uiIcon('events'), attrs: 'data-home-attendance-card' });
 }
 
 export function homeScreen(starter: Starter, account: Account | null, online = false, arrive = false): Html {
@@ -132,15 +134,15 @@ export function homeScreen(starter: Starter, account: Account | null, online = f
   const banner = getSummonBanner('standard');
   const tiles = `<div class="lk-home-tiles" data-home-destinations>${[
     tile({
-      icon: 'summon', title: 'Summon', detail: banner.name,
+      icon: 'summon', title: 'Summon', detail: `${banner.name} is open`,
       attrs: 'data-page="summon"', art: banner.artwork.path ? assetUrl(banner.artwork.path) : undefined,
       pending: banner.artwork.path ? undefined : 'Banner artwork pending',
     }),
-    tile({ icon: 'gameplay', title: 'Elemental War', detail: 'Endgame trials', attrs: 'data-page="gameplay" data-war-activity' }),
-    tile({ icon: 'events', title: 'Events', detail: 'Limited event stages', attrs: 'data-page="events"' }),
+    tile({ icon: 'gameplay', title: 'Elemental War', detail: 'Face the endgame trials', attrs: 'data-page="gameplay" data-war-activity' }),
+    tile({ icon: 'events', title: 'Events', detail: 'Limited-time stages and rewards', attrs: 'data-page="events"' }),
   ].join('')}</div>`;
   return screen({
-    page: 'home', title: 'Sanctuary', flavour: 'Your squad rests in the light between journeys.', arrive,
+    page: 'home', title: 'Sanctuary', flavour: 'The Last Light burns on. Your squad stands ready.', arrive,
     body: `${leaderHero(leader)}${storyCard(account)}${tiles}${squadPanel(loadouts, squad.length - eligible.length)}${attendancePanel(online)}`,
   });
 }

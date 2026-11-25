@@ -41,14 +41,22 @@ export function screen(o: ScreenOptions): Html {
 </section>`;
 }
 
-export interface PanelOptions { title?: string; aside?: Html; filigree?: boolean; accent?: Accent; attrs?: string }
+export interface PanelOptions {
+  title?: string;
+  aside?: Html;
+  /** An icon for the lit header strip; without one the title carries an accent diamond. */
+  glyph?: Html;
+  accent?: Accent;
+  attrs?: string;
+}
 
-/** The glass surface. Group related content in one; never nest panels. */
+/** The glass surface in its luminous frame. Group related content in one; never nest panels. */
 export function panel(body: Html, o: PanelOptions = {}): Html {
+  const title = o.title ? `<h2 class="lk-panel-title">${o.glyph ? `<span class="lk-panel-glyph" aria-hidden="true">${o.glyph}</span>` : ''}${text(o.title)}</h2>` : '';
   const head = o.title || o.aside
-    ? `<header class="lk-panel-head">${o.title ? `<h2 class="lk-panel-title">${text(o.title)}</h2>` : ''}${o.aside ? `<span class="lk-panel-aside">${o.aside}</span>` : ''}</header>`
+    ? `<header class="lk-panel-head">${title}${o.aside ? `<span class="lk-panel-aside">${o.aside}</span>` : ''}</header>`
     : '';
-  return `<section class="lk-panel"${o.filigree ? ' data-filigree' : ''}${attr('data-accent', o.accent)}${raw(o.attrs)}>${head}${body}</section>`;
+  return `<section class="lk-panel"${attr('data-accent', o.accent)}${raw(o.attrs)}>${head}${body}</section>`;
 }
 
 export interface CardOptions {
@@ -78,11 +86,12 @@ export function grid(items: readonly Html[], o: { min?: 180 | 220 | 280 | 340; a
   return `<${tag} class="lk-grid"${o.min ? ` style="--lk-min:${o.min}px"` : ''}${raw(o.attrs)}>${items.join('')}</${tag}>`;
 }
 
-export interface StatOptions { label: string; value: Html; sub?: Html; tone?: 'gain' | 'loss' | 'accent'; id?: string }
+export interface StatOptions { label: string; value: Html; sub?: Html; tone?: 'gain' | 'loss' | 'accent'; id?: string; icon?: Html }
 
-/** A label over an exact value. `value` is already formatted; the kit never abbreviates a number. */
+/** An exact value shown large over its label, with an optional icon. `value` is already formatted; the kit
+ * never abbreviates a number. */
 export function stat(o: StatOptions): Html {
-  return `<div class="lk-stat"${attr('data-tone', o.tone)}><dt class="lk-stat-label">${text(o.label)}</dt><dd class="lk-stat-value"${attr('id', o.id)}>${o.value}</dd>${o.sub ? `<dd class="lk-stat-sub">${o.sub}</dd>` : ''}</div>`;
+  return `<div class="lk-stat"${attr('data-tone', o.tone)}>${o.icon ? `<dd class="lk-stat-icon" aria-hidden="true">${o.icon}</dd>` : ''}<dt class="lk-stat-label">${text(o.label)}</dt><dd class="lk-stat-value"${attr('id', o.id)}>${o.value}</dd>${o.sub ? `<dd class="lk-stat-sub">${o.sub}</dd>` : ''}</div>`;
 }
 
 export function statRow(stats: readonly Html[], attrs?: string): Html {
@@ -128,4 +137,17 @@ export function bar(o: { value: number; max: number; ariaLabel: string; label?: 
 
 export function divider(): Html {
   return '<hr class="lk-divider">';
+}
+
+let tipSequence = 0;
+const infoGlyph = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2"/></svg>';
+
+/**
+ * Exact rules behind a small button (D-499): the screen keeps one short line, and this opens a framed tooltip
+ * with the full wording (a native popover: light-dismiss, Escape, no script). Never place it inside another
+ * button or inside a `<p>` (its card is a block); put it beside the control it explains. `body` is trusted markup.
+ */
+export function info(o: { label: string; body: Html }): Html {
+  const id = `lk-tip-${++tipSequence}`;
+  return `<button class="lk-icon-button lk-info" type="button" popovertarget="${id}" aria-label="About ${text(o.label)}">${infoGlyph}</button><div class="lk-frame lk-tip" id="${id}" popover><p class="lk-eyebrow">${text(o.label)}</p><div class="lk-copy">${o.body}</div></div>`;
 }
