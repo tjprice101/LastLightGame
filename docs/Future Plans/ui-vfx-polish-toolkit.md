@@ -441,8 +441,8 @@ the owner reviews once at the end instead of after each step.
 
 | Step | Work | Status |
 |---|---|---|
-| **P1** | Kit: luminous frames for `.lk-panel`, `.lk-card`, tiles and `.lk-dialog` (notched corners via `clip-path`/mask, lit header strip with glyph, accent edge light travelling the border, hover light sweep; static under Reduce motion and on low quality); type scale and value styles (`lk-value`: large number, icon, small label); `panel()` gains a glyph; copy rules (short lines, rules behind Information) written into `docs/menus-and-inventory.md` | Not started |
-| **P2** | Home on P1 with rewritten copy | Not started |
+| **P1** | Kit: luminous frames for `.lk-panel`, `.lk-card`, tiles and `.lk-dialog` (notched corners via `clip-path`/mask, lit header strip with glyph, accent edge light travelling the border, hover light sweep; static under Reduce motion and on low quality); type scale and value styles (`lk-value`: large number, icon, small label); `panel()` gains a glyph; copy rules (short lines, rules behind Information) written into `docs/menus-and-inventory.md` | Implemented 2026-11-24, local commit |
+| **P2** | Home on P1 with rewritten copy | Implemented 2026-11-24, local commit |
 | **N5-N9** | As in the table above, built directly on P1 with rewritten copy; no review between steps | Not started |
 | **Final** | One owner review of the finished set, then N10 cleanup and the release | |
 

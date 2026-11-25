@@ -237,6 +237,20 @@ The released game keeps the D-497 top bar and dock until the rework ships.
 - **Motion:** reduced when the in-game setting or the device asks
   (`motionAllowed()` in `src/ui-kit/motion.ts`). Arrival is a CSS rise of
   220 ms on rebuilt screens; the destination accepts input at once.
+- **Luminous frame (D-499):** every `.lk-panel`, `.lk-card` and `.lk-frame`
+  tile is see-through glass cut at the top-left and bottom-right corners
+  (`--frame-notch` 14px, cards 10px) with a lit edge (`--frame-edge`) and
+  glints at the cuts, drawn by `::before` (fill, hover light sweep) and
+  `::after` (edge). Panels, actionable and selected cards and
+  `.lk-frame[data-live]` carry a light that travels the edge (full motion
+  only, off on low quality). Panel headings are a lit strip with a glyph
+  (`panel({ glyph })`, else an accent diamond). Dialogs use the same notched
+  frame. Art frames (`data-art`) clip their art to the shape.
+- **Copy (D-499):** on screen, one short line per idea; values as large
+  labelled figures (`stat({ icon })`); exact rules and long descriptions sit
+  behind `info()` (a framed popover; never inside a button or `<p>`) or the
+  screen's Information dialog, never dropped. Type classes: `lk-eyebrow`,
+  `lk-heading`, `lk-copy`, `lk-muted`.
 - **Rules for new work:** no `!important`, no specificity guards, no literal
   colours or font families in `src/ui-kit/`; legacy stylesheets may only
   shrink (`src/ui-kit/kit.test.ts`, `legacy-budget.test.ts`).
@@ -779,8 +793,9 @@ review 1. Supersedes the G1a layout below, which keeps only its history.
 - **Leader (left, `data-home-leader`):** the first eligible squad member's
   full-form portrait, large, standing on the scene in a halo and plinth of
   its element; the whole figure opens that Element-Bearer in Team. A glass
-  name plate over its feet shows display name, element, level and
-  attunement chips, and the Leader Skill name (its exact effect is on Team).
+  name plate (a live luminous frame) over its feet shows display name,
+  element, level and attunement chips, and the Leader Skill name with an
+  information button that opens its exact effect.
   No leader: a squad glyph that opens Squad, and "No leader selected".
 - **Continue Story (right, first):** region arena art, the chapter title,
   region name, `Stage n · Lv.n · cleared / 120 cleared`, a progress bar and

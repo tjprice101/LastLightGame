@@ -1,5 +1,49 @@
 # Current state and handoff
 
+## Radiance pass 2, P1-P2: luminous frames and Home copy (D-499, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only. Look review 1 outcome (D-499): Home's theming is
+approved; boxes, text and descriptions are to be overhauled on **every**
+screen in luminous frames with rewritten copy, and the owner reviews once at
+the end (no reviews between N5 and N9).
+
+**What changed:**
+- Kit (`src/ui-kit/kit.css`, `overlay.css`, `html.ts`, `src/interface.css`):
+  luminous frame for panels, cards and `.lk-frame` tiles (notched corners,
+  lit edge, corner glints, travelling edge light on live frames, hover light
+  sweep); lit panel header strip with glyph (`panel({ glyph })`, filigree
+  removed); framed dialogs; `stat({ icon })` as large values; new `info()`
+  popover for exact rules; type classes `lk-eyebrow`, `lk-heading`,
+  `lk-copy`, `lk-muted`. Tokens `--frame-notch`, `--frame-notch-sm`,
+  `--frame-edge`; registered `--lk-edge-angle`.
+- Home: plate, Story card and tiles are frames; the exact Leader Skill effect
+  is behind the plate's information button; copy rewritten (flavour, tiles,
+  empty slot, no-leader and attendance lines); squad heading `Squad n / 3`
+  with Manage and Loadouts.
+- Every legacy-embedded screen picks up nothing from this (kit only); Play's
+  kit parts already show the new frames.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run src/ui-kit src/scene src/presentation src/content`: 4,331
+  of 4,333; `acquisition-surfaces` (known load timeout) and a Story Codex
+  assertion pinned to the old Home eyebrow (updated); both files then pass
+  alone (5 of 5).
+- Real GPU, dev server, `?workspace=menu`: Home at 1690x785 (no scroll) and
+  390x844, no console errors; looked at the pixels (frames, strips, glints,
+  element-tinted squad cards).
+
+**Not done:** N5 to N9 on the frames with rewritten copy (Play's legacy
+parts: Story map, Machines, Oblivion, War, Events, every Calamity tab; then
+Team, Summon, Inventory, Stores, Collections, Social, Settings, dialogs,
+title, battle UI). The travelling edge light's GPU cost on big card grids is
+unmeasured (only live frames animate). N3b scenes still need a cost estimate.
+
+**Next:** N5 Play (Opus, fresh session): one flow (category cards, then
+the activity, then Enter) with every legacy embed rebuilt on the kit.
+
 ## UI rework step N4: Home on the Radiance look (D-498, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

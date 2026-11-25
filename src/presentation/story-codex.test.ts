@@ -46,7 +46,7 @@ describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
     account.characters.ember = { level: 0, evolution: 1 };
     const home = homeScreen(getStarter('ember'), account);
     expect(home).toContain(chapterOneTitle);
-    expect(home).toContain('Story · Chapter 1');
+    expect(home).toContain(`<span class="lk-eyebrow">${chapterOneTitle}</span>`);
     expect(playScreenAllCategories(account)).toContain(chapterOneTitle);
     expect(home).not.toContain('Chapter 2');
   });
