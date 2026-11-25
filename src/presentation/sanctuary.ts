@@ -50,7 +50,7 @@ export function sanctuaryHeader(page: MenuPage, fractalis: number | null, lycali
       ${tool('data-information="sanctuary-help"', `Help for ${title}`, '<span aria-hidden="true">?</span>', ' aria-haspopup="dialog" aria-controls="sanctuary-help"')}
       ${tool('data-page="collections"', 'Open Collections', uiIcon('story'))}
       ${tool('id="open-settings"', 'Open Settings', uiIcon('settings'), ' aria-haspopup="dialog" aria-controls="settings-drawer"')}
-      ${page === 'home' ? '' : tool('data-page="profile"', 'Open profile', uiIcon('squad'))}
+      ${tool('data-page="profile"', 'Open profile', uiIcon('squad'))}
     </div>
   </header>`;
 }
@@ -108,7 +108,7 @@ function sanctuaryHelp(page: MenuPage): string {
   if (destination === 'team') return '<h3>Squad</h3><p>Pick one to three owned members and save. Slot one leads.</p><h3>Element-Bearers</h3><p>Level, evolve and equip Conduits. Every upgrade shows its cost and asks to confirm.</p><h3>Captured Elemental-Devourers</h3><p>Each copy has its own level, skills, lock and Conduits. Locked copies, squad members and copies with Conduits cannot be sold or consumed.</p>';
   if (destination === 'summon') return '<p>Pick a banner and draw. Check Rates & Information for rewards and guarantees. Each banner has its own pity counter.</p>';
   if (destination === 'gameplay' || destination === 'events') return '<p>Activities unlock by your highest-level Element-Bearer; captures don\'t count. Rewards save per kill, even if you quit.</p>';
-  if (destination === 'home') return '<p>Home shows your current squad leader, three squad slots and featured destinations. Use the quick actions for Archives, Loadouts, Items, Friends and Attendance; the primary navigation opens Home, Team, Play, Shop, Summon and Social.</p>';
+  if (destination === 'home') return '<p>Home shows your squad leader, your three squad slots, the next Story stage, Summon, Elemental War, Events and daily attendance. The left rail opens Home, Elemental-Bearers, Play, Shop, Summon and Social; the top bar opens Inventory (from either balance), Help, Collections, Settings and your profile.</p>';
   if (destination === 'story') return `<p>Six regions of ${storyRules.regionStages} stages. Each clear opens the next stage. First clear: 150 Prismatica and 2 Null-Prismatica; replays: 150 Prismatica. Regional bosses add a one-time bonus.</p>`;
   if (destination === 'inventory') return '<p>Browse owned materials, Conduits and chests. Select an item for its uses or effects. Open chests here; equip Conduits in Team.</p>';
   if (destination === 'collections' || destination === 'archives' || destination === 'glossary') return '<p>Browse Element-Bearer forms, Conduits and enemy discoveries. Filters narrow the catalog. Encounter enemies to reveal their identity and lore; defeat them to reveal loot.</p>';

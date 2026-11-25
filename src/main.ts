@@ -132,7 +132,7 @@ import { installButtonStyle } from './presentation/button-style';
 import { applyLeaderTheme, leaderElement } from './presentation/leader-theme';
 import { applyAccent } from './ui-kit/accent';
 import { installMotion } from './ui-kit/motion';
-import { sceneKick, setSceneKick } from './ui-kit/fx';
+import { actionFx, sceneKick, setSceneKick } from './ui-kit/fx';
 import { mountTitle, mountPlayerInfo, mountStarterSelection, unmountTitle, type OnlineSaveRequest } from './ui/mount';
 import type { OfflineChange } from './ui/offline-save-panel';
 import { DebugProfileStorage, bindDebugPhrase } from './game/debug-profile';
@@ -1195,6 +1195,8 @@ function renderMenu(): void {
         const page = button.dataset.page;
         if (!isMenuPage(page)) throw new Error('Unknown menu page.');
         if (page === menuPage && !(page === 'team' && teamView !== 'menu')) return;
+        // Entering a screen saves nothing, so a key entrance (Continue Story) lights on press (D-498).
+        if (button.hasAttribute('data-lk-fx')) actionFx(button, { kick: .6 });
         await transitionActivity(async () => {
           if (page === 'profile' && playMode === 'online') await performOnline({ kind: 'read' });
           if (page === 'stores' && button.hasAttribute('data-market-cosmetics')) storeTab = 'cosmetics';

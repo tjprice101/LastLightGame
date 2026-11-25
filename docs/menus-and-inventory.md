@@ -200,7 +200,7 @@ The released game keeps the D-497 top bar and dock until the rework ships.
   classes. No minimum page width (the old 960px `min-width` is gone); tab
   order is top bar, rail, content.
 - **Top bar:** Back on every screen but Home; both balances, exact, each
-  opening Inventory; Help, Collections, Settings, and Profile off Home. No
+  opening Inventory; Help, Collections, Settings and Profile. No
   collapse toggle. Its height is a minimum: under 600px the balances and
   utilities wrap onto further lines instead of shrinking.
 - **Rail (`sanctuaryRail`):** the brand (LL monogram and wordmark,
@@ -219,7 +219,7 @@ The released game keeps the D-497 top bar and dock until the rework ships.
   `src/ui-kit/html.ts` and owns the page's `<h1>`. A screen not yet rebuilt
   renders inside `.shell.sanctuary-shell.lk-legacy`, and the top bar carries
   a screen-reader `<h1>` for it. Rebuilt screens are listed in
-  `migratedPages` in `renderMenu()` (`src/main.ts`): Home (G1a) and Play
+  `migratedPages` in `renderMenu()` (`src/main.ts`): Home (N4) and Play
   (`gameplay`, `story`; G1b). On a
   rebuilt screen the still-legacy Settings drawer, Help and Max Level dialogs
   render in a box-less legacy host (`.lk-legacy-dialogs`, `display:
@@ -766,10 +766,53 @@ rebuilt categories.
   stylesheets); `legacy-budget.test.ts` ceilings lowered to 85 files, 6,329
   `!important`, 1,079 guards.
 
+## Home on the Radiance look (D-498, step N4, 2026-11-24)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased; awaits owner look
+review 1. Supersedes the G1a layout below, which keeps only its history.
+
+- **File:** `src/presentation/home-screen.ts` (`homeScreen`,
+  `updateHomeAttendance`); styles in `src/ui-kit/screens/home.css`.
+- **Title:** "Sanctuary", one flavour line, no action group: the rail and
+  top bar carry every other destination, so Home repeats none of them
+  (Profile is back in the top bar on Home).
+- **Leader (left, `data-home-leader`):** the first eligible squad member's
+  full-form portrait, large, standing on the scene in a halo and plinth of
+  its element; the whole figure opens that Element-Bearer in Team. A glass
+  name plate over its feet shows display name, element, level and
+  attunement chips, and the Leader Skill name (its exact effect is on Team).
+  No leader: a squad glyph that opens Squad, and "No leader selected".
+- **Continue Story (right, first):** region arena art, the chapter title,
+  region name, `Stage n · Lv.n · cleared / 120 cleared`, a progress bar and
+  a Continue (or Replay) pill in the region's element colour. It is the only
+  Home control with `data-lk-fx`: pressing it plays `actionFx` (ring, sparks,
+  scene pulse) because entering a screen saves nothing; nothing under Reduce
+  motion.
+- **Tiles:** Summon (standard banner art, or "Banner artwork pending", and
+  the banner name), Elemental War (`data-war-activity`), Events. One
+  anatomy: art or glyph above, name and one line below, on near-solid glass
+  so small text never sits on the scene's bright horizon.
+- **Squad (`data-home-squad`):** `Squad · n / 3` with Manage squad and
+  Loadouts in its heading, then the three slots in order (leader selected;
+  empty slots open Squad) and the non-Bearer warning when a saved member
+  cannot fight.
+- **Daily rewards (`data-home-attendance-card`):** online, the server's
+  saved `Day n of N · month`, then the next claim with currency icons and
+  exact amounts, or the saved-today line; Review & claim opens the real
+  dialog and never claims. Offline: Open Social. The seven-day strip moved
+  to the Attendance dialog only.
+- **Fit:** no scrolling at 1690x785 or 1280x720. Stage 860-1100px wide: two
+  columns (leader beside Story and tiles; Daily rewards and Squad beneath).
+  Under 860px: one column, leader first (figure 180-260px), body scrolls.
+  Under 520px tiles become rows.
+- **Motion:** full motion: the leader drifts and its halo breathes, the
+  Story sheen crosses on arrival and hover, tiles stagger in. Reduced: still.
+- **Removed:** the quick links (Inventory, Collections, Exchange, Friends),
+  the Leader Skill prose and the seven-day attendance row on Home.
+
 ## Home on the interface kit (D-497, step G1a, 2026-11-24)
 
-Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the Home
-reference composition below (its carousel, six slots and quick-action row).
+Superseded by the Radiance Home above (D-498, N4). Kept as history.
 
 - **File:** `src/presentation/home-screen.ts` (`homeScreen`,
   `updateHomeAttendance`); styles in `src/ui-kit/screens/home.css` under the

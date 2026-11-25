@@ -12,6 +12,7 @@ import { createCreatureCopy } from '../game/character-instances';
 import type { SocialCalendarView } from '../online/social-calendar';
 import { assetUrl } from './portrait';
 import { homeScreen, updateHomeAttendance } from './home-screen';
+import { sanctuaryHeader, sanctuaryRail } from './sanctuary';
 
 function account(): Account {
   return { ...emptyAccount(), characters: { ember: { level: 12, evolution: 1 }, tide: { level: 20, evolution: 1 } }, squad: ['tide', 'ember'] };
@@ -29,7 +30,7 @@ function attendance(overrides: Partial<SocialCalendarView> = {}): SocialCalendar
   };
 }
 
-describe('Home on the interface kit (D-497, G1a)', () => {
+describe('Home on the Radiance kit (D-498, N4)', () => {
   it('is one kit screen with a single heading and no legacy class names', () => {
     const html = homeScreen(getStarter('tide'), account());
     expect(html).toMatch(/^<section class="lk-screen" data-menu-screen="home"/);
@@ -43,32 +44,49 @@ describe('Home on the interface kit (D-497, G1a)', () => {
     const wallet = account();
     const before = structuredClone(wallet);
     const host = mount(homeScreen(getStarter('tide'), wallet));
-    const stage = host.querySelector('.lk-home-stage')!;
+    const stage = host.querySelector<HTMLElement>('[data-home-leader]')!;
+    expect(stage.dataset.accent).toBe('oceanic');
     expect(stage.querySelector('.lk-home-name')?.textContent).toBe(characterName('tide', 1));
     expect(stage.textContent).toContain('Oceanic');
     expect(stage.textContent).toContain('Lv.20');
     expect(stage.textContent).toContain('Leader Skill ·');
-    expect(stage.querySelector('.lk-home-portrait')?.getAttribute('data-team-character')).toBe('tide');
+    expect(stage.querySelector('.lk-home-figure')?.getAttribute('data-team-character')).toBe('tide');
     expect(stage.querySelector('img')?.getAttribute('src')).toContain(`characters/${characterArt('tide', 1).art}.png`);
     const members = Array.from(host.querySelectorAll<HTMLElement>('[data-home-member]'));
     expect(members.map(member => member.dataset.teamCharacter ?? 'empty')).toEqual(['tide', 'ember', 'empty']);
     expect(members[0]!.getAttribute('aria-label')).toContain('squad leader');
     expect(members[2]!.dataset.teamArea).toBe('squad');
-    expect(host.querySelector('[data-home-leader] .lk-panel-aside')?.textContent).toBe('2 / 3 Element-Bearers');
+    expect(host.querySelector('[data-home-squad] .lk-panel-title')?.textContent).toBe('Squad · 2 / 3');
+    expect(host.querySelector('[data-home-squad] [role="group"]')?.getAttribute('aria-label')).toBe('Your squad, 2 / 3 Element-Bearers');
     expect(host.querySelector('[data-home-loadouts]')?.getAttribute('data-page')).toBe('team');
     expect(host.textContent).toContain('Manage squad');
     for (const wording of ['Frozen', 'Preview', 'preview', 'study', 'Radiant Encounters', 'data-page="radiant"']) expect(host.innerHTML).not.toContain(wording);
     expect(wallet).toEqual(before);
   });
 
-  it('reaches every primary destination from visible controls, with nothing hidden behind a carousel', () => {
+  it('reaches every primary destination from visible controls on Home and its shell, repeating none of the rail', () => {
     const host = mount(homeScreen(getStarter('tide'), account()));
-    for (const page of ['events', 'stores', 'inventory', 'collections', 'team', 'story', 'summon', 'gameplay', 'profile'])
+    for (const page of ['team', 'story', 'summon', 'gameplay', 'events'])
       expect(host.querySelector(`[data-page="${page}"]`), page).not.toBeNull();
+    const shell = mount(`${sanctuaryHeader('home', 1, 1)}${sanctuaryRail('home')}`);
+    for (const page of ['inventory', 'collections', 'stores', 'profile', 'gameplay', 'summon', 'team'])
+      expect(shell.querySelector(`[data-page="${page}"]`), page).not.toBeNull();
+    expect(host.querySelector('[data-page="inventory"], [data-page="collections"], [data-page="stores"]')).toBeNull();
     expect(host.querySelector('[hidden]')).toBeNull();
     expect(host.querySelector('[data-home-carousel], [data-home-slide]')).toBeNull();
     expect(host.querySelector('[data-war-activity]')?.getAttribute('data-page')).toBe('gameplay');
-    for (const link of Array.from(host.querySelectorAll('.lk-home-links button'))) expect(link.textContent?.trim()).not.toBe('');
+    for (const tile of Array.from(host.querySelectorAll('.lk-home-tile'))) expect(tile.querySelector('.lk-home-tile-title')?.textContent?.trim()).not.toBe('');
+  });
+
+  it('lights only the key entrance on press and never a navigation tile', () => {
+    const host = mount(homeScreen(getStarter('tide'), account()));
+    expect(Array.from(host.querySelectorAll('[data-lk-fx]')).map(node => node.getAttribute('data-page'))).toEqual(['story']);
+  });
+
+  it('shows each tile as art or a glyph, never a glyph painted over art', () => {
+    const host = mount(homeScreen(getStarter('tide'), account()));
+    for (const tile of Array.from(host.querySelectorAll('.lk-home-tile')))
+      expect(tile.querySelectorAll('.lk-home-tile-art, .lk-home-glyph')).toHaveLength(1);
   });
 
   it('shows a stored pre-D-471 six-member squad as its first three without writing', () => {
@@ -106,7 +124,8 @@ describe('Home on the interface kit (D-497, G1a)', () => {
     expect(story.dataset.page).toBe('story');
     expect(story.querySelector('img')?.getAttribute('src')).toBe(assetUrl(`backgrounds/${encounter.background}`));
     expect(story.textContent).toContain(`${completed} / ${storyRules.stages} cleared`);
-    expect(story.textContent).toContain('Story · Chapter 1');
+    expect(story.textContent).toContain(`Story · ${chapterOneTitle}`);
+    expect(story.hasAttribute('data-lk-fx')).toBe(true);
     expect(story.textContent).toContain(chapterOneTitle);
     expect(story.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe(String(completed));
     expect(story.querySelector('.lk-home-cta')?.textContent).toContain(completed >= storyRules.stages ? 'Replay' : 'Continue');
@@ -130,24 +149,23 @@ describe('Home attendance', () => {
     updateHomeAttendance(host, view);
     const panel = host.querySelector('[data-home-attendance]')!;
     expect(panel.textContent).toContain('Day 7 of 30');
-    expect(panel.querySelectorAll('.lk-home-days li')).toHaveLength(7);
-    expect(panel.querySelectorAll('[data-saved]')).toHaveLength(6);
-    expect(panel.querySelector('[aria-current="step"]')?.textContent).toContain('4,000');
-    expect(panel.querySelector('[aria-current="step"]')?.textContent).toContain('10');
-    expect(panel.textContent).toContain('Next claim: 4,000 Prismatica + 10 Null-Prismatica, including any streak bonus.');
+    expect(panel.textContent).toContain('2026-11');
+    const next = panel.querySelector('.lk-home-attendance-next')!;
+    expect(next.textContent).toContain('Next claim, including any streak bonus:');
+    expect(Array.from(next.querySelectorAll('b')).map(amount => amount.textContent?.trim())).toEqual(['4,000 Prismatica', '10 Null-Prismatica']);
     expect(panel.querySelector('[data-social-calendar="attendance"]')?.textContent).toContain('Review & claim');
     expect(panel.querySelector('[data-calendar-action]')).toBeNull();
     expect(view).toEqual(before);
   });
 
-  it('marks saved days with text and shows the remaining monthly days without fake seven-day resets', () => {
+  it('reports a saved day in text, with no claim and no invented reward', () => {
     const host = mount(homeScreen(getStarter('ember'), account(), true));
     updateHomeAttendance(host, attendance({ attendance: 30, attendedToday: true, streak: 30 }));
     const panel = host.querySelector('[data-home-attendance]')!;
     expect(panel.textContent).toContain('Day 30 of 30');
     expect(panel.textContent).toContain('Come back after the next reset');
-    expect(panel.querySelectorAll('.lk-home-days li')).toHaveLength(2);
-    expect(panel.querySelectorAll('[data-saved]')).toHaveLength(2);
+    expect(panel.textContent).toContain('Saved for today (30 of 30 days this month).');
+    expect(panel.querySelector('.lk-home-attendance-next')).toBeNull();
     expect(panel.querySelector('button')?.textContent).toBe('View attendance');
   });
 
@@ -156,7 +174,7 @@ describe('Home attendance', () => {
     expect(host.querySelector('[data-home-attendance]')?.textContent).toContain('Sign in online');
     expect(host.querySelector('[data-home-attendance] button')?.getAttribute('data-page')).toBe('profile');
     expect(host.querySelector('[data-social-calendar]')).toBeNull();
-    expect(host.querySelector('.lk-home-days')).toBeNull();
+    expect(host.querySelector('.lk-home-attendance-next')).toBeNull();
   });
 });
 

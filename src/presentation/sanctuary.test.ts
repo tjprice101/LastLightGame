@@ -19,7 +19,7 @@ describe('full sanctuary UI', () => {
       for (const destination of ['inventory', 'collections']) {
         expect(html).toContain(`data-page="${destination}"`);
       }
-      if (page !== 'home') expect(html).toContain('data-page="profile"');
+      expect(html).toContain('data-page="profile"');
       expect(html).not.toContain('class="sanctuary-home"');
       expect(html).not.toContain('class="sanctuary-dock"');
       // Kit markup only (D-497): nothing in the top bar or rail may match a legacy stylesheet, and the collapse toggles are gone.

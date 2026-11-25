@@ -53,7 +53,8 @@ describe('visible UI copy', () => {
   });
   it('gives each menu useful Help instead of one generic browsing paragraph', () => {
     for (const [page, phrase] of [
-      ['home', 'Home shows your current Squad leader, three Squad slots and featured destinations'],
+      ['home', 'Home shows your Squad leader, your three Squad slots'],
+      ['home', 'The left rail opens Home, Elemental-Bearers, Play, Shop, Summon and Social'],
       ['team', 'cannot be sold or consumed'],
       ['inventory', 'Open chests here; equip Conduits in Team'],
       ['collections', 'defeat them to reveal loot'],

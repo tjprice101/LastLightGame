@@ -1,5 +1,61 @@
 # Current state and handoff
 
+## UI rework step N4: Home on the Radiance look (D-498, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. This is the screen for
+**owner look review 1**.
+
+**What changed:**
+- Home layout (`src/presentation/home-screen.ts`, `src/ui-kit/screens/home.css`):
+  the squad leader stands large on the scene in their element's halo, with a
+  glass name plate (name, element, level, attunement, Leader Skill name).
+  Right: Continue Story (region art, `Stage · Lv. · cleared / 120`, pill in
+  the region colour), three tiles (Summon, Elemental War, Events), then
+  Squad (Manage squad and Loadouts in its heading) beside Daily rewards.
+- Removed from Home: the quick links (the rail and top bar already reach
+  Inventory, Collections, Shop and Social), the Leader Skill prose (on
+  Team), and the seven-day attendance row (in the Attendance dialog).
+  Profile is back in the top bar on Home. Home Help text rewritten.
+- First live action effect: `data-lk-fx` on a `data-page` control plays
+  `actionFx` on press (`src/main.ts`); only Continue Story has it. It
+  plays nothing under Reduce motion.
+- Tiles use near-solid glass so small text never sits on the hub's bright
+  horizon (the N3a note).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (existing chunk
+  size warning only).
+- `npx vitest run src/ui-kit src/scene src/presentation src/content`:
+  4,330 of 4,332. Failures: `acquisition-surfaces` (the known load
+  timeout; passes alone) and a pinned Home Help sentence in `ui-copy`,
+  updated; both files then pass alone (39 of 39 with `home-screen`).
+- Playwright on the real GPU, dev server, `?workspace=menu` (in-memory
+  save): no body scroll at 1690x785 and 1280x720; one column at 1000x760
+  and 390x844 with the leader first (the body scrolls); no page scroll or
+  sideways overflow, no control under 44px, no console errors, at each
+  size; also under Reduce motion at 1690x785 and 1280x720. Pressing
+  Continue Story opens Play on Story and the ring and sparks play in the
+  region colour (full motion); no effect canvas under Reduce motion. I
+  looked at the pixels at every size.
+
+**Not done / known:**
+- Not checked: a live online account (the attendance panel filled with real
+  server data is covered by unit tests only), a squad with no leader on
+  screen, phones and low-end hardware.
+- The new-acquisition dots show on almost everything in the test workspace
+  (it owns every character). The one on the leader sits at the figure's top
+  corner, away from the art.
+- Play, Team, Summon and the rest keep the old look until N5 to N8.
+
+**Owner decisions needed (look review 1):** run `npm run dev`, open Home,
+and approve or redirect the look: brightness, colours, leader size,
+see-through glass, and the press effect on Continue Story. Also confirm
+removing the quick links and the seven-day row from Home.
+
+**Next:** look review 1. Then N3b element scenes (Fable; cost estimate
+first) and N5 Play (Opus).
+
 ## UI rework step N3a: brighter scenes and the Home hub (D-498, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
