@@ -13,10 +13,12 @@ export function materialRarity(id: string): Rarity | undefined {
     calamiticMaterials.find(material => material.id === id)?.rarity;
 }
 
+/** The six element colours (D-498): one bright, saturated set shared by the living scenes and the interface.
+ * `interface.css --element-*` carries the same values (tested). */
 export const elementAccents: Record<ElementId, string> = {
-  infernic: '#fa8d63', oceanic: '#76c8f4', botanic: '#93d7a2',
-  atmospheric: '#91ddd1',
-  tranquilitic: '#edb3d5', chaotic: '#ed8bbe',
+  infernic: '#ff7a45', oceanic: '#4db8ff', botanic: '#5fe08a',
+  atmospheric: '#45e6d6',
+  tranquilitic: '#f2a2ea', chaotic: '#ff5fae',
 };
 
 export interface DungeonArt {

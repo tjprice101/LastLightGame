@@ -252,18 +252,33 @@ Implemented, unreleased.
 
   | Screens | Scene | Colours |
   |---|---|---|
-  | Title, starter selection, Settings | Sanctuary | Gold on ink |
-  | Home | Sanctuary | Gold on ink, accent from the squad leader's element |
+  | Title, starter selection, Settings | Sanctuary | Gold on violet |
+  | Home | Hub (the Last Light on a bright horizon) | The squad leader's element palette; starlight on twilight blue with no leader |
   | Team (character, squad) | The leader's element scene | The element's palette |
-  | Summon | Astral | Violet |
-  | Inventory, Stores, Collections | Vault | Gold on slate |
-  | Play, Story, Events | Expanse | Teal on night blue |
+  | Summon | Astral | Violet with a pink second light |
+  | Inventory, Stores, Collections | Vault | Gold on blue |
+  | Play, Story, Events | Expanse | Teal on blue |
   | Battle | None | The backdrop sleeps |
+
+- **Radiance brightness (D-498, step N3a, unreleased):** every palette has
+  four colours (deep, mid, accent, second light) and none is near-black.
+  Home, Summon and the title run at intensity .45, other screens at .25.
+  The six element colours are one set shared with the interface
+  (`elementAccents` and `--element-*`, tested equal).
+- **Scene follows the selection:** `createSceneContext`
+  (`src/scene/scene-context.ts`) keeps scene and interface accent together.
+  `focus({ element })`, `focus({ palette })` or `focus({ scene })` makes both
+  follow the item selected on the current screen; the focus ends when it is
+  cleared or the screen changes. No screen calls it yet (Play in N5, Summon
+  in N7).
+- **Low-end switch:** a weak device, or one whose scene had to lower its
+  resolution, sets `html[data-scene-quality="low"]`, which turns the glass
+  blur off.
 
 - **Element scenes:** Infernic ember, Oceanic tide, Atmospheric gale, Botanic
   grove, Tranquilitic stillness, Chaotic rift.
 - **Behaviour:** scenes crossfade over 1.4 s. Home, Summon and the title run
-  brighter; working screens stay calm.
+  brighter than working screens.
 - **Cost limits:** 30 frames a second, reduced internal resolution, asleep in
   battle and in a hidden tab. Sustained slow frames lower the resolution,
   then hold a still frame.
@@ -272,9 +287,10 @@ Implemented, unreleased.
   compiles, a CSS gradient and the bubble backdrop show instead.
 - **Validation:** `npx vitest run src/scene`; `node tools/capture_scenes.mjs
   --out <dir>` (dev server running) for real-GPU frames of every scene, with
-  `--ui`, `--low`, `--reduced`, `--width`/`--height` options.
-- **Not yet:** the interface accent does not follow the scene palette (R2);
-  panels are not glass (R3, which amends the D-461 surfaces below).
+  `--ui`, `--low`, `--reduced`, `--width`/`--height` and `--palette
+  <element>` (every captured scene in that element's colours) options.
+- **Not yet:** the six element scenes keep their first shapes and are redrawn
+  in N3b, after the owner's first look review.
 
 ## Jewel & Gold visual language (D-461, 2026-11-15)
 

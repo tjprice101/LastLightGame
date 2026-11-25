@@ -4,7 +4,9 @@
 //
 //   node tools/capture_scenes.mjs --out <dir> [--url http://127.0.0.1:5173/LastLightGame/]
 //        [--width 1280] [--height 720] [--scene <id>]... [--settle 1800] [--low] [--reduced] [--ui]
+//        [--palette <element>]
 //
+// --palette shows every captured scene in that element's colours (Home takes the leader's colours this way).
 // --ui keeps the menus visible over the scene (default hides them to judge the scene alone).
 // --low reports a 4-core device (low quality). --reduced turns on Reduce motion (one still frame).
 import { mkdirSync } from 'node:fs';
@@ -12,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 const opts = { url: 'http://127.0.0.1:5173/LastLightGame/', out: null, width: 1280, height: 720, scenes: [], settle: 1800,
-  low: false, reduced: false, ui: false };
+  low: false, reduced: false, ui: false, palette: null };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 1) {
   const key = argv[i], next = () => argv[++i];
@@ -25,6 +27,7 @@ for (let i = 0; i < argv.length; i += 1) {
   else if (key === '--low') opts.low = true;
   else if (key === '--reduced') opts.reduced = true;
   else if (key === '--ui') opts.ui = true;
+  else if (key === '--palette') opts.palette = next();
   else throw new Error(`Unknown option ${key}`);
 }
 if (!opts.out) throw new Error('--out <dir> is required');
@@ -53,13 +56,17 @@ if (opts.reduced) await page.evaluate(() => {
 if (!opts.ui) await page.addStyleTag({ content: '#app, .bubble-effects, .radiant-gpu-layer { visibility: hidden !important; }' });
 
 const base = new URL(opts.url).pathname;
-const plan = await page.evaluate(async ({ base, wanted }) => {
+const plan = await page.evaluate(async ({ base, wanted, tint }) => {
   const { sceneIds } = await import(`${base}src/scene/scene-glsl.ts`);
   const { elementScenes, screenScenes } = await import(`${base}src/scene/scene-palettes.ts`);
   const entries = [...Object.values(screenScenes), ...Object.values(elementScenes)];
-  window.__scenePlan = Object.fromEntries(sceneIds.map(id => [id, entries.find(entry => entry.scene === id)]));
+  if (tint && !elementScenes[tint]) throw new Error(`Unknown element ${tint}`);
+  window.__scenePlan = Object.fromEntries(sceneIds.map(id => {
+    const entry = entries.find(candidate => candidate.scene === id);
+    return [id, tint ? { ...entry, palette: elementScenes[tint].palette } : entry];
+  }));
   return sceneIds.filter(id => !wanted.length || wanted.includes(id));
-}, { base, wanted: opts.scenes });
+}, { base, wanted: opts.scenes, tint: opts.palette });
 
 const report = [];
 for (const id of plan) {
@@ -71,9 +78,10 @@ for (const id of plan) {
   }, id);
   // Past the 1.4 s crossfade, then two stills a moment apart to judge motion.
   await page.waitForTimeout(opts.settle);
-  await page.screenshot({ path: join(opts.out, `${id}-a.png`) });
+  const name = opts.palette ? `${id}-${opts.palette}` : id;
+  await page.screenshot({ path: join(opts.out, `${name}-a.png`) });
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: join(opts.out, `${id}-b.png`) });
+  await page.screenshot({ path: join(opts.out, `${name}-b.png`) });
   report.push(await page.evaluate(id => {
     const engine = window.lastLightScene;
     return { id, shown: engine.sceneId, failed: engine.failed.has(id), scale: engine.resolutionScale, still: engine.still };

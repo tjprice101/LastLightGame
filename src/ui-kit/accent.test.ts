@@ -20,6 +20,10 @@ const every = [...new Set([...ambientScreens.flatMap(screen => [null, ...Object.
   accentFor(screen, leader as keyof typeof elementAccents | null))), neutralAccent, ...Object.values(elementAccents)])];
 
 describe('interface accent channels (D-498)', () => {
+  it('shares one element colour set between the scenes and the interface tokens', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
+    for (const [element, accent] of Object.entries(elementAccents)) expect(css).toContain(`--element-${element}: ${accent};`);
+  });
   it('writes the light, a deeper shade and a translucent halo, and rejects anything but a hex colour', () => {
     const setProperty = vi.fn();
     applyAccent({ style: { setProperty } }, '#C9B8FF');

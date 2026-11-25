@@ -39,6 +39,12 @@ function hex([h, s, l]: Hsl): string {
   return `#${[r, g, b].map(channel => Math.round((channel + m) * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** WCAG relative luminance of a six-digit hex colour. */
+function luminance(colour: string): number {
+  const [r, g, b] = rgb(colour).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  return .2126 * r! + .7152 * g! + .0722 * b!;
+}
+
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
 /** Derives the three channels from one six-digit hex scene accent. Pure; the same input always gives the same colours. */
@@ -47,7 +53,12 @@ export function accentChannels(accent: string): AccentChannels {
   const [h, s, l] = hsl(rgb(accent));
   const tinted = s >= neutral;
   // Deeper but never dark: dark ink text must stay readable across the whole primary pill gradient.
-  const accent2 = hex([h, tinted ? clamp(s + .2, 0, 1) : s, clamp(l - .16, .52, .8)]);
+  const s2 = tinted ? clamp(s + .2, 0, 1) : s;
+  let l2 = clamp(l - .16, .52, .8);
+  // A saturated green or teal is brighter to the eye than its paler accent: step down until it reads deeper.
+  const ceiling = luminance(accent) * .9;
+  while (tinted && l2 > .4 && luminance(hex([h, s2, l2])) > ceiling) l2 -= .02;
+  const accent2 = hex([h, s2, l2]);
   const glow = hex([h, tinted ? clamp(s + .3, 0, 1) : s, clamp(l, .6, .74)]);
   return { accent: accent.toLowerCase(), accent2, glow: `${glow}${glowAlpha}` };
 }

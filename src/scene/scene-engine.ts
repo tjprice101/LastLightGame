@@ -10,8 +10,8 @@
 import { sceneFragment, sceneIds, sceneUniforms, sceneVertex, type SceneId } from './scene-glsl';
 
 export type Rgb = readonly [number, number, number];
-/** The three colours a scene may use. */
-export interface ScenePalette { deep: Rgb; mid: Rgb; accent: Rgb }
+/** The four colours a scene may use: deep, mid, the accent (also the interface accent) and a second hue of light. */
+export interface ScenePalette { deep: Rgb; mid: Rgb; accent: Rgb; glow: Rgb }
 export type SceneQuality = 'high' | 'low';
 
 export function rgbFromHex(hex: string): Rgb {
@@ -19,7 +19,7 @@ export function rgbFromHex(hex: string): Rgb {
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 function samePalette(a: ScenePalette, b: ScenePalette): boolean {
-  return (['deep', 'mid', 'accent'] as const).every(key => a[key].every((value, index) => value === b[key][index]));
+  return (['deep', 'mid', 'accent', 'glow'] as const).every(key => a[key].every((value, index) => value === b[key][index]));
 }
 
 export const sceneFadeMs = 1400;
@@ -80,6 +80,8 @@ export interface SceneEngineOptions {
   motionAllowed: () => boolean;
   /** Called once if the engine can no longer draw (context lost for good, or no scene compiles). */
   onFail?: () => void;
+  /** Called each time the slow-frame guard lowers the resolution or holds a still frame. */
+  onSlow?: () => void;
 }
 
 export class SceneEngine {
@@ -267,6 +269,7 @@ export class SceneEngine {
     this.slowFrames = 0;
     if (this.scale > sceneMinScale) this.scale = Math.max(sceneMinScale, this.scale - .15);
     else this.stilled = true;
+    this.options.onSlow?.();
   }
 
   private resize(): void {
@@ -300,6 +303,7 @@ export class SceneEngine {
     gl.uniform3fv(uniforms.uC1, shown.palette.deep as unknown as number[]);
     gl.uniform3fv(uniforms.uC2, shown.palette.mid as unknown as number[]);
     gl.uniform3fv(uniforms.uC3, shown.palette.accent as unknown as number[]);
+    gl.uniform3fv(uniforms.uC4, shown.palette.glow as unknown as number[]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

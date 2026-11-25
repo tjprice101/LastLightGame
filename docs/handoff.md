@@ -1,5 +1,75 @@
 # Current state and handoff
 
+## UI rework step N3a: brighter scenes and the Home hub (D-498, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. The owner split N3: N3b
+(redrawing the six element scenes) waits for look review 1.
+
+**What changed:**
+- Brightness: Home, Summon and the title run at intensity .45, other screens
+  at .25. The shared finish in `scene-glsl.ts` has more gain and a lighter
+  vignette. Every palette in `scene-palettes.ts` is lifted to saturated
+  colour (none near-black) and has a fourth colour, a second light (`glow`,
+  uniform `uC4`).
+- Element colours: `elementAccents` (`src/content/dungeon-art.ts`) and
+  `--element-*` (`src/interface.css`) are now one brighter set: Infernic
+  `#ff7a45`, Oceanic `#4db8ff`, Atmospheric `#45e6d6`, Botanic `#5fe08a`,
+  Tranquilitic `#f2a2ea`, Chaotic `#ff5fae`. Legacy screens and the battle
+  HUD read the same values, so their element tints are brighter too.
+- `accentChannels` (`src/ui-kit/accent.ts`): the deeper gradient shade now
+  steps down until it is darker to the eye than the accent (a saturated
+  green or teal was coming out lighter).
+- New `hub` scene for Home: the Last Light as a column of light on a bright
+  horizon over water, with slow ribbons of colour, shafts and rising motes.
+  Home keeps the hub's shapes and takes the squad leader's element palette
+  (`leader: 'tint'`); with no leader it uses `hubPalette`.
+- Scene follows the selection: `createSceneContext`
+  (`src/scene/scene-context.ts`) owns scene plus accent. `frame()` calls
+  `sceneContext.show`; `sceneContext.focus({ element | palette | scene })`
+  recolours both for the selected item until cleared or the screen changes.
+  `sceneFor`, `accentFor` and `backdrop.show` take the same optional focus.
+- Low-end switch: `createSceneBackdrop` sets `html[data-scene-quality="low"]`
+  on a weak device or when the scene lowers its resolution (new `onSlow`
+  engine option). The kit CSS already turns blur off for it.
+- `tools/capture_scenes.mjs --palette <element>` captures scenes in an
+  element's colours.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (existing chunk
+  size warning only).
+- `npx vitest run src/scene src/ui-kit src/presentation src/content`: 4,328
+  of 4,330 in the full run; the two failures were load timeouts
+  (`acquisition-surfaces`, `archives-controls`) and both files pass alone
+  (8 of 8). New tests: `scene-context.test.ts`, `scene-backdrop.test.ts`;
+  updated palette, shader, engine and accent tests.
+- Real GPU (`tools/capture_scenes.mjs`, dev server): all eleven scenes
+  compile and show at 1690x785 with no errors and no resolution step-down
+  (scale .75). Two frames 1.2 s apart differ for hub, ember and tide. Under
+  `--reduced` the two frames are identical. `--low` runs at scale .5.
+- Looked at the pixels: the hub alone in the neutral, Infernic, Oceanic and
+  Tranquilitic palettes; Home with the menus at 1690x785 (Infernic,
+  Botanic), 1280x720 (Chaotic, capture run only, image not reviewed) and
+  390x844 (Infernic); ember, tide, grove, rift and sanctuary alone.
+
+**Not done / known:**
+- Nothing calls `sceneContext.focus` yet: Play wires it in N5, Summon in N7.
+- The six element scenes have the new colours and brightness but their old
+  shapes; they still read moody next to the hub (grove keeps a dark canopy
+  band, ember a dark upper half). N3b redraws them.
+- On the current G1 Home layout the Elemental War and Events cards sit on
+  the hub's bright horizon and their small tinted lines are hard to read.
+  N4 rebuilds Home; keep the horizon behind glass or clear of small text.
+- Sanctuary (title, Settings) and vault keep the gold accent; their orbit
+  rings read fainter on the brighter sky. Left for the title/N8 rebuild.
+- Tranquilitic moved from pink (`#edb3d5`) to orchid (`#f2a2ea`) so it no
+  longer reads the same as Chaotic. Owner can redirect.
+- Not checked on the real GPU: a live leader change (the crossfade and the
+  600 ms accent fade are covered by the engine and kit tests only), and any
+  phone or low-end hardware.
+
+**Next:** N4 Home (Opus), then owner look review 1; N3b after that review.
+
 ## UI rework step N2: Radiance shell (D-498, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

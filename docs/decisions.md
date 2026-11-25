@@ -38,6 +38,12 @@
   every `data-*` hook and the Back snapshot, all mechanics and economy rules.
 - **Status:** plan approved 2026-11-24; N0 (this record) done. Nothing built.
   Look review 1 (Home, step N4) gates every later screen.
+- **N3 split (owner, 2026-11-24):** N3a (brightness, shared element
+  colours, Home hub scene, scene-follows-selection API) is built before
+  look review 1; N3b (redrawing the six element scenes) waits for that
+  review. The six element colours are now `#ff7a45` Infernic, `#4db8ff`
+  Oceanic, `#45e6d6` Atmospheric, `#5fe08a` Botanic, `#f2a2ea`
+  Tranquilitic, `#ff5fae` Chaotic, one set for scenes and interface.
 
 ## Complete menu rebuild on one design system (D-497, 2026-11-24)
 

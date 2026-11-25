@@ -56,7 +56,7 @@ import { checkForUpdate } from './presentation/update-check';
 import { bindArtworkLoading } from './presentation/artwork-loading';
 import { detectAvif } from './presentation/image-format';
 import { createSceneBackdrop } from './scene/scene-backdrop';
-import { accentFor } from './scene/scene-palettes';
+import { createSceneContext } from './scene/scene-context';
 import { applyMotion, loadMotion, saveMotion, reducedMotion, type MotionPreference } from './presentation/settings';
 import { commands, defaultBindings, loadBindings, saveBindings, validateBindings } from './game/hotkeys';
 import { BattleView, createSession, type BattleSession, type BattleAuthority, type BattleAuthorityResponse } from './presentation/battle-view';
@@ -655,6 +655,8 @@ applyBattleSpeed(speed);
 const backdrop = createSceneBackdrop(document.querySelector<HTMLElement>('#backdrop')!);
 // Saved successes pulse through the living scene (D-496).
 setSceneKick(amount => backdrop.kick(amount));
+// Scene and interface accent move together; a screen can make both follow its selected item (D-498).
+const sceneContext = createSceneContext(backdrop, accent => applyAccent(document.documentElement, accent));
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred.';
@@ -712,8 +714,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
     ? journey.screen === 'selection' ? 'selection' : 'title'
     : menuPage === 'conduit-store' || menuPage === 'conduit-upgrade' ? 'stores' : menuPage === 'archives' || menuPage === 'glossary' ? 'collections' : menuPage === 'special-banner-archive' ? 'summon' : menuPage === 'profile' ? 'home' : menuPage === 'team' ? characterCategory === 'squad' ? 'squad' : 'character' : menuPage;
   // The living scene follows the screen and sleeps in battle, which frees the GPU for the battle effect layer (D-484, D-496).
-  backdrop.show(backgroundScreen, leader);
-  applyAccent(document.documentElement, accentFor(backgroundScreen, leader));
+  sceneContext.show(backgroundScreen, leader);
   // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content. A
   // screen not yet rebuilt renders in the legacy host, where its old stylesheets still match; nothing outside
   // `.lk-legacy` uses a legacy class.

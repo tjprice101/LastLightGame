@@ -4,8 +4,8 @@
  * particles, light) and a shared finish (parallax, vignette, soft tonemap, grain).
  *
  * `p` is aspect-correct, centred and y-up: y runs -0.5 to 0.5 on landscape (up to -0.75 to 0.75 on a
- * phone, where the view pulls back), and focal points stay near x = 0. Every scene uses only the three palette colours
- * (uC1 deep, uC2 mid, uC3 accent) so one scene can be recoloured per context.
+ * phone, where the view pulls back), and focal points stay near x = 0. Every scene takes its colour from the palette
+ * (uC1 deep, uC2 mid, uC3 accent, uC4 a second hue of light) so one scene can be recoloured per context (D-498).
  *
  * WebGL 1 (GLSL ES 1.00). `smoothstep` is only ever called with rising edges.
  */
@@ -14,7 +14,7 @@ void main() { gl_Position = vec4(aPos, 0., 1.); }
 `;
 
 /** Uniforms every scene program exposes (scene-engine.ts looks these up). */
-export const sceneUniforms = ['uRes', 'uTime', 'uPulse', 'uIntensity', 'uPointer', 'uFade', 'uOctaves', 'uC1', 'uC2', 'uC3'] as const;
+export const sceneUniforms = ['uRes', 'uTime', 'uPulse', 'uIntensity', 'uPointer', 'uFade', 'uOctaves', 'uC1', 'uC2', 'uC3', 'uC4'] as const;
 
 const prelude = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -31,6 +31,7 @@ uniform float uOctaves;
 uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
+uniform vec3 uC4;
 
 #define TAU 6.2831853
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
@@ -127,10 +128,10 @@ void main() {
   p *= clamp(.84 * uRes.y / uRes.x, 1., 1.5);
   p += uPointer * .012;
   vec3 col = scene(p, uv);
-  col *= .8 + uIntensity * .55;
-  // Vignette, soft tonemap, then grain to hide banding in the dark gradients.
+  col *= .9 + uIntensity * .9;
+  // A light vignette, soft tonemap, then grain to hide banding in the gradients.
   float vig = fall(.35, 1.25, length((uv - .5) * vec2(1.25, 1.)));
-  col *= mix(.45, 1., vig);
+  col *= mix(.72, 1., vig);
   col = col / (1. + col * .35);
   col = pow(max(col, 0.), vec3(.95));
   col += (hash(gl_FragCoord.xy + fract(uTime)) - .5) * .018;
@@ -160,6 +161,58 @@ vec3 scene(vec2 p, vec2 uv) {
   col += uC3 * (drift(p, 9., -.1, uTime, .055, .6, 0., 2.) * .45 + drift(p, 15., -.07, uTime, .05, .4, 0., 7.) * .25);
   float haze = fbm(vec2(p.x * 1.6 - uTime * .02, p.y * 5.));
   col += uC2 * .5 * fall(-.55, -.1, p.y) * haze;
+  return col;
+}`,
+
+  // Home (D-498): the Last Light stands on a bright horizon, a column of light under slow ribbons of colour.
+  hub: `
+vec3 scene(vec2 p, vec2 uv) {
+  float horizon = -.17;
+  vec2 src = vec2(0., horizon + .015);
+  vec2 d = p - src;
+  float r = length(d);
+  float beat = 1. + uPulse * .7;
+  vec3 col;
+  if (p.y > horizon) {
+    float h = p.y - horizon;
+    // Sky: lit and saturated at the horizon, deep overhead.
+    col = mix(uC2, uC1 * .85, smoothstep(0., .62, h));
+    col += uC4 * exp(-h * 8.) * .5 + uC3 * exp(-h * 3.2) * .16;
+    // Ribbons of colour crossing the sky, two hues folding through each other.
+    float w = fbm(vec2(p.x * 1.1 + uTime * .018, p.y * 1.7 - uTime * .006));
+    float fold = p.y * 7. + w * 6.5 + sin(p.x * 1.6 + uTime * .05) * .9;
+    float ribbon = pow(.5 + .5 * sin(fold - uTime * .09), 3.);
+    float other = pow(.5 + .5 * sin(fold * .62 + 2.1 + uTime * .06), 4.);
+    float sky = smoothstep(.02, .3, h) * fall(.45, .95, h);
+    col += mix(uC2 * 1.8, uC3, w) * ribbon * smoothstep(.22, .55, w) * sky * 1.15;
+    col += uC4 * other * smoothstep(.3, .62, w) * sky * .8;
+    col += vec3(stars(p + vec2(uTime * .002, 0.), 62., uTime)) * .55 * smoothstep(.2, .6, h);
+    // The column: a hard bright core in a soft sheath, breathing with the pulse.
+    float rise = fall(.25, 1.05, h);
+    col += mix(uC3, vec3(1., .98, .94), .55) * exp(-abs(p.x) * 150.) * rise * .85 * beat;
+    col += uC3 * exp(-abs(p.x) * (16. + h * 8.)) * rise * .3 * beat;
+    col += uC4 * exp(-abs(p.x) * 5.) * fall(0., .7, h) * .1;
+    col += mix(uC3, uC4, .35) * shafts(p, src, uTime, 9.) * .16 * beat;
+    // Low cloud banks catching the light from below.
+    float bank = fbm(vec2(p.x * 1.5 - uTime * .014, h * 9. + 3.));
+    col += mix(uC2 * 1.4, uC4, bank) * smoothstep(.45, .85, bank) * fall(.02, .26, h) * .42;
+  } else {
+    // Water: the sky's colour laid down, with the column's reflection broken by slow swell.
+    float depth = horizon - p.y;
+    col = mix(uC2 * .8, uC1 * .5, smoothstep(0., .42, depth));
+    float swell = fbm(vec2(p.x * 2.4 + uTime * .03, depth * 26. - uTime * .22));
+    float glint = pow(.5 + .5 * sin(depth * 150. / (1. + depth * 7.) - uTime * .8 + swell * 5.), 3.);
+    col += mix(uC3, vec3(1., .98, .94), .4) * exp(-abs(p.x + (swell - .5) * depth * .5) * (11. + depth * 9.)) * (.3 + .7 * glint) * fall(0., .6, depth) * .6 * beat;
+    col += mix(uC4, uC3, swell) * glint * smoothstep(.5, .85, swell) * exp(-depth * 3.2) * .22;
+    col += uC4 * exp(-depth * 11.) * .3;
+  }
+  // The light itself and its bloom on the horizon line.
+  col += uC3 * (.016 / (r + .02)) * .55 * beat;
+  col += vec3(1., .98, .94) * exp(-r * 70.) * .9;
+  col += mix(uC3, uC4, .5) * exp(-abs(p.y - horizon) * 46.) * exp(-abs(p.x) * 1.5) * .34;
+  // Motes lifting off the water.
+  float motes = drift(p, 9., -.09, uTime, .05, .7, 0., 2.) + drift(p, 15., -.06, uTime, .045, .5, 0., 8.) * .6;
+  col += mix(uC3, uC4, .4) * motes * .34;
   return col;
 }`,
 

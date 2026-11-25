@@ -65,12 +65,12 @@
   --ease-out: cubic-bezier(.2, 1, .3, 1);
   --ease-out-back: cubic-bezier(.34, 1.56, .64, 1);
   --card-padding: var(--space-4);
-  --element-infernic: #ffb59a;
-  --element-oceanic: #a7d8ff;
-  --element-atmospheric: #beecff;
-  --element-botanic: #b6e3aa;
-  --element-tranquilitic: #d3c4ff;
-  --element-chaotic: #edbeff;
+  --element-infernic: #ff7a45;
+  --element-oceanic: #4db8ff;
+  --element-atmospheric: #45e6d6;
+  --element-botanic: #5fe08a;
+  --element-tranquilitic: #f2a2ea;
+  --element-chaotic: #ff5fae;
   /* Radiance glass (D-498): see-through neutral ink, 55 to 72 percent opaque, so the living scene tints every
      panel. `--glass-strong` is the same panel with no blur, for low quality and browsers without backdrop-filter. */
   --glass-top: #1b18268c;

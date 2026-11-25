@@ -4,8 +4,8 @@ import { sceneFragment, sceneIds, sceneUniforms, sceneVertex } from './scene-gls
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 describe('scene shader sources', () => {
-  it('has the ten first scenes', () => {
-    expect(sceneIds).toEqual(['sanctuary', 'astral', 'vault', 'expanse', 'ember', 'tide', 'gale', 'grove', 'stillness', 'rift']);
+  it('has the Home hub and the ten first scenes', () => {
+    expect(sceneIds).toEqual(['sanctuary', 'hub', 'astral', 'vault', 'expanse', 'ember', 'tide', 'gale', 'grove', 'stillness', 'rift']);
   });
   it.each(sceneIds)('%s is WebGL 1 compatible and well formed', id => {
     const source = sceneFragment(id);
@@ -24,7 +24,7 @@ describe('scene shader sources', () => {
   it.each(sceneIds)('%s writes every number as a float', id => {
     // GLSL ES 1.00 has no implicit int-to-float conversion: a bare integer in float maths fails to compile.
     const body = sceneFragment(id).replace(/\/\/.*$/gm, '').replace(/for \(int i = 0; i < \d+; i\+\+\)/g, '')
-      .replace(/\b(vec[234]|mat2|uC[123]|fbm3|hash1)\b/g, 'name');
+      .replace(/\b(vec[234]|mat2|uC[1234]|fbm3|hash1)\b/g, 'name');
     expect(body.match(/(?<![\w.])\d+(?![\w.])/g) ?? []).toEqual([]);
   });
   it.each(sceneIds)('%s only calls smoothstep with rising edges', id => {

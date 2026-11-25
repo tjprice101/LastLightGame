@@ -8,13 +8,13 @@ import { type AmbientScreen } from '../presentation/ambient-background';
 import { motionAllowed } from '../ui-kit/motion';
 import { softwareRenderer } from '../vfx/shaders/spectacle-fx';
 import { SceneEngine, type SceneQuality } from './scene-engine';
-import { sceneFor } from './scene-palettes';
+import { sceneFor, type SceneFocus } from './scene-palettes';
 
 export interface SceneBackdrop {
   /** True while the shader scene is drawing (false on the CSS fallback). */
   readonly live: boolean;
-  /** Shows the scene for a screen; `battle` puts the backdrop to sleep. */
-  show(screen: AmbientScreen, leader: ElementId | null): void;
+  /** Shows the scene for a screen, or for the item selected on it (`focus`); `battle` puts the backdrop to sleep. */
+  show(screen: AmbientScreen, leader: ElementId | null, focus?: SceneFocus | null): void;
   /** A successful action: the scene breathes once. Ignored on the fallback and under Reduce motion. */
   kick(amount?: number): void;
 }
@@ -24,7 +24,12 @@ function deviceQuality(): SceneQuality {
   return (navigator.hardwareConcurrency || 8) <= 4 || (info.deviceMemory ?? 8) <= 4 ? 'low' : 'high';
 }
 
+/** Tells the kit to drop its blur (`data-scene-quality="low"`): a weak device, or one that could not keep pace. */
+function lowerInterfaceQuality(): void { document.documentElement.dataset.sceneQuality = 'low'; }
+
 export function createSceneBackdrop(host: HTMLElement): SceneBackdrop {
+  const quality = deviceQuality();
+  if (quality === 'low') lowerInterfaceQuality();
   const fallback: SceneBackdrop = { live: false, show() {}, kick() {} };
   const canvas = document.createElement('canvas');
   const systemMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -38,9 +43,10 @@ export function createSceneBackdrop(host: HTMLElement): SceneBackdrop {
   try {
     host.append(canvas);
     engine = new SceneEngine(canvas, {
-      quality: deviceQuality(),
+      quality,
       motionAllowed,
       onFail: () => { stop(); engine.dispose(); },
+      onSlow: lowerInterfaceQuality,
     });
   } catch (error) {
     console.error('The living backdrop could not start; the static backdrop is shown instead.', error);
@@ -59,9 +65,9 @@ export function createSceneBackdrop(host: HTMLElement): SceneBackdrop {
   if (import.meta.env.DEV) (window as Window & { lastLightScene?: SceneEngine }).lastLightScene = engine;
   return {
     get live() { return live; },
-    show(screen, leader) {
+    show(screen, leader, focus = null) {
       if (!live) return;
-      const resolved = sceneFor(screen, leader);
+      const resolved = sceneFor(screen, leader, focus);
       if (!resolved) { engine.setActive(false); return; }
       engine.setScene(resolved.scene, resolved.palette);
       engine.setIntensity(resolved.intensity);

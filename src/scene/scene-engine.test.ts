@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fadeLevel, rgbFromHex, SceneEngine, SceneMotion, sceneFadeMs, sceneMinScale, sceneQuality, sceneSlowFrameLimit,
   type ScenePalette } from './scene-engine';
 
-const palette: ScenePalette = { deep: [0, 0, 0], mid: [.1, .1, .2], accent: [1, .8, .4] };
+const palette: ScenePalette = { deep: [0, 0, 0], mid: [.1, .1, .2], accent: [1, .8, .4], glow: [.6, .4, 1] };
 const other: ScenePalette = { ...palette, accent: [.4, .8, 1] };
 
 describe('SceneMotion', () => {
@@ -82,13 +82,13 @@ function fakeGl(broken: string[] = []) {
 describe('SceneEngine', () => {
   let frames: FrameRequestCallback[] = [], now = 0, motionAllowed = true;
   const step = (ms: number) => { now += ms; const due = frames; frames = []; for (const frame of due) frame(now); };
-  function engine(broken: string[] = [], onFail = vi.fn()) {
+  function engine(broken: string[] = [], onFail = vi.fn(), onSlow = vi.fn()) {
     const { gl, draws } = fakeGl(broken);
     const canvas = document.createElement('canvas');
     Object.defineProperty(canvas, 'clientWidth', { value: 800 });
     Object.defineProperty(canvas, 'clientHeight', { value: 600 });
     canvas.getContext = (() => gl) as unknown as HTMLCanvasElement['getContext'];
-    return { scene: new SceneEngine(canvas, { quality: 'high', motionAllowed: () => motionAllowed, onFail }), draws, canvas, onFail };
+    return { scene: new SceneEngine(canvas, { quality: 'high', motionAllowed: () => motionAllowed, onFail, onSlow }), draws, canvas, onFail, onSlow };
   }
   beforeEach(() => {
     frames = []; now = 1000; motionAllowed = true;
@@ -179,18 +179,29 @@ describe('SceneEngine', () => {
     expect(draws).toHaveLength(0);
   });
   it('sustained slow frames lower the resolution step by step, then hold a still frame', () => {
-    const { scene, draws } = engine();
+    const { scene, draws, onSlow } = engine();
     scene.setActive(true);
     scene.setScene('sanctuary', palette);
     step(16);
+    expect(onSlow).not.toHaveBeenCalled();
     for (let index = 0; index <= sceneSlowFrameLimit; index++) step(80);
     expect(scene.resolutionScale).toBeCloseTo(sceneQuality.high.scale - .15);
+    expect(onSlow).toHaveBeenCalledTimes(1);
     for (let index = 0; index < sceneSlowFrameLimit * 8 && !scene.still; index++) step(80);
     expect(scene.resolutionScale).toBe(sceneMinScale);
     expect(scene.still).toBe(true);
     const held = draws.length;
     step(80); step(80); step(80);
     expect(draws.length).toBe(held + 1);
+  });
+  it('a change of the second light alone is a new palette and cross-fades', () => {
+    const { scene, draws } = engine();
+    scene.setActive(true);
+    scene.setScene('hub', palette);
+    step(16);
+    scene.setScene('hub', { ...palette, glow: [1, 1, 1] });
+    step(40);
+    expect(draws).toHaveLength(3);
   });
   it('is unsupported without WebGL', () => {
     const canvas = document.createElement('canvas');
