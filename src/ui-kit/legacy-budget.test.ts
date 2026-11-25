@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * down: when a step deletes legacy CSS, lower them to the new counts in the same commit. Raising one
  * means new work was added to a stylesheet that is scheduled for deletion instead of to `src/ui-kit`.
  */
-const ceiling = { files: 85, important: 6329, guards: 1079 };
+const ceiling = { files: 85, important: 6260, guards: 1059 };
 
 function legacyCss(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

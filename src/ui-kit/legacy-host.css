@@ -1,12 +1,12 @@
 /*
  * TEMPORARY bridge (D-497): lets the living scene show behind screens that have not been rebuilt on the
- * kit yet, and gives their main surfaces the glass blur. Deleted in step K-final, once no legacy screen
+ * kit yet, and gives their main surfaces the glass blur. Deleted in step N10, once no legacy screen
  * remains. It lives in the `menu-reference` layer because that is the only place that can outrank the
  * layered `!important` shell background it replaces. Nothing new belongs here: rebuild the screen instead.
  */
 @layer menu-reference {
-  /* The legacy shell was a three-row page (header, content, dock). Inside the kit stage it is only the
-     content, so its page layout is switched off and it fills the stage. */
+  /* The legacy shell was a three-row page (header, content, dock). Inside the kit stage, beside the rail,
+     it is only the content, so its page layout is switched off and it fills the stage. */
   html[data-menu-workspace] body #app .lk-stage > .sanctuary-shell.lk-legacy {
     display: block !important;
     width: auto !important;
@@ -17,7 +17,18 @@
     padding: 0 !important;
     overflow: hidden !important;
   }
-  html[data-menu-workspace] body #app .lk-legacy > .sanctuary-content { box-sizing: border-box !important; height: 100% !important; }
+  /* Its content is the stage's one scroller, with the kit's stable gutter and slim accent scrollbar. Nested
+     legacy scrollers stay until each screen is rebuilt. */
+  html[data-menu-workspace] body #app .lk-legacy > .sanctuary-content {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ui-accent) 45%, transparent) transparent;
+  }
   /* On a rebuilt screen the shared dialogs that are still legacy (Settings, Help, Max Level) keep their
      old styles inside this host. It draws no box: the dialogs open in the top layer. */
   html[data-menu-workspace] body #app .lk-shell > .sanctuary-shell.lk-legacy-dialogs {

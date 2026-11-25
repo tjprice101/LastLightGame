@@ -101,7 +101,8 @@
   --motion-arrive: 220ms;
   --motion-retint: 600ms;
   --topbar-h: 72px;
-  --dock-h: 76px;
+  --rail-w: 232px;
+  --rail-w-compact: 76px;
   --screen-pad: var(--space-6);
   transition: --ui-accent var(--motion-retint) ease, --ui-accent-2 var(--motion-retint) ease, --ui-accent-glow var(--motion-retint) ease;
   font-family: var(--ui-font);

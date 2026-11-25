@@ -4,37 +4,15 @@ html[data-menu-workspace] {
   --workspace-line: #8d7747;
   --workspace-text: #fff0cc;
 }
-html[data-menu-workspace] body { min-width: 960px; }
 html[data-menu-workspace] body #app .sanctuary-shell { background: #100e09 !important; color: var(--workspace-text); }
 html[data-menu-workspace] body #app:has(.debug-profile-banner) .sanctuary-shell { padding-top: 32px !important; }
 html[data-menu-workspace] body #app .sanctuary-content {
   background: radial-gradient(ellipse at 50% 20%, #8f6e1d1a, transparent 70%), repeating-radial-gradient(ellipse at 50% 100%, transparent 0 100px, #b9953920 102px 103px, transparent 106px 175px) !important;
   padding: 20px max(24px, calc((100vw - 1580px) / 2)) 150px !important;
 }
-html[data-menu-workspace] body #app .sanctuary-header {
-  background: linear-gradient(#302717, #100e09) !important;
-  border-bottom: 3px solid var(--workspace-line) !important;
-}
 html[data-menu-workspace] body #app .sanctuary-shell button:not(.home-squad-member):not(.ref-collection-card):not(.archive-card):not(.glossary-card):not(.home-feature-link):not([data-home-carousel-index]):not(.selection-option):not(.ref-member-row):not(.ref-conduit-slot):not(.profile-picture-option):not([hidden]) {
   border-color: var(--workspace-line) !important;
 }
-html[data-menu-workspace] body #app .sanctuary-dock:not(#_) {
-  background: linear-gradient(#8b7b50, #26251d 12%, #11120f 80%, #665532) !important;
-  border: 2px solid #b4a16d !important; border-radius: 14px !important;
-  box-shadow: inset 0 0 0 2px #171a17, 0 4px 20px #000b !important;
-}
-html[data-menu-workspace] body #app .sanctuary-dock > button:not(#_) {
-  background: linear-gradient(#f5ebc8, #b8aa7b 12%, #5f665c 23%, #272c28 63%, #706349) !important;
-  border: 2px solid #c6b581 !important; border-radius: 10px !important;
-  color: #fff3d4 !important; text-shadow: 0 2px 2px #000;
-  box-shadow: inset 0 0 0 2px #29291f, inset 0 3px 8px #fff5 !important;
-  transition: filter .15s, box-shadow .15s;
-}
-html[data-menu-workspace] body #app .sanctuary-dock > button[aria-current="page"]:not(#_) {
-  background: linear-gradient(#fff0bd, #c2a151 18%, #725023 60%, #a88640) !important;
-  border-color: #fff1b6 !important;
-}
-html[data-menu-workspace] body #app .sanctuary-dock .nav-symbol { color: #b6edec !important; filter: drop-shadow(0 0 5px #94d3d444); }
 html[data-menu-workspace] .workspace-command-group { display: flex; gap: 7px; }
 html[data-menu-workspace] .workspace-command-group:last-child { justify-content: flex-end; }
 html[data-menu-workspace] .workspace-command-divider { display: grid; place-items: center; width: 42px; height: 42px; margin: auto; border: 1px solid #c6ad6c; transform: rotate(45deg); box-shadow: inset 0 0 12px #ecce7544, 0 0 16px #75d7eb33; color: #a6e9f2; }
@@ -82,50 +60,11 @@ html[data-menu-workspace] body #app .debug-profile-banner button { min-height: 2
 }
 @keyframes workspace-arrival { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
-/* The frames occupy their own rows; content never sits underneath navigation. */
-html[data-menu-workspace] body #app .sanctuary-shell:not(#_):not(#_) {
-  --menu-header-height: 68px;
-  --menu-dock-height: 72px;
-  display: grid !important;
-  grid-template-rows: var(--menu-header-height) minmax(0, 1fr) var(--menu-dock-height) !important;
-  height: 100dvh !important; padding: 0 !important;
-}
-html[data-menu-workspace] body #app .sanctuary-shell[data-header-collapsed="true"]:not(#_):not(#_) { --menu-header-height: 44px; }
-html[data-menu-workspace] body #app .sanctuary-shell[data-dock-collapsed="true"]:not(#_):not(#_) { --menu-dock-height: 44px; }
-html[data-menu-workspace] body #app .sanctuary-header:not(#_):not(#_) {
-  grid-row: 1; height: 100% !important; min-height: 0 !important; padding: 4px 54px 4px 16px !important;
-  grid-template-columns: minmax(150px, 1fr) auto minmax(460px, 1fr) !important;
-}
+/* The legacy content fills the kit stage and scrolls there (legacy-host.css). */
 html[data-menu-workspace] body #app .sanctuary-content:not(#_):not(#_) {
   grid-row: 2; height: 100% !important; min-height: 0 !important;
   padding: 12px clamp(16px, 2vw, 36px) !important; overflow: auto;
 }
-html[data-menu-workspace] body #app .sanctuary-dock:not(#_):not(#_) {
-  grid-row: 3; position: relative !important; inset: auto !important; transform: none !important;
-  width: 100% !important; height: 100% !important; margin: 0 !important; padding: 6px max(56px, calc((100% - 1040px) / 2)) !important;
-  display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 6px !important;
-  border-radius: 0 !important; border-width: 1px 0 0 !important; z-index: 20;
-}
-html[data-menu-workspace] body #app .sanctuary-dock > [data-page]:not(#_):not(#_) {
-  display: flex !important; align-items: center !important; justify-content: center !important;
-  gap: 10px !important; height: 100% !important; min-height: 44px !important; padding: 4px 10px !important;
-}
-html[data-menu-workspace] body #app .sanctuary-dock .nav-symbol:not(#_) { width: 28px !important; height: 28px !important; flex: 0 0 28px; }
-html[data-menu-workspace] body #app .sanctuary-dock .nav-copy > span { display: none !important; }
-html[data-menu-workspace] body #app .sanctuary-dock .nav-copy strong { font-size: 15px !important; }
-html[data-menu-workspace] body #app .menu-frame-toggle:not(#_):not(#_) {
-  position: absolute !important; right: 4px !important; top: 50% !important; transform: translateY(-50%) !important;
-  display: grid !important; place-items: center !important; width: 44px !important; height: 44px !important;
-  min-width: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 8px !important;
-  background: #211e15 !important; color: #ffe4a0 !important; font-size: 22px !important; z-index: 2;
-}
-html[data-menu-workspace] body #app .sanctuary-shell[data-dock-collapsed="true"] .sanctuary-dock > [data-page] { display: none !important; }
-html[data-menu-workspace] body #app .sanctuary-shell[data-dock-collapsed="true"] .sanctuary-dock::before { content: "Navigation"; color: #dfc681; align-self: center; font-size: 13px; }
-html[data-menu-workspace] body #app .sanctuary-shell[data-header-collapsed="true"] .sanctuary-wallet { display: none !important; }
-html[data-menu-workspace] body #app .sanctuary-shell[data-header-collapsed="true"] .sanctuary-header:not(#_) { display: flex !important; justify-content: space-between; }
-html[data-menu-workspace] body #app .sanctuary-header .currency-strip > button:not(#_) { min-height: 44px !important; padding: 4px 8px !important; }
-html[data-menu-workspace] body #app .sanctuary-header .sanctuary-wallet { gap: 6px !important; }
-html[data-menu-workspace] body #app .sanctuary-header .sanctuary-wallet > button { width: 44px !important; height: 44px !important; min-width: 44px !important; }
 @keyframes elemental-sway { from { transform: skewX(-12deg) translateX(-6%); opacity: .45; } to { transform: skewX(12deg) translateX(6%); opacity: .85; } }
 @keyframes menu-icon-shimmer { 0%, 100% { filter: drop-shadow(0 0 2px #8ce2f633); } 50% { filter: drop-shadow(0 0 8px #8ce2f6aa); } }
 @keyframes menu-title-arrival { from { letter-spacing: .12em; opacity: .3; } to { letter-spacing: .04em; opacity: 1; } }

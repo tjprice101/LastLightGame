@@ -22,7 +22,7 @@ describe('live redesigned menus', () => {
   });
   it('leaves the shell alone: the collapse toggles are gone and nothing is patched onto it (D-497)', () => {
     const root = document.createElement('div');
-    const markup = '<div class="lk-shell"><header class="lk-topbar"></header><nav class="lk-dock"><button data-page="team"><span class="lk-dock-label">Elemental-Bearers</span></button></nav></div>';
+    const markup = '<div class="lk-shell"><header class="lk-topbar"></header><nav class="lk-rail"><button class="lk-rail-item" data-page="team"><span class="lk-rail-label">Elemental-Bearers</span></button></nav></div>';
     root.innerHTML = markup;
     formatMenuWorkspace(root);
     formatMenuWorkspace(root);

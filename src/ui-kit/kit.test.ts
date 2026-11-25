@@ -92,6 +92,24 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     expect(css).toContain('.lk-button:not(:disabled):active { transform: translateY(1px) scale(.98);');
     expect(css).toContain('.lk-seg button:not(:disabled):active { transform: scale(.98);');
   });
+  it('fixes the shell to the window with a full-height rail, a stage that never scrolls and no dock (D-498 N2)', () => {
+    const css = withoutComments(read('shell.css'));
+    const rule = (selector: string) => css.slice(css.indexOf(`\n${selector} {`)).split('}')[0]!;
+    expect(rule('.lk-shell')).toMatch(/position: fixed;\s*inset: 0;/);
+    expect(rule('.lk-shell')).toContain('grid-template-columns: var(--rail-w) minmax(0, 1fr)');
+    expect(css).toContain('.lk-rail { grid-column: 1; grid-row: 1 / -1; }');
+    expect(css).toMatch(/\.lk-stage \{[^}]*overflow: hidden;[^}]*container: stage \/ inline-size;/);
+    expect(rule('.lk-rail-item')).toContain('min-height: 48px');
+    expect(rule('.lk-rail-item[aria-current="page"]')).toContain('var(--accent');
+    expect(rule('.lk-rail-item[aria-current="page"]')).not.toContain('gild');
+    expect(css).toMatch(/@media \(max-width: 900px\) \{\s*\.lk-shell \{ grid-template-columns: var\(--rail-w-compact\)/);
+    const tokens = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
+    expect(tokens).toContain('--rail-w: 232px;');
+    expect(tokens).not.toContain('--dock-h');
+    for (const name of kitCss) expect(read(name), name).not.toContain('lk-dock');
+    const workspace = readFileSync(join(process.cwd(), 'src', 'presentation', 'menu-workspace.css'), 'utf8');
+    expect(workspace).not.toMatch(/body \{[^}]*min-width/);
+  });
   it('runs the idle shimmer only with full motion and never on a disabled action', () => {
     const css = read('motion.css');
     expect(css.split('\n').filter(line => line.includes('animation: lk-sheen')).every(line => line.startsWith(':root[data-motion-effective="full"]') && line.includes(':not(:disabled)'))).toBe(true);

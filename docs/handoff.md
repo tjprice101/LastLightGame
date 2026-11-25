@@ -1,5 +1,62 @@
 # Current state and handoff
 
+## UI rework step N2: Radiance shell (D-498, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released** (no release until the owner approves the rework). Client
+only; no authority change.
+
+**What changed:**
+- Left rail replaces the dock: `sanctuaryRail` (`src/presentation/sanctuary.ts`)
+  renders the brand (LL monogram and wordmark, decorative) and the same six
+  destinations, mapping, `data-page` hooks and accessible names. The current
+  destination glows in the context accent, not gold. 232px (`--rail-w`);
+  under 900px it narrows to icons (`--rail-w-compact`, 76px).
+- Top bar (`sanctuaryHeader`): the wordmark moved to the rail and the Home
+  emblem with it; balances, Help, Collections, Settings, Profile and Back are
+  unchanged. Its height is now a minimum, and under 600px the balances and
+  utilities wrap instead of overflowing.
+- Shell (`src/ui-kit/shell.css`): `.lk-shell` is `position: fixed; inset: 0`.
+  The rail runs the full height and the top bar sits over the stage. The stage
+  never scrolls and is a size container (`stage`). `frame()` (`src/main.ts`)
+  renders top bar, rail, stage in that order (that is also the tab order).
+  `--dock-h` removed.
+- Removed `body { min-width: 960px }` and the dead legacy header/dock/toggle
+  rules from `menu-workspace.css` (legacy budget now 6,260 `!important`,
+  1,059 guards). Legacy content (`.lk-legacy > .sanctuary-content`) is the
+  stage's one scroller, with a stable gutter and the slim accent scrollbar
+  (`legacy-host.css`).
+- Home and Play width breakpoints are now `@container stage` (same
+  thresholds, measured against the stage); no look change.
+- The isolated-profile banner stays one 34px line at every width.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (existing chunk
+  size warning only).
+- `npx vitest run src/ui-kit src/scene src/presentation`: 2,371 of 2,372; the
+  one failure is the known `acquisition-surfaces` load timeout, which passes
+  alone. New or updated tests: rail markup and order (`sanctuary.test.ts`), shell
+  rules (`kit.test.ts`), budget ceilings.
+- Dev server, `?workspace=menu`, Playwright on the real GPU at 1690x785,
+  1280x720, 1000x760, 860x700 and 390x844, full and Reduce motion, all six
+  rail destinations at each size:
+  - The document never scrolls and nothing overflows sideways.
+  - The rail fills the window height below the banner, and the right item is lit.
+  - No top-bar or rail target is under 44px, and the top bar never overflows.
+  - Inventory, then Back, returns Home, and Settings opens. No console errors.
+
+**Not done / known:**
+- Nested scrollers remain inside legacy Summon, Shop and Team (narrow widths)
+  and inside Play's G1b category rail and main column. They go away as each
+  screen is rebuilt (N4 to N8).
+- Pre-existing: legacy Profile has its own `<h1>` beside the top bar's
+  screen-reader `<h1>` (two headings). Fixed when Profile is rebuilt (N8).
+- The status toast now centres on the content area beside the rail, not on
+  the whole window (it is positioned inside the stage container).
+
+**Next:** N3 scenes (Fable; cost flagged before starting), then N4 Home and
+owner look review 1.
+
 ## UI rework step N1: Radiance foundation (D-498, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

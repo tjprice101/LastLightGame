@@ -125,7 +125,7 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
 - Information is professionally organized, concise and nonredundant while keeping exact
   mechanics. Navigation has purpose; no disconnected half-finished panels.
 - Navigation/menu contract: docs/menus-and-inventory.md (persistent left rail of six
-  destinations (D-498; the bottom dock until step N2), caller-based Back with in-memory
+  destinations (D-498, step N2; the released game keeps the dock until the rework ships), caller-based Back with in-memory
   history, Settings-only return to title). New and rebuilt UI uses `src/ui-kit` only
   (`lk-` classes); legacy stylesheets only shrink. Never paint over artwork; text
   buttons are never round icon buttons. One title, one flavour line, one action group

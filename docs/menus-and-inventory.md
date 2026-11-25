@@ -188,22 +188,33 @@ Supersedes every earlier "six slots" statement below.
   headings; sections carry `data-loot-group` for static Conduit rarity
   edges; items stagger in on open (preview only: no sheen or count-up).
 
-## Menu shell and interface kit (D-497, 2026-11-24)
+## Menu shell and interface kit (D-497, 2026-11-24; shell rebuilt in D-498 step N2)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes earlier
 statements about the header, dock, collapse toggles and click feedback below.
+The released game keeps the D-497 top bar and dock until the rework ships.
 
-- **Shell:** `.lk-shell` holds a top bar, a stage and a dock. Markup and
-  styles come from `src/ui-kit/` and use only `lk-` classes.
-- **Top bar:** Back on every screen but Home (Home shows the emblem; the
-  leader is on the Home stage itself); the wordmark; both balances, exact, each opening
-  Inventory; Help, Collections, Settings, and Profile off Home. No collapse
-  toggle.
-- **Dock:** Home, Elemental-Bearers, Play, Shop, Summon, Social. The current
-  destination is gold. No collapse toggle.
-- **Compact mode:** automatic by width. Under 1100px the wordmark and
-  currency names hide; under 860px dock and Back labels hide (their
-  accessible names stay). Balances are never abbreviated.
+- **Shell:** `.lk-shell` is fixed to the window (`position: fixed; inset: 0`)
+  and never scrolls: a full-height left rail, and beside it the top bar over
+  the stage. Markup and styles come from `src/ui-kit/` and use only `lk-`
+  classes. No minimum page width (the old 960px `min-width` is gone); tab
+  order is top bar, rail, content.
+- **Top bar:** Back on every screen but Home; both balances, exact, each
+  opening Inventory; Help, Collections, Settings, and Profile off Home. No
+  collapse toggle. Its height is a minimum: under 600px the balances and
+  utilities wrap onto further lines instead of shrinking.
+- **Rail (`sanctuaryRail`):** the brand (LL monogram and wordmark,
+  decorative), then Home, Elemental-Bearers, Play, Shop, Summon, Social in a
+  fixed order. The current destination glows in the context accent, not
+  gold. 232px wide; under 900px it narrows to icons (accessible names stay).
+- **Compact mode:** automatic by width. Under 1100px currency names hide;
+  under 900px the rail shows icons only; under 860px the Back label hides.
+  Balances are never abbreviated.
+- **Scrolling:** the stage never scrolls. A rebuilt screen scrolls only in
+  its `.lk-screen-body`; a legacy screen scrolls in its `.sanctuary-content`
+  (stable gutter, slim accent scrollbar). Nested legacy scrollers remain
+  until each screen is rebuilt. The stage is a size container (`stage`), so
+  rebuilt screens size their columns by `@container stage`, not the window.
 - **Stage:** a rebuilt screen is a `.lk-screen` built with
   `src/ui-kit/html.ts` and owns the page's `<h1>`. A screen not yet rebuilt
   renders inside `.shell.sanctuary-shell.lk-legacy`, and the top bar carries
@@ -219,7 +230,7 @@ statements about the header, dock, collapse toggles and click feedback below.
 - **Arrival** plays only when the page changes, not when a save re-renders
   the same page.
 - **Accent:** `--ui-accent` is the accent of the scene behind the screen and
-  fades over 600 ms. Selection stays gold.
+  fades over 600 ms. Selection uses the accent (D-498).
 - **Feedback:** an ordinary click has no effect beyond hover, glow and
   press. A saved success pulses the scene; `actionFx` adds a ring, sparks
   and the exact number. Nothing plays for a failed or cancelled action.

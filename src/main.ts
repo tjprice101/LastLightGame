@@ -86,7 +86,7 @@ import { storyCampaign, bindStoryNavigation } from './presentation/story';
 import { storyEncounter, storyRules } from './content/story';
 import { unlockedStoryStage } from './game/account';
 import { roseEvent } from './presentation/rose-event';
-import { isMenuPage, sanctuaryHeader, sanctuaryContext, sanctuaryDestination, sanctuaryDock, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
+import { isMenuPage, sanctuaryHeader, sanctuaryContext, sanctuaryDestination, sanctuaryRail, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
 import { MenuHistory } from './presentation/menu-history';
 import { gameChoose, gameConfirm, gameDialogPending, escapeDialogText } from './presentation/game-dialog';
 import { bindCreatureBulkSale } from './presentation/creature-bulk-sale';
@@ -690,7 +690,7 @@ function showError(message: string, tone: ToastTone = 'error'): void {
 
 /** Shell chrome. `migrated` screens are kit markup and render straight into the stage; `legacyDialogs` are the
  * shared dialogs that are still legacy-styled (Settings, Help, Max Level), kept in a box-less legacy host. */
-interface ShellChrome { top: string; dock: string; migrated?: boolean; legacyDialogs?: string }
+interface ShellChrome { top: string; rail: string; migrated?: boolean; legacyDialogs?: string }
 
 function frame(body: string, battle = false, sanctuary = false, chrome: ShellChrome | null = null): void {
   disposeFriendChat?.();
@@ -714,21 +714,22 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
   // The living scene follows the screen and sleeps in battle, which frees the GPU for the battle effect layer (D-484, D-496).
   backdrop.show(backgroundScreen, leader);
   applyAccent(document.documentElement, accentFor(backgroundScreen, leader));
-  // Menu shell (D-497): kit top bar and dock around the stage. A screen not yet rebuilt renders in the legacy host,
-  // where its old stylesheets still match; nothing outside `.lk-legacy` uses a legacy class.
+  // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content. A
+  // screen not yet rebuilt renders in the legacy host, where its old stylesheets still match; nothing outside
+  // `.lk-legacy` uses a legacy class.
   app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome?.migrated ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
+    ${chrome.rail}
     <div class="lk-stage">${body}<p id="status" class="status" role="alert"></p></div>
-    ${chrome.dock}
     <div class="shell sanctuary-shell lk-legacy lk-legacy-dialogs">${chrome.legacyDialogs ?? ''}</div>
   </div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
+    ${chrome.rail}
     <div class="lk-stage"><div class="shell sanctuary-shell lk-legacy">
       ${ambientBackground(backgroundScreen)}
       ${body}
       <p id="status" class="status" role="alert"></p>
     </div></div>
-    ${chrome.dock}
   </div>` : `<div class="shell ${sanctuary ? 'sanctuary-shell' : ''}">
     ${ambientBackground(backgroundScreen)}
     ${sanctuary ? '' : '<header class="masthead"><span class="brand-mark">L · L</span><span>LAST LIGHT</span><span class="build-label">PRELUDE &middot; 0.1</span></header>'}
@@ -982,7 +983,7 @@ function renderMenu(): void {
     <p id="settings-error" class="status" role="alert"></p>
   </dialog>
   ${menuPage === 'battle' ? '' : '<dialog id="max-level-dialog" class="information-modal lk-dialog" aria-labelledby="max-level-heading"><header class="drawer-heading"><button class="drawer-close" type="button" data-close-information aria-label="Close Max Level">&times;</button></header><div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>'}`;
-  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), dock: sanctuaryDock(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
+  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), rail: sanctuaryRail(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
   const walletAlert = walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : '';
   const screenHtml = menuPage === 'home'
     ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)

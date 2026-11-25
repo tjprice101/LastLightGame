@@ -33,19 +33,18 @@ const headings: Record<MenuPage, readonly [string, string]> = {
 };
 
 /**
- * The top bar of the menu shell (D-497), in interface-kit markup: Back (or the emblem on Home), the
- * wordmark, exact balances and the four utilities. `heading` is false once a rebuilt screen owns the
- * page's `<h1>`; until then the bar carries it for screen readers and focus.
+ * The top bar of the menu shell (D-498 step N2), in interface-kit markup: Back (nothing on Home, where the
+ * rail's emblem stands), exact balances and the four utilities. The wordmark lives in the rail. `heading` is
+ * false once a rebuilt screen owns the page's `<h1>`; until then the bar carries it for screen readers.
  */
 export function sanctuaryHeader(page: MenuPage, fractalis: number | null, lycalis: number | null = null, homeProfile = '', heading = true): string {
   const [, title] = headings[sanctuaryDestination(page)];
   const leading = page === 'home'
-    ? homeProfile || `<span class="lk-emblem" aria-hidden="true">${uiIcon('home')}</span>`
+    ? homeProfile
     : `<button type="button" class="lk-button" data-variant="quiet" data-menu-back aria-label="Back">${uiIcon('back')}<span class="lk-back-label">Back</span></button>`;
   const tool = (attrs: string, label: string, icon: string, popup = '') => `<button type="button" class="lk-icon-button" ${attrs} aria-label="${label}"${popup}>${icon}</button>`;
   return `<header class="lk-topbar">
     <div class="lk-topbar-lead">${leading}${heading ? `<h1 class="lk-sr-only" tabindex="-1">${title}</h1>` : ''}</div>
-    <span class="lk-wordmark" aria-hidden="true">Last Light</span>
     <div class="lk-topbar-tools"><div class="lk-wallet" role="group" aria-label="Currencies">${currencies.map((currency) =>
       `<button type="button" class="lk-coin" data-page="inventory" aria-label="View ${currency.name} in Inventory">${currencyIcon(currency.id)}<span class="lk-coin-copy"><span class="lk-coin-value" id="${currency.id}-balance">${(currency.id === 'fractalis' ? fractalis : lycalis) ?? 'Unavailable'}</span><span class="lk-coin-name">${currency.name}</span></span></button>`).join('')}</div>
       ${tool('data-information="sanctuary-help"', `Help for ${title}`, '<span aria-hidden="true">?</span>', ' aria-haspopup="dialog" aria-controls="sanctuary-help"')}
@@ -84,10 +83,15 @@ function primaryDestination(page: MenuPage): MenuPage | null {
   return null;
 }
 
-export function sanctuaryDock(page: MenuPage): string {
+/** The left rail (D-498 step N2): the brand, then the six places, always in the same order, the current one lit.
+ * Under 900px it narrows to icons; every button keeps its accessible name. */
+export function sanctuaryRail(page: MenuPage): string {
   const active = primaryDestination(page);
-  return `<nav class="lk-dock" aria-label="Primary navigation">${primaryDestinations.map(([destination, label, icon, detail]) =>
-    `<button type="button" data-page="${destination}" aria-label="${detail}" aria-current="${active === destination ? 'page' : 'false'}">${uiIcon(icon)}<span class="lk-dock-label">${label}</span></button>`).join('')}</nav>`;
+  return `<nav class="lk-rail" aria-label="Primary navigation">
+    <div class="lk-rail-brand" aria-hidden="true"><span class="lk-emblem lk-monogram">LL</span><span class="lk-wordmark">Last Light</span></div>
+    <div class="lk-rail-items">${primaryDestinations.map(([destination, label, icon, detail]) =>
+    `<button type="button" class="lk-rail-item" data-page="${destination}" aria-label="${detail}" aria-current="${active === destination ? 'page' : 'false'}">${uiIcon(icon)}<span class="lk-rail-label">${label}</span></button>`).join('')}</div>
+  </nav>`;
 }
 
 export function sanctuaryContext(page: MenuPage, area: TeamArea = 'squad'): string {

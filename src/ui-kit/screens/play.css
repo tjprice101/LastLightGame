@@ -206,14 +206,14 @@
 .lk-strength-change[data-direction="up"] { color: var(--tone-loss); }
 .lk-strength-change[data-direction="down"] { color: var(--element-oceanic); }
 
-@media (max-width: 1200px) {
+@container stage (max-width: 1200px) {
   .lk-play { grid-template-columns: minmax(196px, 228px) minmax(0, 1fr); gap: var(--space-3); }
 }
-@media (max-width: 900px) {
+@container stage (max-width: 900px) {
   .lk-play-detail { grid-template-columns: minmax(0, 1fr); }
   .lk-play-enter { position: static; }
 }
-@media (max-width: 860px) {
+@container stage (max-width: 860px) {
   .lk-screen[data-menu-screen="gameplay"] > .lk-screen-body { overflow-y: auto; }
   .lk-play { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .lk-play-rail { flex-direction: row; overflow-x: auto; overflow-y: hidden; }

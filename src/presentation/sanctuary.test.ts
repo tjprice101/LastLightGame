@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanctuaryDock, sanctuaryHeader, sanctuaryHelpDialog, sanctuaryContext, sanctuaryPages, isMenuPage, sanctuaryDestination } from './sanctuary';
+import { sanctuaryRail, sanctuaryHeader, sanctuaryHelpDialog, sanctuaryContext, sanctuaryPages, isMenuPage, sanctuaryDestination } from './sanctuary';
 import { inventoryHub } from './hub';
 import { playScreenAllCategories } from './play-screen';
 import { elements, infusionModes } from '../content/activities';
@@ -22,8 +22,8 @@ describe('full sanctuary UI', () => {
       if (page !== 'home') expect(html).toContain('data-page="profile"');
       expect(html).not.toContain('class="sanctuary-home"');
       expect(html).not.toContain('class="sanctuary-dock"');
-      // Kit markup only (D-497): nothing in the top bar or dock may match a legacy stylesheet, and the collapse toggles are gone.
-      expect(html + sanctuaryDock(page)).not.toMatch(/class="(?!lk-|ui-icon|currency-icon)|data-menu-frame/);
+      // Kit markup only (D-497): nothing in the top bar or rail may match a legacy stylesheet, and the collapse toggles are gone.
+      expect(html + sanctuaryRail(page)).not.toMatch(/class="(?!lk-|ui-icon|currency-icon)|data-menu-frame/);
     }
     for (const page of ['home', 'team', 'character', 'gameplay', 'events', 'inventory', 'stores', 'collections', 'squad', 'summon', 'story', 'battle', 'profile']) {
       expect(isMenuPage(page)).toBe(true);
@@ -31,16 +31,21 @@ describe('full sanctuary UI', () => {
     expect(isMenuPage('settings')).toBe(false);
     expect(isMenuPage(undefined)).toBe(false);
   });
-  it('keeps the dock separate from the contextual header and normalizes old Character/Squad links to Team', () => {
+  it('keeps the rail separate from the contextual header and normalizes old Character/Squad links to Team', () => {
     for (const page of sanctuaryPages) expect(sanctuaryHeader(page, 0, 0)).not.toMatch(/sanctuary-dock|sanctuary-brand|Main destinations/);
     for (const page of ['home', 'team', 'gameplay', 'stores', 'summon', 'profile'] as const) {
-      expect(sanctuaryDock(page)).toContain('aria-label="Primary navigation"');
-      expect(sanctuaryDock(page)).toMatch(new RegExp(`data-page="${page}"[^>]+aria-current="page"`));
+      expect(sanctuaryRail(page)).toContain('aria-label="Primary navigation"');
+      expect(sanctuaryRail(page)).toMatch(new RegExp(`data-page="${page}"[^>]+aria-current="page"`));
     }
-    expect(sanctuaryDock('events')).toMatch(/data-page="gameplay"[^>]+aria-current="page"/);
-    expect(sanctuaryDock('conduit-store')).toMatch(/data-page="stores"[^>]+aria-current="page"/);
-    expect(sanctuaryDock('conduit-upgrade')).toMatch(/data-page="team"[^>]+aria-current="page"/);
-    expect(sanctuaryDock('team')).toContain('Elemental-Bearers');
+    expect(sanctuaryRail('events')).toMatch(/data-page="gameplay"[^>]+aria-current="page"/);
+    expect(sanctuaryRail('conduit-store')).toMatch(/data-page="stores"[^>]+aria-current="page"/);
+    expect(sanctuaryRail('conduit-upgrade')).toMatch(/data-page="team"[^>]+aria-current="page"/);
+    expect(sanctuaryRail('team')).toContain('Elemental-Bearers');
+    // The rail (D-498 N2) carries the brand, decorative only; the top bar no longer has the wordmark.
+    expect(sanctuaryRail('home')).toMatch(/<div class="lk-rail-brand" aria-hidden="true">[\s\S]*Last Light/);
+    expect(sanctuaryRail('home').match(/class="lk-rail-item"/g)).toHaveLength(6);
+    expect([...sanctuaryRail('home').matchAll(/data-page="([^"]+)"/g)].map(match => match[1])).toEqual(['home', 'team', 'gameplay', 'stores', 'summon', 'profile']);
+    for (const page of sanctuaryPages) expect(sanctuaryHeader(page, 0, 0)).not.toContain('lk-wordmark');
     expect(sanctuaryDestination('character')).toBe('team');
     expect(sanctuaryDestination('squad')).toBe('team');
     expect(sanctuaryDestination('conduit-upgrade')).toBe('conduit-upgrade');
@@ -87,10 +92,11 @@ describe('full sanctuary UI', () => {
     expect(sanctuaryContext('story')).toBe('');
     expect(sanctuaryContext('home')).toBe('');
   });
-  it('uses a Last Light home emblem and one Back control on every non-Home screen', () => {
+  it('keeps the Last Light emblem and wordmark in the rail and one Back control on every non-Home screen', () => {
     expect(sanctuaryHeader('home', 0, 0)).not.toContain('data-menu-back');
-    expect(sanctuaryHeader('home', 0, 0)).toContain('lk-emblem');
-    expect(sanctuaryHeader('home', 0, 0)).toContain('lk-wordmark');
+    expect(sanctuaryHeader('home', 0, 0)).not.toContain('lk-emblem');
+    expect(sanctuaryRail('home')).toContain('lk-emblem');
+    expect(sanctuaryRail('home')).toContain('lk-wordmark');
     for (const page of sanctuaryPages.filter(page => page !== 'battle' && page !== 'home')) {
       const header = sanctuaryHeader(page, 0, 0);
       expect(header.match(/data-menu-back/g)).toHaveLength(1);

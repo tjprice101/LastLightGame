@@ -1,7 +1,7 @@
 /*
  * Home (D-497, step G1a). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no guards.
  * Layout: the squad panel holds the leader's stage on the left; Continue Story, the destinations and the
- * quick links stack on the right. One column under 860px, leader first.
+ * quick links stack on the right. One column when the stage is under 860px, leader first.
  */
 .lk-screen[data-menu-screen="home"] > .lk-screen-body {
   display: grid;
@@ -298,11 +298,11 @@
   .lk-screen[data-menu-screen="home"] .lk-card { padding: var(--space-3); }
   .lk-home-squad > .lk-card { padding: var(--space-2); }
 }
-@media (max-width: 1100px) {
+@container stage (max-width: 1100px) {
   .lk-screen[data-menu-screen="home"] > .lk-screen-body { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.2fr); }
   .lk-home-portrait { flex-basis: 180px; height: 220px; }
 }
-@media (max-width: 860px) {
+@container stage (max-width: 860px) {
   .lk-screen[data-menu-screen="home"] > .lk-screen-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "leader" "story" "places" "links";

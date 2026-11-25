@@ -1,20 +1,28 @@
 /*
- * Interface kit shell (D-497): top bar, stage and dock around every menu screen. See kit.css for the rules.
- * The stage holds either a rebuilt `.lk-screen` or, until its turn comes, a legacy screen in `.lk-legacy`.
+ * Interface kit shell (D-498 step N2): a page fixed to the window. The left rail runs the full height; the top
+ * bar and the stage share the column beside it. The stage never scrolls itself: a rebuilt `.lk-screen` scrolls
+ * only in its body, and a legacy screen in `.lk-legacy` scrolls only in its content (legacy-host.css).
  */
 .lk-shell {
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: grid;
-  grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--dock-h);
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   box-sizing: border-box;
-  height: 100dvh;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   color: var(--text-primary);
 }
 /* The isolated-profile banner is fixed at the top of the page; the shell starts below it. */
-#app:has(.debug-profile-banner) .lk-shell { padding-top: 34px; }
-.lk-stage { position: relative; min-width: 0; min-height: 0; }
+#app:has(.debug-profile-banner) .lk-shell { top: 34px; }
+/* That banner (local workspace or a debug profile only) stays one 34px line at every width. */
+.lk-shell ~ .debug-profile-banner { box-sizing: border-box; height: 34px; overflow: hidden; }
+.lk-shell ~ .debug-profile-banner strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-topbar { grid-column: 2; grid-row: 1; min-height: var(--topbar-h); box-sizing: border-box; }
+.lk-rail { grid-column: 1; grid-row: 1 / -1; }
+.lk-stage { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; container: stage / inline-size; }
 .lk-sr-only {
   position: absolute;
   width: 1px;
@@ -27,12 +35,12 @@
   white-space: nowrap;
 }
 
-/* Top bar: where you came from, the wordmark, what you hold, and the four utilities. */
+/* Top bar: where you came from, what you hold, and the four utilities. */
 .lk-topbar {
   position: relative;
   z-index: 5;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
   padding: 0 var(--screen-pad);
@@ -51,16 +59,15 @@
 }
 .lk-topbar-lead { display: flex; align-items: center; gap: var(--space-3); min-width: 0; justify-self: start; }
 .lk-topbar-tools { display: flex; align-items: center; gap: var(--space-2); min-width: 0; justify-self: end; }
+/* The wordmark: gold trim, the one place it appears. */
 .lk-wordmark {
+  min-width: 0;
   font-family: var(--display-font);
-  font-size: var(--ui-section);
+  font-size: var(--ui-label);
   font-weight: 700;
-  letter-spacing: .36em;
-  text-indent: .36em;
+  letter-spacing: .28em;
   text-transform: uppercase;
   white-space: nowrap;
-  justify-self: center;
-  max-width: 100%;
   overflow: hidden;
   color: transparent;
   background: linear-gradient(100deg, var(--gild-mid) 0%, var(--gild-light) 40%, var(--text-primary) 50%, var(--gild-light) 60%, var(--gild-mid) 100%) 0 0 / 250% 100%;
@@ -77,8 +84,8 @@
   color: var(--gild-light);
   box-shadow: var(--gild-inner), 0 0 18px var(--ui-accent-glow);
 }
-.lk-emblem svg, .lk-icon-button svg, .lk-button svg, .lk-dock svg { width: 22px; height: 22px; flex: none; }
-.lk-topbar .lk-icon-button, .lk-topbar .lk-button, .lk-coin, .lk-leader, .lk-dock button { position: relative; }
+.lk-emblem svg, .lk-icon-button svg, .lk-button svg, .lk-rail svg { width: 22px; height: 22px; flex: none; }
+.lk-topbar .lk-icon-button, .lk-topbar .lk-button, .lk-coin, .lk-leader, .lk-rail-item { position: relative; }
 /* A player picture set on the profile button fills the round button. */
 .lk-icon-button > .profile-frame-preview { box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border-radius: 50%; overflow: hidden; }
 
@@ -99,7 +106,7 @@
   transition: border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
 }
 .lk-coin:hover { border-color: var(--gild-mid); box-shadow: 0 0 16px color-mix(in srgb, var(--gild-mid) 26%, transparent); }
-.lk-coin:focus-visible, .lk-leader:focus-visible, .lk-dock button:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
+.lk-coin:focus-visible, .lk-leader:focus-visible { outline: 2px solid var(--gild-light); outline-offset: 2px; }
 .lk-coin img { width: 28px; height: 28px; object-fit: contain; }
 .lk-coin-copy { display: grid; justify-items: start; line-height: 1.15; text-align: left; white-space: nowrap; }
 .lk-coin-value { font-size: var(--ui-label); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
@@ -139,53 +146,79 @@ button.lk-leader:hover { border-color: var(--gild-mid); box-shadow: var(--gild-i
 .lk-leader-name { font-size: var(--ui-body); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lk-leader-detail { display: flex; align-items: center; gap: var(--space-2); font-size: var(--ui-caption); color: var(--text-muted); white-space: nowrap; }
 
-/* Dock: the six places, always in the same order, with the current one lit. */
-.lk-dock {
+/* Rail: the brand, then the six places, always in the same order. The current place is lit with the context
+   accent; gold stays on the brand mark only. */
+.lk-rail {
   position: relative;
   z-index: 20;
   display: flex;
-  align-self: center;
-  justify-self: center;
-  gap: var(--space-1);
-  max-width: calc(100% - var(--space-6));
-  padding: var(--space-1);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
-  box-shadow: var(--shadow-glass);
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-height: 0;
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  background: linear-gradient(90deg, var(--glass-bottom), var(--glass-top));
+  box-shadow: 10px 0 30px var(--well);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-.lk-dock button {
-  display: inline-flex;
+.lk-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent) 30%, color-mix(in srgb, var(--accent) 55%, transparent) 70%, transparent);
+  pointer-events: none;
+}
+.lk-rail-brand { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-inline: var(--space-1); }
+.lk-rail-brand .lk-emblem { flex: none; }
+.lk-monogram { font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .06em; text-indent: .06em; }
+.lk-rail-items { display: flex; flex-direction: column; gap: var(--space-2); }
+.lk-rail-item {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 48px;
   min-height: 48px;
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: none;
-  color: var(--text-muted);
-  font-family: var(--ui-font);
+  color: var(--text-secondary);
+  font-family: var(--display-font);
   font-size: var(--ui-label);
   font-weight: 700;
-  white-space: nowrap;
+  letter-spacing: .02em;
+  line-height: 1.15;
+  text-align: left;
   cursor: pointer;
-  transition: color var(--motion-nav) ease, background-color var(--motion-nav) ease, border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease, transform var(--motion-press) var(--ease-out);
+  transition: transform var(--motion-press) var(--ease-out-back), color var(--motion-nav) ease, background-color var(--motion-nav) ease, border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
 }
-.lk-dock button:hover { background: var(--tile-tint); color: var(--text-primary); }
-.lk-dock button:active { transform: scale(.97); }
-.lk-dock button[aria-current="page"] {
-  border-color: var(--gild-line);
-  background: color-mix(in srgb, var(--gild-mid) 15%, transparent);
-  box-shadow: var(--gild-inner), 0 0 20px var(--ui-accent-glow);
-  color: var(--gild-light);
+.lk-rail-label { min-width: 0; overflow-wrap: break-word; }
+.lk-rail-item:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--tile-tint));
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text-primary);
 }
+.lk-rail-item:active { transform: translateY(1px) scale(.98); transition-duration: 60ms; }
+.lk-rail-item:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-rail-item[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 12%, transparent));
+  box-shadow: var(--glass-highlight), 0 0 22px var(--accent-glow);
+  color: var(--text-primary);
+}
+.lk-rail-item[aria-current="page"] svg { color: var(--accent); filter: drop-shadow(0 0 6px var(--accent-glow)); }
+:root[data-motion-effective="reduced"] .lk-rail-item { transform: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lk-topbar, .lk-dock { background: var(--glass-strong); }
+  .lk-topbar, .lk-rail { background: var(--glass-strong); }
 }
-:root[data-scene-quality="low"] :is(.lk-topbar, .lk-dock) {
+:root[data-scene-quality="low"] :is(.lk-topbar, .lk-rail) {
   background: var(--glass-strong);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -193,13 +226,23 @@ button.lk-leader:hover { border-color: var(--gild-mid); box-shadow: var(--gild-i
 
 /* Compact mode: narrow screens drop the words and keep the icons, exact balances and every control. */
 @media (max-width: 1100px) {
-  .lk-wordmark { display: none; }
-  .lk-topbar { grid-template-columns: minmax(0, 1fr) auto; }
   .lk-coin-name { display: none; }
+}
+@media (max-width: 900px) {
+  .lk-shell { grid-template-columns: var(--rail-w-compact) minmax(0, 1fr); }
+  .lk-rail { align-items: center; padding-inline: var(--space-2); }
+  .lk-rail-brand { justify-content: center; padding: 0; }
+  .lk-rail-item { justify-content: center; padding: 0; width: 48px; }
+  .lk-wordmark { display: none; }
+  .lk-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 860px) {
   .lk-topbar { gap: var(--space-2); padding-inline: var(--space-3); }
-  .lk-dock button { padding: 0 var(--space-3); }
-  .lk-dock-label, .lk-back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lk-back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lk-leader-detail { display: none; }
+}
+/* Phones: the exact balances and the utilities wrap onto a second line rather than shrink or hide. */
+@media (max-width: 600px) {
+  .lk-topbar { padding-block: var(--space-2); }
+  .lk-topbar-tools, .lk-wallet { flex-wrap: wrap; justify-content: flex-end; }
 }
