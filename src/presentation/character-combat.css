@@ -9,4 +9,4 @@ html body #app .hub-stats.radiant-stats { display: grid; grid-template-columns: 
 .radiant-flare.is-locked { border-style: dashed; }
 .radiant-leader-mark { color: color-mix(in srgb, var(--accent, #fc6) 70%, #fff); margin-right: 4px; }
 .ref-member-row.is-invalid { border-style: dashed !important; opacity: .82; }
-.squad-replaced { margin: var(--space-1) 0; color: #f0c6a8; font-size: var(--ui-label); }
+

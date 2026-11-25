@@ -109,14 +109,7 @@
 .sanctuary-shell .character-kit-navigation[open] > div { margin-top: 8px; }
 .sanctuary-shell .character-protection { margin-top: 18px; }
 .sanctuary-shell .character-protection > summary { min-height: 44px; padding: 12px; cursor: pointer; }
-.sanctuary-shell .squad-hub { padding: 0; border: 0; background: none; }
-.sanctuary-shell .squad-heading h2 { font-size: 26px; font-weight: 400; }
-.sanctuary-shell .squad-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.sanctuary-shell .squad-slot { align-items: stretch; padding: 18px; border-radius: 20px; background: var(--menu-surface); }
-.sanctuary-shell .squad-member-preview { display: flex; align-items: center; flex-direction: column; width: 100%; min-height: 280px; padding: 12px; border: 1px dashed #ffffff20; border-radius: 16px; background: #ffffff03; color: inherit; }
-.sanctuary-shell .squad-member-preview .squad-portrait { width: min(100%, 200px); }
-.sanctuary-shell .squad-member-preview > strong { font-size: 18px; }
-.sanctuary-shell .squad-remove { width: 100%; min-height: 44px; margin: 12px 0; }
+
 .sanctuary-shell .squad-roster { padding: 18px; border: 1px solid var(--menu-edge); border-radius: 20px; background: var(--menu-surface); }
 .sanctuary-shell .squad-roster .roster-character { flex: 0 1 270px; }
 .sanctuary-shell .squad-roster .roster-character > small { margin-left: auto; }
@@ -241,8 +234,8 @@ body:has(#sanctuary-help[open]) { overflow: hidden; }
   .sanctuary-shell .home-banner > span .currency-icon { display: none; }
   .sanctuary-shell .team-companion { flex-direction: column; align-items: center; text-align: center; }
   .sanctuary-shell .team-companion .character-idle { width: 76px; height: 76px; flex-basis: 76px; }
-  .sanctuary-shell .squad-slots { grid-template-columns: minmax(0, 1fr); }
-  .sanctuary-shell .squad-member-preview { min-height: 0; }
+  
+  
   .sanctuary-shell .character-hub .hub-rail { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .character-hub .artifact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sanctuary-shell .character-hub .artifact-slot { min-height: 100px; }

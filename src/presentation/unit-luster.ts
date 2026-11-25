@@ -31,16 +31,13 @@ function workshopView(host: ParentNode): WorkshopView | null {
     const owner = conduitPage.querySelector<HTMLElement>('[data-loadout-owner]')?.dataset.loadoutOwner ?? '';
     return { key: `loadout:${owner}`, container: conduitPage, selector: '.loadout-slot, .loadout-master, .loadout-owned-row:not([hidden])' };
   }
-  const detail = host.querySelector<HTMLElement>('.ref-bearer-detail[data-character-view]');
+  const detail = host.querySelector<HTMLElement>('[data-team-detail-view][data-character-view]');
   if (detail) {
-    const name = detail.querySelector('.ref-character-identity h2')?.textContent ?? '';
+    const name = detail.dataset.acquisitionCharacter ?? '';
     const panels = detail.querySelector<HTMLElement>('.ref-character-panels') ?? detail;
     return { key: `detail:${name}:${detail.dataset.characterView}`, container: panels, selector: '.ref-compact-kit > *, .workspace-growth-summary, .convergent-rank-panel, .character-upgrade-grid > :not([hidden]), .calamitic-ascension-entry, .upgrade-payment' };
   }
-  const roster = host.querySelector<HTMLElement>('.ref-bearer-collection .ref-bearer-grid');
-  if (roster) return { key: 'roster', container: roster, selector: ':scope > *' };
-  const formation = host.querySelector<HTMLElement>('.squad-slots');
-  if (formation) return { key: 'formation', container: formation, selector: '.squad-slot' };
+  // The Team hub, collection and squad cards rise in on the kit's own stagger (`ui-kit/screens/team.css`).
   const loadouts = host.querySelector<HTMLElement>('.ref-saved-loadouts-page');
   if (loadouts) return { key: 'loadouts', container: loadouts, selector: '.saved-loadout-card, .saved-loadout-choice, .saved-loadouts-member' };
   const store = host.querySelector<HTMLElement>('.ref-conduit-store');

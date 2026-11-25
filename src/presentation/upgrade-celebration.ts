@@ -25,7 +25,7 @@ export function upgradeCelebration(starter: Starter, kind: UpgradeKind, progress
 }
 
 export function celebrateUpgrade(host: HTMLElement, starter: Starter, kind: UpgradeKind, progress: CharacterProgress): void {
-  const portrait = host.querySelector<HTMLElement>('.hub-showcase .hub-portrait');
+  const portrait = host.querySelector<HTMLElement>('[data-team-portrait] .lk-team-portrait, .hub-showcase .hub-portrait');
   if (!portrait) throw new Error('Character portrait is missing for upgrade celebration.');
   active.get(portrait)?.();
   const celebration = document.createElement('span');
@@ -51,7 +51,7 @@ export function celebrateUpgrade(host: HTMLElement, starter: Starter, kind: Upgr
 }
 
 export function celebrateAscension(host: HTMLElement, starter: Starter, step: AscensionCelebrationStep, progress: CharacterProgress): () => void {
-  const portrait = host.querySelector<HTMLElement>('.ascension-hero .hub-portrait, .hub-showcase .hub-portrait');
+  const portrait = host.querySelector<HTMLElement>('.ascension-hero .hub-portrait, [data-team-portrait] .lk-team-portrait, .hub-showcase .hub-portrait');
   if (!portrait) throw new Error('Character portrait is missing for Calamitic Ascension feedback.');
   active.get(portrait)?.();
   const celebration = document.createElement('span');

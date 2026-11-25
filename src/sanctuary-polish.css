@@ -176,7 +176,7 @@
 .sanctuary-shell .home-hub .hub-info h2 { margin: 0; }
 .sanctuary-shell .team-companion { min-height: 76px; margin: 0; border-color: #ffffff25; background: #ffffff04; }
 .sanctuary-shell .team-heading button { min-height: 44px; padding: 10px 16px; }
-.sanctuary-shell :is(.squad-hub, .summon-hub, .character-copy-management) { padding: 28px; }
+
 .sanctuary-shell .character-copy-management { margin-top: 28px; scroll-margin-top: 24px; }
 .sanctuary-shell :is(.primary-button, .text-button, select, summary) { min-height: 48px; font-size: 14px; }
 .sanctuary-shell .primary-button { padding: var(--space-3) var(--space-6); border-radius: 10px; font-weight: 600; letter-spacing: .02em; }
@@ -236,7 +236,7 @@
 .sanctuary-shell .character-hub .character-category { padding: 16px; }
 .sanctuary-shell .character-hub .character-category > h3 { font-size: 14px; }
 .sanctuary-shell .character-hub .hub-detail h2 { font-size: 30px; }
-.sanctuary-shell .squad-slot { padding: 24px; border-radius: 14px; background: linear-gradient(#ffffff06, #ffffff02); }
+
 .sanctuary-shell #squad-form > .primary-button { min-width: min(100%, 280px); margin-block: 12px; }
 .sanctuary-shell .summon-hub { max-width: 1200px; margin-inline: auto; }
 .sanctuary-shell .summon-banner-art { border-radius: 14px; overflow: hidden; border-color: #ffffff35; }
@@ -318,7 +318,7 @@
   .activity-categories strong { font-size: 17px; }
   .activity-categories small { font-size: 12px; }
   .sanctuary-shell .activity-group { padding: 16px; }
-  .sanctuary-shell :is(.squad-hub, .summon-hub, .character-copy-management) { padding: 20px 16px; }
+  
   .sanctuary-shell .character-hub .hub-detail { padding: 16px; }
   .sanctuary-shell .character-hub .hub-rail-button { min-height: 80px; font-size: 14px; }
   .sanctuary-shell .archive-navigation { grid-template-columns: minmax(0, 1fr); }

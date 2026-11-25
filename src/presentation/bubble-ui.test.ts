@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bubbleMotionAllowed, cinematic, glyphBurst, installBubbleUi } from './bubble-ui';
 import { applyMotion } from './settings';
 import { emptyAccount } from '../game/account';
-import { filterTeamCollection, referenceTeam } from './reference-team';
+import { filterTeamCollection } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 
 describe('shared interaction feedback lifecycle', () => {
   let dispose: (() => void) | undefined;

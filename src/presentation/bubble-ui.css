@@ -60,7 +60,7 @@ html body .sanctuary-shell :is(.ref-panel-heading, .eyebrow, .calamity-loot-eyeb
 /* ---------- Glass bubble panels ---------- */
 html body .sanctuary-shell :is(.ref-panel, .inventory-panel, .calamity-loot-panel, .summon-featured) { border-radius: var(--surface-radius) !important; border: 1px solid var(--bubble-line) !important; background: var(--surface-panel) !important; box-shadow: var(--surface-shadow) !important; backdrop-filter: blur(10px); transition: box-shadow var(--control-duration), border-color var(--control-duration); }
 html body .sanctuary-shell .ref-panel:hover { box-shadow: inset 0 1px #ffffff1f, 0 0 34px var(--bubble-faint), 0 20px 60px #0004 !important; }
-html body .sanctuary-shell :is(.ref-chip, .rarity-badge, .ref-stars, .ref-count) { border-radius: 99px !important; }
+
 html body .sanctuary-shell :is(.ref-bar, meter) { border-radius: 99px; overflow: hidden; }
 html body .sanctuary-shell .summon-pity-progress { overflow: visible !important; border-radius: 0 !important; }
 html body .sanctuary-shell .summon-sidebar :is(button, .text-button, .primary-button) { line-height: 1.25 !important; text-wrap: balance; }
@@ -299,20 +299,11 @@ html body .sanctuary-shell .bubble-rail-edit { margin-left: auto; min-height: 48
 
 @media (min-width: 961px) {
   html body #app .sanctuary-shell .ref-team { height: calc(100dvh - 146px) !important; min-height: 540px !important; align-items: stretch !important; }
-  html body #app .sanctuary-shell .ref-team > .ref-team-sidebar { max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  html body #app .sanctuary-shell .ref-team > :not(.ref-team-sidebar):not(.ref-bearer-detail) { min-height: 0 !important; max-height: 100% !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-  html body #app .sanctuary-shell .ref-team > :not(.ref-team-sidebar):not(.ref-bearer-detail) > * { flex: none; }
-  html body #app .sanctuary-shell .ref-team > :not(.ref-team-sidebar):not(.ref-bearer-detail) > :is(.ref-scroll, .ref-formation-grid, .ref-team-scroll) { flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: var(--space-2); }
+  
+  
+  
+  
 }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-line { position: relative; display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3); }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-line:has(> [data-make-leader]) { grid-template-columns: minmax(0, 1fr) 44px; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-line > .ref-member-row { width: 100% !important; padding-right: var(--space-2) !important; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-row b { overflow-wrap: normal !important; word-break: normal !important; hyphens: none; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-line > [data-make-leader] { position: static !important; translate: none; width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; display: grid !important; place-items: center; font-size: 0 !important; z-index: 2; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-line > [data-make-leader]::after { content: "\265B" !important; position: static !important; inset: auto !important; display: block !important; width: auto !important; height: auto !important; opacity: 1 !important; background: none !important; font-size: var(--ui-label) !important; line-height: 1; color: color-mix(in srgb, var(--accent) 60%, #fff); animation: none !important; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-member-row b { font-size: var(--ui-label) !important; line-height: 1.2 !important; }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-panel-heading { flex-wrap: nowrap !important; white-space: nowrap; gap: var(--space-2); }
-html body #app .sanctuary-shell .ref-team-sidebar .ref-panel-heading > button { white-space: nowrap; flex: none; min-height: var(--control-target); padding: var(--space-1) var(--space-3); }
 
 html body .bubble-portal { position: fixed; z-index: 60; width: 120px; height: 120px; margin: -60px; border-radius: 50%; pointer-events: none; border: 1px solid var(--accent, #e88); background: radial-gradient(ellipse at 30% 20%, #ffffff66, transparent 35%), radial-gradient(circle, #161c28f5 30%, color-mix(in srgb, var(--accent, #e88) 40%, #151923) 95%); box-shadow: 0 0 35px var(--accent, #e88), inset 0 0 25px #ffffff25; animation: bubble-portal-zoom .65s cubic-bezier(.55,.02,.4,1) both; }
 html[data-motion="reduced"] .bubble-backdrop,
@@ -631,18 +622,7 @@ html body #app .sanctuary-shell .ref-inventory .inventory-item :is(.inventory-it
   html body #app .sanctuary-shell .ref-inventory .inventory-item-grid:not(#_) { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: auto !important; }
 }
 /* Squad member picker: art panel with the caption below it, never over the art (D-433 polish). */
-html body #app .sanctuary-shell .squad-picker-grid:not(#_) { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)) !important; grid-auto-rows: max-content; align-content: start; gap: var(--space-3) !important; padding: var(--space-4) var(--space-4) var(--space-6) !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-card:not(#_) { display: grid !important; grid-template-rows: max-content auto; align-items: start; gap: var(--space-2) !important; height: auto; padding: var(--space-2) var(--space-2) var(--space-3) !important; border-radius: 22px !important; border: 1px solid #ffffff1c !important; background: linear-gradient(180deg, #ffffff10, #ffffff05) , #15161b !important; box-shadow: 0 10px 24px #0006 !important; color: #f2f2f5 !important; text-align: center; overflow: hidden; transform: none; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-card:not(#_)::before, html body #app .sanctuary-shell .squad-picker-grid .squad-pick-card:not(#_)::after { content: none !important; display: none !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-card:not(#_):hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--member-accent, #fff) 55%, #fff3) !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-card[aria-pressed="true"]:not(#_) { border-color: var(--member-accent, #fff) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--member-accent, #fff) 70%, transparent), 0 10px 28px color-mix(in srgb, var(--member-accent, #fff) 25%, #0008) !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-art:not(#_) { position: relative; width: 100% !important; aspect-ratio: 1; border-radius: 16px !important; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--member-accent, #888) 35%, transparent), #0b0b0e 75%) !important; overflow: hidden; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-art img:not(#_) { width: 100% !important; height: 100% !important; object-fit: contain !important; padding: var(--space-1); box-sizing: border-box; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-copy:not(#_) { position: static !important; display: flex !important; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0 var(--space-1); background: none !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-copy strong:not(#_) { display: block; overflow-wrap: anywhere; color: #fff !important; font: 700 var(--ui-label)/1.4 var(--ui-font) !important; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-copy small:not(#_) { color: #b9bcc8 !important; font: 600 var(--ui-caption)/1.4 var(--ui-font) !important; white-space: normal; }
-html body #app .sanctuary-shell .squad-picker-grid .squad-pick-tag:not(#_) { top: var(--space-4) !important; left: var(--space-4) !important; z-index: 1; padding: var(--space-1) var(--space-2) !important; background: #f2f2f5 !important; color: #111 !important; font: 700 var(--ui-label)/1.4 var(--ui-font) !important; box-shadow: 0 2px 8px #0008; }
-html[data-motion="reduced"] body #app .sanctuary-shell .squad-picker-grid .squad-pick-card:not(#_):hover { transform: none; }
+
 /* D-433 perf pass: compositor-only ambient motion (owner: animations jitter/lag). */
 .bubble-backdrop { contain: strict; }
 .bubble-glow, .bubble-current, .bubble-drift, .bubble-orbit, .bubble-spark, .bubble-twinkle { will-change: transform, opacity; backface-visibility: hidden; }

@@ -122,7 +122,8 @@ import { acknowledgeAcquisitions, type AcquisitionMarkers } from './game/acquisi
 import { saveAccount } from './game/account';
 import './presentation/mono-reference.css';
 import { homeScreen, updateHomeAttendance } from './presentation/home-screen';
-import { bindCaptureTabs, filterTeamCollection, referenceTeam, type ReferenceTeamView } from './presentation/reference-team';
+import { bindCaptureTabs, filterTeamCollection, type ReferenceTeamState, type ReferenceTeamView } from './presentation/reference-team';
+import { teamScreen, teamSceneElement } from './presentation/team-screen';
 import './presentation/reference-layout.css';
 import './presentation/leader-theme.css';
 import './presentation/button-style.css';
@@ -145,7 +146,7 @@ import { saleLabel } from './presentation/creature-sale';
 import { applyConduitSearch, bindConduitLoadout, refreshConduitLoadout, resetConduitLoadoutView, type ConduitLoadoutChange } from './presentation/conduit-loadout';
 import { BackgroundMusic, battleMusic, defaultMusicPreferences, loadMusicPreferences, saveMusicPreferences } from './presentation/music';
 import { createMenuWorkspaceStorage, menuWorkspace } from './game/menu-workspace';
-import { formatMenuWorkspace, workspaceUnitsMenu } from './presentation/menu-workspace';
+import { formatMenuWorkspace } from './presentation/menu-workspace';
 import './presentation/menu-workspace.css';
 import './presentation/menu-reference.css';
 import './presentation/menu-reference-rollout.css';
@@ -159,6 +160,7 @@ import './ui-kit/motion.css';
 import './ui-kit/overlay.css';
 import './ui-kit/screens/home.css';
 import './ui-kit/screens/play.css';
+import './ui-kit/screens/team.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -736,7 +738,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
     ${sanctuary ? '' : '<footer><span>AN ORIGINAL GACHA RPG</span><span>A WORLD WAITING TO AWAKEN</span></footer>'}
   </div>`;
   if (gameStorage.active) app.insertAdjacentHTML('beforeend', `<aside class="debug-profile-banner" aria-label="Debug profile"><strong>${menuWorkspace ? 'LOCAL DESIGN WORKSPACE · Isolated test save · Online features unavailable' : 'DEBUG · Isolated test profile'}</strong><button type="button" class="text-button" data-exit-debug>${menuWorkspace ? 'Reset test save' : 'Exit debug'}</button></aside>`);
-  if (sanctuary) formatMenuWorkspace(app, account);
+  if (sanctuary) formatMenuWorkspace(app);
   if (sanctuary && !battle && !viewedFriend && journey.profile && account) {
     const markerIdentity = playMode === 'online' ? playerProfile?.username : null;
     const mergeMarkers = (markers: AcquisitionMarkers): AcquisitionMarkers => {
@@ -943,7 +945,7 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story']);
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad']);
 let lastRenderedPage: MenuPage | null = null;
 
 function renderMenu(): void {
@@ -989,7 +991,9 @@ function renderMenu(): void {
     ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)
     : menuPage === 'gameplay' || menuPage === 'story'
       ? playScreen(account, { route: playRouteFromHash(location.hash), arrive, eventAccess: eventAccess() })
-      : '';
+      : menuPage === 'team' || menuPage === 'character' || menuPage === 'squad'
+        ? teamScreen(account, teamState(), { arrive })
+        : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -1004,6 +1008,11 @@ function renderMenu(): void {
   if (menuPage === 'gameplay' || menuPage === 'story') {
     // The open activity's element takes over the living scene and the accent (D-498); the overview uses Play's own.
     const element = playSceneElement(app);
+    sceneContext.focus(element ? { element } : null);
+  }
+  if (menuPage === 'team' || menuPage === 'character' || menuPage === 'squad') {
+    // An open Element-Bearer's element takes over the living scene and the accent, as an activity does in Play.
+    const element = teamSceneElement(app);
     sceneContext.focus(element ? { element } : null);
   }
   bindPlayNavigation(app, hash => {
@@ -1370,11 +1379,11 @@ function renderMenu(): void {
       try {
         const tab = button.dataset.characterTab ?? button.dataset.characterSectionTab;
         if (!tab || !isCharacterTab(tab)) throw new Error('Unknown character upgrade area.');
-        if (tab === 'equipment' && app.querySelector('.ref-character-submenus')) {
+        if (tab === 'equipment' && app.querySelector('[data-character-tabs]')) {
           await openConduitPage();
           return;
         }
-        if (app.querySelector('.ref-character-submenus')) {
+        if (app.querySelector('[data-character-tabs]')) {
           characterTab = tab;
           updateCharacterTab(app, getStarter(selectedCharacter ?? starter.id), tab, account);
           animateUnitWorkshop(app);
@@ -1709,20 +1718,21 @@ function renderMenu(): void {
   });
 }
 
-function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
-  if ((page === 'team' || page === 'character' || page === 'squad') && teamView === 'menu') return workspaceUnitsMenu(account);
+/** Team's in-memory view (D-498 step N6). A sold or otherwise removed copy (including one restored from Back
+ * history) returns to the Elemental-Devourer list. */
+function teamState(): ReferenceTeamState {
   if (!journey.profile) throw new Error('A saved Element-Bearer is required.');
-  const starter = getStarter(journey.profile.starterId);
-  if (page === 'battle') return '<div id="battle-root"></div>';
-  if ((page === 'character' || page === 'team' || page === 'squad') && (teamView === 'capture' || teamView === 'capture-conduits')
-      && !account?.capturedCharacters?.some(copy => copy.instanceId === selectedCapture)) {
-    // A sold or otherwise removed copy (including one restored from Back history) returns to the list.
+  if ((teamView === 'capture' || teamView === 'capture-conduits') && !account?.capturedCharacters?.some(copy => copy.instanceId === selectedCapture)) {
     teamView = 'creatures';
     selectedCapture = undefined;
   }
-  if (page === 'character' || page === 'team' || page === 'squad') return referenceTeam(account, {
-    view: teamView, selected: selectedCharacter ?? starter.id, capture: selectedCapture, element: teamElement, sort: teamSort, query: teamQuery, tab: characterTab,
-  });
+  return { view: teamView, selected: selectedCharacter ?? getStarter(journey.profile.starterId).id, capture: selectedCapture, element: teamElement, sort: teamSort, query: teamQuery, tab: characterTab };
+}
+
+function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
+  if (!journey.profile) throw new Error('A saved Element-Bearer is required.');
+  const starter = getStarter(journey.profile.starterId);
+  if (page === 'battle') return '<div id="battle-root"></div>';
   if (page === 'inventory') return inventoryHub(account, inventoryTab, inventoryExpanded, inventoryFilterState);
   if (page === 'stores') return onlineStores(account, playerProfile, storeTab, marketMaterial, marketFrame, eventAccess());
   if (page === 'profile') return menuWorkspace
@@ -2332,7 +2342,12 @@ app.addEventListener('click', async (event) => {
     const updatedProgress = ownedProgress(updatedAccount, starter.id);
     const presentationKind = kind === 'convergence-max' ? 'convergence' : kind;
     celebrateUpgrade(app, starter, presentationKind, updatedProgress);
-    sceneKick(presentationKind === 'level' ? .6 : .9);
+    // Saved, so the figure answers with the kit's ring and burst and the exact new value (D-498 N6).
+    const figure = app.querySelector('[data-team-portrait]');
+    const strength = presentationKind === 'level' ? .6 : .9;
+    if (figure) actionFx(figure, { kick: strength, amount: presentationKind === 'level' ? `Lv. ${updatedProgress.level}`
+      : presentationKind === 'evolve' ? `Evolution ${displayEvolution(starter.id, updatedProgress.evolution)}` : `Rank ${updatedProgress.convergenceRank ?? 1}` });
+    else sceneKick(strength);
     const result = app.querySelector('#upgrade-result');
     const completion = kind === 'level' ? `reached Level ${progress.level}` : kind === 'evolve' ? 'evolved' : `raised Convergent Light to Rank ${progress.convergenceRank ?? 1}`;
     if (result) result.textContent = `${characterName(starter.id, progress.evolution, progress.ascension?.stats === true)} ${completion}.`;

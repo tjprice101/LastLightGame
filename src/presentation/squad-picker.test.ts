@@ -29,11 +29,11 @@ function setup() {
 describe('squad member picker', () => {
   it('leaves legacy captured members out of the draft and explains the replacement', () => {
     const { host } = setup();
-    const cards = host.querySelectorAll<HTMLElement>('.squad-slot .squad-card-copy');
-    expect(cards[0].querySelector('small')?.textContent).toContain('Lv.0');
-    expect(cards[1].querySelector('small')?.textContent).toContain('Lv.5');
-    expect(cards[2].textContent).toContain('Optional squad member');
-    expect(host.querySelector('.squad-replaced')?.textContent).toContain('captured Elemental-Devourers');
+    const cards = host.querySelectorAll<HTMLElement>('[data-squad-slot] [data-squad-assign]');
+    expect(cards[0].querySelector('.lk-team-slot-meta')?.textContent).toContain('Lv.0');
+    expect(cards[1].querySelector('.lk-team-slot-meta')?.textContent).toContain('Lv.5');
+    expect(cards[2].textContent).toContain('Optional member');
+    expect(host.querySelector('[role="note"]')?.textContent).toContain('captured Elemental-Devourers');
   });
 
   it('lists only acquired Element-Bearers and filters them by text without changing the saved squad', () => {

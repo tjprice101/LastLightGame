@@ -108,7 +108,6 @@
 .sanctuary-shell .gameplay-hub .dungeon-banner { width: calc(100% + 52px); max-width: none; height: auto; max-height: 300px; object-fit: cover; margin: -26px -26px 22px; border-radius: 0; }
 .sanctuary-shell .gameplay-hub .banner-pending { min-height: 180px; }
 
-
 .sanctuary-shell .gameplay-hub #gameplay-currency .activity-card + .activity-card { margin-top: 0; }
 
 .sanctuary-shell .character-hub {
@@ -167,18 +166,6 @@
 .sanctuary-shell .summon-hub .banner-characters li { padding: 14px; }
 .sanctuary-shell .summon-hub .banner-characters .element-label { flex-wrap: wrap; }
 
-.sanctuary-shell .squad-hub { padding: 0; border: 0; background: none; box-shadow: none; }
-.squad-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
-.squad-heading h2 { margin: 0 0 8px; font-size: 28px; }
-.squad-save { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-.squad-save span { font-size: 13px; color: var(--muted); }
-.sanctuary-shell .squad-hub .squad-slot:not(:first-child) { border-style: dashed; }
-.sanctuary-shell .squad-member-preview { flex: 1; justify-content: center; }
-.sanctuary-shell .squad-hub .squad-slot h3 { font-size: 15px; margin-top: 0; }
-.sanctuary-shell .squad-hub .squad-slot:first-child { border-color: #ffffff70; }
-.sanctuary-shell .squad-hub .squad-slot strong { overflow-wrap: anywhere; }
-.squad-member-preview { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.sanctuary-shell .squad-hub .squad-slot .selection-trigger { margin-top: auto; }
 .sanctuary-shell .archive-navigation { margin: 16px 0; }
 .sanctuary-shell #archive-characters .archive-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .sanctuary-shell .archives .archive-card { padding: 16px; }
@@ -216,8 +203,8 @@
   .sanctuary-shell .summon-hub { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .summon-sidebar { position: static; order: -1; }
   .sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sanctuary-shell .squad-hub .squad-slots { grid-template-columns: minmax(0, 1fr); }
-  .sanctuary-shell .squad-hub .squad-slot { min-height: 340px; }
+  
+  
   .sanctuary-shell .character-copy-management .archive-card[data-captured-copy] { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 540px) {
@@ -238,7 +225,7 @@
   .sanctuary-shell .character-hub .hub-rail-button { min-height: 68px; }
   .sanctuary-shell .character-hub .hub-rail-button .hub-symbol { flex-basis: 48px; width: 48px; height: 48px; }
   .sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: minmax(0, 1fr); }
-  .squad-heading { align-items: start; flex-direction: column; }
+  
   .sanctuary-menu-links { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .gameplay-hub .activity-card { padding: 18px; }
   .sanctuary-shell .gameplay-hub #gameplay-adventure .activity-card { padding: 22px; min-height: 380px; }

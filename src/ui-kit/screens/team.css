@@ -1,0 +1,215 @@
+/*
+ * Team (D-498 step N6, D-499 frames). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no guards.
+ * One screen in the stage's single scroll body: the hub (squad panel and six destination tiles), the
+ * Element-Bearer collection (one card grid, each card in its element), an Element-Bearer (the figure large in
+ * its own light beside a glass plate of exact values, the sections behind tabs) and the squad (three slots and
+ * a picker). Parts still drawn by legacy markup sit in `.lk-legacy-embed` until step N6b.
+ */
+.lk-team { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.lk-team-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Crumbs are buttons here (Team keeps its levels in memory, not the address). */
+button.lk-crumb { margin: 0; border: 0; background: none; cursor: pointer; }
+
+/* Cards rise in once per arrival, one after another; nothing under Reduce motion. */
+@keyframes lk-team-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-team-cell,
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-team-slot { animation: lk-team-rise var(--motion-arrive) var(--ease-out) both; animation-delay: calc(var(--lk-i, 0) * 40ms); }
+
+/* ---------- Hub ---------- */
+.lk-team-squad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.lk-team-member, .lk-team-tile, .lk-team-card, .lk-team-slot-pick, .lk-team-pick {
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, color-mix(in srgb, var(--glass-strong) 82%, transparent)), color-mix(in srgb, var(--glass-strong) 92%, transparent));
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 14%, transparent);
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease;
+}
+.lk-team-member:hover, .lk-team-tile:hover, .lk-team-card:hover, .lk-team-slot-pick:hover, .lk-team-pick:hover { transform: translateY(-2px); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 30%, transparent); }
+.lk-team-member:active, .lk-team-tile:active, .lk-team-card:active, .lk-team-slot-pick:active, .lk-team-pick:active { transform: scale(.98); transition-duration: 60ms; }
+.lk-team-member:focus-visible, .lk-team-tile:focus-visible, .lk-team-card:focus-visible, .lk-team-slot-pick:focus-visible, .lk-team-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-team-member[data-state="selected"], .lk-team-slot-pick[data-state="selected"] { --lk-edge-size: 100% 100%; box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 34%, transparent); }
+.lk-team-member[data-state="locked"] { box-shadow: none; }
+.lk-team-member[data-state="locked"] .lk-team-member-art { filter: saturate(.3) brightness(.7); }
+
+.lk-team-member { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: var(--space-3); padding-right: var(--space-3); }
+.lk-team-member-art, .lk-team-slot-art, .lk-team-card-art, .lk-team-pick-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%);
+}
+.lk-team-member-art { height: 96px; }
+.lk-team-member-art img, .lk-team-slot-art img, .lk-team-card-art img, .lk-team-pick-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 10px var(--surface-inset));
+}
+/* Small cards show the face crop, filling the art box. */
+.lk-team-member-art img, .lk-team-card-art img, .lk-team-pick-art img { object-fit: cover; object-position: center 30%; }
+.lk-team-member-art > span, .lk-team-slot-art > span, .lk-team-card-art > span, .lk-team-pick-art > span { display: block; width: 100%; height: 100%; }
+.lk-team-member-plus { display: grid; place-items: center; font-family: var(--display-font); font-size: 2rem; color: var(--text-muted); }
+.lk-team-member-copy, .lk-team-slot-copy, .lk-team-pick-copy { display: grid; gap: 2px; min-width: 0; }
+.lk-team-member-copy .lk-eyebrow { margin: 0; }
+.lk-team-member-name, .lk-team-slot-name, .lk-team-card-name { font-family: var(--display-font); font-size: var(--ui-body); font-weight: 700; letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; }
+.lk-team-member-meta, .lk-team-slot-meta, .lk-team-card-meta { font-size: var(--ui-label); line-height: 1.35; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+
+.lk-team-tiles, .lk-team-cards, .lk-team-slots, .lk-team-picks { margin: 0; padding: 0; list-style: none; }
+.lk-team-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.lk-team-cell { display: grid; min-width: 0; }
+.lk-team-tile { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.lk-team-tile-glyph { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); }
+.lk-team-tile-glyph > svg { width: 30px; height: 30px; }
+.lk-team-tile-copy { display: grid; gap: 2px; min-width: 0; }
+.lk-team-tile-title { font-family: var(--display-font); font-size: var(--ui-section); font-weight: 700; letter-spacing: .05em; line-height: 1.25; }
+.lk-team-tile-line { font-size: var(--ui-label); line-height: 1.35; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-team-tile-go { font-size: 1.6rem; color: color-mix(in srgb, var(--accent) 60%, var(--text-muted)); transition: transform var(--motion-nav) ease; }
+.lk-team-tile:hover .lk-team-tile-go { transform: translateX(3px); }
+
+/* ---------- Collection ---------- */
+.lk-team-collection { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-team-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-3); }
+.lk-team-toolbar > .lk-seg { flex: 1 1 auto; }
+.lk-team-field { display: grid; gap: 2px; }
+.lk-team-field .lk-eyebrow { margin: 0; }
+.lk-team-field .lk-input { width: min(100%, 220px); }
+.lk-team-count { align-self: center; font-size: var(--ui-label); font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-team-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: var(--space-3); }
+.lk-team-cell[hidden] { display: none; }
+.lk-team-card { position: relative; display: grid; grid-template-rows: auto 1fr; }
+.lk-team-card-art { height: clamp(132px, 20dvh, 188px); }
+.lk-team-card-art img { transition: transform var(--motion-reveal) var(--ease-out); }
+.lk-team-card:hover .lk-team-card-art img { transform: scale(1.05); }
+.lk-team-card-copy { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-3) var(--space-3); }
+.lk-team-stars { margin-right: var(--space-2); color: var(--gild-light); letter-spacing: .05em; }
+.lk-team-card-tag {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: var(--ui-caption);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--surface-inset);
+  background: color-mix(in srgb, var(--accent) 80%, var(--text-primary));
+}
+.lk-team-card-tag:empty { display: none; }
+.lk-team-summon .lk-team-card-art { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-team-summon .lk-team-card-art > svg { width: 56px; height: 56px; }
+.lk-team-empty { margin: 0; }
+
+/* ---------- Element-Bearer ---------- */
+/* The figure stands alone at the left and stays in view while the sections scroll beside it; the plate of exact
+   values heads the right column, above the tabs. */
+.lk-team-detail { display: grid; grid-template-columns: minmax(260px, 4fr) minmax(0, 7fr); gap: var(--space-4); align-items: start; }
+.lk-team-hero { position: sticky; top: 0; display: grid; isolation: isolate; }
+.lk-team-figure { position: relative; display: grid; place-items: center; height: clamp(260px, calc(100dvh - 300px), 620px); }
+.lk-team-halo {
+  position: absolute;
+  inset: 2% 8% 10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), color-mix(in srgb, var(--accent) 22%, transparent) 58%, transparent);
+  pointer-events: none;
+}
+.lk-team-figure::after {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  left: 16%;
+  right: 16%;
+  z-index: -1;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 65%, var(--text-primary)), color-mix(in srgb, var(--accent) 30%, transparent) 55%, transparent);
+  pointer-events: none;
+}
+.lk-team-portrait, .lk-team-portrait > span { position: absolute; inset: 0; display: block; }
+.lk-team-figure img { position: absolute; inset: 0 0 4%; display: block; width: 100%; height: 96%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 18px var(--surface-inset)) drop-shadow(0 0 18px var(--accent-glow)); }
+/* One rise of the figure when an Element-Bearer opens; nothing under Reduce motion. */
+@keyframes lk-team-figure-in { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-team-figure img { animation: lk-team-figure-in 420ms var(--ease-out) both; }
+
+.lk-team-plate {
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--glass-strong) 84%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.lk-team-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.lk-team-rarity { font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gild-light); }
+.lk-team-growth { display: grid; gap: var(--space-2); }
+.lk-team-growth .lk-bar-label b { font-variant-numeric: tabular-nums lining-nums; }
+.lk-team-evolution { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lk-team-pips { display: inline-flex; gap: 6px; }
+.lk-team-pips > i { width: 14px; height: 14px; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--glass-edge)); background: transparent; }
+.lk-team-pips > i[data-filled] { border-color: transparent; background: color-mix(in srgb, var(--accent) 80%, var(--text-primary)); box-shadow: 0 0 10px var(--accent-glow); }
+.lk-team-plate .lk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.lk-team-plate .lk-stat { min-width: 0; }
+.lk-team-plate .lk-stat-value { font-size: var(--ui-section); overflow-wrap: anywhere; }
+.lk-team-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); }
+.lk-team-skill .lk-eyebrow { grid-column: 1; margin: 0; }
+.lk-team-skill strong { grid-column: 1; font-family: var(--display-font); font-size: var(--ui-body); letter-spacing: .04em; }
+.lk-team-skill .lk-info { grid-column: 2; grid-row: 1 / span 2; }
+.lk-team-standing { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lk-team-standing:empty { display: none; }
+
+.lk-team-work { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-team-work > .lk-seg { align-self: flex-start; }
+
+/* ---------- Squad ---------- */
+.lk-team-note { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
+.lk-team-formation { display: grid; gap: var(--space-3); }
+.lk-team-formation [hidden] { display: none; }
+.lk-team-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.lk-team-slot { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); min-width: 0; }
+.lk-team-slot > .lk-eyebrow { margin: 0; }
+.lk-team-slot[data-leader] > .lk-eyebrow { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-team-slot-pick { display: grid; grid-template-rows: auto auto; width: 100%; }
+.lk-team-slot-art { height: clamp(180px, calc(100dvh - 520px), 320px); }
+.lk-team-slot-copy { padding: var(--space-2) var(--space-3) var(--space-3); }
+.lk-team-slot-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lk-team-error:empty { display: none; }
+.lk-team-error { margin: 0; color: var(--tone-loss); }
+
+/* The member picker: a framed dialog of member cards, each with its kit details beside it. */
+.lk-team-picker[open] { display: grid; gap: var(--space-3); width: min(92vw, 860px); max-height: 86dvh; padding: var(--space-4); overflow-y: auto; }
+.lk-team-picker-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.lk-team-picker-head .lk-heading { margin: 0; }
+.lk-team-picker .lk-muted { margin: 0; }
+.lk-team-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); }
+.lk-team-pick-entry { display: grid; gap: var(--space-1); min-width: 0; }
+.lk-team-pick-entry[hidden] { display: none; }
+.lk-team-pick { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-2); row-gap: var(--space-1); padding-right: var(--space-3); }
+.lk-team-pick-art { grid-row: 1 / span 2; height: 88px; }
+.lk-team-pick-copy { align-self: end; }
+/* In the picker the slot tag sits under the name instead of over the art. */
+.lk-team-pick .lk-team-card-tag { position: static; grid-column: 2; justify-self: start; align-self: start; margin-bottom: var(--space-2); }
+.lk-team-pick[aria-pressed="true"] { --lk-edge-size: 100% 100%; box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* Narrow stages: one column, and the figure stops following the scroll. */
+@container stage (max-width: 860px) {
+  .lk-team-detail { grid-template-columns: minmax(0, 1fr); }
+  .lk-team-hero { position: static; }
+  .lk-team-figure { height: clamp(220px, 42dvh, 360px); }
+  .lk-team-squad, .lk-team-slots { grid-template-columns: minmax(0, 1fr); }
+  .lk-team-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lk-team-member { grid-template-columns: 72px minmax(0, 1fr); }
+  .lk-team-slot-pick { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: none; align-items: center; }
+  .lk-team-slot-art { height: 104px; }
+  .lk-team-plate .lk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container stage (max-width: 560px) {
+  .lk-team-tiles { grid-template-columns: minmax(0, 1fr); }
+}

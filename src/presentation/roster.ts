@@ -5,7 +5,6 @@ import { readableEffect } from './effect-copy';
 import { getStarter, isStarterId, type StarterId } from '../content/starters';
 import { ownedCharacters, ownedProgress, creatureSaleOffer, isSellableCreatureMode, multiSummonCount, type Account } from '../game/account';
 import { saleControls, saleLabel } from './creature-sale';
-import { isCurrencyMode } from '../content/activities';
 import { portrait } from './portrait';
 import { characterRole } from './character-role';
 import { characterRating, starBadge } from './character-rating';
@@ -13,12 +12,11 @@ import { currencyIcon } from './currency-icon';
 import { formatStat } from '../content/combat';
 import { phaseZeroStatsReady } from '../content/phase-zero-stats';
 import './roster.css';
-import './squad-formation.css';
+import { button as kitButton, iconButton, info } from '../ui-kit/html';
 import { characterProtection } from '../game/account';
 import { getCreature } from '../content/creatures';
 import { elementLabel } from './element-label';
 import { assetUrl } from './portrait';
-import { ownedCharacterInstances } from '../game/account';
 import { ownedCompanion, capturedRating } from './owned-companion';
 import { capturedProgress, capturedLevelCost, capturedLevelCap, resolveCapturedFighter } from '../game/character-instances';
 import { conduits, getConduit, conduitEffect, conduitEquipReason, conduitSlotCount, type ConduitSlots } from '../content/conduits';
@@ -92,20 +90,22 @@ const squadProgress = (progress: string): string => progress.replace(/ · Copy \
 
 function squadMemberPreview(account: Account, id?: string, index = 0): string {
   const character = id ? ownedCompanion(account, id) : null;
-  if (!character) return `<span class="squad-card-art"><span class="empty-squad-slot" aria-hidden="true">+</span></span>
-    <span class="squad-card-copy"><strong>Empty slot</strong><small>${index ? 'Optional squad member' : 'Choose a leader'}</small></span>`;
-  return `<span class="squad-card-art squad-portrait" style="--member-accent:${character.color}">${character.art}</span>
-    <span class="squad-card-copy"><strong>${character.label}</strong>${character.rating}<small>${character.element} · ${squadProgress(character.progress)}</small></span>`;
+  if (!character) return `<span class="lk-team-slot-art" aria-hidden="true"><span class="lk-team-member-plus">+</span></span>
+    <span class="lk-team-slot-copy"><strong class="lk-team-slot-name">Empty slot</strong><span class="lk-team-slot-meta">${index ? 'Optional member' : 'Choose a leader'}</span></span>`;
+  return `<span class="lk-team-slot-art" aria-hidden="true">${character.art}</span>
+    <span class="lk-team-slot-copy"><strong class="lk-team-slot-name">${character.label}</strong><span class="lk-team-slot-meta">${character.element} · ${squadProgress(character.progress)}</span></span>`;
 }
+
+const slotAccent = (id: string | undefined): string => id && isStarterId(id) ? getStarter(id).elementId : '';
 
 function squadPickCard(account: Account, id: string, squad: readonly (string | undefined)[]): string {
   const member = ownedCompanion(account, id);
   const slot = squad.indexOf(id);
   const radiant = radiantCharacterLoadout(account, id);
-  return `<div class="squad-pick-entry"><button type="button" class="squad-pick-card" data-squad-pick="${id}" data-squad-kind="bearers" data-squad-search="${member.label.toLowerCase()}" aria-pressed="false" style="--member-accent:${member.color}">
-    <span class="squad-pick-art">${member.compactArt}</span>
-    <span class="squad-pick-copy"><strong>${member.label}</strong><small>${member.element} · ${squadProgress(member.progress)}${radiant ? ` · ${radiantAttunementName(radiant.loadout)}` : ''}</small></span>
-    <span class="squad-pick-tag" data-squad-tag>${slot >= 0 ? squadSlotNames[slot] : ''}</span></button><button type="button" data-squad-details="${id}" aria-haspopup="dialog">Kit details</button></div>`;
+  return `<li class="lk-team-pick-entry" data-squad-pick-entry><button type="button" class="lk-team-pick lk-frame" data-squad-pick="${id}" data-squad-kind="bearers" data-squad-search="${member.label.toLowerCase()}" aria-pressed="false" data-accent="${slotAccent(id)}">
+    <span class="lk-team-pick-art" aria-hidden="true">${member.compactArt}</span>
+    <span class="lk-team-pick-copy"><strong class="lk-team-slot-name">${member.label}</strong><span class="lk-team-slot-meta">${member.element} · ${squadProgress(member.progress)}${radiant ? ` · ${radiantAttunementName(radiant.loadout)}` : ''}</span></span>
+    <span class="lk-team-card-tag" data-squad-tag>${slot >= 0 ? squadSlotNames[slot] : ''}</span></button>${kitButton({ label: 'Kit details', variant: 'quiet', attrs: `data-squad-details="${id}" aria-haspopup="dialog" aria-label="Kit details for ${member.label}"` })}</li>`;
 }
 
 /** Owned, combat-released Element-Bearers; captured Elemental-Devourers stay holdings and never join the squad. */
@@ -128,8 +128,9 @@ export function squadSelectionFromForm(form: Pick<FormData, 'get'>, account: Acc
   return ids;
 }
 
-export function squadHub(account: Account | null): string {
-  if (!account) return '<p role="alert">Squad unavailable. Resolve the save error.</p>';
+/** The squad formation (D-498 step N6): Save and Cancel sit in the screen's action group, the three slots in its body. */
+export function squadFormation(account: Account | null): { actions: string; body: string } {
+  if (!account) return { actions: '', body: '<p role="alert">Squad unavailable. Resolve the save error.</p>' };
   const owned = squadEligibleMembers(account);
   const savedSquad = account.squad ?? [];
   const valid = savedSquad.filter((id) => owned.includes(id)).slice(0, squadMemberLimit);
@@ -139,31 +140,38 @@ export function squadHub(account: Account | null): string {
   const overCap = eligible.length > squadMemberLimit;
   const replaced = !overCap && savedSquad.length !== valid.length;
   const matchesSaved = savedSquad.length === squad.length && savedSquad.every((id, index) => id === squad[index]);
-  return `<section class="squad-hub squad-formation"><header class="squad-heading"><div><h2>Squad formation</h2>
-    <p>Select a slot to choose who fills it.</p>${information('squad-information', 'Squad', `<p>Pick one to ${squadMemberLimit} distinct acquired Element-Bearers; slot one leads and grants its leader skill while alive. Captured Elemental-Devourers stay in your holdings and cannot join the squad. Picking a member from another slot swaps them. Changes apply when you Save squad.</p>`)}</div>
-    <div class="squad-save"><span data-squad-count>${squad.length} / ${squadMemberLimit} slots filled</span><button class="text-button" type="button" data-squad-cancel ${matchesSaved ? 'disabled' : ''}>Cancel changes</button><button class="primary-button" type="submit" form="squad-form" data-squad-save ${owned.length && !matchesSaved ? '' : 'disabled'}>Save squad</button></div></header>
-    ${overCap ? `<p class="squad-replaced" role="note">Squads now hold up to ${squadMemberLimit} members. Your saved squad's first ${squadMemberLimit} are shown and play in battle; Save squad to confirm this lineup.</p>` : ''}${replaced ? '<p class="squad-replaced" role="note">Your saved squad included captured Elemental-Devourers or unavailable members. They were left out of this draft; Save squad to confirm the Element-Bearer lineup.</p>' : ''}<form id="squad-form"><div class="squad-slots">${squadSlotNames.map((_, index) => {
+  const actions = `<span class="lk-team-count" data-squad-count>${squad.length} / ${squadMemberLimit} slots filled</span>
+    ${kitButton({ label: 'Cancel changes', variant: 'quiet', attrs: 'data-squad-cancel', disabled: matchesSaved })}
+    ${kitButton({ label: 'Save squad', variant: 'primary', submit: true, attrs: 'form="squad-form" data-squad-save', disabled: !owned.length || matchesSaved })}
+    ${info({ label: 'Squad', body: `<p>Pick one to ${squadMemberLimit} distinct acquired Element-Bearers; slot one leads and grants its Leader Skill while alive. Captured Elemental-Devourers stay in your holdings and cannot join the squad. Picking a member from another slot swaps them. Changes apply when you Save squad.</p>` })}`;
+  const body = `${overCap ? `<p class="lk-team-note" role="note">Squads now hold up to ${squadMemberLimit} members. Your saved squad's first ${squadMemberLimit} are shown and play in battle; Save squad to confirm this lineup.</p>` : ''}${replaced ? '<p class="lk-team-note" role="note">Your saved squad included captured Elemental-Devourers or unavailable members. They were left out of this draft; Save squad to confirm the Element-Bearer lineup.</p>' : ''}
+    <form id="squad-form" class="lk-team-formation"><ol class="lk-team-slots" aria-label="Squad slots">${squadSlotNames.map((_, index) => {
       const id = squad[index];
-      return `<section class="squad-slot${index === 0 ? ' squad-slot-leader' : ''}"><h3>${squadSlotNames[index]}</h3>
-        <button type="button" class="squad-member-preview" data-squad-assign="${index}" aria-haspopup="dialog" aria-label="${index === 0 ? 'Choose leader' : `Choose squad member ${index + 1}`}">${squadMemberPreview(account, id, index)}</button>
-        <div class="squad-slot-actions"><button class="text-button squad-change" type="button" data-squad-open="${index}" aria-haspopup="dialog">${id ? 'Change' : 'Choose'}</button>
-        ${index ? `<button class="text-button squad-remove" type="button" data-squad-remove="${index}">Remove</button>` : ''}</div>
+      return `<li class="lk-team-slot" data-squad-slot="${index}"${index === 0 ? ' data-leader' : ''} style="--lk-i:${index}">
+        <p class="lk-eyebrow">${squadSlotNames[index]}</p>
+        <button type="button" class="lk-team-slot-pick lk-frame" data-squad-assign="${index}" data-accent="${slotAccent(id)}"${index === 0 ? ' data-state="selected"' : ''} aria-haspopup="dialog" aria-label="${index === 0 ? 'Choose leader' : `Choose squad member ${index + 1}`}">${squadMemberPreview(account, id, index)}</button>
+        <div class="lk-team-slot-actions">${kitButton({ label: id ? 'Change' : 'Choose', attrs: `data-squad-open="${index}" aria-haspopup="dialog"` })}
+        ${index ? kitButton({ label: 'Remove', variant: 'quiet', attrs: `data-squad-remove="${index}"${id ? '' : ' hidden'}` }) : ''}</div>
         <select id="squad-${index}" name="slot-${index}" aria-label="${index === 0 ? 'Choose leader' : `Choose squad member ${index}`}" data-native-select hidden>${index ? `<option value="" ${!id ? 'selected' : ''}>Empty slot</option>` : ''}
           ${!index && !owned.length ? '<option value="" selected disabled>No owned squad members</option>' : ''}
-          ${owned.map((option) => `<option value="${option}" ${id === option ? 'selected' : ''}>${ownedCompanion(account, option).label}</option>`).join('')}</select></section>`;
-    }).join('')}</div>
-      <p id="squad-result" role="status">${matchesSaved ? 'Draft matches the saved squad.' : 'Unsaved squad draft. Save squad to apply it.'}</p></form>
-    <dialog class="information-modal lk-dialog squad-picker" id="squad-picker" aria-labelledby="squad-picker-heading">
-      <header class="drawer-heading"><h2 id="squad-picker-heading">Choose leader</h2><button type="button" class="drawer-close" data-squad-close aria-label="Close member picker">&times;</button></header>
-      <div class="squad-picker-tools"><div class="squad-picker-filters" role="group" aria-label="Filter squad members">
-        <button type="button" data-squad-filter="all" aria-pressed="true">Element-Bearers · ${owned.length}</button></div>
-        <input type="search" class="squad-picker-search" data-squad-search-input placeholder="Search by name" aria-label="Search squad members"></div>
-      <p>Only owned Element-Bearers released for combat can join. Captured Elemental-Devourers remain in holdings.</p>
-      <p class="squad-picker-error" data-squad-picker-error role="alert"></p>
-      <div class="squad-picker-grid" role="list" aria-label="Owned squad members · ${owned.length}">${owned.map((id) => squadPickCard(account, id, squad)).join('')}</div>
-      <p class="squad-picker-empty" data-squad-picker-empty hidden>No squad members match.</p>
-    </dialog>
-    </section>`;
+          ${owned.map((option) => `<option value="${option}" ${id === option ? 'selected' : ''}>${ownedCompanion(account, option).label}</option>`).join('')}</select></li>`;
+    }).join('')}</ol>
+      <p id="squad-result" class="lk-muted" role="status">${matchesSaved ? 'Draft matches the saved squad.' : 'Unsaved squad draft. Save squad to apply it.'}</p></form>
+    <dialog class="lk-dialog lk-team-picker" id="squad-picker" aria-labelledby="squad-picker-heading">
+      <header class="lk-team-picker-head"><h2 id="squad-picker-heading" class="lk-heading">Choose leader</h2>${iconButton({ icon: '&times;', label: 'Close member picker', attrs: 'data-squad-close' })}</header>
+      <input type="search" class="lk-input" data-squad-search-input placeholder="Search by name" aria-label="Search squad members">
+      <p class="lk-muted">Only owned Element-Bearers released for combat can join.</p>
+      <p class="lk-team-error" data-squad-picker-error role="alert"></p>
+      <ul class="lk-team-picks" aria-label="Owned squad members · ${owned.length}">${owned.map((id) => squadPickCard(account, id, squad)).join('')}</ul>
+      <p class="lk-muted" data-squad-picker-empty hidden>No squad members match.</p>
+    </dialog>`;
+  return { actions, body };
+}
+
+/** The whole formation as one string (actions, then body), for content checks. */
+export function squadHub(account: Account | null): string {
+  const { actions, body } = squadFormation(account);
+  return `${actions}${body}`;
 }
 
 export function bindSquadPreview(host: HTMLElement, account: Account | null): void {
@@ -208,12 +216,14 @@ export function bindSquadPreview(host: HTMLElement, account: Account | null): vo
   const refresh = (): void => {
     controls.forEach((control, index) => {
       if (control.value && !owned.includes(control.value)) throw new Error('Squad preview member is not owned.');
-      const slot = control.closest('.squad-slot');
-      const preview = slot?.querySelector('.squad-member-preview');
+      const slot = control.closest('[data-squad-slot]');
+      const preview = slot?.querySelector<HTMLElement>('[data-squad-assign]');
       if (!preview) throw new Error('Squad preview is missing.');
       preview.innerHTML = squadMemberPreview(account, control.value || undefined, index);
+      preview.dataset.accent = slotAccent(control.value || undefined);
       const change = slot?.querySelector<HTMLButtonElement>('[data-squad-open]');
-      if (change) change.textContent = control.value ? 'Change' : 'Choose';
+      const changeLabel = change?.querySelector('span') ?? change;
+      if (changeLabel) changeLabel.textContent = control.value ? 'Change' : 'Choose';
       const remove = slot?.querySelector<HTMLButtonElement>('[data-squad-remove]');
       if (remove) remove.hidden = !control.value;
     });
@@ -234,7 +244,7 @@ export function bindSquadPreview(host: HTMLElement, account: Account | null): vo
     cards.forEach((card) => {
       const show = (filter === 'all' || card.dataset.squadKind === filter) && (!query || (card.dataset.squadSearch ?? '').includes(query));
       card.hidden = !show;
-      const entry = card.closest<HTMLElement>('.squad-pick-entry');
+      const entry = card.closest<HTMLElement>('[data-squad-pick-entry]');
       if (entry) entry.hidden = !show;
       if (show) visible++;
     });

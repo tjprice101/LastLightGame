@@ -15,7 +15,7 @@ html[data-leader-element] body .sanctuary-shell :is(.ref-product, .ref-member-ro
 html[data-leader-element] body .sanctuary-shell .brand-mark { color: var(--ui-accent); border-color: var(--ui-accent); }
 html[data-leader-element] body .sanctuary-shell .ref-go { background: var(--ui-accent); color: #0b0b0c; }
 html[data-leader-element] body .sanctuary-shell .ref-member-row.is-selected { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
-html[data-leader-element] body .sanctuary-shell :is(.ref-bar i, .ref-pips .is-filled) { background: var(--ui-accent); }
+
 html[data-leader-element] body .battle-screen #battle-root .battle-menu .battle-actor-picker button[aria-pressed="true"] {
   background: var(--ui-accent); border-color: var(--ui-accent); color: #0b0b0c;
 }

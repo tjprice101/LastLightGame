@@ -5,7 +5,7 @@ import { characterRarity, displayEvolution, evolutionRarity } from '../content/p
 import { isCalamiticCharacter } from '../content/calamitic-characters';
 import { characterRating, starBadge } from './character-rating';
 import { characterHub, homeHub } from './hub';
-import { characterRoster, squadHub, summonHub } from './roster';
+import { characterRoster, summonHub } from './roster';
 import { emptyAccount } from '../game/account';
 import { isWarCharacter } from '../content/war-characters';
 import { moonSunshadeEvents } from '../content/moon-sunshade-events';
@@ -33,7 +33,7 @@ describe('fixed summon stars and evolving rarity', () => {
       expect(label).toContain(`<span class="rarity-medallion" aria-hidden="true"><span>${displayEvolution(starter.id, evolution)}</span>`);
       const account = { ...emptyAccount(), characters: { [starter.id]: { level: 0, evolution } }, squad: [starter.id] };
       for (const html of [homeHub(starter, false, account), characterHub(starter, 'overview', account),
-        characterRoster(account, starter.id), ...characterReleased(starter.id) ? [squadHub(account)] : []]) expect(html).toContain(label);
+        characterRoster(account, starter.id)]) expect(html).toContain(label);
     }
     const event = moonSunshadeEvents.find(event => event.characters.some(id => id === starter.id));
     const summon = summonHub(emptyAccount(), event?.bannerId ?? (isRoseCharacter(starter.id) ? 'roses' : 'standard'));

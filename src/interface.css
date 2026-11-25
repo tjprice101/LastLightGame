@@ -260,9 +260,7 @@ html body #app .info-surface .info-catalog-choice :is(p, h3, div, span) { color:
 html body #app .info-surface .info-catalog-choice::before { display: none; }
 html body #app .info-surface .radiant-leader-mark,
 html body :is(.information-modal, .game-dialog) .radiant-leader-mark { color: var(--ui-accent, var(--text-primary)); }
-.squad-pick-entry { display: grid; gap: var(--space-2); padding: var(--card-padding); background: var(--surface-base); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); }
-.squad-pick-entry[hidden] { display: none; }
-.squad-pick-entry > button { width: 100%; }
+
 html body :is(.information-modal, .game-dialog):has(.info-character) { width: min(1408px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; }
 html body #app .info-surface [data-info-element] .info-section > h3,
 html body :is(.information-modal, .game-dialog) [data-info-element] .info-section > h3 { color: var(--accent) !important; }

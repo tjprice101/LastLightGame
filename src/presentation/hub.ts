@@ -36,8 +36,9 @@ import { masterEquipment } from './master-conduits';
 import { applyConduitSearch, conduitLoadout, filledConduitSlots } from './conduit-loadout';
 import { phaseZeroStatsReady, statDisplayUnit } from '../content/phase-zero-stats';
 import { displayStatLabels, type DisplayStatKey } from './stat-preview';
-import { radiantAttunementChip, radiantAttunementSection, radiantCharacterLoadout, radiantCharacterSheet, radiantConvergenceRankPanel, radiantFlareArticle, radiantKitSections, radiantLeaderArticle, radiantPassiveArticle,
-  radiantStatPreview, radiantStatsPanel, radiantUnavailable, radiantCompactOverview, radiantPortraitStats } from './character-combat';
+import { radiantAttunementSection, radiantCharacterLoadout, radiantCharacterSheet, radiantConvergenceRankPanel, radiantFlareArticle, radiantKitSections, radiantLeaderArticle, radiantPassiveArticle,
+  radiantStatPreview, radiantStatsPanel, radiantUnavailable, radiantCompactOverview, radiantAttunementName } from './character-combat';
+import { setKitBar, teamHeroStats } from './team-hero';
 import { escapeDialogText } from './game-dialog';
 import { bindMenuPagination, menuPager } from './menu-pagination';
 import { formatMenuWorkspace } from './menu-workspace';
@@ -362,7 +363,7 @@ export function characterDetail(starter: Starter, selectedTab: string, account: 
 }
 
 export function updateCharacterTab(host: HTMLElement, starter: Starter, selectedTab: string, account: Account | null = emptyAccount()): void {
-  const referenceDetail = host.querySelector<HTMLElement>('.ref-bearer-detail');
+  const referenceDetail = host.querySelector<HTMLElement>('[data-team-detail-view]');
   if (referenceDetail) referenceDetail.dataset.characterView = selectedTab;
   const conduitSearch = host.querySelector<HTMLInputElement>('[data-loadout-search]')?.value ?? '';
   const content = characterDetail(starter, selectedTab, account, !!host.querySelector('.ref-character-panels'));
@@ -371,7 +372,7 @@ export function updateCharacterTab(host: HTMLElement, starter: Starter, selected
   panel.innerHTML = content;
   bindMenuPagination(panel);
   applyConduitSearch(host, conduitSearch);
-  const image = host.querySelector<HTMLImageElement>('.hub-showcase .hub-portrait img');
+  const image = host.querySelector<HTMLImageElement>('[data-team-portrait] img, .hub-showcase .hub-portrait img');
   if (image && account) {
     const attributes = portraitAttributes(starter, ownedProgress(account, starter.id).evolution);
     if (image.getAttribute('src') !== attributes.src) {
@@ -386,27 +387,27 @@ export function updateCharacterTab(host: HTMLElement, starter: Starter, selected
   if (progressLabel) progressLabel.textContent = account ? `Lv.${ownedProgress(account, starter.id).level} · Evo.${displayEvolution(starter.id, ownedProgress(account, starter.id).evolution)}` : 'Progress unavailable';
   const formLabel = host.querySelector('[data-owned-title]');
   if (formLabel) formLabel.textContent = characterName(starter.id, account ? ownedProgress(account, starter.id).evolution : 1, account ? ownedProgress(account, starter.id).ascension?.stats === true : false);
-  if (account && host.querySelector('[data-reference-name]')) {
+  if (account && referenceDetail) {
     const progress = ownedProgress(account, starter.id);
     const cap = characterLevelCap(progress.evolution, starter.id, progress.ascension?.stats === true);
-    const prefix = host.querySelector('[data-reference-prefix]');
-    const name = host.querySelector('[data-reference-name]');
+    // The open Element-Bearer's name is the Team screen's title, and their form and weapon its flavour line.
+    const prefix = host.querySelector('.lk-screen[data-menu-screen="team"] .lk-flavour');
+    const name = host.querySelector('.lk-screen[data-menu-screen="team"] .lk-title');
     const rarity = host.querySelector('[data-reference-rarity]');
     const level = host.querySelector('[data-reference-level]');
     const evolution = host.querySelector('[data-reference-evolution]');
-    const bar = host.querySelector<HTMLElement>('.ref-bar i');
     if (prefix) prefix.textContent = `${characterArt(starter.id, progress.evolution).title} · ${starter.weapon}`;
     if (name) name.textContent = characterName(starter.id, progress.evolution, progress.ascension?.stats === true);
     if (rarity) rarity.textContent = characterRarity(starter.id, progress.evolution);
     if (level) level.textContent = `${progress.level} / ${cap}`;
     if (evolution) evolution.textContent = `Evolution ${displayEvolution(starter.id, progress.evolution)} / ${displayEvolution(starter.id, characterGrowth.forms)}`;
-    if (bar) bar.style.width = `${progress.level / cap * 100}%`;
+    setKitBar(host.querySelector('[data-reference-level-bar]'), progress.level, cap);
     const attunement = host.querySelector('[data-reference-attunement]');
     const radiant = radiantCharacterLoadout(account, starter.id);
-    const portraitStats = host.querySelector('.ref-portrait-stat-overlay');
-    if (portraitStats && radiant) portraitStats.innerHTML = radiantPortraitStats(radiant.loadout);
-    if (attunement && radiant) attunement.innerHTML = radiantAttunementChip(radiant.loadout);
-    host.querySelectorAll('.ref-pips i').forEach((pip, index) => pip.classList.toggle('is-filled', index < progress.evolution));
+    const portraitStats = host.querySelector('[data-portrait-stats]');
+    if (portraitStats && radiant) portraitStats.innerHTML = teamHeroStats(radiant.loadout);
+    if (attunement && radiant) attunement.textContent = radiantAttunementName(radiant.loadout);
+    host.querySelectorAll('[data-reference-pips] i').forEach((pip, index) => pip.toggleAttribute('data-filled', index < progress.evolution));
     host.querySelectorAll<HTMLElement>(`[data-reference-member="${starter.id}"]`).forEach(member => {
       const label = member.querySelector('b');
       const image = member.querySelector('img');
@@ -455,7 +456,7 @@ export function updateCharacterTab(host: HTMLElement, starter: Starter, selected
   host.querySelectorAll<HTMLButtonElement>('[data-character-section-tab]').forEach((button) => {
     button.setAttribute('aria-pressed', String(characterSection(button.dataset.characterSectionTab ?? '') === characterSection(selectedTab)));
   });
-  formatMenuWorkspace(host, account);
+  formatMenuWorkspace(host);
   panel.querySelector<HTMLElement>('#upgrade-heading')?.focus({ preventScroll: true });
 }
 

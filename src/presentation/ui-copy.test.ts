@@ -26,7 +26,7 @@ import { loadAccount, ACCOUNT_KEY, summonCharacter } from '../game/account';
 import { SAVE_KEY } from '../game/profile';
 import { elementLabel } from './element-label';
 import { homeScreen } from './home-screen';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { portrait } from './portrait';
 import { onlineStores } from './online-store-profile';
 import { readFileSync, readdirSync } from 'node:fs';

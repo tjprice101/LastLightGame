@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { formatMenuWorkspace, workspaceUnitsMenu } from './menu-workspace';
-import { emptyAccount } from '../game/account';
+import { formatMenuWorkspace } from './menu-workspace';
+import { teamScreen } from './team-screen';
+import type { ReferenceTeamState } from './reference-team';
+
+const hubState: ReferenceTeamState = { view: 'menu', selected: 'ember', element: '', sort: 'level' };
+const hub = (account: Account = { ...emptyAccount(), characters: { ember: { level: 1, evolution: 1 } }, squad: ['ember'] }) => teamScreen(account, hubState);
+import { emptyAccount, type Account } from '../game/account';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { filterTeamCollection } from './reference-team';
@@ -32,21 +37,22 @@ describe('live redesigned menus', () => {
     const main = readFileSync(join(process.cwd(), 'src', 'main.ts'), 'utf8');
     expect(main).toContain("document.documentElement.dataset.menuWorkspace = '';");
     expect(main).not.toContain("if (menuWorkspace) document.documentElement.dataset.menuWorkspace");
-    expect(main).toContain('if (sanctuary) formatMenuWorkspace(app, account);');
+    expect(main).toContain('if (sanctuary) formatMenuWorkspace(app);');
     expect(main).toContain('menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV)');
-    expect(workspaceUnitsMenu()).not.toContain('isolated test');
+    expect(hub()).not.toContain('isolated test');
     expect(main).toContain("const selectionTab = teamView === 'bearers' ? characterTab : 'overview';");
     expect(main).toContain("if (page === 'team' && !button.dataset.teamArea) teamView = 'menu';");
   });
   it('routes level and evolution through the real owned collection', () => {
     const root = document.createElement('div');
-    root.innerHTML = workspaceUnitsMenu();
+    root.innerHTML = hub();
     expect(root.querySelector('[data-workspace-tab="upgrade-1"]')?.getAttribute('data-team-view')).toBe('bearers');
     expect(root.querySelector('[data-workspace-tab="upgrade-0"]')?.getAttribute('data-team-view')).toBe('bearers');
     expect(root.querySelector('[data-team-view="creatures"]')).not.toBeNull();
     expect(root.querySelector('[data-team-view="loadouts"]')).not.toBeNull();
     expect(root.querySelector('[data-page="conduit-upgrade"]')?.textContent).toContain('Upgrade Conduits');
-    expect(root.querySelector('h2')?.textContent).toBe('Elemental-Bearers');
+    expect(root.querySelector('h1')?.textContent).toBe('Team');
+    expect(root.querySelector('[data-team-view="bearers"]:not([data-workspace-tab])')?.textContent).toContain('Element-Bearers');
   });
   it('preserves the single shortcut row and original controls during repeated formatting', () => {
     const root = document.createElement('div');
@@ -62,22 +68,21 @@ describe('live redesigned menus', () => {
     const account = { ...emptyAccount(), characters: { tide: { level: 15, evolution: 2 } }, squad: ['tide'] };
     const before = structuredClone(account);
     const root = document.createElement('div');
-    root.innerHTML = workspaceUnitsMenu(account);
-    expect(root.querySelectorAll('.workspace-squad-members button')).toHaveLength(1);
-    expect(root.querySelector('.workspace-squad-members img')?.getAttribute('alt')).toContain('Tizu');
-    expect(root.querySelectorAll('.workspace-unit-actions > section')).toHaveLength(2);
+    root.innerHTML = hub(account);
+    const squad = root.querySelector('[data-team-squad]')!;
+    expect(squad.querySelectorAll('[data-team-detail]')).toHaveLength(1);
+    expect(squad.querySelectorAll('[data-empty]')).toHaveLength(2);
+    expect(squad.querySelector('img')?.getAttribute('alt')).toContain('Tizu');
+    expect(root.querySelectorAll('[data-team-hub] > li')).toHaveLength(6);
     expect(root.querySelector('[data-workspace-tab="equipment"]')?.getAttribute('data-team-view')).toBe('bearers');
     expect(account).toEqual(before);
   });
-  it('keeps the Leader name compact and exact effects in one dialog alongside upgrade controls', () => {
+  it('shows the Leader Skill name on the Element-Bearer plate with its exact effect behind information', () => {
     const root = document.createElement('div');
-    root.innerHTML = '<section class="ref-bearer-detail" data-acquisition-character="ember"><div class="ref-character-identity"></div><button data-character-tab="upgrade-1" aria-pressed="true">Level</button></section>';
-    formatMenuWorkspace(root, emptyAccount());
-    formatMenuWorkspace(root, emptyAccount());
-    expect(root.querySelectorAll('.workspace-leader-skill')).toHaveLength(1);
-    expect(root.textContent).toContain('Hearthbound Oath');
-    expect(root.querySelector('[data-information]')?.textContent).toBe('Effects');
-    const effects = root.querySelector('.information-content')!.textContent!.replace(/[[\]]/g, '');
+    root.innerHTML = teamScreen({ ...emptyAccount(), characters: { ember: { level: 1, evolution: 1 } }, squad: ['ember'] }, { ...hubState, view: 'detail', tab: 'upgrade-1' });
+    const skill = root.querySelector('.lk-team-skill')!;
+    expect(skill.textContent).toContain('Hearthbound Oath');
+    const effects = skill.querySelector('.lk-tip')!.textContent!.replace(/[[\]]/g, '');
     expect(effects).toContain('Boosts Normal Attack damage of Infernic allies (+20%)');
     expect(effects).toContain('boosts Burn damage of Infernic allies (+15%)');
   });

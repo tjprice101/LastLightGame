@@ -8,7 +8,8 @@ vi.mock('./settings', () => ({ reducedMotion: () => motion.reduced }));
 import { animateUnitWorkshop, resetUnitWorkshopEntrance } from './unit-luster';
 
 function roster(): HTMLElement {
-  document.body.innerHTML = '<section class="ref-bearer-collection"><div class="ref-bearer-grid"><button></button><button></button><button></button></div></section>';
+  // The Team collection now rises on the kit's own stagger (N6a); the Loadouts page still cascades here until N6b.
+  document.body.innerHTML = '<div class="ref-saved-loadouts-page"><article class="saved-loadout-card"></article><article class="saved-loadout-card"></article><article class="saved-loadout-card"></article></div>';
   return document.body;
 }
 function store(selected: string): HTMLElement {
@@ -82,7 +83,7 @@ describe('Element-Bearer and Conduit workshop entrance (D-466)', () => {
 describe('Workshop Jewel & Gold skin (D-466)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('replaces mono-gray surfaces, borders and text with tokens', () => {
-    for (const name of ['upgrade-result.css', 'calamitic-ascension.css', 'calamity.css', 'shop-host.css', 'roster.css', 'squad-formation.css',
+    for (const name of ['upgrade-result.css', 'calamitic-ascension.css', 'calamity.css', 'shop-host.css', 'roster.css',
       'saved-loadouts.css', 'conduit-loadout.css', 'conduit-store.css', 'conduit-upgrade.css', '../character-screen.css']) {
       expect(css(name), name).not.toMatch(/#(1a1a1c|18181b|131314|0b0b0c|09090c|2d2d31|3a3a3f|a9a9ae|f4f4f5|211b1b|a94646)\b/i);
     }
@@ -92,7 +93,8 @@ describe('Workshop Jewel & Gold skin (D-466)', () => {
     expect(workshop).toMatch(/\.workspace-evolution-steps \.is-filled i[^{]*\{\s*background: var\(--gild-fill\)/);
     expect(workshop).toContain('@layer menu-reference');
   });
-  it('keeps Squad formation controls at the 44px target', () => {
-    expect(css('unit-workshop.css')).toMatch(/\.squad-change, \.squad-remove\)[^{]*\{ min-height: 44px/);
+  it('keeps Squad formation controls at the 44px target (kit buttons and slot cards, N6a)', () => {
+    const team = readFileSync(resolve(__dirname, '../ui-kit/screens/team.css'), 'utf8');
+    expect(team).toMatch(/\.lk-team-member, \.lk-team-tile, \.lk-team-card, \.lk-team-slot-pick, \.lk-team-pick \{[^}]*min-height: 44px/);
   });
 });

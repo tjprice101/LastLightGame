@@ -9,7 +9,7 @@ import { worldLore } from './world-lore';
 import { storyMap } from './story';
 import { sanctuaryHeader, sanctuaryHelpDialog } from './sanctuary';
 import { playScreenAllCategories } from './play-screen';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { archives } from './archives';
 import { creatureGlossary } from './creature-glossary';
 import { summonHub } from './roster';

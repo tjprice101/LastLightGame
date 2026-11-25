@@ -9,7 +9,7 @@ import { getCreature } from '../content/creatures';
 import { bindSquadLoadouts, conduitConfigurationsPanel, savedLoadoutOperation, selectSquadLoadout, squadLoadoutsPanel } from './saved-loadouts';
 import { gameConfirm } from './game-dialog';
 import { createCreatureCopy } from '../game/character-instances';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { characterArt } from '../content/character-art';
 import { conduitLoadout, refreshConduitLoadout } from './conduit-loadout';
 
@@ -62,7 +62,8 @@ describe('saved loadout controls', () => {
   });
   it('provides a Team destination, named current squad, saved equipment and unlimited list semantics without HTML injection', () => {
     document.body.innerHTML = referenceTeam(account(), { view: 'loadouts', selected: 'ember', element: '', sort: 'name' });
-    expect(document.querySelector('[data-team-view="loadouts"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('h1')?.textContent).toBe('Loadouts');
+    expect(document.querySelector('.lk-crumbs [data-team-view="menu"]')?.textContent).toBe('Team');
     expect(document.querySelectorAll('[data-saved-entry]')).toHaveLength(2);
     expect(document.querySelector('img[onerror]')).toBeNull();
     expect(document.querySelector(`[data-saved-id="${id}"] h3`)?.textContent).toContain('<img src=x onerror=alert(1)>');

@@ -13,7 +13,7 @@ import { createCreatureCopy } from '../game/character-instances';
 import { stats, characterDetail } from './hub';
 import { maxLevelPreview } from './max-level';
 import { upgradeResult } from './upgrade-result';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { statPreview } from './stat-preview';
 import { resolveFighter } from '../content/combat';
 

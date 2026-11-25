@@ -294,14 +294,6 @@ export function radiantKitSections(loadout: RadiantLoadout): string {
   ]);
 }
 
-export function radiantPortraitStats(loadout: RadiantLoadout): string {
-  const values = resolveRadiantStarterStats(loadout);
-  return `<dl class="ref-portrait-stats" aria-label="Current combat stats">
-    <div><dt>Attunement</dt><dd>${radiantAttunementChip(loadout)}</dd></div>
-    <div><dt>Level</dt><dd>${formatStat(loadout.level)}</dd></div>
-    ${radiantStatKeys.map(key => `<div><dt>${key === 'hp' ? 'Health' : radiantStatLabels[key]}</dt><dd>${formatStat(values[key])}</dd></div>`).join('')}</dl>`;
-}
-
 export function radiantCompactOverview(loadout: RadiantLoadout): string {
   const activeTier = convergentLightTier(loadout.convergenceRank);
   return `<div class="ref-compact-kit">

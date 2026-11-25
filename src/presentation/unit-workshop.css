@@ -6,7 +6,6 @@
  */
 @layer menu-reference {
   /* Growth progress is luster, not a gain: gold fills replace mint (D-461 keeps green for gains). */
-  .sanctuary-shell .ref-bearer-detail :is(.ref-bar i, .ref-pips i.is-filled):not(#_):not(#_):not(#_):not(#_),
   .sanctuary-shell .workspace-evolution-steps .is-filled i:not(#_):not(#_):not(#_):not(#_) {
     background: var(--gild-fill) !important;
     box-shadow: 0 0 10px #f7e3a140;
@@ -87,9 +86,8 @@
   }
 
   /* Squad formation: Change / Remove / Choose were 40px tall, under the 44px target. */
-  .sanctuary-shell .squad-slot-actions :is(button, .text-button):not(#_):not(#_):not(#_):not(#_),
-  .sanctuary-shell .squad-slot :is(.squad-change, .squad-remove):not(#_):not(#_):not(#_):not(#_) { min-height: 44px !important; }
-  .sanctuary-shell .squad-slot.squad-slot-leader:not(#_):not(#_):not(#_):not(#_) { box-shadow: var(--glow-gild), var(--shadow-panel) !important; }
+  
+  
 
   /* Conduit loadout. */
   .sanctuary-shell .conduit-loadout .loadout-master .loadout-master-select:not(#_):not(#_):not(#_):not(#_) { flex: none !important; }
@@ -247,7 +245,7 @@
   }
 
   /* Formation Information button was 32px tall. */
-  .sanctuary-shell .squad-formation .squad-heading [data-information]:not(#_):not(#_):not(#_):not(#_) { min-height: 44px !important; }
+  
 
   /* Lore disclosures in Conduit detail panels: collapsed boxes were black slabs taller than their label. */
   .sanctuary-shell :is(.ref-conduit-store, .ref-conduit-upgrade) .info-lore:not(#_):not(#_):not(#_):not(#_) {
@@ -259,22 +257,9 @@
 
   /* Elemental-Bearers menu: the rollout's flex: 1 1 0% squeezed the four "Make them stronger" actions
      below their content at 720px, cutting off each description. Content-sized rows, contained scroll. */
-  .sanctuary-shell .workspace-unit-actions > section:not(#_):not(#_):not(#_):not(#_) {
-    gap: 8px !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    scrollbar-width: thin;
-    scrollbar-color: var(--gild-line) transparent;
-  }
-  .sanctuary-shell .workspace-unit-actions button:not(#_):not(#_):not(#_):not(#_) {
-    flex: 0 0 auto !important;
-    padding-block: 8px !important;
-  }
-  .sanctuary-shell .workspace-unit-actions .workspace-action-icon:not(#_):not(#_):not(#_):not(#_) {
-    width: 40px !important;
-    height: 40px !important;
-    flex-basis: 40px !important;
-  }
+  
+  
+  
 
   /* Level and Evolve costs must be visible without scrolling the panel (owner request). Desktop widths:
      Level uses two columns, summary and level-up costs on the left, Convergent Light full height on the

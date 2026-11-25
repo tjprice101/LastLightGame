@@ -6,7 +6,8 @@ import { getStarter, starters } from '../content/starters';
 import { characterReleased } from '../content/release-visibility';
 import { characterEvolutionCost, characterLevelCost, characterLevelCap } from '../content/progression';
 import { materialName } from '../content/dungeon-art';
-import { bindCaptureTabs, referenceTeam } from './reference-team';
+import { bindCaptureTabs } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { createCreatureCopy, capturedProgress, capturedLevelCost, resolveCapturedFighter } from '../game/character-instances';
 import { getCreature } from '../content/creatures';
 import { statChange } from './stat-change';
@@ -19,7 +20,6 @@ import { reducedMotion } from './settings';
 import { bindInformation } from './information';
 import { archives } from './archives';
 import { characterName } from '../content/character-art';
-import { elementLabel } from './element-label';
 import { phaseZeroStatKeys, statDisplayUnit } from '../content/phase-zero-stats';
 import { bindMenuPagination } from './menu-pagination';
 
@@ -33,20 +33,18 @@ afterEach(() => {
 });
 
 describe('reference Team upgrade presentation', () => {
-  it('shows the matching element medal for every bearer and preserves it across tab refreshes', () => {
+  it('shows the matching element on every bearer plate and preserves it across tab refreshes', () => {
     for (const starter of starters) {
       const account = emptyAccount();
       account.characters[starter.id] = { level: 0, evolution: 1 };
       const host = document.createElement('main');
       host.innerHTML = referenceTeam(account, { view: 'detail', selected: starter.id, element: '', sort: 'level' });
-      const medal = host.querySelector('.ref-character-identity .element-label')!;
-      const expected = document.createElement('div');
-      expected.innerHTML = elementLabel(starter.elementId);
-      expect(medal.outerHTML).toBe(expected.innerHTML);
-      const image = medal.querySelector('img');
+      const element = host.querySelector(`.lk-team-tags .lk-chip[data-accent="${starter.elementId}"]`)!;
+      expect(element.textContent).toBe(starter.element);
+      expect(host.querySelector('.lk-screen')?.getAttribute('data-accent')).toBe(starter.elementId);
       updateCharacterTab(host, starter, 'upgrade-1', account);
-      expect(host.querySelector('.ref-character-identity .element-emblem')).toBe(image);
-      expect(host.querySelector('[data-reference-prefix]')?.textContent).toContain(starter.weapon);
+      expect(host.querySelector(`.lk-team-tags .lk-chip[data-accent="${starter.elementId}"]`)).toBe(element);
+      expect(host.querySelector('.lk-flavour')?.textContent).toContain(starter.weapon);
     }
   });
 
@@ -370,13 +368,14 @@ describe('reference Team upgrade presentation', () => {
     host.innerHTML = referenceTeam(before, { view: 'detail', selected: 'ember', element: '', sort: 'level' });
     document.body.append(host);
     expect(host.querySelector('.character-hub')).toBeNull();
-    const portrait = host.querySelector('.hub-showcase .hub-portrait')!;
+    const portrait = host.querySelector('[data-team-portrait] .lk-team-portrait')!;
     const image = portrait.querySelector('img');
     updateCharacterTab(host, getStarter('ember'), 'overview', after);
     expect(portrait.querySelector('img')).toBe(image);
-    expect(host.querySelector('[data-reference-name]')?.textContent).toBe(characterName('ember', after.characters.ember.evolution));
-    expect(host.querySelector('.ref-portrait-stats')?.textContent).toContain(`Level${after.characters.ember.level}`);
-    expect(host.querySelector('.ref-bearer-detail')?.getAttribute('data-character-view')).toBe('overview');
+    expect(host.querySelector('.lk-title')?.textContent).toBe(characterName('ember', after.characters.ember.evolution));
+    expect(host.querySelector('[data-reference-level]')?.textContent).toMatch(new RegExp(`^${after.characters.ember.level} / `));
+    expect(host.querySelectorAll('[data-reference-pips] i[data-filled]')).toHaveLength(after.characters.ember.evolution);
+    expect(host.querySelector('[data-team-detail-view]')?.getAttribute('data-character-view')).toBe('overview');
     celebrateUpgrade(host, getStarter('ember'), kind, after.characters.ember);
     expect(portrait.classList.contains(`celebrating-${kind}`)).toBe(true);
     expect(portrait.querySelector('.upgrade-aura-ring')).not.toBeNull();

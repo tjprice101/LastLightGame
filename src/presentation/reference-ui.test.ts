@@ -4,7 +4,7 @@ import { emptyAccount, type Account } from '../game/account';
 import { getStarter } from '../content/starters';
 import { createCreatureCopy } from '../game/character-instances';
 import { characterArt, characterName } from '../content/character-art';
-import { referenceTeam, referenceTeamSidebar } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { summonHub } from './roster';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
@@ -32,14 +32,13 @@ describe('replacement reference screen structures', () => {
     expect(css).toContain(`${selector}:not(:has(> .ability-icon)) { grid-template-columns: minmax(0, 1fr) !important; }`);
     expect(css).not.toMatch(/\.bubble-skill-summary\s*\{[^}]*-webkit-line-clamp/);
   });
-  it('keeps three formation slots and picker filtering usable over the existing bubble layer', () => {
+  it('keeps three formation slots and picker filtering usable on the kit (N6a)', () => {
     const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-    const css = readFileSync(new URL('./celestial-panels.css', import.meta.url), 'utf8');
-    expect(main.indexOf("import './presentation/celestial-panels.css'")).toBeGreaterThan(main.indexOf("import './presentation/bubble-ui.css'"));
-    expect(main.indexOf("import './sanctuary-reference.css'")).toBeGreaterThan(main.indexOf("import './presentation/celestial-panels.css'"));
-    expect(css).toMatch(/\.squad-pick-card\[hidden\]:not\(#_\)\s*\{\s*display:\s*none\s*!important/);
-    expect(css).toContain('grid-template-rows: minmax(max-content, 1fr) !important');
-    expect(css).toMatch(/\.squad-card-art > img\s*\{[^}]*position:\s*absolute/);
+    const css = readFileSync(new URL('../ui-kit/screens/team.css', import.meta.url), 'utf8');
+    expect(main.indexOf("import './ui-kit/screens/team.css'")).toBeGreaterThan(main.indexOf("import './ui-kit/screens/play.css'"));
+    expect(css).toContain('.lk-team-pick-entry[hidden] { display: none; }');
+    expect(css).toContain('.lk-team-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));');
+    expect(css).toMatch(/\.lk-team-member-art img, \.lk-team-slot-art img[^{]*\{[^}]*object-fit: contain/);
   });
   it('gives Training its own scenery header, compact facts and real entry without a location picker', () => {
     const wallet = account();
@@ -124,10 +123,10 @@ describe('replacement reference screen structures', () => {
   it('uses face crops in compact squad rows and the gallery', () => {
     const wallet = account();
     const state = { view: 'detail' as const, selected: 'tide' as const, element: '', sort: 'name' as const };
-    const sidebar = referenceTeamSidebar(wallet, state);
-    expect(sidebar).toContain(`character-faces/${characterArt('tide', 1).art}.png`);
+    const squad = referenceTeam(wallet, { ...state, view: 'menu' });
+    expect(squad.slice(squad.indexOf('data-team-squad'))).toContain(`character-faces/${characterArt('tide', 1).art}.png`);
     const gallery = referenceTeam(wallet, { ...state, view: 'bearers' });
-    const grid = gallery.slice(gallery.indexOf('class="ref-bearer-grid"'));
+    const grid = gallery.slice(gallery.indexOf('class="lk-team-cards"'));
     expect(grid).toContain(`character-faces/${characterArt('tide', 1).art}.png`);
     expect(grid).toContain(`character-faces/${characterArt('ember', 1).art}.png`);
     expect(grid).not.toContain('>Leader<');
@@ -140,9 +139,9 @@ describe('replacement reference screen structures', () => {
     const wallet = account();
     const html = referenceTeam(wallet, { view: 'detail', selected: 'ember', element: '', sort: 'level' });
     expect(html).not.toContain('ref-team-sidebar');
-    expect(html).toContain('ref-character-header');
+    expect(html).toContain('lk-team-plate');
     expect(html).toContain('data-reference-level>12 / 30');
-    expect(html.match(/class="is-filled"/g)).toHaveLength(1);
+    expect(html.match(/<i data-filled>/g)).toHaveLength(1);
     for (const heading of ['Stats', 'Skill stats', 'Leader Skill', 'Skills', 'Convergent Light', 'Passive Skill', 'Personal Master / Conduits']) expect(html).toContain(`>${heading}</h3>`);
     expect(html).toContain('Attunement · Equinox');
     for (const tab of ['overview', 'upgrade-1', 'upgrade-0', 'equipment']) expect(html).toContain(`data-character-tab="${tab}"`);
@@ -150,8 +149,8 @@ describe('replacement reference screen structures', () => {
     expect(html.match(/class="hub-ability radiant-flare/g)).toHaveLength(6);
     expect(html.match(/data-information="unit-flare-/g)).toHaveLength(3);
     expect(html).toContain('data-character-view="overview"');
-    expect(html).toContain('class="ref-portrait-stats"');
-    expect(html).toContain('<dt>Health</dt>');
+    expect(html).toContain('aria-label="Current combat stats"');
+    expect(html).toContain('>Health</dt>');
     expect(html).not.toContain('data-conduit-slot=');
     expect(html).not.toContain('loadout-summary');
     expect(html).not.toContain('data-team-view="formation">Edit squad');
@@ -167,7 +166,7 @@ describe('replacement reference screen structures', () => {
     expect(equipment).not.toContain('data-upgrade="level"');
     for (const [tab, action] of [['upgrade-1', 'level'], ['upgrade-0', 'evolve']]) {
       const growth = referenceTeam(wallet, { ...state, tab });
-      expect(growth).toContain(`data-character-tab="${tab}" aria-pressed="true"`);
+      expect(growth).toContain(`aria-pressed="true" data-character-tab="${tab}"`);
       expect(growth).toContain(`data-upgrade="${action}"`);
       expect(growth).toContain('Owned / Required');
       expect(growth).toContain('upgrade-stat-preview');
@@ -182,13 +181,13 @@ describe('replacement reference screen structures', () => {
     const wallet = account();
     const state = { view: 'bearers', selected: 'ember', element: '', sort: 'level' } as const;
     const html = referenceTeam(wallet, state);
-    const grid = html.slice(html.indexOf('class="ref-bearer-grid"'));
+    const grid = html.slice(html.indexOf('class="lk-team-cards"'));
     expect(grid.match(/data-team-detail=/g)).toHaveLength(2);
     expect(grid.indexOf('data-team-detail="tide"')).toBeLessThan(grid.indexOf('data-team-detail="ember"'));
     expect(html).toContain('data-team-sort data-native-select');
     const filtered = referenceTeam(wallet, { ...state, element: 'infernic' });
     expect(filtered).toContain('data-collection-total="1">1 shown</span>');
-    expect(filtered.slice(filtered.indexOf('class="ref-bearer-grid"'))).not.toContain('data-team-detail="tide"');
+    expect(filtered.slice(filtered.indexOf('class="lk-team-cards"'))).not.toContain('data-team-detail="tide"');
     expect(filtered).not.toContain('data-reference-member="tide"');
     expect(wallet.squad).toEqual(['tide', 'ember']);
   });
@@ -198,7 +197,7 @@ describe('replacement reference screen structures', () => {
     wallet.characters.sprout = { level: 0, evolution: 1 };
     const before = structuredClone(wallet);
     const html = referenceTeam(wallet, { view: 'detail', selected, element: '', sort: 'level' });
-    const header = html.slice(html.indexOf('<header class="ref-panel ref-character-header'), html.indexOf('<nav class="ref-character-submenus'));
+    const header = html.slice(html.indexOf('<div class="lk-team-plate'), html.indexOf('data-character-tabs'));
     expect(header).not.toContain('data-team-view="bearers"');
     expect(header).not.toContain('data-open-loadout');
     expect(header).not.toContain('data-conduit-count');

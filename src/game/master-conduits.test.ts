@@ -14,7 +14,7 @@ import { SAVE_KEY, type ProfileStorage } from './profile';
 import { createSession } from '../presentation/battle-view';
 import { unitReadout } from '../presentation/unit-readout';
 import { inventoryView } from '../presentation/inventory';
-import { referenceTeam } from '../presentation/reference-team';
+import { teamScreen as referenceTeam } from '../presentation/team-screen';
 import { archives } from '../presentation/archives';
 import { lootItems } from '../presentation/battle-loot';
 import { encounterRewards } from '../presentation/battle-results';

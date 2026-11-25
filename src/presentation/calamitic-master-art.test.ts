@@ -6,7 +6,7 @@ import { masterConduitArtRevisions } from '../content/master-conduit-art-revisio
 import { emptyAccount } from '../game/account';
 import { inventoryView } from './inventory';
 import { archives } from './archives';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { masterArtUrl, masterConduitIcon, masterReward } from './master-conduits';
 
 const delivered = masterConduits.filter(entry => ['ozriel', 'ilvaris', 'kaelith'].includes(entry.character));

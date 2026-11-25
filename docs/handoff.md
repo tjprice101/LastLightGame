@@ -1,5 +1,77 @@
 # Current state and handoff
 
+## UI rework step N6a: Team on the kit (D-498, D-499, 2026-11-25)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. N5b (left uncommitted by
+the previous session) was committed first on its own (`48d90e0c`).
+
+**What changed:**
+- Team (`team`, `character`, `squad`) is one kit screen
+  (`src/presentation/team-screen.ts`, `src/ui-kit/screens/team.css`) with
+  crumbs and Back through in-memory levels: a hub (Squad panel with three
+  member cards, Manage squad, Loadouts; six tiles), the Element-Bearer
+  collection (element filter, search, sort, exact count; one card per
+  Element-Bearer in its colour), the Element-Bearer view (large figure at
+  the left; a plate of exact values: element, stars, rarity, attunement,
+  Level bar, Evolution pips, Health/Attack/Defense/Recovery, Leader Skill
+  with its exact effect behind information, squad standing; Kit, Level,
+  Evolve and Conduits tabs) and the squad formation (Save and Cancel in the
+  action group, three slots with full figures, a framed member picker).
+- The open Element-Bearer recolours the screen and focuses the scene on
+  their element. A saved Level up, Evolution or Convergent Light rank plays
+  the kit's ring and burst on the figure with the exact new value, next to
+  the existing portrait celebration and stat reveal.
+- Every hook is kept (`data-team-*`, `data-character-tab`,
+  `data-make-leader`, `data-squad-*`, `#squad-form`, `data-upgrade`,
+  `data-acquisition-character`, `data-reference-level/evolution/rarity`);
+  selectors that read old classes now read data hooks (`hub.ts`
+  `updateCharacterTab`, `upgrade-celebration.ts`, `unit-luster.ts`,
+  `roster.ts` `bindSquadPreview`). The squad's hidden selects keep
+  `data-native-select`.
+- Removed: `workspaceUnitsMenu` and the Leader Skill patch in
+  `menu-workspace.ts`, the Team sidebar, old roster grid, old detail header,
+  old formation markup, `squad-formation.css`, `radiantPortraitStats`, and
+  302 dead rules across 14 shared stylesheets. Budget ceilings 82 / 5,443 /
+  923.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,317 of 11,318; the one failure is the known
+  `acquisition-surfaces` load timeout, which passes alone (run with the five
+  other previously failing files: 73 of 73). Team, squad, picker, loadouts,
+  rating, luster and kit tests were rewritten for the new markup with the
+  same checks (hooks, exact numbers, face crops, no writes).
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1690x785,
+  1440x900, 1280x720, 1000x760 and 390x844, plus Reduce motion at 1690 and
+  390, on hub, collection, Element-Bearer (Kit, Level, Evolve), Conduits,
+  squad, picker, Loadouts and Elemental-Devourers: one `<h1>`, no sideways
+  overflow or page scroll, no control under 44px, no console errors. The
+  only extra scrollers are inside the still-legacy Loadouts and
+  Elemental-Devourer parts, and the picker dialog's own body.
+- Click-through with saves: Level up (15 to 16; plate, bar and celebration
+  updated; ring and `Lv. 16` on the figure; stat reveal), swapping squad
+  members 2 and 3 in the picker and Save squad (Home shows the new order),
+  Make leader, crumbs and Back. Looked at the pixels; fixed a figure/plate
+  layout that cut the plate at 785px tall and a picker tag that covered
+  names.
+
+**Not done / known:**
+- N6b: the detail tab panels (Kit, Level, Evolve still repeat the stats
+  and keep the old look), the Conduit pages, captured Elemental-Devourers
+  (list and detail) and Loadouts still render in the legacy embed. The
+  Level tab's stat list duplicates the plate until N6b.
+- Evolve and ascension were not clicked through on screen (in the test
+  workspace the squad members are below their level caps and the others are
+  fully evolved); the shared refresh and
+  celebration for Evolve on the Team markup are covered by unit tests.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** N6b Team panels, Conduits, Elemental-Devourers and Loadouts (Opus,
+fresh session).
+
 ## UI rework step N5b: the Story map on the kit (D-498, D-499, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

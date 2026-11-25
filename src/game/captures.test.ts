@@ -207,7 +207,7 @@ describe('50% capture rewards and retained fixed-form Elemental-Devourers', () =
       expect(advanced.state.allies[0].captured).toEqual(actor.captured);
     }
     expect(squadHub(mixed)).not.toContain('Copy 1');
-    expect(squadHub(mixed)).toContain('squad-replaced');
+    expect(squadHub(mixed)).toContain('left out of this draft');
     expect(squadHub(mixed)).toContain('data-squad-pick="ember"');
   });
   it('levels/equips one copy independently, preserves the other, and rejects stale/overflow levels', () => {

@@ -1,19 +1,15 @@
-import { squadMemberLimit } from '../content/squad-rules';
-import { isRadiantBearer, radiantAttunementChip, radiantCharacterLoadout, radiantPortraitStats } from './character-combat';
-import { elements, isCurrencyMode } from '../content/activities';
-import { getStarter, isStarterId, starterVow, type StarterId } from '../content/starters';
-import { characterArt, characterName } from '../content/character-art';
-import { characterLevelCap, characterRarity, displayEvolution, evolutionRarity } from '../content/progression';
+import { elements } from '../content/activities';
+import { getStarter, type StarterId } from '../content/starters';
+import { evolutionRarity } from '../content/progression';
 import { formatStat, shatterGauge } from '../content/combat';
-import { ownedCharacters, ownedProgress, equippedSquad, characterProtection, creatureSaleOffer, isSellableCreatureMode, type Account } from '../game/account';
+import { equippedSquad, characterProtection, creatureSaleOffer, isSellableCreatureMode, type Account } from '../game/account';
 import { saleControls } from './creature-sale';
 import { getCreature, creatureLore } from '../content/creatures';
 import { capturedProgress, capturedLevelCost, capturedLevelCap, resolveCapturedFighter } from '../game/character-instances';
-import { assetUrl, portrait } from './portrait';
+import { assetUrl } from './portrait';
 import { ownedCompanion } from './owned-companion';
 import { characterDetail, stats, referenceEquipment } from './hub';
-import { squadHub } from './roster';
-import { elementAccents, materialArt, materialName } from '../content/dungeon-art';
+import { materialArt, materialName } from '../content/dungeon-art';
 import { information } from './information';
 import { currencyIcon } from './currency-icon';
 import { elementLabel } from './element-label';
@@ -46,56 +42,12 @@ export function filterTeamCollection(host: HTMLElement, query: string): void {
     if (matches) visible++;
   });
   const count = host.querySelector<HTMLElement>('[data-collection-count]');
-  if (count) count.textContent = host.querySelector('.ref-bearer-collection') ? `${visible} shown` : `${visible} shown · ${count.dataset.collectionTotal ?? items.length} match current filters`;
+  if (count) count.textContent = host.querySelector('[data-team-collection="bearers"]') ? `${visible} shown` : `${visible} shown · ${count.dataset.collectionTotal ?? items.length} match current filters`;
   const empty = host.querySelector<HTMLElement>('[data-collection-empty]');
   if (empty) empty.hidden = visible > 0;
   host.querySelectorAll('.ref-team-collection[data-menu-page-size]').forEach(panel => panel.dispatchEvent(new Event('menu-list-filtered')));
   host.querySelector<HTMLElement>('[data-team-collection="creatures"]')
     ?.dispatchEvent(new Event('team-collection-filtered'));
-}
-
-export function referenceTeamSidebar(account: Account, state: ReferenceTeamState): string {
-  const squad = equippedSquad(account);
-  const bearers = squad.filter(isRadiantBearer);
-  return `<aside class="ref-team-sidebar">
-    <section class="ref-panel"><header class="ref-panel-heading">Squad · ${bearers.length} of ${squadMemberLimit}<button type="button" data-team-view="formation">Edit squad</button></header>
-      ${Array.from({ length: squadMemberLimit }, (_, index) => {
-        const id = squad[index];
-        if (!id) return '<button class="ref-member-row ref-empty-row" data-team-view="formation">+ Choose a member</button>';
-        const member = ownedCompanion(account, id);
-        if (!isRadiantBearer(id)) return `<div class="ref-member-line"><button class="ref-member-row is-invalid" data-team-view="formation"><span class="ref-thumb">${member.compactArt}</span><span><b>${member.name}</b><small>${isStarterId(id) ? 'Not yet available for combat' : 'Captured Elemental-Devourers cannot join the squad'} · Replace</small></span></button></div>`;
-        const active = state.view === 'detail' && state.selected === id;
-        return `<div class="ref-member-line"><button class="ref-member-row ${active ? 'is-selected' : ''}" data-reference-member="${id}" data-team-detail="${id}">
-          <span class="ref-thumb">${member.compactArt}</span><span><b>${member.name}</b><small>${index ? 'Member' : 'Leader'}</small></span></button>
-          ${index ? `<button class="ref-chip" data-make-leader="${id}" aria-label="Make ${member.name} the leader">♛ Lead</button>` : ''}</div>`;
-      }).join('')}
-      <button type="button" data-team-view="loadouts" aria-pressed="${state.view === 'loadouts'}">Loadouts</button>
-    </section>
-    <section class="ref-panel ref-collection-sidebar"><header class="ref-panel-heading">Collection</header>
-      <button class="ref-member-row ${state.view === 'detail' || state.view === 'bearers' ? 'is-selected' : ''}" data-team-view="bearers"><span class="ref-thumb ref-count">${ownedCharacters(account).length}</span><span><b>Element-Bearers</b><small>${ownedCharacters(account).length} owned · view all</small></span></button>
-      <button class="ref-member-row ${state.view === 'creatures' || state.view === 'capture' ? 'is-selected' : ''}" data-team-view="creatures"><span class="ref-thumb ref-count">${account.capturedCharacters?.length ?? 0}</span><span><b>Captured Elemental-Devourers</b><small>${account.capturedCharacters?.length ?? 0} captured · view all</small></span></button>
-    </section>
-  </aside>`;
-}
-
-function bearerGrid(account: Account, state: ReferenceTeamState): string {
-  const ids = ownedCharacters(account);
-  const list = ids.filter(id => !state.element || getStarter(id).elementId === state.element).sort((a, b) =>
-    state.sort === 'level' ? ownedProgress(account, b).level - ownedProgress(account, a).level || getStarter(a).name.localeCompare(getStarter(b).name)
-      : state.sort === 'element' ? getStarter(a).elementId.localeCompare(getStarter(b).elementId) || getStarter(a).name.localeCompare(getStarter(b).name)
-        : getStarter(a).name.localeCompare(getStarter(b).name));
-  const title = state.tab === 'upgrade-1' ? 'Choose a Bearer to level up' : state.tab === 'upgrade-0' ? 'Choose a Bearer to evolve' : state.tab === 'equipment' ? 'Choose a Bearer for Conduits' : 'Element-Bearers';
-  return `<section class="ref-panel ref-team-collection ref-bearer-collection"><header class="ref-panel-heading"><h2>${title}</h2><span data-collection-count data-collection-total="${list.length}">${list.length} shown</span></header>
-    <div class="ref-roster-toolbar"><nav class="ref-segment" aria-label="Filter owned Element-Bearers"><button data-team-element="" aria-pressed="${!state.element}">All</button>${elements.map(element => `<button data-team-element="${element.id}" style="--filter-accent:${elementAccents[element.id]}" aria-pressed="${state.element === element.id}">${element.name}</button>`).join('')}</nav>
-    <label class="ref-collection-search">Search <input type="search" data-team-search value="${escapeDialogText(state.query ?? '')}" placeholder="Name, element or level" aria-label="Search owned Element-Bearers"></label>
-    <label>Sort by <select data-team-sort data-native-select aria-label="Sort owned Element-Bearers"><option value="level" ${state.sort === 'level' ? 'selected' : ''}>Level</option><option value="name" ${state.sort === 'name' ? 'selected' : ''}>Name</option><option value="element" ${state.sort === 'element' ? 'selected' : ''}>Element</option></select></label></div>
-    <div class="ref-scroll"><div class="ref-bearer-grid">${list.map(id => {
-      const starter = getStarter(id);
-      const progress = ownedProgress(account, id);
-      const search = `${characterName(id, progress.evolution)} ${starter.name} ${starter.element} ${starter.elementId} ${progress.level} ${starter.stars}`.toLowerCase();
-      return `<button class="ref-collection-card ref-bearer-card" data-collection-item data-menu-page-item data-collection-search="${escapeDialogText(search)}" data-team-detail="${id}" style="--member-accent:${starter.color}" aria-label="${escapeDialogText(characterName(id, progress.evolution))}, level ${progress.level}" title="${escapeDialogText(characterName(id, progress.evolution))}"><span class="ref-card-art">${ownedCompanion(account, id).compactArt}</span><span class="ref-card-caption"><small>Lv.${progress.level}</small></span></button>`;
-    }).join('')}<button class="ref-collection-card ref-add-card" data-page="summon">+ Summon more</button>
-    <p class="ref-empty" data-collection-empty ${list.length ? 'hidden' : ''}>No matches.</p></div></div></section>`;
 }
 
 function captureGrid(account: Account, state: ReferenceTeamState): string {
@@ -221,43 +173,20 @@ function conduitPage(account: Account, state: ReferenceTeamState): string {
     <section class="hub-detail ref-character-panels" aria-label="Conduit loadout">${panel}</section></section></div>`;
 }
 
-export function referenceTeam(account: Account | null, state: ReferenceTeamState): string {
-  if (!account) return '<p role="alert">Team unavailable. Resolve the account error.</p>';
-  let content: string;
-  if (state.view === 'bearers') content = bearerGrid(account, state);
-  else if (state.view === 'creatures') content = captureGrid(account, state);
-  else if (state.view === 'formation') content = `<section class="ref-panel ref-scroll ref-formation">${squadHub(account)}</section>`;
-  else if (state.view === 'loadouts') return `<div class="ref-screen ref-team ref-saved-loadouts-page">
-    <nav class="saved-loadout-page-navigation" aria-label="Team areas"><button type="button" data-team-view="formation">Squad</button><button type="button" data-team-view="bearers">Element-Bearers</button><button type="button" data-team-view="loadouts" aria-pressed="true">Loadouts</button></nav>
-    ${squadLoadoutsPanel(account)}</div>`;
-  else if (state.view === 'conduits' || state.view === 'capture-conduits') return conduitPage(account, state);
-  else if (state.view === 'capture') {
-    const copy = account.capturedCharacters?.find(entry => entry.instanceId === state.capture);
-    if (!copy) throw new Error('Choose an owned captured Elemental-Devourer.');
-    content = captureDetail(account, copy.instanceId, state.tab);
-  } else {
-    if (!account.characters[state.selected]) throw new Error('Choose an owned Element-Bearer.');
-    const starter = getStarter(state.selected);
-    const progress = ownedProgress(account, state.selected);
-    const squad = equippedSquad(account);
-    const title = characterArt(state.selected, progress.evolution).title;
-    const cap = characterLevelCap(progress.evolution, state.selected, progress.ascension?.stats === true);
-    const radiant = radiantCharacterLoadout(account, starter.id);
-    content = `<section class="ref-team-detail ref-bearer-detail" data-acquisition-character="${starter.id}" data-character-view="${state.tab ?? 'overview'}" style="--unit-accent:${starter.color}">
-      <header class="ref-panel ref-character-header hub-showcase"><div class="ref-character-portrait hub-portrait">${portrait(starter, progress.evolution, progress.ascension?.stats === true)}
-        <div class="ref-portrait-stat-overlay">${radiant ? radiantPortraitStats(radiant.loadout) : ''}</div>
-        <div class="ref-portrait-caption">${elementLabel(starter.elementId)}<span>${starter.weapon}</span></div></div>
-        <div class="ref-character-identity"><p data-reference-prefix>${title} · ${starter.weapon}</p><h2 data-reference-name>${characterName(starter.id, progress.evolution, progress.ascension?.stats === true)}</h2>
-          <div class="ref-tags">${elementLabel(starter.elementId)}<span class="ref-stars" aria-label="${starter.stars}-star Element-Bearer">${'★'.repeat(starter.stars)}</span>${radiant ? `<span data-reference-attunement>${radiantAttunementChip(radiant.loadout)}</span>` : ''}<span class="ref-chip" data-reference-rarity data-rarity="${characterRarity(starter.id, progress.evolution)}">${characterRarity(starter.id, progress.evolution)}</span></div>
-          <div class="ref-character-progress"><div>Level <span data-reference-level>${formatStat(progress.level)} / ${cap}</span><div class="ref-bar"><i style="width:${progress.level / cap * 100}%"></i></div></div>
-          <div><span data-reference-evolution>Evolution ${displayEvolution(starter.id, progress.evolution)} / ${displayEvolution(starter.id, 6)}</span><div class="ref-pips">${Array.from({ length: 6 }, (_, index) => `<i class="${index < progress.evolution ? 'is-filled' : ''}"></i>`).join('')}</div></div></div>
-          <span data-owned-progress class="ref-sr-only">Lv.${progress.level} · Evo.${displayEvolution(starter.id, progress.evolution)}</span>
-          <div class="ref-character-header-actions">${squad[0] === starter.id ? '<span class="ref-chip ref-white">Squad leader</span>'           : squad.includes(starter.id) ? `<button class="ref-chip" data-make-leader="${starter.id}">♛ Make leader</button>` : radiant ? '<button class="ref-chip" data-team-view="formation">Add to squad</button>' : ''}
-          </div></div>
-      </header><nav class="ref-character-submenus" aria-label="Character sub-menus">${[
-        ['overview', 'Overview'], ['upgrade-1', 'Level'], ['upgrade-0', 'Evolve'], ['equipment', 'Conduits'],
-      ].map(([tab, label]) => `<button type="button" data-character-tab="${tab}" aria-pressed="${tab === (state.tab ?? 'overview')}">${label}</button>`).join('')}</nav>
-      <section class="hub-detail ref-character-panels" aria-label="Character details and upgrades">${characterDetail(starter, state.tab ?? 'overview', account, true)}</section></section>`;
-  }
-  return `<div class="ref-screen ref-team ref-team-focused">${content}</div>`;
+/** Captured Elemental-Devourers: the collection, or one copy's detail. Legacy markup until step N6b. */
+export function captureView(account: Account, state: ReferenceTeamState): string {
+  if (state.view !== 'capture') return `<div class="ref-screen ref-team ref-team-focused">${captureGrid(account, state)}</div>`;
+  const copy = account.capturedCharacters?.find(entry => entry.instanceId === state.capture);
+  if (!copy) throw new Error('Choose an owned captured Elemental-Devourer.');
+  return `<div class="ref-screen ref-team ref-team-focused">${captureDetail(account, copy.instanceId, state.tab)}</div>`;
+}
+
+/** Saved squad loadouts. Legacy markup until step N6b. */
+export function loadoutsView(account: Account): string {
+  return `<div class="ref-screen ref-team ref-saved-loadouts-page">${squadLoadoutsPanel(account)}</div>`;
+}
+
+/** The full-page Conduit loadout for an Element-Bearer or captured copy. Legacy markup until step N6b. */
+export function conduitView(account: Account, state: ReferenceTeamState): string {
+  return conduitPage(account, state);
 }

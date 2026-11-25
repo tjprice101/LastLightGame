@@ -18,15 +18,15 @@ describe('roster, squad and summon screens', () => {
   });
   it('renders three ordered slots, optional removal and no starter lock', () => {
     const html = squadHub(account);
-    expect(html.match(/class="squad-slot(?: squad-slot-leader)?"/g)).toHaveLength(3);
-    expect(html.match(/class="squad-slot squad-slot-leader"/g)).toHaveLength(1);
+    expect(html.match(/data-squad-slot="\d"/g)).toHaveLength(3);
+    expect(html.match(/data-squad-slot="\d" data-leader/g)).toHaveLength(1);
     expect(html).toContain('<option value="tide" selected>');
     expect(html).toContain('Choose leader');
     expect(html).toContain('Empty slot');
     expect(html).toContain('Save squad');
     expect(html).toContain('Cancel changes');
     expect(html).toContain('Draft matches the saved squad.');
-    expect(html).toContain('data-squad-save disabled');
+    expect(html).toMatch(/disabled form="squad-form" data-squad-save/);
   });
   it('keeps the squad editor available when no squad is saved yet', () => {
     const accountWithoutSquad = { ...account, squad: undefined };
@@ -37,12 +37,12 @@ describe('roster, squad and summon screens', () => {
   });
   it('places Save beside the filled-slot count while retaining the same submitted form fields', () => {
     const html = squadHub(account);
-    const header = html.slice(0, html.indexOf('<form id="squad-form">'));
+    const header = html.slice(0, html.indexOf('<form id="squad-form"'));
     expect(header).toContain('2 / 3 slots filled');
     expect(header).toContain('form="squad-form"');
-    expect(html.match(/>Save squad<\/button>/g)).toHaveLength(1);
-    expect(html).toContain('data-squad-cancel disabled');
-    expect(html.match(/class="squad-member-preview"/g)).toHaveLength(3);
+    expect(html.match(/>Save squad<\/span><\/button>/g)).toHaveLength(1);
+    expect(html).toMatch(/disabled data-squad-cancel/);
+    expect(html.match(/data-squad-assign="\d"/g)).toHaveLength(3);
     for (let index = 0; index < 3; index++) expect(html).toContain(`name="slot-${index}"`);
     expect(html).not.toContain('name="slot-3"');
   });
@@ -54,13 +54,13 @@ describe('roster, squad and summon screens', () => {
     const html = squadHub(wide);
     expect(html).toContain('3 / 3 slots filled');
     expect(html).toContain('Squads now hold up to 3 members.');
-    expect(html).not.toContain('data-squad-save disabled');
+    expect(html).not.toMatch(/disabled form="squad-form" data-squad-save/);
     expect(wide).toEqual(before);
   });
   it('renders an explicit empty state instead of throwing when there are no owned members', () => {
     const html = squadHub(emptyAccount());
     expect(html).toContain('No owned squad members');
-    expect(html).toContain('<button class="primary-button" type="submit" form="squad-form" data-squad-save disabled>Save squad</button>');
+    expect(html).toContain('<button class="lk-button" type="submit" data-variant="primary" disabled form="squad-form" data-squad-save><span>Save squad</span></button>');
   });
   it('displays the active Standard Banner and honest cost/pool/duplicate rules', () => {
     const html = summonHub(account);
@@ -130,7 +130,7 @@ describe('roster, squad and summon screens', () => {
     expect(picker).toContain('data-squad-assign="0"');
     expect(picker).toContain('data-squad-remove="2"');
     expect(picker).not.toContain('data-owned-character');
-    expect(picker).toContain('<dialog class="information-modal lk-dialog squad-picker" id="squad-picker"');
+    expect(picker).toContain('<dialog class="lk-dialog lk-team-picker" id="squad-picker"');
     expect(picker).not.toContain('data-squad-filter="creatures"');
     expect(picker).toContain('data-squad-search-input');
     expect(picker).toContain('data-squad-open="0"');
@@ -180,8 +180,8 @@ describe('roster, squad and summon screens', () => {
   it('uses compact bearer portraits only in the picker while formation keeps full figures', () => {
     const before = structuredClone(account);
     const html = squadHub(account);
-    const formation = html.slice(0, html.indexOf('<dialog class="information-modal lk-dialog squad-picker"'));
-    const picker = html.slice(html.indexOf('<dialog class="information-modal lk-dialog squad-picker"'));
+    const formation = html.slice(0, html.indexOf('<dialog class="lk-dialog lk-team-picker"'));
+    const picker = html.slice(html.indexOf('<dialog class="lk-dialog lk-team-picker"'));
     expect(formation).toContain(`characters/${characterArt('tide', 1).art}.png`);
     expect(picker).toContain(`character-faces/${characterArt('tide', 1).art}.png`);
     expect(picker).toContain(`character-faces/${characterArt('ember', 2).art}.png`);

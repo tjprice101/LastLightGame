@@ -17,18 +17,7 @@ html[data-menu-workspace] .workspace-command-group { display: flex; gap: 7px; }
 html[data-menu-workspace] .workspace-command-group:last-child { justify-content: flex-end; }
 html[data-menu-workspace] .workspace-command-divider { display: grid; place-items: center; width: 42px; height: 42px; margin: auto; border: 1px solid #c6ad6c; transform: rotate(45deg); box-shadow: inset 0 0 12px #ecce7544, 0 0 16px #75d7eb33; color: #a6e9f2; }
 html[data-menu-workspace] .workspace-command-divider svg { width: 28px; height: 28px; transform: rotate(-45deg); }
-html[data-menu-workspace] .workspace-units { width: min(100%, 1100px); margin: 0 auto; }
-html[data-menu-workspace] .workspace-unit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 24px; }
-html[data-menu-workspace] body #app .workspace-unit-actions > button:not(#_) {
-  min-height: 110px !important; border: 3px solid #c5b574 !important; border-radius: 22px !important;
-  background: linear-gradient(#9fb9f2 0%, #193d9a 20%, #082469 70%, #102352) !important;
-  box-shadow: inset 0 0 0 2px #14162e, 0 3px 8px #000b !important;
-  color: white !important; font-size: 25px !important; text-shadow: 0 2px 3px #000;
-}
-html[data-menu-workspace] body #app .ref-bearer-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; gap: 14px !important; }
-html[data-menu-workspace] body #app .ref-bearer-card { border: 2px solid var(--member-accent, var(--workspace-line)) !important; border-radius: 12px !important; background: linear-gradient(145deg, #493c24, #15120c) !important; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-art { height: 130px !important; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-art img { max-height: 130px !important; }
+
 html[data-menu-workspace] body #app :is(.ref-panel, .ref-character-header, .ref-character-panels) { border-color: var(--workspace-line) !important; }
 html[data-menu-workspace] body #app .sanctuary-shell .ref-team:not(#_) {
   height: auto !important; min-height: 0 !important; align-items: start !important;
@@ -54,10 +43,7 @@ html[data-menu-workspace] body #app .debug-profile-banner {
   display: flex; justify-content: center; gap: 20px; z-index: 1000;
 }
 html[data-menu-workspace] body #app .debug-profile-banner button { min-height: 26px; padding: 2px 10px; }
-@media (min-width: 960px) and (max-height: 820px) {
-  html[data-menu-workspace] body #app .workspace-unit-actions { gap: 16px; }
-  html[data-menu-workspace] body #app .workspace-unit-actions > button:not(#_) { min-height: 86px !important; font-size: 22px !important; }
-}
+
 @keyframes workspace-arrival { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
 /* The legacy content fills the kit stage and scrolls there (legacy-host.css). */
@@ -83,13 +69,7 @@ html[data-menu-workspace] body #app .ref-team-focused .ref-team-collection { pad
 }
 html[data-menu-workspace] body #app .ref-roster-toolbar { display: grid !important; grid-template-columns: minmax(0, 1fr) 170px; gap: 8px !important; align-items: center; }
 html[data-menu-workspace] body #app .ref-roster-toolbar .ref-segment { grid-column: 1 / -1; }
-html[data-menu-workspace] body #app .ref-bearer-grid:not(#_):not(#_) { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; gap: 10px !important; align-items: start; }
-html[data-menu-workspace] body #app .ref-bearer-card:not(#_):not(#_) { display: block !important; position: relative; height: 96px !important; padding: 0 !important; border-radius: 6px !important; overflow: hidden; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-art:not(#_):not(#_) { display: block !important; width: 100% !important; height: 100% !important; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-art img:not(#_):not(#_) { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-caption { position: absolute; inset: auto 0 0; background: linear-gradient(transparent, #000e); padding: 8px 4px 3px !important; text-align: center; }
-html[data-menu-workspace] body #app .ref-bearer-card .ref-card-caption small { color: white; font-size: 13px !important; }
-html[data-menu-workspace] body #app .ref-add-card { min-height: 96px !important; font-size: 13px !important; padding: 4px !important; }
+
 .menu-pager { display: flex; justify-content: center; align-items: center; gap: 12px; }
 .menu-pager button { min-width: 44px; min-height: 44px; padding: 0 12px; }
 html[data-menu-workspace] body #app [data-menu-page-item][hidden]:not(#_):not(#_) { display: none !important; }
@@ -107,14 +87,14 @@ html[data-menu-workspace] body #app .ref-character-identity:not(#_):not(#_) { di
 html[data-menu-workspace] body #app .ref-character-identity h2 { grid-column: 1 !important; grid-row: 1 !important; margin: 0 !important; }
 html[data-menu-workspace] body #app .ref-character-identity .ref-tags { grid-column: 2 !important; grid-row: 1 !important; }
 html[data-menu-workspace] body #app .ref-character-identity .ref-character-progress { grid-column: 1 / -1 !important; grid-row: 2 !important; }
-html[data-menu-workspace] body #app .ref-character-identity .workspace-leader-skill { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+
 html[data-menu-workspace] body #app .ref-character-identity > [data-reference-prefix] { display: none; }
 html[data-menu-workspace] body #app .ref-character-identity h2 { font-size: 22px !important; }
 html[data-menu-workspace] body #app .ref-character-identity .ref-tags { gap: 5px !important; }
 html[data-menu-workspace] body #app .ref-character-identity .element-emblem { width: 20px !important; height: 20px !important; flex-basis: 20px !important; }
 html[data-menu-workspace] body #app .ref-character-progress { margin: 2px 0 !important; font-size: 13px !important; }
 html[data-menu-workspace] body #app .ref-character-header-actions { display: none !important; }
-html[data-menu-workspace] body #app .workspace-leader-skill { margin: 2px 0 !important; font-size: 12px !important; line-height: 1.2 !important; max-width: none !important; }
+
 html[data-menu-workspace] body #app .ref-character-panels:not(#_) { padding: 0 !important; border: 0 !important; }
 html[data-menu-workspace] body #app .ref-character-panels #upgrade-heading { display: none; }
 html[data-menu-workspace] body #app .ref-growth-detail .character-upgrade-grid:not(#_):not(#_) { display: grid !important; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr) !important; gap: 8px !important; align-items: start !important; }
@@ -154,20 +134,6 @@ html[data-menu-workspace] body #app .ref-growth-detail .evolution-fodder-state {
 html[data-menu-workspace] body #app .ref-growth-detail .ref-growth-action { gap: 6px !important; }
 html[data-menu-workspace] body #app .ref-growth-detail .quiet:empty { display: none; }
 html[data-menu-workspace] body #app .ref-growth-detail .currency-reward { font-size: 12px !important; margin: 2px 0 !important; }
-
-html[data-menu-workspace] body #app .ref-formation:not(#_) { padding: 10px !important; overflow: visible !important; }
-html[data-menu-workspace] body #app .squad-heading { margin: 0 0 8px !important; }
-html[data-menu-workspace] body #app .squad-heading h2 { font-size: 22px !important; }
-html[data-menu-workspace] body #app .squad-slots:not(#_):not(#_) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: auto !important; gap: 10px !important; }
-html[data-menu-workspace] body #app .squad-slot:not(#_):not(#_) { padding: 8px !important; min-height: 0 !important; gap: 4px !important; }
-html[data-menu-workspace] body #app .squad-slot h3 { font-size: 13px !important; margin: 0 !important; }
-html[data-menu-workspace] body #app .squad-member-preview:not(#_) { min-height: 0 !important; padding: 6px !important; gap: 4px !important; }
-html[data-menu-workspace] body #app .squad-card-art:not(#_):not(#_) { width: 80px !important; height: 80px !important; min-height: 0 !important; margin: 0 auto !important; }
-html[data-menu-workspace] body #app .squad-card-copy > strong { font-size: 13px !important; line-height: 1.2; }
-html[data-menu-workspace] body #app .squad-card-copy .character-rating { display: none !important; }
-html[data-menu-workspace] body #app .squad-card-copy small { font-size: 12px !important; }
-html[data-menu-workspace] body #app .squad-slot-actions { gap: 4px !important; }
-html[data-menu-workspace] body #app .squad-slot-actions > button { min-height: 44px !important; padding: 4px 8px !important; }
 
 html[data-menu-workspace] body #app .ref-exchange:not(#_):not(#_) { display: grid !important; height: 100% !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) 44px !important; gap: 8px !important; }
 html[data-menu-workspace] body #app .ref-exchange > .online-store-tabs { grid-column: 1 / -1; margin: 0 !important; }
@@ -304,7 +270,7 @@ html[data-menu-workspace] body .saved-configurations .saved-loadout-actions { di
 html[data-menu-workspace] body .saved-configurations .saved-loadout-actions button { min-height: 44px; padding: 4px 8px; font-size: 13px; }
 html[data-menu-workspace] body #app .ref-screen { box-sizing: border-box !important; }
 html[data-menu-workspace] body #app .ref-team-collection { min-height: 0 !important; height: auto !important; }
-html[data-menu-workspace] body #app .ref-team-collection .ref-bearer-grid { gap: 6px !important; }
+
 html[data-menu-workspace] body #app .ref-conduit-page:not(#_):not(#_) { height: auto !important; }
 html[data-menu-workspace] body #app .conduit-loadout .loadout-layout .ref-panel { align-content: start !important; }
 html[data-menu-workspace] body #app .conduit-loadout .loadout-owned { gap: 4px !important; }
@@ -328,7 +294,7 @@ html[data-menu-workspace] body #app .sanctuary-shell .conduit-loadout .loadout-s
 html[data-menu-workspace] body #app .conduit-loadout :is(.loadout-target-cue, .loadout-search-status) { margin: 0 !important; }
 html[data-menu-workspace] body #app .sanctuary-shell .conduit-loadout :is(.loadout-sort, .loadout-master-select) > .selection-trigger:not(#_):not(#_) { margin: 0 !important; }
 html[data-menu-workspace] body #app .conduit-loadout .loadout-pager { padding-top: 0 !important; margin: 0 !important; }
-.ref-portrait-stat-overlay, .ref-portrait-caption { display: none; }
+
 html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"]:not(#_):not(#_):not(#_) {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
   grid-template-rows: auto minmax(0, 1fr) auto !important;
@@ -364,19 +330,7 @@ html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="over
   grid-row: 3 !important; margin: 0 !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-character-submenus > button { min-width: 0 !important; min-height: 44px !important; padding: 4px 6px !important; }
-html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-portrait-stat-overlay {
-  display: block; position: absolute; top: 16px; left: 16px; z-index: 2; max-width: 55%;
-}
-.ref-portrait-stats { display: grid; gap: 7px; margin: 0; }
-.ref-portrait-stats > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 6px 9px; border: 1px solid var(--workspace-line); border-radius: 5px; background: #100e09ed; }
-.ref-portrait-stats dt { font-size: 13px; }
-.ref-portrait-stats dd { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
-.ref-portrait-stats .radiant-attunement-chip { font-size: 14px; padding: 0; border: 0; background: transparent; }
-html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-portrait-caption {
-  position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 8px;
-  padding: 6px 10px; background: #100e09ed; border: 1px solid var(--workspace-line); border-radius: 8px;
-}
-html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-portrait-caption .element-emblem:not(#_):not(#_) { width: 24px !important; height: 24px !important; flex-basis: 24px !important; }
+
 .ref-compact-kit { display: grid; gap: 12px; }
 html[data-menu-workspace] body #app .ref-compact-kit > :is(.hub-ability, .ref-flare-summary):not(#_):not(#_) {
   margin: 0 !important; padding: 0 !important; border: 1px solid var(--workspace-line) !important;
@@ -405,6 +359,6 @@ html[data-menu-workspace] body #app .ref-flare-actions > button:not(#_):not(#_) 
   html[data-menu-workspace] body #app .ref-compact-kit > .hub-ability > p { padding: 7px 10px !important; }
   html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-character-identity .ref-tags { font-size: 13px !important; min-height: 0 !important; }
   html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-character-progress { font-size: 12px !important; }
-  html[data-menu-workspace] body #app .ref-bearer-detail[data-character-view="overview"] .ref-pips { margin: 0 !important; }
+  
 }
 html[data-menu-workspace] body #app .conduit-loadout .loadout-slots > [data-information] { min-height: 44px; margin: 0; }

@@ -737,6 +737,66 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Team on the kit (D-498 step N6a, D-499 frames, 2026-11-25)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the
+Team menu, sidebar, roster grid and squad formation described in the older
+sections below, which keep only their history.
+
+- **Files:** `src/presentation/team-screen.ts` (levels, hub, collection,
+  detail, `teamSceneElement`), `team-hero.ts` (exact stat values and the
+  kit bar update shared with the in-place refresh), `roster.ts`
+  (`squadFormation`, picker binding); styles in `src/ui-kit/screens/team.css`.
+  `reference-team.ts` keeps only the parts still drawn by legacy markup
+  (captured Elemental-Devourers, Loadouts, Conduit pages) and
+  `filterTeamCollection`.
+- **Levels:** Team keeps its view in memory (`teamView` in `menuSnapshot`),
+  so Back walks up the way the player came. Crumbs above the title are
+  buttons on the Team handler (`data-team-view="menu"` / `"bearers"` /
+  `"creatures"`). Pages `team`, `character` and `squad` are migrated.
+- **Hub:** title Team, one flavour line. A Squad panel (`Squad · Led by
+  <leader>`, Manage squad and Loadouts) with three member cards (face, role,
+  name, `Lv.n · Element`; an empty slot opens the formation), then six tiles:
+  Element-Bearers (owned count), Elemental-Devourers (captured count), Level
+  up, Evolve, Equip Conduits (each opens the collection to choose an
+  Element-Bearer) and Upgrade Conduits.
+- **Collection:** element filter (only elements the player owns), search,
+  sort and an exact shown count; one card per Element-Bearer (face, name,
+  authored stars, `Lv.n`) in its element's colour, then a Summon card. The
+  title follows the entry: Element-Bearers, Level up, Evolve or Equip
+  Conduits.
+- **Element-Bearer:** the title is the display name and the flavour the form
+  title and weapon. The figure stands large in its own light at the left and
+  stays in view; the right column starts with a glass plate: element,
+  stars, rarity, attunement, Level bar (`n / cap`), Evolution with six
+  pips, Health / Attack / Defense / Recovery as exact values, the Leader
+  Skill name with its exact effect behind information, and the squad
+  standing (Squad leader, Make leader, or Add to squad). Tabs Kit, Level,
+  Evolve and Conduits sit below (Conduits opens the Conduit page). The
+  screen and the living scene take the Element-Bearer's element.
+- **Squad:** title Squad; the action group holds the filled count, Cancel
+  changes, Save squad and the squad rules behind information. Three slots
+  (Leader first) show the full figure, name and `Element · Lv.n · Evo.n`,
+  with Change and Remove. The member picker is a framed dialog with a
+  search, one card per eligible Element-Bearer (its slot tag under the
+  name) and Kit details beside each. Form fields, `data-squad-*` hooks and
+  the save path are unchanged.
+- **Action feedback:** a saved Level up, Evolution or Convergent Light rank
+  plays the kit's ring and burst on the figure with the exact new value
+  (`Lv. n`, `Evolution n`, `Rank n`), alongside the existing portrait
+  celebration and stat reveal. Never on a cancelled or failed upgrade.
+- **Motion:** hub tiles, collection cards and squad slots rise in once per
+  arrival; the figure rises once when an Element-Bearer opens. Nothing moves
+  under Reduce motion.
+- **Still legacy (N6b):** the detail tab panels (Kit, Level, Evolve), the
+  Conduit pages, captured Elemental-Devourers (list and detail) and
+  Loadouts render in a legacy embed.
+- **Removed:** `workspaceUnitsMenu`, the Team sidebar, the old roster grid
+  and detail header, the formation markup, `squad-formation.css`,
+  `radiantPortraitStats` and 302 dead rules across 14 shared stylesheets.
+  `legacy-budget.test.ts` ceilings lowered to 82 files, 5,443 `!important`,
+  923 guards.
+
 ## Play as one flow (D-498 step N5a, D-499 frames, 2026-11-24)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the G1b

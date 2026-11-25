@@ -6,7 +6,7 @@ import { emptyAccount, type Account } from '../game/account';
 import { createCreatureCopy } from '../game/character-instances';
 import { applyConduitSearch, bindConduitLoadout, conduitBuffLine, conduitLoadout, conduitLoadoutPageSize, conduitLoadoutView, conduitMatchesSearch, conduitRuleText, conduitSummary, filledConduitSlots, refreshConduitLoadout, resetConduitLoadoutView } from './conduit-loadout';
 import { conduits, getConduit, conduitEffect } from '../content/conduits';
-import { referenceTeam } from './reference-team';
+import { teamScreen as referenceTeam } from './team-screen';
 import { updateCharacterTab } from './hub';
 import { getStarter } from '../content/starters';
 import { readableEffect } from './effect-copy';
