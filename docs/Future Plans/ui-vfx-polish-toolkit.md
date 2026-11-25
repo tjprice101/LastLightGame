@@ -443,7 +443,7 @@ the owner reviews once at the end instead of after each step.
 |---|---|---|
 | **P1** | Kit: luminous frames for `.lk-panel`, `.lk-card`, tiles and `.lk-dialog` (notched corners via `clip-path`/mask, lit header strip with glyph, accent edge light travelling the border, hover light sweep; static under Reduce motion and on low quality); type scale and value styles (`lk-value`: large number, icon, small label); `panel()` gains a glyph; copy rules (short lines, rules behind Information) written into `docs/menus-and-inventory.md` | Implemented 2026-11-24, local commit |
 | **P2** | Home on P1 with rewritten copy | Implemented 2026-11-24, local commit |
-| **N5-N9** | As in the table above, built directly on P1 with rewritten copy; no review between steps | N5a implemented 2026-11-24, local commit: Play as one flow (overview cards, activity lists, one activity view), Machines, Oblivion, War, Events and every Calamity tab on the kit. Next N5b: the Story map. Scenes batch 2 (new activity and Story region scenes, Fable) not started; activities use their element scene until then |
+| **N5-N9** | As in the table above, built directly on P1 with rewritten copy; no review between steps | N5a implemented 2026-11-24, local commit: Play as one flow (overview cards, activity lists, one activity view), Machines, Oblivion, War, Events and every Calamity tab on the kit. N5b implemented 2026-11-24, local commit: the Story world map and region views on the kit. Next N6 Team. Scenes batch 2 (new activity and Story region scenes, Fable) not started; activities use their element scene until then |
 | **Final** | One owner review of the finished set, then N10 cleanup and the release | |
 
 Per-screen rule for N4-N9: keep every `data-*` hook, id and handler contract the

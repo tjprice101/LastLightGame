@@ -13,7 +13,7 @@ import { calibratedRadiantEnemyStats, liveRadiantCalibration } from '../content/
 import { adaptRadiantPressureEncounter } from '../game/enemy-pressure-encounters';
 import type { Activity } from '../online/server-game';
 import { playScreenAllCategories } from './play-screen';
-import { storyCampaign, bindStoryNavigation } from './story';
+import { storyRegionView, bindStoryNavigation } from './story';
 import { bindActivityDifficulties } from './calamity';
 import { bindEnemyStrength, enemyStrength } from './enemy-strength';
 import { unitReadout } from './unit-readout';
@@ -146,11 +146,14 @@ describe('visible enemy strength', () => {
   it('refreshes Story strength when selecting an ordinary stage or regional boss', () => {
     const account = emptyAccount();
     account.storyCompleted = storyRules.regionStages;
-    document.body.innerHTML = storyCampaign(account, 'ember');
+    document.body.innerHTML = storyRegionView(account, 0).body;
     bindStoryNavigation(document.body, account);
     for (const stage of [storyRules.regionStages, 1, storyRules.regionStages]) {
       document.querySelector<HTMLButtonElement>(`[data-story-select="${stage}"]`)!.click();
-      const detail = document.querySelector('[data-story-detail]')!;
+      const shown = document.querySelectorAll('[data-story-detail]:not([hidden])');
+      expect(shown).toHaveLength(1);
+      const detail = shown[0];
+      expect(detail.querySelector(`[data-story-stage="${stage}"]`)).not.toBeNull();
       expectStats(detail.querySelector('[data-enemy-strength]')!, { kind: 'story', stage });
     }
   });

@@ -54,22 +54,6 @@
     background: linear-gradient(180deg, #17152c, #221a30) !important;
     box-shadow: 0 32px 80px #0009 !important;
   }
-
-  :where(html[data-menu-workspace]) :where(.sanctuary-content, .game-dialog, .information-modal, .settings-drawer, .online-account) :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):where(:not([data-button-surface="art"], [data-button-surface="tile"], .archive-card, .inventory-item, .glossary-card, .ref-collection-card, .ref-member-row, .ref-conduit-slot, .selection-option, .home-squad-member, .profile-picture-option, .ref-map-node, .story-stage, .stage-node, [data-gallery-card])) {
-    min-height: 44px !important;
-    border: 1px solid var(--reference-line) !important;
-    border-radius: 999px !important;
-    background: var(--reference-raised) !important;
-    color: var(--reference-text) !important;
-    box-shadow: none !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    line-height: 1.35 !important;
-    letter-spacing: normal !important;
-    text-transform: none !important;
-    clip-path: none !important;
-    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease !important;
-  }
   :where(html[data-menu-workspace]) :where(.sanctuary-content, .game-dialog, .information-modal, .settings-drawer, .online-account) :where(input, textarea) { text-align: left !important; padding-inline: 16px !important; }
   :where(html[data-menu-workspace]) :where(.sanctuary-content, .game-dialog, .information-modal, .settings-drawer, .online-account) :where(button:not([data-button-surface="art"]))::before { display: none !important; }
   :where(html[data-menu-workspace]) :where(.sanctuary-content, .game-dialog, .information-modal, .settings-drawer, .online-account) :where(button:not([data-button-surface="art"], [data-button-surface="tile"]):not(:disabled):hover) {
@@ -542,19 +526,11 @@
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card :is(dl, .activity-stats) :is(dt, dd):not(#_) { overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }
 
   /* Story campaign: the chapter title gets a real row; the stage/boss row sizes to content inside the scrolling main panel. */
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign:not(#_) { height: 100% !important; grid-template-rows: auto minmax(0, 1fr) !important; row-gap: 12px !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign > .story-chapter-title:not(#_) { margin: 0 !important; font-size: 13px !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--reference-muted) !important; font-family: var(--ui-font) !important; line-height: 1.4 !important; overflow-wrap: normal !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign > :is(.ref-story-region-sidebar, .ref-story-main):not(#_) { min-height: 0 !important; height: 100% !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-world-map button:not(#_) { height: auto !important; min-height: 54px !important; flex: 0 0 auto !important; overflow: visible !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-region-panel:not([hidden]):not(#_) { flex: 0 0 auto !important; grid-template-rows: auto auto !important; min-height: auto !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-region-panel > *:not(#_) { min-height: auto !important; }
   
   
   
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .activity-layout:not(#_) { height: 100% !important; min-height: 0 !important; grid-template-rows: minmax(0, 1fr) !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .activity-layout > *:not(#_) { min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign > .story-chapter-title:not(#_) { padding-left: 4px !important; }
-  html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-stage :is(small, span):not(#_) { max-width: 100% !important; font-size: 10px !important; letter-spacing: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .activity-difficulty > [role="tabpanel"]:not([hidden]):not(#_) { overflow-y: auto !important; overflow-x: hidden !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .calamity-tier:not([hidden]):not(#_) { grid-template-columns: minmax(150px, 32%) minmax(0, 1fr) !important; }
   html[data-menu-workspace] .sanctuary-shell .gameplay-hub.ref-play .activity-card .calamity-tier-details:not(#_) { grid-template-columns: minmax(0, 1fr) !important; align-content: start !important; gap: 12px !important; }

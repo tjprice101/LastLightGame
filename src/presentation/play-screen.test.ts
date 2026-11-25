@@ -87,9 +87,36 @@ describe('Play as one flow on the interface kit (D-498 N5)', () => {
     expect(document.querySelector('.lk-legacy-embed')).toBeNull();
   });
 
-  it('keeps Story in a legacy embed until N5b', () => {
-    document.body.innerHTML = playScreen(owned(), { route: route('#gameplay-story') });
-    expect(document.querySelector('.lk-play > .sanctuary-shell.lk-legacy.lk-legacy-embed .gameplay-hub.ref-play #gameplay-story[data-play-group]')).not.toBeNull();
+  it('opens Story as the world map, then one region with its stages and Enter (N5b)', () => {
+    const account = owned();
+    account.storyCompleted = 25;
+    const before = structuredClone(account);
+    document.body.innerHTML = playScreen(account, { route: route('#gameplay-story') });
+    expect(document.querySelector('.lk-legacy-embed')).toBeNull();
+    expect(document.querySelector('h1')!.textContent).toBe('Story');
+    expect(document.querySelectorAll('.lk-crumb')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-story-map] .lk-story-region')).toHaveLength(6);
+    // Continue and the current region both lead to region 2, where the next stage (26) is.
+    expect(document.querySelector<HTMLElement>('[data-story-continue]')!.dataset.playRoute).toBe('#gameplay-story/glasswater-reach');
+    expect(document.querySelector('.lk-story-region[aria-current="step"]')!.getAttribute('href')).toBe('#gameplay-story/glasswater-reach');
+    expect(playSceneElement(document)).toBeNull();
+
+    document.body.innerHTML = playScreen(account, { route: route('#gameplay-story/glasswater-reach') });
+    expect(document.querySelector('h1')!.textContent).toBe('Glasswater Reach');
+    expect(Array.from(document.querySelectorAll('.lk-crumb'), crumb => crumb.textContent)).toEqual(['Play', 'Story']);
+    expect(playSceneElement(document)).toBe('oceanic');
+    expect(document.querySelectorAll('[data-story-select]')).toHaveLength(20);
+    expect(document.querySelector('[data-story-select="26"]')!.getAttribute('aria-current')).toBe('step');
+    expect(document.querySelector<HTMLButtonElement>('[data-story-select="27"]')!.disabled).toBe(true);
+    const shown = document.querySelectorAll('[data-story-detail]:not([hidden])');
+    expect(shown).toHaveLength(1);
+    expect(shown[0].querySelector<HTMLButtonElement>('[data-story-stage="26"]')!.disabled).toBe(false);
+    expect(shown[0].querySelector('[data-enemy-strength="kit"]')).not.toBeNull();
+    expect(document.querySelector('[data-stage-loot="story"][data-stage-loot-stage="26"]')).not.toBeNull();
+    // An unknown region falls back to the map.
+    document.body.innerHTML = playScreen(account, { route: route('#gameplay-story/nowhere') });
+    expect(document.querySelector('[data-story-map]')).not.toBeNull();
+    expect(account).toEqual(before);
   });
 
   it('shows the actual unlock reason and a locked Enter for an unmet requirement', () => {

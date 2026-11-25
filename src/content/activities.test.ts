@@ -72,7 +72,7 @@ describe('activity and progression framework', () => {
     expect(markup.match(/data-infusion="/g)).toHaveLength(7);
     expect(markup).toContain('data-infusion="machines"');
     expect(markup).toContain('data-page="battle"');
-    expect(markup).toContain('data-story-enter="1"');
+    expect(markup).toContain('data-story-stage="1" data-lk-fx');
     expect(markup).not.toContain('data-page="events"');
     expect(markup).toContain('data-infusion="roses"');
     for (const starter of starters) {

@@ -438,80 +438,7 @@ html body .sanctuary-shell .ref-play #gameplay-adventure { grid-template-columns
   
 }
 html body .sanctuary-shell .ref-play #gameplay-story { display: block; }
-html body .sanctuary-shell .mono-story-campaign { height: 100%; grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; gap: .9rem; }
-html body .sanctuary-shell .ref-story-region-sidebar { display: flex; flex-direction: column; gap: .6rem; min-height: 0; padding: .95rem; border: 1px solid #2d2d31; border-radius: .9rem; background: #131314; }
-.ref-story-region-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
-html body .sanctuary-shell .ref-story-region-heading [data-information] { padding: 0; min-height: 44px; background: none; border: 0; text-decoration: underline; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; gap: .4rem; padding: 0; border: 0; background: none; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map button { min-height: 64px; padding: .7rem; border: 0; gap: .2rem; box-shadow: none; transform: none; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map button::after { display: none; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map strong { font: 500 .86rem/1.4 var(--ui-font); }
-html body .sanctuary-shell .mono-story-campaign .story-world-map small { font-size: .7rem; color: #a9a9ae; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map button[aria-pressed="true"] small { color: #45454a; }
-html body .sanctuary-shell .mono-story-campaign .story-world-map .element-label { color: inherit; font-size: inherit; }
-.ref-story-region-sidebar .element-emblem { display: none; }
-html body .sanctuary-shell .ref-story-main { display: flex; flex-direction: column; gap: .9rem; min-width: 0; min-height: 0; padding: .95rem; border: 1px solid #2d2d31; border-radius: .9rem; background: #131314; overflow: auto; }
-html body .sanctuary-shell .mono-story-campaign .story-map-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 0; border: 0; background: none; gap: .6rem; }
-.ref-story-main .story-map-heading h2 { margin: .2rem 0; font-size: 1.7rem; }
-.ref-story-main .story-map-heading p { font-size: .8rem; line-height: 1.5; color: #a9a9ae; }
-.ref-story-main .story-map-heading .eyebrow { color: #a9a9ae; }
-.ref-story-main .ref-story-progress { margin-top: .6rem; }
-html body .sanctuary-shell .mono-story-campaign .story-region-panel { display: grid; flex: 1; grid-template-columns: minmax(0, 1.7fr) minmax(13rem, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; padding: 0; border: 0; background: none; gap: .9rem; overflow: visible; }
-.ref-story-stages { min-width: 0; min-height: 0; }
-.ref-story-stages > h3 { margin-bottom: .65rem; }
-html body .sanctuary-shell .mono-story-campaign .story-stage-path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; max-height: none; margin: 0; padding: 0; background: none; border: 0; gap: .4rem; overflow: visible; }
-html body .sanctuary-shell .mono-story-campaign .mono-story-stage-row { display: block; min-width: 0; }
-html body .sanctuary-shell .mono-story-campaign .story-stage { display: flex; flex-direction: column; width: 100%; min-height: 4rem; padding: .4rem .2rem; border: 1px solid #2d2d31; background: #1a1a1c; align-items: center; text-align: center; justify-content: center; gap: .1rem; }
-html body .sanctuary-shell .mono-story-campaign .story-stage strong { font-size: 1rem; }
-html body .sanctuary-shell .mono-story-campaign .story-stage[aria-pressed="true"] { background: #f4f4f5; color: #0b0b0c; }
-html body .sanctuary-shell .mono-story-campaign .story-stage[aria-current="step"] { border-color: #f4f4f5; box-shadow: none; }
-html body .sanctuary-shell .mono-story-campaign .story-boss-stage { border-style: dashed; }
-html body .sanctuary-shell .mono-story-campaign .story-boss-preview { margin: 0; padding: .9rem; border: 1px solid #2d2d31; border-radius: .9rem; min-width: 0; }
-.ref-story-main .story-boss-preview h3 { font-size: 1.15rem; margin: .65rem 0 .4rem; }
-.ref-story-main .story-boss-preview > p:not(.eyebrow) { font-size: .8rem; line-height: 1.5; color: #a9a9ae; }
-html body .sanctuary-shell .ref-story-main .item-showcase { margin: 1rem 0 0; padding: 0; background: none; border: 0; }
-html body .sanctuary-shell .ref-story-main .item-showcase ul { display: flex; flex-wrap: wrap; gap: .8rem; }
-html body .sanctuary-shell .ref-story-main .item-showcase li { width: 6.5rem; min-width: 0; }
-html body .sanctuary-shell .ref-story-main .item-showcase-art { width: 4.75rem; height: 4.75rem; background: #242427; border-radius: .7rem; }
-html body .sanctuary-shell .ref-story-main .item-showcase-art img { width: 100%; height: 100%; object-fit: contain; }
-html body .sanctuary-shell .ref-story-main .item-showcase-name { font-size: .7rem; }
-html body .sanctuary-shell .ref-story-entry { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; border-top: 1px solid #2d2d31; min-width: 0; }
-.ref-story-entry-summary { min-width: 0; }
-.ref-story-entry-summary > p { font-size: .78rem; line-height: 1.5; color: #a9a9ae; }
-.ref-story-entry-summary .ref-story-kill-loot { margin-top: .25rem; font-size: .65rem; }
 .activity-entry .activity-unlock-hint { flex-basis: 100%; font-size: .75rem; line-height: 1.45; color: #aaa; margin: .25rem 0 0; }
-html body .sanctuary-shell .ref-story-entry > button { flex: none; min-height: 48px; font-size: .95rem; font-weight: 600; }
-html body .sanctuary-shell .mono-story-campaign .story-map-art { display: flex; flex: 1; flex-direction: column; min-height: 0; grid-column: auto; padding: 0; }
-html body .sanctuary-shell .mono-story-campaign :is(.story-region-panel, .story-map-art)[hidden] { display: none; }
-.ref-world-map { position: relative; flex: 1; min-height: 12rem; overflow: hidden; border-radius: .8rem; background: #1a1a1c; container-type: size; display: grid; place-items: center; }
-.ref-world-map-canvas { position: relative; width: min(100cqw, calc(100cqh * 1456 / 816)); aspect-ratio: 1456 / 816; }
-.ref-world-map-canvas > img { display: block; height: 100%; width: 100%; object-fit: contain; }
-.ref-map-roads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ref-map-roads line { stroke: #55555b; stroke-width: 2; stroke-dasharray: 5 7; }
-.ref-map-roads line.is-restored { stroke: #f4f4f5; stroke-width: 3; stroke-dasharray: none; }
-html body .sanctuary-shell .ref-map-node { position: absolute; transform: translate(-50%, -22px); display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 0; min-height: 44px; min-width: 44px; background: none; border: 0; color: #f4f4f5; z-index: 1; }
-.ref-map-node > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #242427; border: 2px solid #707076; font-weight: 700; }
-.ref-map-node.is-restored > span { background: #f4f4f5; color: #0b0b0c; border-color: #f4f4f5; }
-.ref-map-node.is-open > span { border-color: #f4f4f5; box-shadow: 0 0 0 5px #ffffff29; }
-.ref-map-node[aria-pressed="true"] > span { outline: 2px solid #f4f4f5; outline-offset: 4px; }
-.ref-map-node :is(b, small) { background: #0b0b0cd9; border-radius: .4rem; padding: .12rem .4rem; }
-.ref-map-node b { font-size: .74rem; }
-.ref-map-node small { font-size: .64rem; color: #a9a9ae; }
-.ref-map-node.is-locked { opacity: .75; }
-.ref-play #gameplay-story .story-map-art { display: flex; flex-direction: column; }
-.ref-play #gameplay-story .ref-world-map { flex: 1; min-height: 12rem; }
-html body .sanctuary-shell .ref-map-node:not(.is-restored) > span, html body .sanctuary-shell .ref-map-node b { color: #f4f4f5; }
-@media (min-width: 961px) and (min-height: 700px) {
-  .ref-play #gameplay-story .ref-world-map { min-height: clamp(18rem, calc(100dvh - 31rem), 38rem); }
-}
-@container (max-height: 360px) {
-  .ref-map-node :is(b, small) { display: none; }
-}
-@media (max-width: 700px) {
-  .ref-world-map { min-height: 16rem; }
-  .ref-map-node :is(b, small) { display: none; }
-}
-.mono-story-campaign :is(.story-prologue, [data-training-activity]) { display: none; }
 html body .sanctuary-shell .archives { height: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: var(--space-4); }
 .archive-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
 .archive-toolbar > div { flex: 1 1 12rem; min-width: 0; }
@@ -664,15 +591,6 @@ html body #summon-information .banner-rate-filters button { min-height: 44px; }
   html body .sanctuary-shell .ref-play .activity-group { grid-column: 1; grid-row: 2; height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: visible; }
   html body .sanctuary-shell .ref-play .activity-picker { grid-column: 1; grid-row: 1; flex-direction: row; }
   html body .sanctuary-shell .ref-play .activity-card { grid-column: 1; grid-row: 2; height: auto; }
-  html body .sanctuary-shell .mono-story-campaign { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
-  html body .sanctuary-shell .mono-story-campaign .story-world-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
-  html body .sanctuary-shell .mono-story-campaign .story-map-heading { grid-template-columns: 1fr; }
-  html body .sanctuary-shell .mono-story-campaign .story-region-panel { grid-template-columns: 1fr; grid-template-rows: auto; }
-  html body .sanctuary-shell .ref-story-main { overflow: visible; }
-  html body .sanctuary-shell .ref-story-entry { flex-direction: column; align-items: stretch; }
-  html body .sanctuary-shell .ref-story-entry > button { width: 100%; }
-  .ref-play #gameplay-story .ref-world-map { flex: none; height: 26rem; min-height: 26rem; }
-  .ref-map-node b { max-width: 7rem; }
   html body .sanctuary-shell .archives { height: auto; grid-template-rows: auto; }
   html body .sanctuary-shell .archive-panel { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; overflow: visible; }
   html body .sanctuary-shell .archive-panel > :is(.archive-grid, .archive-filters, .ref-archive-manage, [data-character-filter-result], .glossary-heading, .glossary-grid) { grid-column: 1; grid-row: auto; }
@@ -742,11 +660,6 @@ html body .sanctuary-shell .sanctuary-content { padding: var(--space-4) var(--sp
 html body .sanctuary-shell .sanctuary-content .ref-screen { gap: var(--space-3); }
 html body .sanctuary-shell .sanctuary-content .ref-panel { padding: .85rem; gap: .55rem; }
 html body .sanctuary-shell .sanctuary-content :is(button, input, select, textarea) { font-size: .85rem; }
-html body .sanctuary-shell :is(.ref-panel, .ref-character-panels .mono-character-quad > section, .archive-panel > .archive-grid, .archive-panel > .archive-filters, .ref-story-main, .ref-story-region-sidebar, .ref-play .activity-card, .ref-play .activity-picker) {
-  border-color: var(--menu-border);
-  background-color: var(--menu-surface);
-  box-shadow: 0 8px 24px #0002;
-}
 html body .sanctuary-shell :is(.ref-panel-heading, .ref-panel > h3, .ref-character-panels .mono-character-quad > section > h3, .ref-play .ref-activity-section h3) {
   color: var(--menu-muted);
   font-size: var(--ui-section);
@@ -762,10 +675,8 @@ html body .sanctuary-shell :is(.ref-member-row small, .ref-card-caption small, .
   line-height: 1.55;
 }
 html body .sanctuary-shell .sanctuary-content :is(small, .eyebrow, .ref-component-count, [data-character-filter-result], [data-conduit-filter-result], .ref-equipment-note) { font-size: var(--ui-caption); line-height: 1.5; }
-html body .sanctuary-shell .ref-story-region-sidebar [data-story-region] small { font-size: max(.78rem, 12px); line-height: 1.5; }
 html body .sanctuary-shell .ref-panel-heading > span { font-size: max(.78rem, 12px); letter-spacing: normal; text-transform: none; }
 html body .sanctuary-shell :is(.ref-member-row b, .ref-card-caption b, .ref-product b, .inventory-item strong, .archive-panel .archive-card h3) { font-size: var(--ui-section); line-height: 1.35; }
-html body .sanctuary-shell :is(.ref-store-detail h2, .ref-character-identity h2, .ref-story-main .story-map-heading h2) { line-height: 1.2; }
 html body .sanctuary-shell .ref-store-detail h2 { font-size: var(--ui-title); margin-block: var(--space-2); }
 html body .sanctuary-shell .ref-character-panels .hub-ability { padding-block: var(--space-3); }
 html body .sanctuary-shell .ref-character-panels .hub-ability h3 { font-size: var(--ui-section); line-height: 1.4; }
@@ -781,7 +692,6 @@ html body .sanctuary-shell .ref-growth-preview { font-size: .85rem; }
 html body .sanctuary-shell .ref-growth-preview small { font-size: .78rem; }
 html body .sanctuary-shell .ref-equipment-slot .selection-trigger { font-size: var(--ui-label); padding: var(--space-2); white-space: normal; }
 html body .sanctuary-shell :is(.ref-equipment-slot small, .ref-equipment-note) { font-size: .75rem; line-height: 1.5; }
-html body .sanctuary-shell :is(.ref-growth-summary, .ref-growth-cost, .ref-growth-materials, .ref-story-entry-summary > p, .ref-story-main .story-boss-preview > p:not(.eyebrow)) { font-size: .85rem; line-height: 1.6; }
 html body .sanctuary-shell .ref-character-panels .mono-growth-options > article { gap: var(--space-2); padding: var(--space-3); }
 html body .sanctuary-shell :is(.ref-product-grid, .ref-bearer-grid, .ref-capture-grid) { gap: var(--space-3); }
 html body .sanctuary-shell .ref-product { padding: var(--space-3); gap: var(--space-2); }
@@ -830,8 +740,6 @@ html body .sanctuary-shell .archive-panel .archive-card > .archive-mechanism .co
 html body .sanctuary-shell :is(.ref-market-tabs, .ref-segment, .archive-navigation, .ref-rarity-filter, .summon-banner-navigation, .banner-rate-filters) button { font-size: var(--ui-label); line-height: 1.4; }
 html body .sanctuary-shell .ref-rate-tier table { font-size: var(--ui-label); line-height: 1.5; }
 html body .sanctuary-shell .ref-rate-tier :is(th, td) { padding-block: var(--space-2); }
-html body .sanctuary-shell :is(.ref-summon-rates #banner-rate-note, .ref-story-entry-summary .ref-story-kill-loot) { font-size: var(--ui-label); line-height: 1.6; color: var(--menu-muted); }
-html body .sanctuary-shell :is(.activity-card > p, .activity-card > small, .story-stage small, .ref-map-node small, .item-showcase-name, .ref-inventory .inventory-item > small) { font-size: var(--ui-body); line-height: 1.5; }
 html body .sanctuary-shell .ref-play .activity-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 html body .sanctuary-shell :is(.ref-link, [data-information], .selection-trigger) { font-size: var(--ui-label); }
 html body :is(.game-dialog, .information-modal, .selection-modal, .settings-drawer) { color: var(--menu-text); border-color: var(--menu-border); }

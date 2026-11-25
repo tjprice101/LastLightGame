@@ -4,7 +4,7 @@ import { emptyAccount } from '../game/account';
 import { storyCodexEntries, chapterOneTitle } from '../content/story-codex';
 import { storyCodex } from './story-codex';
 import { archives, bindArchives } from './archives';
-import { storyCampaign } from './story';
+import { storyMap } from './story';
 import { homeScreen } from './home-screen';
 import { playScreenAllCategories } from './play-screen';
 import { getStarter } from '../content/starters';
@@ -38,7 +38,7 @@ describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
     expect(document.querySelector<HTMLElement>('#archive-story')!.hidden).toBe(false);
     expect(document.activeElement?.id).toBe('archive-story-heading');
     expect(document.querySelectorAll('#archive-story summary')).toHaveLength(7);
-    expect(storyCampaign(account, 'ember')).toContain(chapterOneTitle);
+    expect(storyMap(account)).toContain(chapterOneTitle);
     expect(document.querySelector('#archive-story')?.textContent).toContain("Neither Let's nor Rise's soul has been found.");
   });
   it('labels Home and activity selection as Chapter 1 without advertising future chapters', () => {

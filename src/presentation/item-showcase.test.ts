@@ -58,7 +58,7 @@ describe('activity item artwork', () => {
     const html = playScreenAllCategories(emptyAccount());
     const sections = html.match(/<section class="(?:item-showcase|lk-loot)"[\s\S]*?<\/section>/g) ?? [];
     expect(sections).toHaveLength(31);
-    expect(html.match(/class="story-boss-preview"/g)).toHaveLength(6);
+    expect(html.match(/class="lk-story-boss"/g)).toHaveLength(6);
     expect(sections.some((section) => section.includes('Broken Mechanical Components') && section.includes('currencies/mechanical-components.png'))).toBe(true);
     for (const section of sections) {
       for (const match of section.matchAll(/src="[^"]*assets\/([^"]+)"/g)) {

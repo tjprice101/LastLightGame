@@ -1,155 +1,225 @@
-import { storyRegions, storyEncounter, storyRules, storyBossBonus, storyRulesText, storyLoot, storyCompletionReward, storyReplayReward } from '../content/story';
+/**
+ * Story on the interface kit (D-498 N5b, D-499 copy rules). Two levels inside Play's one flow:
+ *
+ * - The map (`#gameplay-story`): the world map in a luminous frame with six beacons and lit roads, beside one
+ *   panel with the chapter's progress, Continue and the six regions as a list.
+ * - A region (`#gameplay-story/emberwake-march`): its arena art, facts, the stage path and the regional boss's
+ *   first-clear bonus, beside a sticky Enter panel for the chosen stage.
+ *
+ * Every stage of the open region has its own Enter panel (only the chosen one is shown), so the
+ * `[data-story-stage]` entry handler in `main.ts` binds once per render. Rendering never writes to the account.
+ */
 import { getElement } from '../content/activities';
-import { type Account, unlockedStoryStage } from '../game/account';
-import { getStarter, starterVow, type StarterId } from '../content/starters';
-import { elementLabel } from './element-label';
-import { elementAccents } from '../content/dungeon-art';
-import { information } from './information';
-import { itemShowcase } from './item-showcase';
-import { storyWorldMap } from '../content/story-art';
-import { assetUrl } from './portrait';
 import { materialName } from '../content/dungeon-art';
-import './story.css';
-import { highestBearerLevel } from '../game/activity-access';
-import { storyPurpose } from '../content/world-lore';
-import { worldLore } from './world-lore';
-import { enemyStrength } from './enemy-strength';
-import { stageLootButton } from './stage-loot';
+import { getStarter, starterVow } from '../content/starters';
+import { storyBossBonus, storyCompletionReward, storyEncounter, storyLoot, storyRegions, storyReplayReward, storyRules, storyRulesText } from '../content/story';
+import { storyRegionArt, storyWorldMap } from '../content/story-art';
 import { chapterOneTitle } from '../content/story-codex';
+import { storyPurpose } from '../content/world-lore';
+import { highestBearerLevel } from '../game/activity-access';
+import { ownedCharacters, unlockedStoryStage, type Account } from '../game/account';
+import { bar, button, info, stat, statRow, text, type Accent, type Html } from '../ui-kit/html';
+import { kitEnemyStrength } from './enemy-strength';
+import { informationDialog } from './information';
+import { kitItemShowcase } from './item-showcase';
+import { banner } from './play-activities';
+import { assetUrl } from './portrait';
+import { worldLore } from './world-lore';
 
 const R = storyRules.regionStages;
-let selectedRegion: number | undefined;
-let selectedStage: number | undefined;
-let viewMode: 'stages' | 'map' = 'map';
-const mapPositions = [[24, 33], [73, 33], [47, 20], [50, 73], [23, 65], [80, 66]] as const;
+/** Beacon positions on the world map art, in percent of its width and height (one per region, in order). */
+export const storyBeaconPositions = [[24, 33], [73, 33], [47, 20], [50, 73], [23, 65], [80, 66]] as const;
 
-function stageDetail(stage: number, completed: number, unlocked: number, highestLevel: number): string {
-  const encounter = storyEncounter(stage);
-  return `<div class="ref-story-entry-summary"><p>Stage ${encounter.regionStage} · Lv. ${encounter.level} · ${encounter.name}${encounter.boss ? ' · Regional boss' : ''} · Free entry</p>
-    ${enemyStrength(encounter)}
-    <p>Highest owned Element-Bearer: Lv. ${highestLevel}</p>
-    <p class="ref-story-kill-loot"><strong>Stage-clear reward:</strong> ${stage <= completed
-      ? `${storyReplayReward.fractalis} Prismatica (first-clear ${storyCompletionReward.lycalis} Null-Prismatica already earned)`
-      : `${storyCompletionReward.fractalis} Prismatica · ${storyCompletionReward.lycalis} Null-Prismatica on first clear; replays give ${storyReplayReward.fractalis} Prismatica`}</p>
-    <p class="ref-story-kill-loot"><strong>Per-kill rewards:</strong> ${storyLoot(stage).map((drop) => `${drop.id === 'fractalis' ? 'Prismatica' : materialName(drop.id)} ${drop.minimum}–${drop.maximum} (${Math.round(drop.chance * 100)}%)`).join(' · ')}</p>${stageLootButton('story', stage)}</div>
-    <button type="button" class="primary-button" data-story-enter="${stage}" ${stage > unlocked ? 'disabled' : ''}>${stage > unlocked ? 'Locked stage' : stage <= completed ? 'Replay stage' : 'Enter stage'} ${encounter.regionStage} &rarr;</button>`;
+const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** The route id of each region (`emberwake-march`). */
+export const storyRegionIds: readonly string[] = storyRegions.map(region => slug(region.name));
+export const storyRegionIndex = (id: string | null): number | null => {
+  const index = id === null ? -1 : storyRegionIds.indexOf(id);
+  return index < 0 ? null : index;
+};
+export const storyRegionHash = (index: number): string => `#gameplay-story/${storyRegionIds[index]}`;
+
+/** The region the player is on (the next stage's), or the last one when every beacon is restored. */
+export const currentStoryRegion = (account: Account): number => storyEncounter(unlockedStoryStage(account)).regionIndex;
+
+type RegionState = 'restored' | 'open' | 'locked';
+const cleared = (index: number, completed: number): number => Math.min(R, Math.max(0, completed - index * R));
+function regionState(index: number, completed: number, unlocked: number): RegionState {
+  if (cleared(index, completed) === R) return 'restored';
+  return index * R + 1 > unlocked ? 'locked' : 'open';
+}
+const levelRange = (index: number): string => `${storyEncounter(index * R + 1).level}-${storyEncounter(index * R + R).level}`;
+const count = (value: number): string => value.toLocaleString('en-US');
+
+function prologue(account: Account): Html {
+  const starter = getStarter(ownedCharacters(account)[0] ?? 'ember');
+  return `${button({ label: 'Prologue', variant: 'quiet', attrs: 'data-information="story-prologue-information" aria-haspopup="dialog"' })}
+    ${informationDialog('story-prologue-information', 'Let and Rise · Opening prologue', `${worldLore()}<h3>${text(starter.title)}</h3><p>${starter.lore.story}</p><blockquote>${starterVow(starter)}</blockquote><p>${storyPurpose}</p>`, 'Prologue')}`;
 }
 
-function regionHeading(index: number, completed: number, unlocked: number): string {
+const unavailable = '<p class="lk-play-hint" role="alert">Story is unavailable. Resolve the save error first.</p>';
+
+/** The world map, its beacons and roads. The beacons are a pointer shortcut; the region list is the accessible index. */
+function worldMap(completed: number, unlocked: number, current: number): Html {
+  const roads = storyBeaconPositions.slice(1).map((to, index) => {
+    const from = storyBeaconPositions[index];
+    const state = cleared(index, completed) === R ? (index + 1 === current && completed < storyRules.stages ? 'open' : 'restored') : 'locked';
+    return `<line x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}" data-state="${state}" vector-effect="non-scaling-stroke" />`;
+  }).join('');
+  const beacons = storyRegions.map((region, index) => {
+    const state = regionState(index, completed, unlocked);
+    const [x, y] = storyBeaconPositions[index];
+    return `<a class="lk-story-beacon" href="${storyRegionHash(index)}" data-play-route="${storyRegionHash(index)}" data-story-map-region="${index}" data-accent="${region.element}" data-state="${state}"${index === current ? ' data-current' : ''} style="--lk-x:${x}%;--lk-y:${y}%" tabindex="-1" aria-hidden="true">
+      <span class="lk-story-beacon-core">${state === 'restored' ? '&#10003;' : index + 1}</span><span class="lk-story-beacon-name">${text(region.name)}</span></a>`;
+  }).join('');
+  return `<figure class="lk-story-map lk-frame" data-live>
+    <img src="${assetUrl(`backgrounds/${storyWorldMap}`)}" width="1456" height="816" alt="Story world map: ${storyRegions.map(region => text(region.name)).join(', ')}">
+    <svg class="lk-story-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>
+    ${beacons}
+  </figure>`;
+}
+
+function regionRow(index: number, completed: number, unlocked: number, current: number): Html {
   const region = storyRegions[index];
-  const first = index * R + 1;
-  const next = storyEncounter(unlocked);
-  return `<p class="eyebrow">${getElement(region.element).name} · Lv. ${storyEncounter(first).level}–${storyEncounter(first + R - 1).level}</p>
-    <h2 tabindex="-1">${region.name}</h2><p>${region.introduction} Common and Uncommon ${getElement(region.element).name} materials only.</p>
-    <p class="ref-story-progress">${completed} / ${storyRules.stages} stages cleared. ${completed === storyRules.stages ? 'All beacons restored.' : `Next: ${next.name}, stage ${next.regionStage}.`}</p>`;
+  const state = regionState(index, completed, unlocked);
+  const done = cleared(index, completed);
+  const status = state === 'restored' ? 'Restored' : state === 'locked' ? 'Locked' : `${done} / ${R}`;
+  return `<li><a class="lk-story-region lk-frame" href="${storyRegionHash(index)}" data-play-route="${storyRegionHash(index)}" data-story-region="${index}" data-accent="${region.element}" data-state="${state}"${index === current ? ' aria-current="step"' : ''}>
+    <span class="lk-story-region-mark" aria-hidden="true">${state === 'restored' ? '&#10003;' : index + 1}</span>
+    <span class="lk-story-region-copy"><strong>${text(region.name)}</strong><span>Lv.${levelRange(index)} · ${status}</span></span>
+  </a></li>`;
 }
 
-export function storyCampaign(account: Account | null, starterId: StarterId, showInformation = true): string {
-  if (!account) return '<p class="status" role="alert">Story unavailable. Resolve the progression save error.</p>';
-  const unlocked = unlockedStoryStage(account);
+/** Play › Story: the map and the chapter panel. */
+export function storyMap(account: Account | null): Html {
+  if (!account) return unavailable;
   const completed = account.storyCompleted ?? 0;
-  const starter = getStarter(starterId);
-  const activeRegion = selectedRegion ?? storyEncounter(unlocked).regionIndex;
-  const start = activeRegion * R + 1;
-  const activeStage = selectedStage && storyEncounter(selectedStage).regionIndex === activeRegion ? selectedStage : Math.min(Math.max(unlocked, start), start + R - 1);
-  return `<div class="story-campaign mono-story-campaign">
-    <h2 class="story-chapter-title">${chapterOneTitle}</h2>
-    <aside class="ref-story-region-sidebar"><header class="ref-story-region-heading"><span class="eyebrow">Regions · ${storyRegions.length}</span>
-      ${information('story-prologue-information', 'Let and Rise · Opening prologue', `${worldLore()}<h3>${starter.title}</h3><p>${starter.lore.story}</p><blockquote>${starterVow(starter)}</blockquote><p>${storyPurpose}</p>`, 'Prologue')}
-      </header>
-    <nav class="story-world-map" aria-label="Linear elemental regions">${storyRegions.map((region, index) => {
-      const first = index * R + 1;
-      return `<button type="button" data-story-region="${index}" aria-controls="story-region-${index}" aria-pressed="${index === activeRegion}" style="--element:${elementAccents[region.element]}">
-        <strong>${index + 1}. ${region.name}</strong><small>${elementLabel(region.element)} · ${first > unlocked ? 'Locked' : completed >= first + R - 1 ? 'Beacon restored' : `${Math.min(R, Math.max(0, completed - first + 1))} / ${R} cleared`}</small></button>`;
-    }).join('')}</nav></aside>
-    <section class="ref-story-main">
-    <header class="story-map-heading"><div data-story-region-heading>${regionHeading(activeRegion, completed, unlocked)}</div>
-      <div class="mono-story-view-tabs" role="group" aria-label="Story view"><button type="button" data-story-view="stages" aria-pressed="${viewMode === 'stages'}">Stages</button><button type="button" data-story-view="map" aria-pressed="${viewMode === 'map'}">World map</button><button type="button" data-page="team">Team</button></div>
-      ${showInformation ? information('story-information', 'Story campaign', `<p>${storyPurpose}</p><p>${storyRulesText}</p><p>Free entry with your saved squad. Loot saves per kill, even if you quit.</p>`) : ''}</header>
-    <figure class="story-map-art" ${viewMode !== 'map' ? 'hidden' : ''}><div class="ref-world-map"><div class="ref-world-map-canvas"><img src="${assetUrl(`backgrounds/${storyWorldMap}`)}" width="1456" height="816" alt="Six-beacon Story world map: Emberwake March, Glasswater Reach, Stormspan Heights, Rootstone Wilds, Stillhalo Vale and Riftbound Frontier" />
-      <svg class="ref-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${mapPositions.slice(1).map((point, index) => `<line x1="${mapPositions[index][0]}" y1="${mapPositions[index][1]}" x2="${point[0]}" y2="${point[1]}" class="${completed >= (index + 1) * R ? 'is-restored' : ''}" vector-effect="non-scaling-stroke" />`).join('')}</svg>
-      ${storyRegions.map((region, index) => {
-        const cleared = Math.min(R, Math.max(0, completed - index * R));
-        const locked = index * R + 1 > unlocked;
-        return `<button type="button" class="ref-map-node ${cleared === R ? 'is-restored' : locked ? 'is-locked' : 'is-open'}" style="left:${mapPositions[index][0]}%;top:${mapPositions[index][1]}%" data-story-map-region="${index}" aria-pressed="${index === activeRegion}" aria-label="${region.name}, ${locked ? 'locked' : `${cleared} of ${R} cleared`}"><span>${cleared === R ? '&#10003;' : index + 1}</span><b>${region.name}</b><small>${locked ? 'Locked' : `${cleared} / ${R}`}</small></button>`;
-      }).join('')}</div></div><figcaption>Choose a numbered beacon to view its region's stages.</figcaption></figure>
-    ${storyRegions.map((region, index) => {
-      const first = index * R + 1;
-      const selected = index === activeRegion ? activeStage : Math.min(Math.max(unlocked, first), first + R - 1);
-      const cleared = Math.min(R, Math.max(0, completed - first + 1));
-      const bonus = storyBossBonus(first + R - 1);
-      return `<section id="story-region-${index}" class="story-region-panel" ${index !== activeRegion || viewMode === 'map' ? 'hidden' : ''}>
-        <div class="ref-story-stages"><h3 class="eyebrow">Stages · ${cleared} / ${R} cleared</h3>
-        <nav class="story-stage-path" aria-label="${region.name} stages">${Array.from({ length: R }, (_, local) => {
-          const stage = first + local;
-          const encounter = storyEncounter(stage);
-          return `<div class="mono-story-stage-row"><button type="button" class="story-stage ${encounter.boss ? 'story-boss-stage' : ''}" data-story-select="${stage}" aria-pressed="${stage === selected}" ${stage > unlocked ? 'disabled' : ''}
-            ${stage === unlocked && completed < storyRules.stages ? 'aria-current="step"' : ''} aria-label="${region.name}, stage ${local + 1}, level ${encounter.level}${encounter.boss ? ', regional boss' : ''}${stage <= completed ? ', cleared' : stage > unlocked ? ', locked' : ', next stage'}"><strong>${local + 1}</strong><span>Lv.${encounter.level}</span><small>${encounter.boss ? 'Boss' : stage <= completed ? 'Cleared' : stage > unlocked ? 'Locked' : 'Next'}</small></button><button type="button" class="mono-story-quick-enter" hidden data-story-stage="${stage}" ${stage > unlocked ? 'disabled' : ''} aria-label="Enter ${region.name}, stage ${local + 1}, level ${encounter.level}">&rarr;</button></div>`;
-        }).join('')}</nav></div>
-        <aside class="story-boss-preview"><p class="eyebrow">Regional boss</p><h3>${region.boss}</h3>
-          <p>${cleared === R ? 'First-clear bonus already earned. Replays still pay ordinary loot and the stage-clear reward.' : `One-time first-clear bonus for stage ${R}. Replays pay ordinary loot and the stage-clear reward only.`}</p>
-          ${itemShowcase([{ id: 'fractalis', amount: bonus.fractalis }, { id: 'lycalis', amount: bonus.lycalis }], 'First-clear bonus')}</aside>
-        <footer class="ref-story-entry" data-story-detail="${index}">${stageDetail(selected, completed, unlocked, highestBearerLevel(account))}</footer></section>`;
-    }).join('')}
-    </section>
-    <details class="story-prologue"><summary>Read opening prologue</summary><article class="story-panel lore-panel"><h2>Let and Rise</h2>${worldLore()}<h3>${starter.title}</h3><p>${starter.lore.story}</p><blockquote>"${starterVow(starter)}"</blockquote><p>${storyPurpose}</p></article></details>
-    <button class="text-button" data-page="gameplay" data-training-activity>Training · Endless waves &rarr;</button>
+  const unlocked = unlockedStoryStage(account);
+  const current = currentStoryRegion(account);
+  const next = storyEncounter(unlocked);
+  const done = completed === storyRules.stages;
+  return `<div class="lk-story" data-story-map>
+    ${worldMap(completed, unlocked, current)}
+    <aside class="lk-panel lk-story-chapter" aria-label="Chapter progress">
+      <header class="lk-play-heading"><h2 class="lk-heading">${text(chapterOneTitle)}</h2>${prologue(account)}</header>
+      ${bar({ value: completed, max: storyRules.stages, ariaLabel: 'Story stages cleared', label: `<span>Stages cleared</span><span>${completed} / ${storyRules.stages}</span>` })}
+      <p class="lk-play-note">${done ? 'All six beacons restored. Replay any stage.' : `Next: ${text(storyRegions[current].name)}, stage ${next.regionStage} · Lv.${next.level}${next.boss ? ' · Regional boss' : ''}`}</p>
+      ${button({ label: done ? 'Open the last region' : 'Continue', variant: 'primary', attrs: `data-play-route="${storyRegionHash(current)}" data-story-continue` })}
+      <ol class="lk-story-regions" aria-label="Regions">${storyRegions.map((_, index) => regionRow(index, completed, unlocked, current)).join('')}</ol>
+    </aside>
   </div>`;
 }
 
+function stagePath(index: number, completed: number, unlocked: number, selected: number): Html {
+  const region = storyRegions[index];
+  return `<ol class="lk-story-path" aria-label="${text(region.name)} stages">${Array.from({ length: R }, (_, local) => {
+    const stage = index * R + local + 1;
+    const encounter = storyEncounter(stage);
+    const state = stage <= completed ? 'cleared' : stage > unlocked ? 'locked' : 'next';
+    const label = `Stage ${local + 1}, Lv.${encounter.level}${encounter.boss ? ', regional boss' : ''}, ${state === 'next' ? 'next stage' : state}`;
+    return `<li${encounter.boss ? ' data-boss' : ''}><button type="button" class="lk-story-stage" data-story-select="${stage}" data-state="${state}" aria-pressed="${stage === selected}"${state === 'next' ? ' aria-current="step"' : ''}${state === 'locked' ? ' disabled' : ''} aria-label="${label}">
+      <strong>${encounter.boss ? crown : local + 1}</strong><span>Lv.${encounter.level}</span></button></li>`;
+  }).join('')}</ol>`;
+}
+
+/** The regional boss's stage mark (an icon; the stage's label names it). */
+const crown = '<svg class="lk-story-crown" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>';
+
+const dropName = (id: string): string => id === 'fractalis' ? 'Prismatica' : materialName(id);
+
+/** One stage's Enter panel: what it is, Enter, its rewards and the enemy's strength. */
+function stageEnter(stage: number, completed: number, unlocked: number, highest: number, shown: boolean): Html {
+  const encounter = storyEncounter(stage);
+  const region = storyRegions[encounter.regionIndex];
+  const open = stage <= unlocked;
+  const replay = stage <= completed;
+  const clear = replay
+    ? `${count(storyReplayReward.fractalis)} Prismatica`
+    : `${count(storyCompletionReward.fractalis)} Prismatica · ${storyCompletionReward.lycalis} Null-Prismatica`;
+  const hint = open ? '' : `<p class="lk-play-hint">${encounter.regionStage === 1 ? 'Restore the previous beacon first.' : `Clear stage ${encounter.regionStage - 1} first.`}</p>`;
+  return `<div class="lk-story-enter" data-story-detail="${stage}"${shown ? '' : ' hidden'}>
+    <p class="lk-eyebrow">Stage ${encounter.regionStage} / ${R} · Lv.${encounter.level}</p>
+    <p class="lk-story-foe">${encounter.boss ? `Regional boss · ${text(region.boss)}` : text(region.name)}</p>
+    ${hint}
+    ${button({ label: open ? `${replay ? 'Replay' : 'Enter'} stage ${encounter.regionStage}` : 'Locked', variant: 'primary', disabled: !open, attrs: `data-story-stage="${stage}"${open ? ' data-lk-fx' : ''}` })}
+    <dl class="lk-story-rewards">
+      <div><dt>${replay ? 'Replay clear' : 'First clear'}</dt><dd>${clear}</dd></div>
+      <div><dt>Per defeat</dt><dd>${storyLoot(stage).map(drop => `${dropName(drop.id)} ${count(drop.minimum)}-${count(drop.maximum)}${drop.chance < 1 ? ` (${Math.round(drop.chance * 100)}%)` : ''}`).join(' · ')}</dd></div>
+    </dl>
+    ${button({ label: 'Detailed loot', variant: 'quiet', attrs: `data-stage-loot="story" data-stage-loot-stage="${stage}" aria-haspopup="dialog"` })}
+    ${kitEnemyStrength(encounter)}
+    <p class="lk-play-note">Free entry with your saved squad. Your highest Element-Bearer: Lv.${highest}.</p>
+  </div>`;
+}
+
+/** The chosen stage of each region, kept while the player's progress is unchanged. */
+let chosen: { stage: number; completed: number } | null = null;
+
+function selectedStage(index: number, completed: number, unlocked: number): number {
+  const first = index * R + 1;
+  if (chosen && chosen.completed === completed && storyEncounter(chosen.stage).regionIndex === index && chosen.stage <= unlocked) return chosen.stage;
+  return Math.min(Math.max(unlocked, first), first + R - 1);
+}
+
+export interface StoryRegionView { title: string; flavour: string; accent: Accent; body: Html }
+
+/** Play › Story › region: the region's art, facts, stage path and boss bonus beside the chosen stage's Enter. */
+export function storyRegionView(account: Account | null, index: number): StoryRegionView {
+  const region = storyRegions[index];
+  if (!region) throw new Error('Unknown Story region.');
+  const base = { title: region.name, flavour: region.introduction, accent: region.element };
+  if (!account) return { ...base, body: unavailable };
+  const completed = account.storyCompleted ?? 0;
+  const unlocked = unlockedStoryStage(account);
+  const selected = selectedStage(index, completed, unlocked);
+  const done = cleared(index, completed);
+  const bonus = storyBossBonus(index * R + R);
+  const art = storyRegionArt[region.element];
+  const element = getElement(region.element).name;
+  const highest = highestBearerLevel(account);
+  const rules = `<p>${storyRulesText}</p><p>Free entry with your saved squad. Loot saves per defeat, even if you quit.</p>`;
+  const body = `<div class="lk-play-view lk-story-region-view" data-play-activity="${storyRegionIds[index]}" data-story-region-view="${index}" data-accent="${region.element}">
+    <div class="lk-play-detail">
+      <article class="lk-panel lk-play-info">
+        ${banner({ path: art ? `backgrounds/${art.background}` : null, alt: `${region.name} arena`, width: 1456, height: 816 }, region.name)}
+        <header class="lk-play-heading"><p class="lk-eyebrow">Region ${index + 1} · ${element}</p>${info({ label: 'Story rules', body: rules })}</header>
+        ${statRow([
+          stat({ label: 'Cleared', value: `${done} / ${R}` }),
+          stat({ label: 'Enemy levels', value: levelRange(index) }),
+          stat({ label: 'Drops', value: `Prismatica · ${element} materials` }),
+        ], 'data-play-facts')}
+        <section class="lk-story-stages" aria-label="Stages"><h3 class="lk-loot-title">Stages</h3>${stagePath(index, completed, unlocked, selected)}</section>
+        <section class="lk-story-boss" aria-label="Regional boss">
+          <p class="lk-eyebrow">Regional boss · Stage ${R}</p>
+          <p class="lk-story-foe">${text(region.boss)}</p>
+          ${kitItemShowcase([{ id: 'fractalis', amount: bonus.fractalis }, { id: 'lycalis', amount: bonus.lycalis }], done === R ? 'First-clear bonus · already earned' : 'First-clear bonus · once')}
+        </section>
+      </article>
+      <aside class="lk-panel lk-play-enter" aria-label="Enter a ${text(region.name)} stage"><h2 class="lk-panel-title">Enter</h2>
+        ${Array.from({ length: R }, (_, local) => index * R + local + 1).map(stage => stageEnter(stage, completed, unlocked, highest, stage === selected)).join('')}
+      </aside>
+    </div>
+  </div>`;
+  return { ...base, body };
+}
+
+/** Every Story level on one page, for content checks that must see all of Story at once. Not used by the game. */
+export function storyAll(account: Account | null): Html {
+  return `${storyMap(account)}${storyRegions.map((_, index) => storyRegionView(account, index).body).join('')}`;
+}
+
+/** Choosing a stage shows its Enter panel; nothing is saved. */
 export function bindStoryNavigation(host: HTMLElement, account: Account | null): void {
-  const campaign = host.querySelector<HTMLElement>('.story-campaign');
-  if (!campaign || !account) return;
-  const buttons = Array.from(campaign.querySelectorAll<HTMLButtonElement>('[data-story-region]'));
-  const mapButtons = Array.from(campaign.querySelectorAll<HTMLButtonElement>('[data-story-map-region]'));
-  const panels = Array.from(campaign.querySelectorAll<HTMLElement>('.story-region-panel'));
-  const map = campaign.querySelector<HTMLElement>('.story-map-art');
-  const modeButtons = Array.from(campaign.querySelectorAll<HTMLButtonElement>('[data-story-view]'));
-  const select = (index: number): void => {
-    if (!panels[index]) throw new Error('Unknown Story region.');
-    selectedRegion = index;
-    panels.forEach((panel, current) => { panel.hidden = current !== index || viewMode === 'map'; });
-    buttons.forEach((button, current) => button.setAttribute('aria-pressed', String(current === index)));
-    mapButtons.forEach((button, current) => button.setAttribute('aria-pressed', String(current === index)));
-    if (map) map.hidden = viewMode !== 'map';
-    modeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.storyView === viewMode)));
-    const heading = campaign.querySelector<HTMLElement>('[data-story-region-heading]');
-    if (!heading) throw new Error('Story region heading is missing.');
-    heading.innerHTML = regionHeading(index, account.storyCompleted ?? 0, unlockedStoryStage(account));
-  };
-  select(selectedRegion ?? storyEncounter(unlockedStoryStage(account)).regionIndex);
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    viewMode = 'stages';
-    select(index);
-    campaign.querySelector<HTMLElement>('[data-story-region-heading] h2')?.focus({ preventScroll: true });
-  }));
-  mapButtons.forEach((button, index) => button.addEventListener('click', () => {
-    viewMode = 'stages';
-    select(index);
-    campaign.querySelector<HTMLElement>('[data-story-region-heading] h2')?.focus({ preventScroll: true });
-  }));
-  modeButtons.forEach((button) => button.addEventListener('click', () => {
-    viewMode = button.dataset.storyView === 'map' ? 'map' : 'stages';
-    select(selectedRegion ?? 0);
-  }));
-  const bindEntry = (detail: HTMLElement): void => {
-    detail.querySelector<HTMLButtonElement>('[data-story-enter]')?.addEventListener('click', (event) => {
-      const button = event.currentTarget as HTMLButtonElement;
-      campaign.querySelector<HTMLButtonElement>(`[data-story-stage="${button.dataset.storyEnter}"]`)?.click();
-    });
-  };
-  panels.forEach((panel) => {
-    const detail = panel.querySelector<HTMLElement>('[data-story-detail]');
-    if (detail) bindEntry(detail);
+  host.querySelectorAll<HTMLElement>('[data-story-region-view]').forEach(view => {
+    const stages = Array.from(view.querySelectorAll<HTMLButtonElement>('[data-story-select]'));
+    const panels = Array.from(view.querySelectorAll<HTMLElement>('[data-story-detail]'));
+    stages.forEach(stageButton => stageButton.addEventListener('click', () => {
+      const stage = Number(stageButton.dataset.storySelect);
+      const panel = panels.find(candidate => Number(candidate.dataset.storyDetail) === stage);
+      if (!panel) throw new Error('Story stage detail is missing.');
+      chosen = { stage, completed: account?.storyCompleted ?? 0 };
+      stages.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === stageButton)));
+      panels.forEach(candidate => { candidate.hidden = candidate !== panel; });
+    }));
   });
-  campaign.querySelectorAll<HTMLButtonElement>('[data-story-select]').forEach((button) => button.addEventListener('click', () => {
-    const stage = Number(button.dataset.storySelect);
-    const region = storyEncounter(stage).regionIndex;
-    selectedStage = stage;
-    const detail = panels[region].querySelector<HTMLElement>('[data-story-detail]');
-    if (!detail) throw new Error('Story stage detail is missing.');
-    detail.innerHTML = stageDetail(stage, account.storyCompleted ?? 0, unlockedStoryStage(account), highestBearerLevel(account));
-    bindEntry(detail);
-    panels[region].querySelectorAll<HTMLButtonElement>('[data-story-select]').forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
-  }));
 }

@@ -8,7 +8,7 @@ import { getCreature } from './creatures';
 import { createStoryBattle, nextStage } from '../game/battle';
 import { unitFacing } from '../presentation/unit-facing';
 import { assetUrl } from '../presentation/portrait';
-import { storyCampaign } from '../presentation/story';
+import { storyAll } from '../presentation/story';
 import { emptyAccount } from '../game/account';
 import { creatureGlossary } from '../presentation/creature-glossary';
 import { archives } from '../presentation/archives';
@@ -78,15 +78,16 @@ describe('delivered Story art integration', () => {
 
   it('keeps six accessible region controls and stage locks separate from uncropped map art', () => {
     const account = emptyAccount();
-    const html = storyCampaign(account, 'ember');
+    const html = storyAll(account);
     expect(html).toContain(`backgrounds/${storyWorldMap}?v=`);
     expect(html.match(/data-story-region=/g)).toHaveLength(6);
-    expect(html.match(/data-story-stage=/g)).    toHaveLength(storyRules.stages);
+    expect(html.match(/data-story-stage=/g)).toHaveLength(storyRules.stages);
     expect(html).not.toContain('Enemies and regional scenery: artwork pending');
-    expect(html).toContain('aria-controls="story-region-1"');
-        expect(html).toContain('data-story-stage="2" disabled');
-    expect(html).toContain('alt="Six-beacon Story world map');
-    const css = readFileSync('src/presentation/story.css', 'utf8');
-    expect(css).toContain('.story-map-art img { display: block; width: 100%; height: auto; }');
+    expect(html).toContain('href="#gameplay-story/glasswater-reach"');
+    expect(html).toContain('disabled data-story-stage="2"');
+    expect(html).toContain('alt="Story world map: Emberwake March, Glasswater Reach');
+    // The map art is never cropped: its frame keeps the art's own aspect ratio.
+    const css = readFileSync('src/ui-kit/screens/play.css', 'utf8');
+    expect(css).toContain('aspect-ratio: 1456 / 816;');
   });
 });

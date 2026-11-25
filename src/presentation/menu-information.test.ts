@@ -68,9 +68,8 @@ describe('shared menu information', () => {
     expect(plain(html)).toContain('Each run starts at wave 1. Health, Shields, guard, status effects, defeated members and charge carry between waves.');
     expect(plain(html)).not.toContain('HP and Elemental Gauge carry between waves.');
     const disclosures = html.match(/<details\b[^>]*>/g) ?? [];
-    expect(disclosures.filter(tag => !tag.includes('conduit-lore-disclosure'))).toEqual(['<details class="story-prologue">']);
+    expect(disclosures.filter(tag => !tag.includes('conduit-lore-disclosure'))).toEqual([]);
     expect(html.match(/data-information="machine-loot-focus"/g)).toHaveLength(1);
-    expect(plain(html)).toContain('<details class="story-prologue">');
   });
   it('gives Inventory a single Information dialog without mixing stores or galleries into holdings', () => {
     const html = inventoryHub(emptyAccount());

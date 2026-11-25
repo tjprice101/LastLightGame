@@ -11,7 +11,7 @@ import { SAVE_KEY, type ProfileStorage } from './profile';
 import { createCreatureCopy } from './character-instances';
 import { createSession } from '../presentation/battle-view';
 import { battleResults, encounterRewards } from '../presentation/battle-results';
-import { storyCampaign } from '../presentation/story';
+import { storyAll, storyMap } from '../presentation/story';
 import { playScreenAllCategories } from '../presentation/play-screen';
 import { homeHub } from '../presentation/hub';
 import { getStarter } from '../content/starters';
@@ -386,26 +386,26 @@ describe('atomic Story progression and first-clear rewards', () => {
 
 describe('Story and Training presentation', () => {
   it('  renders a linear map with 120 exact stage controls, only valid entries enabled and no missing art requests', () => {
-    const html = storyCampaign(emptyAccount(), 'ember');
+    const html = storyAll(emptyAccount());
     expect(html.match(/data-story-region=/g)).toHaveLength(6);
-      expect(html.match(/data-story-stage=/g)).toHaveLength(storyRules.stages);
-      expect(html.match(/data-story-stage="\d+" disabled/g)).toHaveLength(storyRules.stages - 1);
-    expect(html).toContain('data-story-stage="1"');
+    expect(html.match(/data-story-stage=/g)).toHaveLength(storyRules.stages);
+    expect(html.match(/disabled data-story-stage="\d+"/g)).toHaveLength(storyRules.stages - 1);
+    expect(html).toContain('data-story-stage="1" data-lk-fx');
     expect(html).toContain('First-clear bonus');
     expect(html).not.toContain('artwork pending');
     expect(html).not.toContain('assets/enemies');
-    expect(html).toContain('Read opening prologue');
-    expect(storyCampaign(null, 'ember')).toContain('role="alert"');
-    const complete = storyCampaign({ ...emptyAccount(), storyCompleted: storyRules.stages }, 'ember');
-    expect(complete).not.toMatch(/data-story-stage="\d+" disabled/);
+    expect(html).toContain('data-information="story-prologue-information"');
+    expect(storyMap(null)).toContain('role="alert"');
+    const complete = storyAll({ ...emptyAccount(), storyCompleted: storyRules.stages });
+    expect(complete).not.toMatch(/disabled data-story-stage="\d+"/);
     expect(complete).toContain('already earned');
-    expect(complete).toContain('All beacons restored');
+    expect(complete).toContain('All six beacons restored');
   });
 
   it('makes Story the Home campaign and preserves endless Training launch/rules separately', () => {
     expect(homeHub(getStarter('ember'), false, emptyAccount())).toContain('<strong>Continue story</strong>');
     const html = playScreenAllCategories();
-    expect(html).toContain('data-story-view="map"');
+    expect(html).toContain('data-story-map');
     expect(html).toContain('Enter Training');
     expect(html).toContain('data-page="battle"');
     expect(html).not.toContain('Enter Adventure');

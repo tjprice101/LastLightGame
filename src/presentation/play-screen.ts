@@ -4,7 +4,8 @@
  * Calamity tabs where it has a Calamity). The route lives in the hash (`#gameplay`, `#gameplay-dungeons`,
  * `#gameplay-dungeons/infernic`), so Back snapshots and returns from battle restore the exact view.
  *
- * Story keeps its legacy map inside a legacy embed until step N5b. Rendering never writes to the account.
+ * Story (N5b) has two levels: the world map (`#gameplay-story`) and a region (`#gameplay-story/emberwake-march`).
+ * Rendering never writes to the account.
  */
 import { elements, type ElementId } from '../content/activities';
 import { storyRegions, storyRules, storyEncounter } from '../content/story';
@@ -13,10 +14,11 @@ import type { EventAccess } from '../content/event-schedule';
 import { emptyAccount, unlockedStoryStage, type Account } from '../game/account';
 import { actionFx } from '../ui-kit/fx';
 import { button, screen, text, type Accent, type Html } from '../ui-kit/html';
-import { activityCategories, gameplayInformation, legacyStoryGroup } from './gameplay';
+import { activityCategories, gameplayInformation } from './gameplay';
 import { informationDialog } from './information';
 import { activityDetail, banner, categoryViews, type ActivityView, type KitCategory } from './play-activities';
 import { moonView, roseView } from './rose-event';
+import { currentStoryRegion, storyAll, storyMap, storyRegionHash, storyRegionIndex, storyRegionView } from './story';
 
 export type PlayCategory = (typeof activityCategories)[number][0];
 export interface PlayRoute { category: PlayCategory | null; activity: string | null }
@@ -40,9 +42,6 @@ const categoryLine = (id: PlayCategory): string => activityCategories.find(([ent
 function viewsFor(category: Exclude<PlayCategory, 'story'>, account: Account | null, eventAccess?: EventAccess): ActivityView[] {
   return category === 'events' ? [roseView(account, eventAccess), moonView(account, eventAccess)] : categoryViews(category as KitCategory, account);
 }
-
-const legacyEmbed = (inner: Html): Html =>
-  `<div class="shell sanctuary-shell lk-legacy lk-legacy-embed"><div class="sanctuary-content">${inner}</div></div>`;
 
 interface PlayCard { route: PlayRoute; title: string; line: string; status: string; locked: boolean; accent: Accent; art: Html }
 
@@ -107,10 +106,11 @@ interface PlayLevel { title: string; flavour: string; body: Html; accent?: Accen
 function level(route: PlayRoute, account: Account | null, eventAccess?: EventAccess): PlayLevel {
   const { category } = route;
   if (!category) return { title: 'Play', flavour: 'Every path out of the dark begins here.', body: overview(account, eventAccess), crumbs: '' };
-  if (category === 'story') return {
-    title: categoryName('story'), flavour: 'Restore the six beacons and reopen the roads.', crumbs: crumbs(route, false),
-    body: legacyEmbed(`<div class="gameplay-hub ref-screen ref-play">${legacyStoryGroup(account)}</div>`),
-  };
+  if (category === 'story') {
+    const region = storyRegionIndex(route.activity);
+    if (region === null) return { title: categoryName('story'), flavour: 'Restore the six beacons and reopen the roads.', crumbs: crumbs(route, false), body: storyMap(account) };
+    return { ...storyRegionView(account, region), crumbs: crumbs(route, true) };
+  }
   const views = viewsFor(category, account, eventAccess);
   const chosen = views.length === 1 ? views[0] : views.find(view => view.id === route.activity);
   if (!chosen) return { title: categoryName(category), flavour: categoryLine(category), body: activityList(category, views), crumbs: crumbs(route, true) };
@@ -140,9 +140,14 @@ export function playScreen(account: Account | null = emptyAccount(), o: PlayScre
 /** Every Play view on one screen, for content checks that must see all of Play at once. Not used by the game. */
 export function playScreenAllCategories(account: Account | null = emptyAccount(), eventAccess?: EventAccess): Html {
   const body = activityCategories.map(([category]) => category === 'story'
-    ? legacyEmbed(`<div class="gameplay-hub ref-screen ref-play">${legacyStoryGroup(account)}</div>`)
+    ? `<section class="lk-play-group" id="gameplay-story" data-play-group>${storyAll(account)}</section>`
     : `<section class="lk-play-group" id="gameplay-${category}" data-play-group>${viewsFor(category, account, eventAccess).map(view => `<h2 class="lk-heading">${text(view.name)}</h2><p class="lk-flavour">${text(view.lore)}</p>${activityDetail(view, account)}`).join('')}</section>`).join('');
   return screen({ page: 'gameplay', title: 'Play', actions: informationAction(), body: `<div class="lk-play">${overview(account, eventAccess)}${body}</div>` });
+}
+
+/** Where Story opens from outside Play (Home's Continue Story, the first run): the player's current region. */
+export function storyEntryHash(account: Account | null): string {
+  return account ? storyRegionHash(currentStoryRegion(account)) : '#gameplay-story';
 }
 
 /** The element whose scene and accent the current Play view takes over, if any. */

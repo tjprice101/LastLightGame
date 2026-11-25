@@ -14,15 +14,13 @@
 
   /* Jewel glass panels (were near-black #131314 with white hairlines). */
   .sanctuary-shell .gameplay-hub.ref-play .activity-card:not(#_):not(#_):not(#_):not(#_),
-  .sanctuary-shell .gameplay-hub.ref-play .activity-picker:not(#_):not(#_):not(#_):not(#_),
-  .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign > :is(.ref-story-region-sidebar, .ref-story-main):not(#_):not(#_):not(#_):not(#_) {
+  .sanctuary-shell .gameplay-hub.ref-play .activity-picker:not(#_):not(#_):not(#_):not(#_) {
     border: 1px solid var(--gild-line) !important;
     border-radius: var(--radius-lg) !important;
     background: radial-gradient(ellipse at 100% 0%, #f7e3a10d, transparent 55%), var(--glass-panel) !important;
     box-shadow: var(--shadow-panel) !important;
   }
-  .sanctuary-shell .gameplay-hub.ref-play .activity-banner:not(#_):not(#_):not(#_):not(#_),
-  .sanctuary-shell .gameplay-hub.ref-play :is(.story-map-art, .ref-world-map):not(#_):not(#_):not(#_):not(#_) {
+  .sanctuary-shell .gameplay-hub.ref-play .activity-banner:not(#_):not(#_):not(#_):not(#_) {
     border: 1px solid var(--gild-line) !important;
     border-radius: var(--radius-md) !important;
     background: var(--surface-inset) !important;
@@ -64,48 +62,15 @@
   .sanctuary-shell .ref-play .activity-categories a[aria-current] small:not(#_):not(#_):not(#_):not(#_) { color: var(--text-secondary) !important; }
 
   /* Story: restored beacons and the selected stage are gold; locked and open beacons keep their states. */
-  .sanctuary-shell .ref-map-node.is-restored > span:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-light) !important;
-    background: var(--gild-fill) !important;
-    color: var(--gild-ink) !important;
-    box-shadow: 0 0 0 3px #261912b3, 0 0 18px #f7e3a159 !important;
-  }
-  .sanctuary-shell .ref-map-node[aria-pressed="true"] > span:not(#_):not(#_):not(#_):not(#_) {
-    outline: 2px solid var(--gild-light) !important;
-    outline-offset: 3px !important;
-  }
-  .sanctuary-shell .ref-map-roads line.is-restored:not(#_):not(#_):not(#_):not(#_) { stroke: var(--gild-light) !important; }
-  .sanctuary-shell .mono-story-campaign .story-stage[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-light) !important;
-    background: radial-gradient(circle at 50% 30%, #f7e3a140, #e0b45a1a 70%) !important;
-    color: var(--text-primary) !important;
-    box-shadow: var(--glow-gild) !important;
-  }
-  .sanctuary-shell .mono-story-campaign .story-stage[aria-current="step"]:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-mid) !important;
-    box-shadow: 0 0 0 1px #e0b45a66 !important;
-  }
   /* Stage medallions cut "Cleared" to "Clear…"; give the status word the full medallion width. */
-  .sanctuary-shell .gameplay-hub.ref-play .mono-story-campaign .story-stage small:not(#_):not(#_):not(#_):not(#_) {
-    padding: 0 !important;
-    font-size: 9px !important;
-    letter-spacing: 0 !important;
-    text-overflow: clip !important;
-  }
 
   /* List rows keep one shape whether their copy wraps to two lines or not (the shared button classifier
      tags rows taller than 72px as tiles and shorter ones as pills). */
-  .sanctuary-shell .mono-story-campaign .story-world-map > button:not(#_):not(#_):not(#_):not(#_),
   dialog.information-modal .information-topic-list > button:not(#_):not(#_):not(#_):not(#_) {
     border: 1px solid var(--gild-line) !important;
     border-radius: var(--radius-md) !important;
     background: linear-gradient(150deg, #ffffff0e, #ffffff04) !important;
     box-shadow: var(--gild-inner) !important;
-  }
-  .sanctuary-shell .mono-story-campaign .story-world-map > button[aria-current]:not(#_):not(#_):not(#_):not(#_),
-  .sanctuary-shell .mono-story-campaign .story-world-map > button[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-mid) !important;
-    background: linear-gradient(135deg, #e0b45a2e, #e0b45a0d 70%) !important;
   }
 
   /* Training: the hero's children are all absolutely positioned, so the header collapsed to 0px and the

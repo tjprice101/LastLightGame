@@ -4,7 +4,6 @@ function infusionFormLevel(tier: number): number {
   for (let stage = 1; stage <= infusionModeStageCount; stage++) { const encounter = infusionEncounter('heavens', stage); if (encounter.tier === tier) return encounter.level; }
   throw new Error('Missing Heaven form tier.');
 }
-import { ownedCharacters, type Account } from '../game/account';
 import { treasuryPrismaticaText } from '../content/loot-random';
 import { infusionEnemyElements, treasurySalePrices, sanctuarySalePrices, infusionEncounter } from '../content/infusions';
 import { elementLabel } from './element-label';
@@ -16,7 +15,6 @@ import { storyRules, storyRulesText } from '../content/story';
 import { chapterOneTitle } from '../content/story-codex';
 const storyBossStages = Array.from({ length: storyRules.stages / storyRules.regionStages }, (_, index) => (index + 1) * storyRules.regionStages);
 import { finalBossLootText } from '../content/final-boss-loot';
-import { storyCampaign } from './story';
 import { storyPurpose, warLore } from '../content/world-lore';
 import { worldLore } from './world-lore';
 
@@ -62,12 +60,3 @@ export function gameplayInformation(): string {
   ]);
 }
 
-/**
- * Story keeps its legacy markup inside a legacy embed until step N5b rebuilds the world map on the kit. Every
- * other Play category is a kit activity (`play-activities.ts`, `rose-event.ts`).
- */
-export function legacyStoryGroup(account: Account | null): string {
-  return `<section class="activity-group" data-play-group id="gameplay-story"><h2>Story</h2>
-      ${storyCampaign(account, account ? ownedCharacters(account)[0] ?? 'ember' : 'ember', false)}
-      </section>`;
-}

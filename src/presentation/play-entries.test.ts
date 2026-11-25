@@ -28,9 +28,9 @@ describe('Play activity entries on the kit (D-498 N5)', () => {
     account.infusionStages.machines = machineStageCount;
     const html = playScreenAllCategories(account);
     // Every Enter panel is on the kit (D-498 N5): Training, six dungeons, two infusions, two currency farms,
-    // Machines, Oblivion, ten War trials and two events.
+    // Machines, Oblivion, ten War trials and two events, plus the six Story regions (N5b).
     expect(html).not.toContain('class="activity-entry"');
-    expect(html.match(/class="lk-panel lk-play-enter"/g)).toHaveLength(25);
+    expect(html.match(/class="lk-panel lk-play-enter"/g)).toHaveLength(31);
     expect(html).toContain('id="gameplay-oblivion"');
     expect(html.match(/data-dungeon-stage=/g)).toHaveLength(6);
     expect(html.match(/data-infusion-stage=/g)).toHaveLength(7);
@@ -64,7 +64,7 @@ describe('Play activity entries on the kit (D-498 N5)', () => {
     const before = structuredClone(account);
     const html = playScreenAllCategories(account);
     const entries = [...html.matchAll(/<footer class="activity-entry">([\s\S]*?)<\/footer>|<aside class="lk-panel lk-play-enter"[^>]*>([\s\S]*?)<\/aside>/g)]
-      .map(match => match[1] ?? match[2]).filter(entry => !entry.includes('data-page="battle"'));
+      .map(match => match[1] ?? match[2]).filter(entry => !entry.includes('data-page="battle"') && !entry.includes('data-story-stage'));
     const isLocked = (entry: string) => /<button[^>]*>(<span>)?Locked(<\/span>)?<\/button>/.test(entry);
     const hasHint = (entry: string) => entry.includes('class="activity-unlock-hint"') || entry.includes('class="lk-play-hint"');
     expect(entries).toHaveLength(24);

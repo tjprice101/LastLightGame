@@ -215,8 +215,6 @@ h1 { font-size: clamp(30px, 4vw, 46px); margin: 8px 0 14px; }
 .master-relic span, .artifact-slot span { display: block; color: var(--muted); font-size: 12px; margin-top: 10px; }
 .artifact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .artifact-slot { padding: 20px; border: 1px solid #aab9c333; background: #101b2bbd; }
-.story-panel { max-width: 760px; padding: 24px; }
-.story-panel p { line-height: 1.9; color: #c1c9d2; }
 .settings-panel { max-width: 600px; }
 .settings-panel label { display: block; margin-bottom: 12px; }
 .settings-panel select { width: 100%; padding: 12px; background: #152331; color: #f2eadb; border: 1px solid #aab9c366; font: inherit; }

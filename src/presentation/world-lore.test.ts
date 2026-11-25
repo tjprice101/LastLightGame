@@ -6,7 +6,7 @@ import { creatures, getCreature, creatureLore } from '../content/creatures';
 import { getStarter } from '../content/starters';
 import { machineOrigin, storyPurpose, worldHistory } from '../content/world-lore';
 import { worldLore } from './world-lore';
-import { storyCampaign } from './story';
+import { storyMap } from './story';
 import { sanctuaryHeader, sanctuaryHelpDialog } from './sanctuary';
 import { playScreenAllCategories } from './play-screen';
 import { referenceTeam } from './reference-team';
@@ -22,8 +22,9 @@ describe('canon across information and lore surfaces', { timeout: 30_000 }, () =
   it('shares complete founding history through Help, Gameplay and both Story prologue surfaces', () => {
     const account = emptyAccount();
     const host = document.createElement('main');
-    host.innerHTML = storyCampaign(account, 'ember');
-    const prologues = [host.querySelector('#story-prologue-information'), host.querySelector('.story-prologue')];
+    host.innerHTML = storyMap(account);
+    const prologues = [host.querySelector('#story-prologue-information')];
+    expect(prologues[0]).not.toBeNull();
     for (const surface of [worldLore(), sanctuaryHelpDialog('home'), playScreenAllCategories(account),
       ...prologues.map(prologue => prologue?.innerHTML ?? '')]) {
       for (const entry of worldHistory) expect(plain(surface).toLowerCase()).toContain(entry.text.toLowerCase());

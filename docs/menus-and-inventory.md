@@ -747,12 +747,13 @@ rail, picker and zones below, which keep only their history.
   activity as one `ActivityView`: Training, dungeons, infusions, currency
   farms, Machines, Oblivion, War), `rose-event.ts` (Crimson Roses and Moon
   views), `calamity.ts` (Normal/Calamity tabs and the Calamity tiers on the
-  kit); styles in `src/ui-kit/screens/play.css`. `gameplay.ts` keeps the
-  category list, the Gameplay information topics and the Story embed.
+  kit), `story.ts` (the Story map and regions, N5b); styles in
+  `src/ui-kit/screens/play.css`. `gameplay.ts` keeps the category list and
+  the Gameplay information topics.
 - **Levels and routes:** `#gameplay` shows one card per category (Story at
   double width); `#gameplay-<category>` lists a category's activities as
   cards; `#gameplay-<category>/<id>` opens one activity. Categories with one
-  activity (Story, Training, Machines, Oblivion) open straight into it. The
+  activity (Training, Machines, Oblivion) open straight into it. The
   rail's Play opens the overview; Home's Events tile opens
   `#gameplay-events`. Every move inside Play records a Back step, so Back
   walks up the way the player came; breadcrumbs above the title jump up a
@@ -774,15 +775,38 @@ rail, picker and zones below, which keep only their history.
 - **Colour and scene:** an open activity sets the screen accent and focuses
   the living scene on its element (`sceneContext.focus`); the overview and
   lists use Play's own scene.
-- **Still legacy:** the Story map (embedded until N5b). Dialog contents
-  (Focus Loot, View Loot, Information) wait for N8.
+- **Story (N5b):** `#gameplay-story` is the world map in a live frame:
+  six beacons in their element colours (restored shows a check, the current
+  one breathes, locked is grey), roads lit when a beacon is restored and a
+  flowing road toward the current region. Beside it one chapter panel:
+  Chapter 1 title, Prologue (dialog), stages cleared out of 120, the next
+  stage, Continue (opens the current region) and the six regions as a
+  compact two-column grid (level range and Restored, n / 20 or Locked), so
+  the panel stays within the map's height (no scroll at 1440x900 and up). The beacons are a pointer shortcut (`aria-hidden`,
+  `tabindex="-1"`); the list is the accessible index.
+  `#gameplay-story/<region>` (`emberwake-march`, ...) opens one region on
+  the activity layout: arena art, `Region n · Element` with Story rules
+  behind information, Cleared / Enemy levels / Drops, the 20-stage path
+  (ten to a row, five under 700px; the boss stage crowned) and the regional
+  boss with its first-clear bonus. The sticky Enter panel shows the chosen
+  stage: stage and level, Enter or Replay (`data-story-stage`, lights on
+  press), the clear reward, per-defeat drops, Detailed loot, enemy strength
+  and the free-entry line. Choosing a stage swaps the panel without saving;
+  the choice is kept until progress changes, so after a clear the next
+  stage is chosen. Home's Continue Story and the first run open the current
+  region directly; Play's Story card opens the map. The region recolours
+  the screen and the scene.
+- **Still legacy:** dialog contents (Focus Loot, View Loot, Information,
+  Prologue) wait for N8.
 - **Motion:** cards rise in one after another on arrival; the banner light
   sweep plays once per view. Nothing moves under Reduce motion.
 - **Removed:** the category rail, in-place activity pickers and their Back
   snapshot field; `activity-layout.ts/.css`, `activity-entry.ts`,
   `activity-banner.ts`; the dead Calamity section rules in `calamity.css`
   (91 lines). `legacy-budget.test.ts` ceilings lowered to 84 files, 6,258
-  `!important`, 1,059 guards.
+  `!important`, 1,059 guards. N5b removed the legacy Story markup,
+  `story.css`, `play-luster.ts` and 141 dead Story rules across the shared
+  stylesheets; ceilings now 83 / 6,198 / 1,007.
 
 ## Play on the interface kit (D-497, step G1b, 2026-11-24)
 

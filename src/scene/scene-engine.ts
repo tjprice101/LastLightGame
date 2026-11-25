@@ -94,6 +94,8 @@ export class SceneEngine {
   private current: Shown | null = null;
   private previous: Shown | null = null;
   private fadeStart = 0;
+  /** False until `current` has reached the screen at least once. */
+  private drawn = false;
   private scale: number;
   private active = false;
   private stilled = false;
@@ -128,15 +130,21 @@ export class SceneEngine {
   /** True once the slow-frame guard has given up animating on this device. */
   get still(): boolean { return this.stilled; }
 
-  /** Shows a scene, cross-fading from the one before. A scene that cannot compile falls back to the first that can. */
+  /**
+   * Shows a scene, cross-fading from what is on screen. A screen change can ask twice in one render (its own
+   * scene, then the selected item's), and a player can change screens mid-fade: the fade always starts from the
+   * scene the player can actually see, never from one that was set but not drawn. A scene that cannot compile
+   * falls back to the first that can.
+   */
   setScene(id: SceneId, palette: ScenePalette): void {
     if (!this.supported) return;
     const usable = this.program(id) ? id : sceneIds.find(other => this.program(other)) ?? null;
     if (!usable) { this.fail(); return; }
     if (this.current && this.current.id === usable && samePalette(this.current.palette, palette)) return;
-    const animated = this.animated;
-    this.previous = animated ? this.current : null;
+    const fading = this.previous !== null && (!this.drawn || fadeLevel(performance.now() - this.fadeStart) < .5);
+    this.previous = fading ? this.previous : this.current;
     this.current = { id: usable, palette };
+    this.drawn = false;
     this.fadeStart = performance.now();
     this.wake();
   }
@@ -244,14 +252,19 @@ export class SceneEngine {
   private readonly frame = (now: number): void => {
     if (!this.supported || !this.active || document.hidden) return;
     if (!this.animated) {
+      // Still scene (Reduce motion, or a device that could not keep pace): nothing moves, but a change of
+      // screen still dissolves from the old scene to the new one, like the interface's own colour fade. The
+      // loop stops as soon as the dissolve is done.
       this.motion.settle();
-      this.previous = null;
-      this.draw(now, 1);
+      const fade = this.previous ? fadeLevel(now - this.fadeStart) : 1;
+      if (fade >= 1) this.previous = null;
+      this.draw(now, fade);
+      if (this.previous) this.raf = requestAnimationFrame(this.frame);
       return;
     }
     const sinceFrame = this.lastFrame ? now - this.lastFrame : 0;
     this.lastFrame = now;
-    this.watchPace(sinceFrame);
+    if (!this.previous) this.watchPace(sinceFrame);
     // 30 frames a second: skip display frames that arrive early.
     if (now - this.lastDraw >= sceneFrameMs - 4) {
       this.motion.advance(Math.min(.1, (now - this.lastDraw) / 1000));
@@ -283,6 +296,7 @@ export class SceneEngine {
     const gl = this.gl;
     if (!gl || !this.current || gl.isContextLost()) return;
     this.lastDraw = now;
+    this.drawn = true;
     this.resize();
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     if (this.previous && fade < 1) this.drawScene(this.previous, 1);

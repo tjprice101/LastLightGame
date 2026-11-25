@@ -3,19 +3,12 @@
 html[data-leader-element] body :is(.shell, .battle-screen, .game-dialog, .information-modal, .selection-modal, .online-account, .settings-drawer, .reward-screen) :is(button, a, input, select, textarea, summary):focus-visible {
   outline-color: var(--ui-accent);
 }
-html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .settings-drawer, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button),
-html[data-leader-element] body .sanctuary-shell .ref-white,
-html[data-leader-element] body .sanctuary-shell :is(.sanctuary-dock, .sanctuary-team-tabs, .section-navigation, .character-sections, .summon-banner-navigation, .archive-navigation, .ref-segment, .ref-market-tabs, .online-store-tabs, .ref-rarity-filter) button:is([aria-current], [aria-pressed="true"]),
-html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current],
-html[data-leader-element] body .sanctuary-shell .mono-story-campaign .story-stage[aria-pressed="true"],
-html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"],
-html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
+html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .settings-drawer, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button), html[data-leader-element] body .sanctuary-shell .ref-white, html[data-leader-element] body .sanctuary-shell :is(.sanctuary-dock, .sanctuary-team-tabs, .section-navigation, .character-sections, .summon-banner-navigation, .archive-navigation, .ref-segment, .ref-market-tabs, .online-store-tabs, .ref-rarity-filter) button:is([aria-current], [aria-pressed="true"]), html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current], html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"], html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: #0b0b0c;
 }
-html[data-leader-element] body .sanctuary-shell :is(.ref-product, .ref-member-row, .archive-card, .ref-collection-card)[aria-pressed="true"],
-html[data-leader-element] body .sanctuary-shell .mono-story-campaign .story-stage[aria-current="step"] {
+html[data-leader-element] body .sanctuary-shell :is(.ref-product, .ref-member-row, .archive-card, .ref-collection-card)[aria-pressed="true"] {
   border-color: var(--ui-accent);
   box-shadow: 0 0 0 1px var(--ui-accent-soft);
 }
@@ -23,8 +16,6 @@ html[data-leader-element] body .sanctuary-shell .brand-mark { color: var(--ui-ac
 html[data-leader-element] body .sanctuary-shell .ref-go { background: var(--ui-accent); color: #0b0b0c; }
 html[data-leader-element] body .sanctuary-shell .ref-member-row.is-selected { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
 html[data-leader-element] body .sanctuary-shell :is(.ref-bar i, .ref-pips .is-filled) { background: var(--ui-accent); }
-html[data-leader-element] body .sanctuary-shell .ref-map-node[aria-pressed="true"] > span { outline-color: var(--ui-accent); }
-html[data-leader-element] body .sanctuary-shell .ref-map-node.is-restored > span { background: var(--ui-accent); border-color: var(--ui-accent); }
 html[data-leader-element] body .battle-screen #battle-root .battle-menu .battle-actor-picker button[aria-pressed="true"] {
   background: var(--ui-accent); border-color: var(--ui-accent); color: #0b0b0c;
 }

@@ -5,6 +5,7 @@ import { fadeLevel, rgbFromHex, SceneEngine, SceneMotion, sceneFadeMs, sceneMinS
 
 const palette: ScenePalette = { deep: [0, 0, 0], mid: [.1, .1, .2], accent: [1, .8, .4], glow: [.6, .4, 1] };
 const other: ScenePalette = { ...palette, accent: [.4, .8, 1] };
+const third: ScenePalette = { ...palette, accent: [.5, 1, .5] };
 
 describe('SceneMotion', () => {
   it('a kick decays to rest and is capped', () => {
@@ -132,6 +133,35 @@ describe('SceneEngine', () => {
     expect(draws.length).toBe(before + 1);
     expect(draws.at(-1)).toEqual({ fade: 1, accent: other.accent });
   });
+  it('fades from the scene on screen when a screen asks twice in one render (its own scene, then a focus)', () => {
+    const { scene, draws } = engine();
+    scene.setActive(true);
+    scene.setScene('sanctuary', palette);
+    step(40);
+    // Both requests before the next frame: the never-drawn middle scene is skipped.
+    scene.setScene('astral', other);
+    scene.setScene('vault', third);
+    step(40);
+    expect(draws.slice(-2).map(draw => draw.accent)).toEqual([palette.accent, third.accent]);
+    expect(draws.at(-2)!.fade).toBe(1);
+  });
+  it('a change mid-fade starts from whichever scene is more visible', () => {
+    const { scene, draws } = engine();
+    scene.setActive(true);
+    scene.setScene('sanctuary', palette);
+    step(40);
+    scene.setScene('astral', other);
+    step(sceneFadeMs * .2);
+    // Early in the fade the old scene still dominates, so it stays the base.
+    scene.setScene('vault', third);
+    step(40);
+    expect(draws.slice(-2).map(draw => draw.accent)).toEqual([palette.accent, third.accent]);
+    step(sceneFadeMs * .8);
+    // Late in the fade the new scene dominates, so it becomes the base.
+    scene.setScene('astral', other);
+    step(40);
+    expect(draws.slice(-2).map(draw => draw.accent)).toEqual([third.accent, other.accent]);
+  });
   it('showing the same scene and palette again changes nothing', () => {
     const { scene, draws } = engine();
     scene.setActive(true);
@@ -142,7 +172,7 @@ describe('SceneEngine', () => {
     expect(draws).toHaveLength(2);
     expect(draws.every(draw => draw.fade === 1)).toBe(true);
   });
-  it('with motion off it draws one still frame per change, with no crossfade and no pulse', () => {
+  it('with motion off nothing moves, but a change of scene still dissolves, then the loop stops', () => {
     motionAllowed = false;
     const { scene, draws } = engine();
     scene.setActive(true);
@@ -152,9 +182,17 @@ describe('SceneEngine', () => {
     scene.kick(1);
     expect(scene.motion.pulse).toBe(0);
     scene.setScene('astral', other);
+    step(40);
+    // The dissolve: the old scene in full, the new one over it partly faded in.
+    expect(draws.slice(-2).map(draw => draw.accent)).toEqual([palette.accent, other.accent]);
+    expect(draws.at(-1)!.fade).toBeGreaterThan(0);
+    expect(draws.at(-1)!.fade).toBeLessThan(1);
+    expect(scene.motion.pulse).toBe(0);
+    step(sceneFadeMs);
+    expect(draws.at(-1)).toEqual({ fade: 1, accent: other.accent });
+    const settled = draws.length;
     step(40); step(40);
-    expect(draws).toHaveLength(2);
-    expect(draws[1]).toEqual({ fade: 1, accent: other.accent });
+    expect(draws.length).toBe(settled);
     motionAllowed = true;
     scene.refresh();
     step(40); step(40);
@@ -193,6 +231,29 @@ describe('SceneEngine', () => {
     const held = draws.length;
     step(80); step(80); step(80);
     expect(draws.length).toBe(held + 1);
+  });
+  it('frames during a screen change never count as slow, so a switch cannot freeze the scene', () => {
+    const { scene, onSlow } = engine();
+    scene.setActive(true);
+    scene.setScene('sanctuary', palette);
+    step(16);
+    scene.setScene('astral', other);
+    for (let index = 0; index <= sceneSlowFrameLimit && (index + 1) * 80 < sceneFadeMs; index++) step(80);
+    expect(onSlow).not.toHaveBeenCalled();
+    expect(scene.resolutionScale).toBe(sceneQuality.high.scale);
+  });
+  it('a held still frame still dissolves to a new scene', () => {
+    const { scene, draws } = engine();
+    scene.setActive(true);
+    scene.setScene('sanctuary', palette);
+    step(16);
+    for (let index = 0; index < sceneSlowFrameLimit * 8 && !scene.still; index++) step(80);
+    expect(scene.still).toBe(true);
+    scene.setScene('astral', other);
+    step(40);
+    expect(draws.slice(-2).map(draw => draw.accent)).toEqual([palette.accent, other.accent]);
+    step(sceneFadeMs);
+    expect(draws.at(-1)).toEqual({ fade: 1, accent: other.accent });
   });
   it('a change of the second light alone is a new palette and cross-fades', () => {
     const { scene, draws } = engine();

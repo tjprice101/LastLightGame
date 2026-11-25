@@ -1,5 +1,75 @@
 # Current state and handoff
 
+## UI rework step N5b: the Story map on the kit (D-498, D-499, 2026-11-24)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. N5 Play is now fully on
+the kit (no legacy embed left in Play).
+
+**What changed:**
+- `#gameplay-story` is the world map in a live luminous frame: six
+  element-coloured beacons (restored, current breathing, locked grey), lit
+  roads and a flowing road to the current region. Beside it, one chapter
+  panel: Chapter 1 title, Prologue, stages cleared out of 120, the next stage,
+  Continue and the six regions as a compact two-column grid. Map and panel
+  fit the window without scrolling at 1440x900, 1446x811 and 1690x785
+  (26px scroll remains at 1280x720; one column under 860px).
+- `#gameplay-story/<region>` opens a region on the activity layout: arena
+  art, facts, a 20-stage path (boss crowned), the boss's first-clear bonus,
+  and a sticky Enter panel for the chosen stage (Enter/Replay, rewards,
+  Detailed loot, enemy strength). The screen and scene take the region's
+  element. The chosen stage resets to the next one after a clear.
+- Background crossfade fixed (owner report): a render asks the scene twice
+  (the screen's own scene, then the selected element's), and the fade began
+  from the never-drawn first one, so the old background vanished at once.
+  `SceneEngine.setScene` now fades from the scene actually on screen, and a
+  change mid-fade starts from whichever scene is more visible. Two new engine
+  tests; screenshots sampled over time show a gradual blend both ways.
+- Second report ("doesn't blend"): the crossfade was off whenever the scene
+  is still: under Reduce motion (Windows "Animation effects" off counts) and
+  after the slow-frame guard holds a still frame. The dissolve now always
+  runs (nothing else moves; the loop stops when it ends), matching the
+  interface's own 600 ms colour fade, which already ran under Reduce motion.
+  Frames during a fade no longer count toward the slow-frame guard, so
+  rebuilding a screen cannot freeze the scene. Verified under emulated
+  Reduce motion: a gradual blend both ways. **Owner decision:** keep the
+  dissolve under Reduce motion (proposed), or return it to an instant swap.
+- Home's Continue Story and the first run open the current region directly;
+  Play's Story card opens the map. Hooks kept: `data-story-stage` (entry),
+  `data-story-select`, `data-story-region`, `data-story-map-region`,
+  `story-prologue-information`, `data-stage-loot="story"`.
+- Removed: legacy Story markup (`storyCampaign`, World map/Stages toggle,
+  `<details>` prologue, Training and Team shortcuts), `story.css`,
+  `play-luster.ts` (only animated legacy Play) and 141 dead Story rules
+  across nine shared stylesheets. Budget ceilings 83 / 6,198 / 1,007.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,310 of 11,311; the one failure is the known
+  `acquisition-surfaces` load timeout, which passes alone. Story tests were
+  rewritten for the new markup with the same checks (120 stage entries, locks,
+  beacon positions, roads, exact rewards, no writes); a new Play test covers
+  map, region, crumbs, Continue and the scene element.
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1690x785,
+  1440x900, 1280x720, 1000x760 and 390x844, plus Reduce motion at 1690 and
+  390: one `<h1>`, no sideways overflow or page scroll, one scroll body, no
+  control under 44px, no console errors on map and region. Crumb back to the
+  map, Continue, Home's Continue Story and choosing a stage all work; a Story
+  battle was entered from the region's Enter. Looked at the pixels; fixed an
+  unrendered boss glyph (now an SVG crown) and low-contrast text on the
+  chosen stage.
+
+**Not done / known:**
+- The test workspace has every stage cleared, so the in-progress look (open
+  road, locked beacons, `Next` stage) was checked by unit tests only, not on
+  screen. The beacon positions and roads are the legacy ones.
+- Under 900px the Enter panel sits below the stage path (same as other
+  activities). Scenes batch 2 (Story region scenes, Fable) not started.
+- The Prologue dialog keeps the legacy dialog contents (N8).
+
+**Next:** N6 Team (Opus, fresh session).
+
 ## UI rework step N5a: Play as one flow (D-498, D-499, 2026-11-24)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

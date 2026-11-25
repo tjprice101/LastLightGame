@@ -9,7 +9,7 @@ import { summonHub } from './roster';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
 import { onlineProfile, onlineStores } from './online-store-profile';
-import { storyCampaign } from './story';
+import { storyMap, storyRegionView } from './story';
 import { playScreenAllCategories } from './play-screen';
 import { storyEncounter, storyRules } from '../content/story';
 import { assetUrl } from './portrait';
@@ -67,40 +67,44 @@ describe('replacement reference screen structures', () => {
     for (const category of ['story', 'adventure', 'dungeons', 'infusion', 'machines', 'war', 'currency', 'events']) {
       expect(html.match(new RegExp(`href="#gameplay-${category}"`, 'g'))).toHaveLength(1);
     }
-    expect(html).toContain('class="ref-story-region-sidebar"');
-    expect(html).toContain('class="ref-story-main"');
-    expect(html).toContain('data-story-region-heading');
-    expect(html).toContain('<h2 tabindex="-1">Glasswater Reach</h2>');
-    expect(html).toContain('Next: Glasswater Reach, stage 9.');
-    expect(html).toContain(`Stages · 8 / ${storyRules.regionStages} cleared`);
-    expect(html.match(/class="ref-story-stages"/g)).toHaveLength(6);
-    expect(html.match(/class="story-boss-preview"/g)).toHaveLength(6);
-    expect(html.match(/class="ref-story-entry" data-story-detail=/g)).toHaveLength(6);
-    expect(html).toContain(`data-story-enter="${storyRules.regionStages + 9}" >Enter stage 9`);
-    expect(html).toContain('Deepbell Leviathan');
-    expect(html).toContain('1,150');
-    expect(html).toContain('Per-kill rewards:');
-    expect(html).not.toContain('mono-story-detail-banner');
-    expect(html).not.toContain('Open world map');
+    expect(html).toContain('data-story-map');
+    expect(html).toContain('Next: Glasswater Reach, stage 9 · Lv.');
+    expect(html).toContain('<li><a class="lk-story-region lk-frame" href="#gameplay-story/glasswater-reach" data-play-route="#gameplay-story/glasswater-reach" data-story-region="1" data-accent="oceanic" data-state="open" aria-current="step">');
+    expect(html.match(/data-story-region-view=/g)).toHaveLength(6);
+    expect(html.match(/class="lk-story-boss"/g)).toHaveLength(6);
+    expect(html.match(/data-story-detail=/g)).toHaveLength(storyRules.stages);
+    const region = storyRegionView(wallet, 1);
+    expect(region.title).toBe('Glasswater Reach');
+    expect(region.accent).toBe('oceanic');
+    expect(region.body).toContain(`<dd class="lk-stat-value">8 / ${storyRules.regionStages}</dd>`);
+    // The next stage is chosen and its Enter panel is the only one shown.
+    expect(region.body.match(/data-story-detail="\d+">/g)).toEqual([`data-story-detail="${storyRules.regionStages + 9}">`]);
+    expect(region.body).toContain(`data-story-stage="${storyRules.regionStages + 9}" data-lk-fx><span>Enter stage 9</span>`);
+    expect(region.body).toContain('Deepbell Leviathan');
+    expect(region.body).toContain('1,150');
+    expect(region.body).toContain('<dt>Per defeat</dt>');
     expect(wallet).toEqual(before);
   });
   it('connects all six real world-map beacons with completion-aware roads without unlocking stages', () => {
     const wallet = account();
     wallet.storyCompleted = 25;
     const before = structuredClone(wallet);
-    const html = storyCampaign(wallet, 'ember');
+    const html = storyMap(wallet);
     expect(html.match(/data-story-map-region=/g)).toHaveLength(6);
-    expect(html).toContain('class="ref-world-map-canvas"');
+    expect(html).toContain('class="lk-story-map lk-frame" data-live');
     expect(html).toContain('width="1456" height="816"');
     for (const [index, left, top] of [[0, 24, 33], [1, 73, 33], [2, 47, 20], [3, 50, 73], [4, 23, 65], [5, 80, 66]]) {
-      expect(html).toContain(`style="left:${left}%;top:${top}%" data-story-map-region="${index}"`);
+      expect(html).toMatch(new RegExp(`data-story-map-region="${index}"[^>]*style="--lk-x:${left}%;--lk-y:${top}%"`));
     }
-    expect(html).toContain('<strong>5. Stillhalo Vale</strong>');
+    expect(html).toContain('<strong>Stillhalo Vale</strong>');
     expect(html.match(/<line /g)).toHaveLength(5);
     expect(html.match(/vector-effect="non-scaling-stroke"/g)).toHaveLength(5);
-    expect(html).toContain('class="ref-map-node is-restored"');
-    expect(html.match(/class="ref-map-node is-locked"/g)).toHaveLength(4);
-    expect(html).toContain('data-story-stage="27" disabled');
+    // Region 1 is restored and region 2 is under way: its road is open, the rest are locked.
+    expect(html.match(/<line [^>]*data-state="open"/g)).toHaveLength(1);
+    expect(html.match(/<line [^>]*data-state="locked"/g)).toHaveLength(4);
+    expect(html.match(/class="lk-story-beacon"[^>]*data-state="restored"/g)).toHaveLength(1);
+    expect(html.match(/class="lk-story-beacon"[^>]*data-state="locked"/g)).toHaveLength(4);
+    expect(storyRegionView(wallet, 1).body).toContain('disabled data-story-stage="27"');
     expect(wallet).toEqual(before);
   });
 

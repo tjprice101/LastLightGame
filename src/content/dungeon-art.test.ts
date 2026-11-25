@@ -44,8 +44,8 @@ describe('supplied elemental dungeon artwork', () => {
   });
   it('shows all supplied dungeon/mode banners while preserving unavailable-save gating', () => {
     const html = playScreenAllCategories();
-    // Every activity is on the kit (D-498 N5): 21 activity views with art plus the 9 overview cards.
-    expect(html.match(/<figure class="lk-play-banner"><img /g)).toHaveLength(30);
+    // Every activity is on the kit (D-498 N5): 21 activity views with art, the 9 overview cards and the six Story region arenas (N5b).
+    expect(html.match(/<figure class="lk-play-banner"><img /g)).toHaveLength(36);
     expect(html).not.toContain('class="dungeon-banner"');
     expect(html).toContain('banners/oblivion-banner.png');
     expect(html).toContain('banners/machines-banner.png');

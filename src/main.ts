@@ -80,9 +80,9 @@ import { unlockedWarStage } from './game/account';
 import { characterLevelCost, characterEvolutionCost, convergentLightRankCost, displayEvolution, evolutionRarity } from './content/progression';
 import { materialName } from './content/dungeon-art';
 import { capturedProgress } from './game/character-instances';
-import { bindPlayNavigation, playRouteFromHash, playScreen, playSceneElement } from './presentation/play-screen';
+import { bindPlayNavigation, playRouteFromHash, playScreen, playSceneElement, storyEntryHash } from './presentation/play-screen';
 import { bindEnemyStrength } from './presentation/enemy-strength';
-import { storyCampaign, bindStoryNavigation } from './presentation/story';
+import { bindStoryNavigation } from './presentation/story';
 import { storyEncounter, storyRules } from './content/story';
 import { unlockedStoryStage } from './game/account';
 import { isMenuPage, sanctuaryHeader, sanctuaryContext, sanctuaryDestination, sanctuaryRail, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
@@ -100,7 +100,6 @@ import { summonReward, summonTenReward } from './presentation/summon-presentatio
 import { animateSummonHub } from './presentation/summon-hub';
 import { animateSocial } from './presentation/social-luster';
 import { animateUnitWorkshop } from './presentation/unit-luster';
-import { animatePlayHub } from './presentation/play-luster';
 import { conduitReward } from './presentation/conduit-presentation';
 import { openOnlineAccount as showOnlineAccount } from './presentation/online-account';
 import { onlineStores, onlineProfile, friendProfileScreen, bindProfileEditor, refreshProfileTracking, refreshFriendPresence, type StoreTab, type OnlineProfileDisplay, type SocialDisplay } from './presentation/online-store-profile';
@@ -555,7 +554,8 @@ function visitMenu(page: MenuPage): void {
   if (page === 'team' || page === 'character') teamView = 'detail';
   if (page === 'squad') { characterCategory = 'squad'; teamView = 'formation'; }
   menuPage = destination;
-  if (page === 'story') history.replaceState(null, '', '#gameplay-story');
+  // Continue Story opens the player's current region (D-498 N5b); Play's Story card opens the map.
+  if (page === 'story') history.replaceState(null, '', storyEntryHash(account));
   // The rail's Play opens the overview; Home's Events tile opens Play's Events (D-498 N5).
   if (page === 'gameplay') history.replaceState(null, '', '#gameplay');
   if (page === 'events') history.replaceState(null, '', '#gameplay-events');
@@ -973,6 +973,8 @@ function renderMenu(): void {
   const informationPage = ['team', 'character', 'squad', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'summon', 'special-banner-archive'].includes(menuPage);
   // Rebuilt screens (D-497) render kit markup straight into the stage; the rest stay in the legacy host.
   const migrated = migratedPages.has(menuPage);
+  // The first run opens Story without a Play route; give it the current region's.
+  if (menuPage === 'story' && playRouteFromHash(location.hash).category !== 'story') history.replaceState(null, '', `${location.pathname}${location.search}${storyEntryHash(account)}`);
   const arrive = menuPage !== lastRenderedPage;
   lastRenderedPage = menuPage;
   const dialogs = `<dialog id="settings-drawer" class="settings-drawer lk-dialog lk-drawer" aria-labelledby="settings-heading">
@@ -1163,7 +1165,6 @@ function renderMenu(): void {
   animateSummonHub(app);
   animateSocial(app);
   animateUnitWorkshop(app);
-  animatePlayHub(app);
   bindConduitUpgrades(app, gameStorage, (updated) => { account = updated; refreshConduitMenu(); }, showError,
     playMode === 'online' ? async (id, expectedLevel) => (await performOnline({ kind: 'upgradeConduit', id, expectedLevel })).account : undefined,
     playMode === 'online' ? async expected => (await performOnline({ kind: 'maxConduit', expected })).account : undefined);
