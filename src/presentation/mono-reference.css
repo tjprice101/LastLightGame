@@ -116,11 +116,7 @@ html body .sanctuary-shell .artifact-slot :is(label,span) { font-size: .68rem; }
 html body .sanctuary-shell .artifact-slot .conduit-icon-frame { width: 48px; height: 48px; }
 html body .sanctuary-shell .artifact-slot select { width: 100%; }
 html body .sanctuary-shell .master-relic { padding: .5rem; border: 1px solid var(--mono-line); border-radius: .6rem; background: var(--mono-raised); }
-html body .sanctuary-shell .inventory-currencies { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-4); }
-html body .sanctuary-shell .inventory-item-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(115px,1fr)); gap: .6rem; }
-html body .sanctuary-shell .inventory-item { border: 1px solid var(--mono-line); border-radius: .7rem; background: var(--mono-raised); padding: .7rem; }
-html body .sanctuary-shell .inventory-item-art { height: 80px; }
-html body .sanctuary-shell .inventory-item strong { font-size: .8rem; }
+
 html body .sanctuary-shell .inventory-quantity { font-size: .72rem; color: var(--mono-muted); }
 html body .sanctuary-shell .summon-layout { display: grid; grid-template-columns: 15rem minmax(0,1fr) 17rem; gap: .9rem; }
 html body .sanctuary-shell .summon-layout .summon-hub, html body .sanctuary-shell .summon-main { display: contents; }
@@ -182,7 +178,7 @@ html body .sanctuary-shell #gameplay-story > h2 { display: none; }
   html body .sanctuary-shell .character-hub, html body .sanctuary-shell .mono-character-quad, html body .sanctuary-shell .summon-layout, html body .sanctuary-shell .gameplay-hub { grid-template-columns: 1fr; }
   html body .sanctuary-shell .character-roster-strip .owned-roster { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   html body .sanctuary-shell .artifact-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  html body .sanctuary-shell .inventory-currencies { grid-template-columns: 1fr; }
+
   html body .sanctuary-shell .activity-group { grid-column: 1; }
   html body .sanctuary-shell .conduit-catalog { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

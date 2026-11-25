@@ -1,5 +1,4 @@
 import { escapeDialogText } from './game-dialog';
-import './shop-host.css';
 
 type HostLine = 'welcome' | 'inspect' | 'locked' | 'offline' | 'cancel' | 'saved' | 'equipped';
 type HostDefinition = {
@@ -115,13 +114,15 @@ function lineFor(id: ShopHostId, line: HostLine): string {
   return text;
 }
 
+/** The store's host on the kit (D-498 step N7b): an honest portrait-pending mark, name and role, a Talk button and
+ * one live line. Styled in `ui-kit/screens/stores.css`. */
 export function shopHost(id: ShopHostId, initial: HostLine = 'welcome'): string {
   const host = hosts[id];
-  return `<section class="shop-host" data-shop-host="${id}" aria-label="${host.name}, ${host.role}">
-    <span class="shop-host-mark" role="img" aria-label="${host.name} portrait artwork pending"><span aria-hidden="true">${host.name[0]}</span></span>
-    <div class="shop-host-copy"><div class="shop-host-heading"><div><strong>${host.name}</strong><small>${host.role}</small></div>
-      <button type="button" class="shop-host-talk" data-shop-talk="${id}" aria-label="Talk to ${host.name}">Talk</button></div>
-      <p data-shop-line role="status" aria-live="polite">${escapeDialogText(lineFor(id, initial))}</p></div>
+  return `<section class="lk-host" data-shop-host="${id}" aria-label="${host.name}, ${host.role}">
+    <span class="lk-host-mark" role="img" aria-label="${host.name} portrait artwork pending"><span aria-hidden="true">${host.name[0]}</span></span>
+    <div class="lk-host-copy"><p class="lk-host-name"><strong>${host.name}</strong><small>${host.role}</small></p>
+      <p class="lk-host-line" data-shop-line role="status" aria-live="polite">${escapeDialogText(lineFor(id, initial))}</p></div>
+    <button type="button" class="lk-button lk-host-talk" data-variant="quiet" data-shop-talk="${id}" aria-label="Talk to ${host.name}"><span>Talk</span></button>
   </section>`;
 }
 

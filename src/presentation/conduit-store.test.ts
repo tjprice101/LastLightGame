@@ -10,36 +10,28 @@ import { inventoryHub, characterHub } from './hub';
 import { starters } from '../content/starters';
 import { isMenuPage, sanctuaryContext, sanctuaryHeader } from './sanctuary';
 import { readableEffect } from './effect-copy';
-import { bindMenuPagination } from './menu-pagination';
 
 describe('Conduit Store and discovery routes', () => {
   it('shows the current maximum effect once and retains acquisition information outside the Store', () => {
     const account = { ...emptyAccount(), conduits: { 'vigil-core': 1 }, conduitUpgrades: { 'vigil-core': 5 } };
     const host = document.createElement('div');
     host.innerHTML = conduitStore(account, 'vigil-core');
-    const detail = host.querySelector('.ref-store-detail .info-catalog')!;
-    expect(detail.querySelectorAll('.info-effects li')).toHaveLength(1);
-    expect(detail.textContent).toContain('Maximum:');
-    expect(detail.querySelector('.info-acquisition')).toBeNull();
+    const detail = host.querySelector('[data-store-detail] .lk-store-effect')!;
+    expect(detail.querySelectorAll('p:not(.lk-eyebrow)')).toHaveLength(1);
+    expect(detail.textContent).toContain('Maximum');
+    expect(detail.textContent).not.toContain('At +5');
+    expect(host.querySelector('[data-store-detail]')!.textContent).not.toContain('in the Conduit Store');
     host.innerHTML = conduitDetails('vigil-core', 5);
     expect(host.querySelector('.info-acquisition')).not.toBeNull();
   });
-  it('keeps upgrade navigation outside the Store and pages the complete catalog', () => {
+  it('keeps upgrade navigation outside the Store and shows the complete catalog without pages', () => {
     const host = document.createElement('div');
     host.innerHTML = conduitStore(emptyAccount());
-    bindMenuPagination(host);
     expect(host.querySelector('[data-page="conduit-upgrade"]')).toBeNull();
-    const panel = host.querySelector<HTMLElement>('.ref-store-catalog')!;
-    const seen = new Set<string>();
-    for (let page = 1; page <= 5; page++) {
-      expect(panel.querySelector('[data-menu-page-status]')?.textContent).toBe(`${page} / 5`);
-      const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-store-conduit]:not([hidden])'));
-      expect(cards).toHaveLength(2);
-      cards.forEach(card => seen.add(card.dataset.storeConduit!));
-      if (page < 5) panel.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.click();
-    }
-    expect(seen.size).toBe(10);
-    expect(panel.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.disabled).toBe(true);
+    const panel = host.querySelector<HTMLElement>('[data-store-catalog]')!;
+    expect(panel.querySelector('[data-menu-page]')).toBeNull();
+    const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-store-conduit]:not([hidden])'));
+    expect(new Set(cards.map(card => card.dataset.storeConduit)).size).toBe(10);
   });
   it('keeps all Conduit lore collapsed while effects remain outside the disclosure', () => {
     const host = document.createElement('div');
@@ -55,35 +47,42 @@ describe('Conduit Store and discovery routes', () => {
       expect(lore.open).toBe(true);
       expect(lore.querySelector('.conduit-lore')?.textContent).toContain(entry.lore);
     }
-    host.innerHTML = conduitStore({ ...emptyAccount(), fractalis: 10000 });
-    expect(host.querySelector<HTMLDetailsElement>('.ref-store-detail details')?.open).toBe(false);
-    expect(host.querySelector('.ref-store-detail .conduit-lore')?.closest('details')).not.toBeNull();
+    host.innerHTML = conduitStore({ ...emptyAccount(), fractalis: 10000 }, 'vigil-core');
+    const tip = Array.from(host.querySelectorAll<HTMLElement>('[data-store-detail] .lk-tip')).find(entry => entry.textContent?.includes(allConduits.find(conduit => conduit.id === 'vigil-core')!.lore));
+    expect(tip?.hasAttribute('popover')).toBe(true);
+    expect(host.querySelector('[data-store-detail] .lk-store-effect')!.textContent).not.toContain(allConduits.find(conduit => conduit.id === 'vigil-core')!.lore);
     expect(conduitLore('<test> & lore')).toContain('&lt;test&gt; &amp; lore');
   });
 
   it('retains all ten original Common Store mechanisms after the Omnic replacements', () => {
-    const html = conduitStore({ ...emptyAccount(), fractalis: 10000 });
+    const account = { ...emptyAccount(), fractalis: 10000 };
+    const html = conduitStore(account);
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    const text = host.textContent!.replace(/\s+/g, ' ');
     expect(html.match(/data-store-conduit=/g)).toHaveLength(10);
     expect(html.match(/data-buy-conduit=/g)).toHaveLength(1);
     expect(html).not.toContain('disabled');
     for (const conduit of conduits) {
       expect(conduit.rarity).toBe('Common');
       expect(html).toContain(conduit.name);
-      expect(html).toContain(readableEffect(radiantConduitEffectText(conduit.id)));
-      expect(html).toContain(`${conduit.price?.toLocaleString('en-US')} Prismatica`);
+      const chosen = document.createElement('div');
+      chosen.innerHTML = conduitStore(account, conduit.id);
+      expect(chosen.querySelector('[data-store-detail]')!.textContent).toContain(readableEffect(radiantConduitEffectText(conduit.id)));
+      expect(text).toContain(`${conduit.price?.toLocaleString('en-US')} Prismatica`);
     }
     expect(html).not.toContain('Elemental Light core');
     expect(html).not.toContain('Mechanical drive');
     expect(html).toContain('Unlock once');
-    expect(html).toContain('data-information="store-information"');
+    expect(text).toContain('Purchase rules');
     expect(html).not.toContain('Recovered mechanism');
     for (const conduit of conduits) expect(html).toContain(`assets/conduits/${conduit.id}.png`);
     for (const conduit of additionalCommonConduits) {
       expect(html).toContain(conduit.name);
-      expect(html).toContain(`${conduit.price?.toLocaleString('en-US')} Prismatica`);
+      expect(text).toContain(`${conduit.price?.toLocaleString('en-US')} Prismatica`);
       expect(html).toContain(`assets/conduits/${conduit.id}.png`);
     }
-    expect(html).toContain('ref-store-detail');
+    expect(html).toContain('data-store-detail');
     expect(conduits.map((entry) => entry.price)).toEqual([1000, 1200, 1000, 1500, 1200]);
     expect(conduits.map(entry => entry.buffs.map(buff => buff.amount))).toEqual([[6], [], [10], [], [10]]);
     expect(additionalCommonConduits.map((entry) => entry.price)).toEqual([1600, 1800, 1400, 1500, 1500]);

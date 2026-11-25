@@ -8,7 +8,7 @@ html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .on
   border-color: var(--ui-accent);
   color: #0b0b0c;
 }
-html[data-leader-element] body .sanctuary-shell :is(.ref-product, .ref-member-row, .archive-card, .ref-collection-card)[aria-pressed="true"] {
+html[data-leader-element] body .sanctuary-shell :is(.ref-member-row, .archive-card, .ref-collection-card)[aria-pressed="true"] {
   border-color: var(--ui-accent);
   box-shadow: 0 0 0 1px var(--ui-accent-soft);
 }

@@ -1,5 +1,85 @@
 # Current state and handoff
 
+## UI rework step N7b: Inventory, Shop, Conduit Store and Upgrade on the kit (D-498, D-499, 2026-11-25)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N7b section).
+
+**What changed:**
+- **Inventory** (`inventory.ts`, `ui-kit/screens/inventory.css`): three exact
+  balances, one row of finding tools (Search, Type, Rarity, Sort, Clear), the
+  element chips, the two sections as tabs and one grid of item cards (art,
+  name, one line, exact `×n`). A card opens the item details dialog;
+  chests keep View Loot / Details and Open. No pages. The rarity chip row
+  was dropped (the Rarity select does the same, so no redundancy).
+- **Shop** (`stores-screen.ts`, `ui-kit/screens/stores.css`): one strip of
+  five stores (Material Exchange, Conduit Store, Calamitic Conduits, Event
+  Elemental-Devourers, Cosmetic Store) on every store page; each store is a
+  catalog of offer cards beside a sticky side panel (host, the chosen offer
+  large, Owned / price / You have, purchase pills with exact totals, the
+  reason when blocked, rules behind information). The Event shop and
+  Conduit Store lost their pages.
+- **Conduit Upgrade** (`conduit-upgrade.ts`): the Owned list (search, sort,
+  rarity and status filters, six per page) beside the chosen Conduit with
+  Edda, Current → Next, every level behind a disclosure, the component
+  balance, a bar to the next upgrade, Upgrade and Max Level with exact costs.
+- Shop hosts are on the kit (`shop-host.ts`); Edda also shows when no
+  Conduit is owned.
+- Every hook kept; class hooks became data hooks (list in the spec). New
+  `data-market-devourers` reaches Event Elemental-Devourers from the Conduit
+  Store page.
+- Fixed while testing: switching between Conduit Store and Calamitic
+  Conduits swapped the body in place, leaving the strip's links to the other
+  stores unbound (also true of the old screen); strip switches now draw the
+  store whole. A refresh would have overwritten the Upgrade pager's Previous
+  label (the status now has its own hook).
+- Removed: `inventory.css`, `shop-host.css`, `conduit-upgrade.css`,
+  `event-devourers.css`, store rules in `conduit-store.css` and
+  `online-store-profile.css`, the Market pager patch, and 550 dead rules in
+  12 shared stylesheets. Budget ceilings 76 / 2,008 / 198.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,324 of 11,327. The 3 failures are the known
+  load timeouts (`acquisition-surfaces`, `archives-controls`); run alone:
+  8 of 8. Inventory, Shop, Conduit Store, Upgrade, host, copy, information,
+  element, luster, event lifecycle and Calamitic tests were rewritten for the
+  new markup with the same checks.
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1440x900,
+  1280x720 and 390x844 (Reduce motion at 390), on Inventory (both tabs), all
+  five stores, a picked Conduit and Upgrade: one `<h1>`, no sideways overflow
+  or page scroll, no control under 44px (only the workspace's own Reset test
+  save banner), no console errors. Looked at the pixels; fixed numbers
+  wrapping mid-value, the strip stacking one store per row on a phone, the
+  under-44px Information / Details triggers and a broken minus sign.
+- Click-through on the workspace's in-memory save: Buy 1 Seed of Infernic
+  (Owned 1,000,000 → 1,000,001, Mirel's saved line), material pick and Event
+  category, Buy one Siegebound Drive (reward, Owned 1 → 2, result line),
+  rarity filter, Calamitic Conduits (locked) → Event Elemental-Devourers →
+  Back, Upgrade Vigil Core +0 → +1 (balance down exactly 25, result line,
+  plate updated), status filter and paging, Inventory element chip, item
+  dialog and its next arrow, Information.
+- The CSS sweep was checked for balanced braces and closed comments in every
+  edited stylesheet (an earlier draft split comments containing commas and
+  dropped whole `:is()` / `:not()` selectors; both were caught and redone).
+
+**Not done / known:**
+- The item details, View Loot, Details, Rates and confirm dialogs keep the
+  shared dialog look until N8.
+- On a phone the chosen offer's side panel sits below the catalog, so a
+  pick changes content out of view.
+- Calamitic Conduits were seen only locked (the test workspace has no
+  Calamity clear); unit tests cover the unlocked store and its purchase.
+- `offerInformation` (`information-layout.ts`) and `conduitInventory`
+  (`conduit-store.ts`) are now unused outside tests; left for N10.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** N7c Collections (Opus, fresh session), then N8 dialogs and the
+remaining screens.
+
 ## UI rework step N7a: Summon on the kit (D-498, D-499, 2026-11-25)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

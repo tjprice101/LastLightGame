@@ -1,13 +1,8 @@
-import { elements } from '../content/activities';
 import { squadMemberLimit } from '../content/squad-rules';
 import { characterName } from '../content/character-art';
 import { getStarter, isStarterId, starters as allStarters, type StarterId } from '../content/starters';
 import { type Account, ownedCharacters, ownedProgress, equippedSquad } from '../game/account';
-import { currencyIcon } from './currency-icon';
-import { materialArt, materialName } from '../content/dungeon-art';
-import { assetUrl } from './portrait';
 import { portrait } from './portrait';
-import { exchangeProducts as allProducts, exchangeProductUnlocked, exchangeQuantities } from '../content/material-exchange';
 import './online-store-profile.css';
 import { storyRegions, storyRules } from '../content/story';
 import { creatures as allCreatures } from '../content/creatures';
@@ -17,19 +12,9 @@ import './profile-layout.css';
 import { profilePictures, profilePictureUnlocked, canonicalProfilePicture } from '../content/profile-pictures';
 import { profilePicture } from './profile-picture';
 import { chatShell } from './friend-chat';
-import { eventDevourers as allDevourers, eventDevourerAvailable } from '../content/event-devourers';
-import { characterReleased, creatureReleased, eventReleased, materialReleased } from '../content/release-visibility';
+import { characterReleased, creatureReleased } from '../content/release-visibility';
 const starters = allStarters.filter(character => characterReleased(character.id));
 const creatures = allCreatures.filter(creature => creatureReleased(creature.id));
-const exchangeProducts = allProducts.filter(product => materialReleased(product.materialId));
-const eventDevourers = allDevourers.filter(product => eventReleased(product.eventId));
-import { newEventWindowActive } from '../content/moon-sunshade-events';
-import { roseEventActive, type EventAccess } from '../content/event-schedule';
-import { shopHost } from './shop-host';
-import './event-devourers.css';
-import { catalogInformation, offerInformation } from './information-layout';
-import { menuPager } from './menu-pagination';
-import { information } from './information';
 
 export interface OnlineProfileDisplay {
   username: string;
@@ -112,87 +97,6 @@ export const profileFrames = [
 
 function escape(value: string): string {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
-}
-
-function exchangeArt(materialId: string): string {
-  const art = materialArt(materialId);
-  return art ? `<img draggable="false" src="${assetUrl(`materials/${art}.png`)}" alt="">` : '<span>Artwork pending</span>';
-}
-
-export function materialExchange(account: Account | null, selected: string, navigation: string): string {
-  const product = exchangeProducts.find(entry => entry.id === selected) ?? exchangeProducts[0];
-  const category = product.category;
-  const products = exchangeProducts.filter(entry => entry.category === category);
-  const funds = account?.fractalis ?? 0;
-  const unlocked = exchangeProductUnlocked(product, account);
-  const restricted = product.restrictedTo ? product.restrictedTo.join(', ') : '';
-  return `<section class="online-market ref-screen ref-market ref-exchange" data-exchange-category="${category}" data-menu-page-size="4" data-menu-current-page="${Math.floor(products.indexOf(product) / 4)}">${navigation}
-    <section class="ref-panel exchange-catalog"><header class="ref-panel-heading">Materials</header>
-    <nav class="ref-exchange-categories" aria-label="Material categories">
-      <button data-market-category="normal" aria-pressed="${category === 'normal'}">Elemental Materials</button>
-      <button data-market-category="event" aria-pressed="${category === 'event'}">Event Materials</button></nav>
-    ${category === 'event' ? `<p class="ref-exchange-note" role="note">Event materials are only for ${restricted}.</p>` : ''}
-    <div class="ref-scroll"><div class="info-catalog-grid">${products.map(entry => `<button class="info-catalog-choice" data-market-material="${entry.id}" aria-pressed="${product.id === entry.id}">${catalogInformation({ name: materialName(entry.materialId), art: exchangeArt(entry.materialId), metadata: entry.rarity, owned: account?.materials[entry.materialId] ?? 0, state: exchangeProductUnlocked(entry, account) ? undefined : `Requires a Lv.${entry.unlockLevel ?? 0} Element-Bearer`, cost: `${currencyIcon('fractalis')}${entry.price.toLocaleString('en-US')} Prismatica` })}</button>`).join('')}</div></div></section>
-    ${menuPager('Materials')}<aside class="ref-panel ref-store-detail">${shopHost('mirel')}<header class="ref-panel-heading">Details</header>
-    ${catalogInformation({ name: materialName(product.materialId), art: `<span class="inventory-item-art" data-showcase-item="${product.materialId}">${exchangeArt(product.materialId)}</span>`, metadata: product.rarity,
-      owned: account?.materials[product.materialId] ?? 0,
-      cost: `${currencyIcon('fractalis')}<strong>${product.price.toLocaleString('en-US')} Prismatica per unit</strong>` })}
-    <p>${product.category === 'event' ? `${product.eventName} upgrade material. <strong>Only for ${restricted}.</strong>` : `${elements.find(element => product.materialId.startsWith(`${element.id}-`))?.name ?? ''} leveling and evolution material.`}</p>
-    ${product.category === 'normal' ? `<p class="ref-exchange-unlock" role="status">${unlocked ? 'Available' : 'Locked'} · Requires a Lv.${product.unlockLevel ?? 0} Element-Bearer.</p>` : ''}
-    <footer><div class="ref-exchange-buy" role="group" aria-label="Buy quantity">${exchangeQuantities.map(quantity => {
-      const cost = product.price * quantity;
-      return offerInformation({ name: `${materialName(product.materialId)} ×${quantity}`, art: exchangeArt(product.materialId), summary: `<p>${product.rarity} upgrade material${restricted ? ` · Only for ${escape(restricted)}` : ''}.</p>`, owned: account?.materials[product.materialId] ?? 0, price: `${currencyIcon('fractalis')}<strong>${cost.toLocaleString('en-US')} Prismatica</strong>`, action: `<button data-buy-material="${product.id}" data-quantity="${quantity}" ${unlocked && funds >= cost ? '' : 'disabled'}>Buy ${quantity}</button>`, reason: !account ? 'Account unavailable.' : !unlocked ? `Requires an owned Element-Bearer at level ${product.unlockLevel ?? 0}.` : funds < cost ? 'Not enough Prismatica.' : undefined });
-    }).join('')}</div>
-    ${account ? '' : '<p role="status">Material Exchange unavailable. Resolve the save error.</p>'}
-    ${information('material-exchange-rules', 'Material Exchange rules', '<p>Elemental material tiers unlock when any owned Element-Bearer reaches the required level. Captured Elemental-Devourers do not unlock tiers.</p><p>Event materials are restricted to their listed characters and remain available permanently. Prices are per unit; there are no bulk discounts or daily limits.</p>', 'Purchase rules')}</footer></aside></section>`;
-}
-
-export type StoreTab = 'materials' | 'cosmetics' | 'event-devourers';
-
-export function onlineStores(account: Account | null, profile: OnlineProfileDisplay | null, tab: StoreTab, selectedMaterial = 'infernic', selectedFrame = 'default',
-  access: EventAccess = { online: !!profile, now: Date.now() }): string {
-  const online = profile !== null;
-  const notice = online ? '' : '<p role="status" data-online-perk>Profile frames are visible to friends on your online profile. Sign in to buy or equip a frame. Frames have no gameplay effects.</p>';
-  const navigation = `<nav class="online-store-tabs" aria-label="Stores">
-    <button data-store-tab="materials" aria-pressed="${tab === 'materials'}">Material Exchange</button>
-    <button data-store-tab="cosmetics" aria-pressed="${tab === 'cosmetics'}">Cosmetic Store</button>
-    <button data-store-tab="event-devourers" aria-pressed="${tab === 'event-devourers'}">Event Elemental-Devourers</button>
-    <button data-page="conduit-store">Conduit Store</button><button data-page="conduit-store" data-market-calamitic>Calamitic Conduits</button></nav>`;
-  if (tab === 'materials') return materialExchange(account, selectedMaterial, navigation);
-  if (tab === 'event-devourers') {
-    return `<section class="online-market ref-screen ref-market ref-event-devourer-store">${navigation}<section class="ref-panel" data-menu-page-size="6" data-menu-current-page="0">
-      ${shopHost('nimra', access.online ? 'welcome' : 'offline')}
-      <header class="ref-panel-heading">Event Elemental-Devourers</header>
-      <div class="event-devourer-rules"><p role="status">${access.online ? 'Available after their event ends; closed during reruns.' : 'Sign in to buy. Copies unlock after their event ends.'}</p>
-      ${information('event-copy-rules', 'Event copy purchases', '<p>Copies become available only after an actual scheduled event window has completed, never during an active rerun. An event that has not launched does not unlock purchases.</p><p>Each purchase adds one unlocked, unequipped copy, capped at Lv.60. Copies cannot join Radiant squads; their form determines sale and evolution value. No automatic equipment or squad changes.</p><p>Event materials remain permanently available in Material Exchange.</p>', 'Purchase rules')}</div>
-      <div class="event-devourer-grid">${eventDevourers.map(product => {
-        const available = eventDevourerAvailable(product.eventId, access.now);
-        const active = product.eventId === 'roses' ? roseEventActive(access.now) : newEventWindowActive(product.eventId, access.now);
-        const status = product.eventId === 'roses'
-          ? active ? 'Purchases unlock after the event ends; unavailable during any scheduled rerun.' : 'Event window completed. Purchases are available until a rerun begins.'
-          : available ? 'A scheduled event window has completed. Purchases are available until a rerun begins.'
-            : active ? 'Purchases are unavailable during an active rerun.'
-              : 'Unavailable until this event has actually completed a scheduled launch window.';
-        const reason = !account ? 'Account unavailable.' : !access.online ? 'Sign in online to purchase.' : !available ? status : account.fractalis < product.price ? 'Not enough Prismatica.' : '';
-        return `<article class="event-devourer-card" data-menu-page-item data-event="${product.eventId}" data-creature="${product.id}">
-          <div class="event-card-art">${product.creature.art ? `<img draggable="false" src="${assetUrl(`enemies/${product.creature.art}.png`)}" alt="${escape(product.creature.name)}" width="160" height="160">` : '<span>Artwork pending</span>'}</div>
-          <h3>${escape(product.creature.name)}</h3><div class="event-card-price">${currencyIcon('fractalis')}<strong>${product.price.toLocaleString('en-US')}</strong><span class="ref-sr-only">Prismatica</span></div>
-          <button data-buy-event-devourer="${product.id}" aria-label="Buy ${escape(product.creature.name)}" ${reason ? `disabled aria-describedby="event-copy-${product.id}-reason"` : ''}>Buy</button>
-          ${reason ? `<p class="ref-sr-only" id="event-copy-${product.id}-reason">${escape(reason)}</p>` : ''}</article>`;
-      }).join('')}</div>${menuPager('Event Elemental-Devourers')}</section></section>`;
-  }
-  const choice = profileFrames.find(frame => frame.id === selectedFrame) ?? profileFrames[0];
-  const owned = choice.id === 'default' || profile?.ownedFrames.includes(choice.id);
-  return `<section class="online-market ref-screen ref-market">${navigation}<section class="ref-panel"><header class="ref-panel-heading">Cosmetic Store · Profile frames</header><div class="ref-scroll"><div class="ref-product-grid">${profileFrames.map(frame => {
-    const owned = frame.id === 'default' || profile?.ownedFrames.includes(frame.id);
-    return `<button class="info-catalog-choice" data-market-frame="${frame.id}" aria-pressed="${choice.id === frame.id}">${catalogInformation({ name: frame.name, art: `<div class="profile-frame-preview" data-profile-frame="${frame.id}"><span>L/L</span></div>`, metadata: 'For Profile', state: owned ? 'Owned' : 'Not owned', cost: `${currencyIcon('lycalis')}${frame.price} Null-Prismatica` })}</button>`;
-  }).join('')}</div></div></section><aside class="ref-panel ref-store-detail">${shopHost('veylin', online ? 'welcome' : 'offline')}<header class="ref-panel-heading">Details</header>${offerInformation({
-    name: choice.name, art: `<div class="profile-frame-preview ref-frame-hero" data-profile-frame="${choice.id}"><span>L/L</span></div>`,
-    summary: '<p>Profile decoration only. No gameplay effects.</p>', owned: owned ? 1 : 0,
-    price: choice.price ? `${currencyIcon('lycalis')}${choice.price} Null-Prismatica` : 'Free default frame',
-    action: `<button ${owned ? `data-equip-frame="${choice.id}"` : `data-buy-frame="${choice.id}"`} ${!online || profile?.frame === choice.id || (!owned && (account?.lycalis ?? 0) < choice.price) ? 'disabled' : ''}>${profile?.frame === choice.id ? 'Equipped' : owned ? 'Equip' : 'Buy frame'}</button>`,
-    reason: !online ? 'Sign in to buy or equip a frame.' : profile?.frame === choice.id ? 'Already equipped.' : !owned && (account?.lycalis ?? 0) < choice.price ? 'Not enough Null-Prismatica.' : undefined,
-  })}${notice}</aside></section>`;
 }
 
 function profilePlayTime(seconds: number | undefined): string {

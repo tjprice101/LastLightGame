@@ -5,7 +5,7 @@ import { masterConduits } from './master-conduits';
 import { moonSunshadeEvents, newEventWindowActive } from './moon-sunshade-events';
 import { archives } from '../presentation/archives';
 import { inventoryView } from '../presentation/inventory';
-import { onlineStores } from '../presentation/online-store-profile';
+import { onlineStores } from '../presentation/stores-screen';
 import { summonHub } from '../presentation/summon-screen';
 import { moonEvent } from '../presentation/rose-event';
 import { freshGame, resolveOperation } from '../../supabase/functions/game-operation/engine';

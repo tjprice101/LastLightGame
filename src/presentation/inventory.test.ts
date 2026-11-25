@@ -11,7 +11,6 @@ import { radiantMasterEffect } from './master-text';
 import { bindInformation } from './information';
 import { readableEffect } from './effect-copy';
 import { elementalMaterials, materialRarities } from '../content/activities';
-import { bindMenuPagination } from './menu-pagination';
 import { materialName } from '../content/dungeon-art';
 
 afterEach(() => document.body.replaceChildren());
@@ -35,13 +34,13 @@ describe('reference Inventory layout', () => {
     expect(chest.closest('[data-inventory-section]')?.getAttribute('data-inventory-section')).toBe('materials');
     expect(document.querySelector('[data-open-calamity-chest]')?.closest('[data-inventory-section]')?.getAttribute('data-inventory-section')).toBe('materials');
     expect(document.querySelector('[data-inventory-master]')?.closest('[data-inventory-section]')?.getAttribute('data-inventory-section')).toBe('conduits');
-    expect(chest.querySelector('.inventory-item-art')!.tagName).toBe('DIV');
+    expect(chest.querySelector('.lk-inv-art')!.tagName).toBe('SPAN');
     expect(chest.querySelector('[data-open-master-chest]')!.textContent).toBe('Open');
     expect(chest.querySelector('[data-open-master-chest] img')).toBeNull();
     expect(html).toContain(masterConduits[0].name);
     expect(html).toContain('data-inventory-material="rosethorn-rare"');
     expect(html).toContain('data-inventory-conduit="vigil-core"');
-    expect(html).not.toContain('inventory-empty-slots');
+    expect(html).not.toContain('No resources yet');
     expect(html).not.toContain('data-page=');
     expect(account).toEqual(before);
   });
@@ -52,9 +51,10 @@ describe('reference Inventory layout', () => {
     account.masterChests = Number.MAX_SAFE_INTEGER;
     account.masterConduits = Object.fromEntries(masterConduits.map(entry => [entry.id, 1]));
     const html = inventoryView(account);
-    expect(html).toContain(`aria-label="Open ${masterChest.name} · Choose a Master" disabled`);
+    document.body.innerHTML = html;
+    expect(document.querySelector<HTMLButtonElement>(`[aria-label="Open ${masterChest.name} · Choose a Master"]`)!.disabled).toBe(true);
     expect(html).toContain('Extra chests stay unopened once you own every Master.');
-    expect(html).toContain(`Owned ${Number.MAX_SAFE_INTEGER}`);
+    expect(html).toContain('×9,007,199,254,740,991');
   });
   it('shows Master-only holdings in Conduits and includes Masters in the Conduits filter', () => {
     const account = emptyAccount();
@@ -65,7 +65,7 @@ describe('reference Inventory layout', () => {
     bindInventory(host, vi.fn());
     const conduitsPanel = host.querySelector<HTMLElement>('[data-inventory-section="conduits"]')!;
     expect(conduitsPanel.querySelector('[data-inventory-master]')).not.toBeNull();
-    expect(conduitsPanel.querySelector('.inventory-empty')).toBeNull();
+    expect(conduitsPanel.querySelector('.lk-inv-empty')).toBeNull();
     const filter = host.querySelector<HTMLSelectElement>('[data-inventory-filter="type"]')!;
     for (const type of ['conduits', 'masters']) {
       filter.value = type;
@@ -79,18 +79,19 @@ describe('reference Inventory layout', () => {
     expect(conduitsPanel.hidden).toBe(true);
     expect(host.querySelector<HTMLElement>('[data-inventory-chest]')!.hidden).toBe(false);
   });
-  it('renders both holdings panels simultaneously with currency art and decorative empty slots', () => {
+  it('renders both holdings panels as kit tabs with exact balances, currency art and one empty heading each', () => {
     const html = inventoryView(emptyAccount());
-    expect(html.match(/class="inventory-currency ref-panel"/g)).toHaveLength(3);
+    document.body.innerHTML = html;
+    expect(document.querySelectorAll('[data-inventory-wallet] .lk-stat')).toHaveLength(3);
     for (const id of ['fractalis', 'lycalis']) expect(html).toContain(`currencies/${id}.png`);
     expect(html.match(/role="tab"/g)).toHaveLength(2);
-    expect(html).toContain('id="inventory-tab-materials" class="inventory-tab" data-inventory-tab="materials" aria-controls="inventory-panel-materials" aria-selected="true"');
-    expect(html).toContain('data-inventory-section="materials" data-menu-page-size="24"');
-    expect(html).toContain('data-inventory-section="conduits" data-menu-page-size="32" hidden');
-    expect(html.indexOf('inventory-tabs')).toBeGreaterThan(html.indexOf('inventory-filters'));
+    expect(html).toContain('id="inventory-tab-materials" data-inventory-tab="materials" aria-controls="inventory-panel-materials" aria-selected="true"');
+    expect(document.querySelector('[data-inventory-section="materials"]')!.hasAttribute('hidden')).toBe(false);
+    expect(document.querySelector('[data-inventory-section="conduits"]')!.hasAttribute('hidden')).toBe(true);
+    expect(html).not.toContain('data-menu-page-size');
+    expect(html.indexOf('lk-inv-tabs')).toBeGreaterThan(html.indexOf('data-inventory-chip-set'));
     expect(html).not.toContain('data-inventory-resource="mechanical-components"');
-    expect(html.match(/<i><\/i>/g)).toHaveLength(28);
-    expect(html.match(/class="inventory-empty-slots" aria-hidden="true"/g)).toHaveLength(2);
+    expect(document.querySelectorAll('.lk-inv-empty h3')).toHaveLength(2);
     expect(html).toContain('No resources yet');
     expect(html).toContain('No Conduits owned yet');
     expect(html).not.toContain('data-page=');
@@ -111,31 +112,28 @@ describe('reference Inventory layout', () => {
     expect(html).toContain('Soul of Rosethorn');
     expect(html).toContain('Vigil Core');
     expect(html).toContain(readableEffect(conduitEffect(getConduit('vigil-core'), 0)));
-    expect(html).toContain('Owned 3');
+    expect(html).toContain('×3');
     expect(html).not.toContain('Shard of Aquatic');
     expect(html).not.toContain('Bastion Lock');
-    expect(html.match(/9007199254740991/g)).toHaveLength(3);
-    expect(html).not.toContain('id="inventory-panel-materials" aria-label="Owned materials" hidden');
+    // Two balances, then the material's count, its accessible name and its details row.
+    expect(html.match(/9,007,199,254,740,991/g)).toHaveLength(5);
+    expect(html).not.toContain('e+');
     expect(html).not.toContain('No resources yet');
-    expect(html).not.toContain('inventory-empty-slots');
     expect(account).toEqual(before);
   });
-  it('paginates large holdings grids and resets the page after filtering', () => {
+  it('shows every holding in one grid without pages and narrows it by search', () => {
     const account = emptyAccount();
     account.materials = Object.fromEntries(elementalMaterials.slice(0, 25).map(material => [material.id, 1]));
     const host = document.createElement('main');
     host.innerHTML = inventoryView(account);
-    bindMenuPagination(host);
     bindInventory(host, vi.fn());
     const panel = host.querySelector<HTMLElement>('[data-inventory-section="materials"]')!;
-    const visible = () => Array.from(panel.querySelectorAll<HTMLElement>('[data-menu-page-item]')).filter(item => !item.hidden).length;
-    expect(visible()).toBe(24);
-    panel.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.click();
-    expect(visible()).toBe(1);
+    const visible = () => Array.from(panel.querySelectorAll<HTMLElement>('[data-inventory-entry]')).filter(item => !item.hidden).length;
+    expect(visible()).toBe(25);
+    expect(panel.querySelector('[data-menu-page]')).toBeNull();
     const search = host.querySelector<HTMLInputElement>('[data-inventory-query]')!;
     search.value = materialName(elementalMaterials[0].id);
     search.dispatchEvent(new Event('input'));
-    expect(panel.dataset.menuCurrentPage).toBe('0');
     expect(visible()).toBe(1);
   });
   it('distinguishes unavailable saves from empty holdings without displaying fake zero balances', () => {
@@ -144,7 +142,6 @@ describe('reference Inventory layout', () => {
     for (const type of ['Currency', 'Resource', 'Conduit']) expect(html).toContain(`${type} inventory unavailable`);
     expect(html).not.toContain('No resources yet');
     expect(html).not.toContain('No Conduits owned yet');
-    expect(html).not.toContain('inventory-empty-slots');
     expect(html).not.toContain('data-page=');
     expect(html).toContain('Resources &amp; Items · Unavailable');
     expect(isInventoryTab('materials')).toBe(true);
@@ -195,12 +192,12 @@ describe('reference Inventory layout', () => {
       expected.textContent = readableEffect(effect);
       expect(details.content.textContent).toContain(expected.textContent);
       if (ordinary) expect(details.content.textContent).toContain(entry.lore);
-      expect(card.querySelector('[data-inventory-inspect]')?.getAttribute('aria-label')).toBe(`Inspect ${entry.name}`);
+      expect(card.querySelector('[data-inventory-inspect]')?.getAttribute('aria-label')).toBe(`Inspect ${entry.name}, owned 1`);
       const compact = card.cloneNode(true) as HTMLElement;
       compact.querySelector('template')!.remove();
-      expect(compact.querySelector('.info-effects')).toBeNull();
+      expect(compact.textContent).not.toContain(expected.textContent!);
       expect(compact.textContent).toContain(entry.name);
-      expect(compact.textContent).toContain('Owned 1');
+      expect(compact.textContent).toContain('×1');
     }
     expect(account).toEqual(before);
   }, 20000);
@@ -224,10 +221,11 @@ describe('reference Inventory layout', () => {
     host.querySelector<HTMLButtonElement>('#inventory-item-inspection [data-close-information]')!.click();
     expect(dialog.close).toHaveBeenCalledOnce();
     expect(host.querySelectorAll('[data-inventory-material] > [data-inventory-inspect]')).toHaveLength(5);
+    expect(host.querySelectorAll('[data-inventory-inspect]')).toHaveLength(5);
     expect(account).toEqual(before);
   });
 
-  it('filters with element and rarity chips and browses item details without changing holdings', () => {
+  it('filters with element chips and the rarity select and browses item details without changing holdings', () => {
     const account = emptyAccount();
     account.materials = { 'infernic-common': 2, 'oceanic-rare': 4 };
     account.conduits = { 'vigil-core': 1, 'bastion-lock': 1, 'execution-orrery': 1 };
@@ -235,7 +233,6 @@ describe('reference Inventory layout', () => {
     const before = structuredClone(account);
     const host = document.createElement('main');
     host.innerHTML = inventoryView(account);
-    bindMenuPagination(host);
     bindInventory(host, vi.fn());
     host.querySelector<HTMLButtonElement>('[data-inventory-chip="element"][data-inventory-value="oceanic"]')!.click();
     expect(inventoryFilters(host).element).toBe('oceanic');
@@ -243,16 +240,18 @@ describe('reference Inventory layout', () => {
     expect(host.querySelector<HTMLElement>('[data-inventory-material="oceanic-rare"]')!.hidden).toBe(false);
     host.querySelector<HTMLButtonElement>('[data-inventory-chip="element"][data-inventory-value=""]')!.click();
     host.querySelector<HTMLButtonElement>('[data-inventory-tab="conduits"]')!.click();
-    expect(host.querySelector<HTMLElement>('[data-inventory-chip-set="rarity"]')!.hidden).toBe(false);
-    expect(host.querySelector<HTMLElement>('[data-inventory-chip-set="element"]')!.hidden).toBe(true);
-    host.querySelector<HTMLButtonElement>('[data-inventory-chip="rarity"][data-inventory-value="Legendary"]')!.click();
+    expect(host.querySelector<HTMLElement>('[data-inventory-chip-set="element"]')!.hidden).toBe(false);
+    const rarity = host.querySelector<HTMLSelectElement>('[data-inventory-filter="rarity"]')!;
+    rarity.value = 'Legendary';
+    rarity.dispatchEvent(new Event('change'));
     expect(inventoryFilters(host).rarity).toBe('Legendary');
     expect(host.querySelector<HTMLElement>('[data-inventory-conduit="execution-orrery"]')!.hidden).toBe(false);
     expect(host.querySelector<HTMLElement>('[data-inventory-conduit="vigil-core"]')!.hidden).toBe(true);
 
-    host.querySelector<HTMLButtonElement>('[data-inventory-chip="rarity"][data-inventory-value=""]')!.click();
+    rarity.value = '';
+    rarity.dispatchEvent(new Event('change'));
     const equipped = host.querySelector<HTMLElement>('[data-inventory-conduit="vigil-core"]')!;
-    expect(equipped.querySelector('.inventory-equipped-badge')?.textContent).toBe('Equipped');
+    expect(equipped.querySelector('.lk-inv-tag')?.textContent).toBe('Equipped');
     const dialog = host.querySelector<HTMLDialogElement>('#inventory-item-inspection')!;
     dialog.showModal = vi.fn(() => dialog.setAttribute('open', ''));
     host.querySelector<HTMLButtonElement>('[data-inventory-inspect="conduit:vigil-core"]')!.click();
@@ -272,9 +271,9 @@ describe('reference Inventory layout', () => {
     const host = document.createElement('main');
     host.innerHTML = inventoryView(account);
     bindInventory(host, vi.fn());
-    const chips = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-inventory-chip="rarity"]'))
-      .map(button => button.dataset.inventoryValue);
-    expect(chips).toEqual(['', ...materialRarities, 'Calamitic']);
+    const options = Array.from(host.querySelectorAll<HTMLOptionElement>('[data-inventory-filter="rarity"] option'))
+      .map(option => option.value);
+    expect(options).toEqual(['', ...materialRarities, 'Calamitic', 'none']);
     const sortedRarities = () => Array.from(host.querySelectorAll<HTMLElement>('[data-inventory-material]'))
       .map(item => item.dataset.itemRarity);
     expect(sortedRarities()).toEqual([...materialRarities].reverse());
@@ -353,7 +352,7 @@ describe('reference Inventory layout', () => {
     const result = host.querySelector<HTMLElement>('[data-inventory-results]')!;
     expect(result.hidden).toBe(true);
     expect(result.textContent).toBe('');
-    const visibleText = Array.from(host.querySelectorAll<HTMLElement>('.inventory-empty h3'))
+    const visibleText = Array.from(host.querySelectorAll<HTMLElement>('.lk-inv-empty h3'))
       .filter(heading => !heading.closest('[hidden]')).map(heading => heading.textContent);
     expect(visibleText).toEqual(['No resources yet']);
     const query = host.querySelector<HTMLInputElement>('[data-inventory-query]')!;
@@ -381,13 +380,12 @@ describe('reference Inventory layout', () => {
     const resources = host.querySelector('#inventory-panel-materials')!;
     const card = resources.querySelector('[data-inventory-resource="mechanical-components"]')!;
     expect(host.querySelector('#inventory-tab-materials')!.textContent).toBe('Resources & Items · 1');
-    expect(card.closest('.inventory-item-grid')).not.toBeNull();
-    expect(card.querySelector('.inventory-item-art > img')?.getAttribute('src')).toContain('currencies/mechanical-components.png');
-    expect(card.querySelector('.inventory-quantity')!.textContent).toBe(`Owned ${Number.MAX_SAFE_INTEGER}`);
+    expect(card.closest('.lk-inv-grid')).not.toBeNull();
+    expect(card.querySelector('.lk-inv-art > img')?.getAttribute('src')).toContain('currencies/mechanical-components.png');
+    expect(card.querySelector('.lk-inv-count')!.textContent).toBe('×9,007,199,254,740,991');
     expect(card.querySelector<HTMLTemplateElement>('template[data-inventory-inspection-template]')!.content.textContent).toContain('Masters can\'t be upgraded');
     expect(host.querySelector('#inventory-panel-conduits')!.textContent).not.toContain('Broken Mechanical Components');
-    expect(host.querySelector('.ref-component-count')).toBeNull();
-    expect(resources.querySelector('.inventory-empty-slots')).toBeNull();
+    expect(resources.querySelector('.lk-inv-empty')).toBeNull();
     expect(account).toEqual(before);
   });
 });

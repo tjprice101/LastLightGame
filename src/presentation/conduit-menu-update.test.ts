@@ -18,17 +18,17 @@ describe('Conduit panel updates', () => {
     const root = host(conduitStore(account));
     document.body.replaceChildren(root);
     const header = root.querySelector('header');
-    const menu = root.querySelector('.ref-conduit-store');
-    const catalog = root.querySelector('.ref-store-catalog');
+    const menu = root.querySelector('[data-conduit-store]');
+    const catalog = root.querySelector('[data-store-catalog]');
     const card = root.querySelector<HTMLButtonElement>('[data-store-conduit="siegebound-drive"]')!;
     const art = card.querySelector('img');
-    const scroll = root.querySelector<HTMLElement>('.ref-store-catalog .ref-scroll')!;
+    const scroll = root.querySelector<HTMLElement>('[data-store-detail]')!;
     scroll.scrollTop = 123;
     card.focus();
     updateConduitStore(root, account, 'siegebound-drive');
     expect(root.querySelector('header')).toBe(header);
-    expect(root.querySelector('.ref-conduit-store')).toBe(menu);
-    expect(root.querySelector('.ref-store-catalog')).toBe(catalog);
+    expect(root.querySelector('[data-conduit-store]')).toBe(menu);
+    expect(root.querySelector('[data-store-catalog]')).toBe(catalog);
     expect(card.querySelector('img')).toBe(art);
     expect(document.activeElement).toBe(card);
     expect(scroll.scrollTop).toBe(123);
@@ -42,16 +42,16 @@ describe('Conduit panel updates', () => {
     const card = root.querySelector('[data-store-conduit="vigil-core"]');
     updateConduitStore(root, { ...account, fractalis: 0, conduits: { ...account.conduits, 'vigil-core': 2 } }, 'vigil-core');
     expect(root.querySelector('[data-store-conduit="vigil-core"]')).toBe(card);
-    expect(card?.querySelector('.info-number')?.textContent).toBe('Owned 2');
+    expect(card?.querySelector('[data-store-owned]')?.textContent).toBe('Owned 2');
     expect(root.querySelector<HTMLButtonElement>('[data-buy-conduit]')?.disabled).toBe(true);
   });
 
   it('updates a rarity filter without replacing its controls or the menu', () => {
     const root = host(conduitStore(account));
-    const menu = root.querySelector('.ref-conduit-store');
+    const menu = root.querySelector('[data-conduit-store]');
     const filter = root.querySelector('[data-store-rarity="Common"]');
     updateConduitStore(root, account, 'vigil-core', 'Common');
-    expect(root.querySelector('.ref-conduit-store')).toBe(menu);
+    expect(root.querySelector('[data-conduit-store]')).toBe(menu);
     expect(root.querySelector('[data-store-rarity="Common"]')).toBe(filter);
     expect(filter?.getAttribute('aria-pressed')).toBe('true');
     expect(root.querySelectorAll('[data-store-conduit]')).toHaveLength(10);
@@ -60,13 +60,13 @@ describe('Conduit panel updates', () => {
   it('retains the owned list and resource panel while updating selected upgrade actions', () => {
     const root = host(conduitUpgradeMenu(account));
     const row = root.querySelector('[data-select-upgrade-conduit="siegebound-drive"]');
-    const resource = root.querySelector('.ref-upgrade-resources');
-    const info = root.querySelector('.ref-upgrade-information');
+    const resource = root.querySelector('[data-upgrade-resources]');
+    const info = root.querySelector('.lk-upgrade-links');
     const earn = root.querySelector('[data-machine-activity]');
     updateConduitUpgradeMenu(root, account, 'siegebound-drive');
     expect(root.querySelector('[data-select-upgrade-conduit="siegebound-drive"]')).toBe(row);
-    expect(root.querySelector('.ref-upgrade-resources')).toBe(resource);
-    expect(root.querySelector('.ref-upgrade-information')).toBe(info);
+    expect(root.querySelector('[data-upgrade-resources]')).toBe(resource);
+    expect(root.querySelector('.lk-upgrade-links')).toBe(info);
     expect(root.querySelector('[data-machine-activity]')).toBe(earn);
     expect(row?.getAttribute('aria-pressed')).toBe('true');
     expect(root.querySelector('[data-upgrade-card]')?.getAttribute('data-upgrade-card')).toBe('siegebound-drive');

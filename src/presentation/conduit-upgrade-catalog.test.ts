@@ -34,14 +34,14 @@ describe('owned Conduit upgrade catalog', () => {
     const before = structuredClone(f.account);
     expect(conduits).toHaveLength(99);
     expect(f.ids()).toHaveLength(6);
-    expect(f.host.querySelector('.ref-scroll')).toBeNull();
+    expect(f.host.querySelector('[data-upgrade-rows]')!.scrollHeight).toBe(f.host.querySelector('[data-upgrade-rows]')!.clientHeight);
     expect(f.host.querySelector<HTMLButtonElement>('[data-upgrade-page="-1"]')!.disabled).toBe(true);
     const seen = [...f.ids()];
     for (let index = 1; index < 17; index++) { f.page(); seen.push(...f.ids()); }
     expect(seen).toHaveLength(99);
     expect(new Set(seen).size).toBe(99);
     expect(seen).toEqual([...conduits].sort((a, b) => a.name.localeCompare(b.name)).map(conduit => conduit.id));
-    expect(f.host.querySelector('.ref-upgrade-pagination span')!.textContent).toBe('97–99 of 99 · Page 17 / 17');
+    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('97–99 of 99 · Page 17 / 17');
     expect(f.host.querySelector<HTMLButtonElement>('[data-upgrade-page="1"]')!.disabled).toBe(true);
     f.page(-1);
     expect(f.ids()).toHaveLength(6);
@@ -60,7 +60,7 @@ describe('owned Conduit upgrade catalog', () => {
     f.change('[data-upgrade-status]', 'available');
     expect(f.ids()).toEqual([]);
     expect(f.host.textContent).toContain('No matching owned Conduits');
-    expect(f.host.querySelector('.ref-upgrade-pagination span')!.textContent).toBe('0 of 0 · Page 1 / 1');
+    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('0 of 0 · Page 1 / 1');
     expect(f.host.querySelector('[data-upgrade-card]')!.getAttribute('data-upgrade-card')).toBe('vigil-core');
     f.change('[data-upgrade-search]', '', 'input');
     f.change('[data-upgrade-rarity]', '');
@@ -113,7 +113,7 @@ describe('owned Conduit upgrade catalog', () => {
     const f = fixture();
     f.bind();
     f.page();
-    expect(f.host.querySelector('.ref-upgrade-pagination span')!.textContent).toContain('Page 2 / 17');
+    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toContain('Page 2 / 17');
     f.change('[data-upgrade-status]', 'available');
     updateConduitUpgradeMenu(f.host, { ...f.account, mechanicalComponents: 0 });
     expect(f.ids()).toHaveLength(0);
@@ -123,7 +123,7 @@ describe('owned Conduit upgrade catalog', () => {
     f.page();
     updateConduitUpgradeMenu(f.host, { ...f.account, conduits: { 'vigil-core': 1 } });
     expect(f.ids()).toEqual(['vigil-core']);
-    expect(f.host.querySelector('.ref-upgrade-pagination span')!.textContent).toBe('1–1 of 1 · Page 1 / 1');
+    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('1–1 of 1 · Page 1 / 1');
     updateConduitUpgradeMenu(f.host, emptyAccount());
     expect(f.host.textContent).toContain('No owned Conduits to upgrade');
     expect(f.ids()).toHaveLength(0);
@@ -135,19 +135,19 @@ describe('owned Conduit upgrade catalog', () => {
 
   it('keeps resource navigation and restores upgrade-action focus, using status at the real cap', () => {
     const f = fixture({ ...emptyAccount(), mechanicalComponents: 1000, conduits: { 'vigil-core': 1 } });
-    const resources = f.host.querySelector('.ref-upgrade-resources');
+    const resources = f.host.querySelector('[data-upgrade-resources]');
     const earn = f.host.querySelector('[data-machine-activity]');
     f.host.querySelector<HTMLButtonElement>('[data-upgrade-conduit]')!.focus();
     updateConduitUpgradeMenu(f.host, { ...f.account, conduitUpgrades: { 'vigil-core': 4 } });
     expect(document.activeElement).toBe(f.host.querySelector('[data-upgrade-conduit]'));
-    expect(f.host.querySelector('.ref-upgrade-resources')).toBe(resources);
+    expect(f.host.querySelector('[data-upgrade-resources]')).toBe(resources);
     expect(f.host.querySelector('[data-machine-activity]')).toBe(earn);
-    expect(f.host.querySelectorAll('.ref-effect-progression article')).toHaveLength(6);
+    expect(f.host.querySelectorAll('[data-upgrade-steps] li')).toHaveLength(6);
     expect(f.host.querySelector('[aria-current="step"]')!.textContent).toContain('+4');
     updateConduitUpgradeMenu(f.host, { ...f.account, conduitUpgrades: { 'vigil-core': 5 } });
     expect(document.activeElement).toBe(f.host.querySelector('#conduit-upgrade-result'));
     expect(f.host.querySelector<HTMLButtonElement>('[data-upgrade-conduit]')!.disabled).toBe(true);
-    expect(f.host.querySelector('meter')).toBeNull();
+    expect(f.host.querySelector('[role="meter"]')).toBeNull();
     expect(f.host.textContent).not.toContain('Prismatica required');
   });
 
@@ -157,33 +157,32 @@ describe('owned Conduit upgrade catalog', () => {
       const root = document.createElement('div');
       root.innerHTML = conduitUpgradeMenu({ ...emptyAccount(), conduits: { [conduit.id]: 1 } }, conduit.id);
       expect(root.textContent).not.toContain('Special effect unchanged');
-      expect(root.querySelector('.conduit-upgrade-values')!.textContent).toContain(readableEffect(conduitEffect(conduit, 0)));
-      expect(root.querySelector('.conduit-upgrade-values')!.textContent).toContain(readableEffect(conduitEffect(conduit, 1)));
-      const cards = root.querySelectorAll('.ref-effect-progression article');
+      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(readableEffect(conduitEffect(conduit, 0)));
+      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(readableEffect(conduitEffect(conduit, 1)));
+      const cards = root.querySelectorAll('[data-upgrade-steps] li');
       expect(cards).toHaveLength(6);
       Array.from(cards).forEach((card, level) => expect(card.querySelector('p')!.textContent).toBe(readableEffect(conduitEffect(conduit, level))));
       expect(root.querySelector('[data-expected-upgrade]')!.getAttribute('data-expected-upgrade')).toBe('0');
     }
   });
 
-  it('preserves the shared selection-panel backing selects and triggers during updates', async () => {
+  it('keeps the native kit sort select through updates without a shared selection trigger', async () => {
     const f = fixture();
     const dispose = bindSelectionPanels(f.host);
     try {
       const select = f.host.querySelector<HTMLSelectElement>('[data-upgrade-sort]')!;
-      const trigger = select.previousElementSibling;
-      expect(trigger?.classList.contains('selection-trigger')).toBe(true);
+      expect(select.hasAttribute('data-native-select')).toBe(true);
+      expect(select.previousElementSibling?.classList.contains('selection-trigger')).toBe(false);
       f.change('[data-upgrade-sort]', 'rarity');
       updateConduitUpgradeMenu(f.host, f.account);
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(f.host.querySelector('[data-upgrade-sort]')).toBe(select);
-      expect(select.previousElementSibling).toBe(trigger);
-      expect(trigger!.textContent).toBe('Rarity highest');
+      expect(select.value).toBe('rarity');
       const visibleIds = [...f.ids()];
       for (let index = 1; index < 17; index++) { f.page(); visibleIds.push(...f.ids()); }
       expect(visibleIds.slice(0, 14).every(id => getConduit(id).rarity === 'Calamitic')).toBe(true);
       expect(getConduit(visibleIds[14]).rarity).toBe('Omnic');
-      expect(f.host.querySelectorAll('.selection-trigger')).toHaveLength(1);
+      expect(f.host.querySelectorAll('.selection-trigger')).toHaveLength(0);
     } finally { dispose(); }
   });
 

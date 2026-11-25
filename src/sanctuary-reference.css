@@ -157,10 +157,7 @@
 .sanctuary-shell meter::-webkit-meter-bar { background: #353535; border: 0; }
 .sanctuary-shell meter::-webkit-meter-optimum-value { background: #f1f0e9; }
 .sanctuary-shell meter::-moz-meter-bar { background: #f1f0e9; }
-.sanctuary-shell .inventory-currencies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sanctuary-shell .inventory-currency { padding: 20px; gap: 16px; }
-.sanctuary-shell .inventory-currency > :is(.currency-icon, .mechanical-component-icon) { width: 64px; height: 64px; flex: 0 0 64px; }
-.sanctuary-shell .inventory-currency strong { font-size: clamp(24px, 2.5vw, 38px); }
+
 #sanctuary-menu.sanctuary-menu-drawer,
 #sanctuary-help.sanctuary-help-drawer { width: min(380px, 100%); }
 #sanctuary-help.sanctuary-help-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: 100dvh; max-width: 100%; box-sizing: border-box; padding: 26px; border: 0; border-left: 1px solid #ffffff26; border-radius: 0; background: #111; color: #f1f0e9; overflow-y: auto; }
@@ -192,7 +189,7 @@ body:has(#sanctuary-help[open]) { overflow: hidden; }
   .sanctuary-shell .gameplay-hub .activity-categories a { flex: 0 0 220px; }
   .sanctuary-shell .gameplay-hub .activity-group { width: 100%; box-sizing: border-box; }
   .sanctuary-shell .activity-entry { position: static; }
-  .sanctuary-shell .inventory-currencies { grid-template-columns: minmax(0, 1fr); }
+
 }
 @media (max-width: 720px) {
   .sanctuary-shell .sanctuary-header { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-3); gap: var(--space-3); }
@@ -219,8 +216,7 @@ body:has(#sanctuary-help[open]) { overflow: hidden; }
   .sanctuary-shell .home-banner > span .currency-icon { display: none; }
   .sanctuary-shell .team-companion { flex-direction: column; align-items: center; text-align: center; }
   .sanctuary-shell .team-companion .character-idle { width: 76px; height: 76px; flex-basis: 76px; }
-  
-  
+
   .sanctuary-shell .character-hub .hub-rail { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .character-hub .artifact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sanctuary-shell .character-hub .artifact-slot { min-height: 100px; }

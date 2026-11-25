@@ -219,8 +219,8 @@ function materialIcon(id: string): string {
   return art ? `<img draggable="false" src="${assetUrl(`materials/${art}.png`)}" alt="" width="48" height="48">` : '';
 }
 
-export function inventoryHub(account: Account | null = emptyAccount(), selected: InventoryTab = 'materials', sections?: Readonly<InventorySections>, filters?: Readonly<InventoryFilters>): string {
-  return inventoryView(account, selected, sections, filters);
+export function inventoryHub(account: Account | null = emptyAccount(), selected: InventoryTab = 'materials', sections?: Readonly<InventorySections>, filters?: Readonly<InventoryFilters>, arrive = false): string {
+  return inventoryView(account, selected, sections, filters, arrive);
 }
 
 function upgradePanel(starter: Starter, evolve: boolean, account: Account | null, result = true, compact = false): string {

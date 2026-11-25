@@ -120,7 +120,7 @@
 body, button, input, select, textarea { font-family: var(--ui-font); font-weight: 600; font-variant-numeric: lining-nums; }
 :is(.game-dialog, .information-modal, .selection-modal, .reward-screen, .ll-dialog) h2 { font-family: var(--display-font); letter-spacing: .02em; }
 
-.info-sheet, .info-catalog, .info-offer-list { display: grid; min-width: 0; gap: var(--space-4); }
+.info-sheet, .info-catalog { display: grid; min-width: 0; gap: var(--space-4); }
 .info-catalog { text-align: left; }
 .info-details { display: grid; gap: var(--space-2); }
 .info-catalog .info-number { text-align: right; }
@@ -164,7 +164,7 @@ body, button, input, select, textarea { font-family: var(--ui-font); font-weight
 .info-item-art img[src^="data:image/svg+xml"] { visibility: hidden; }
 .info-item-art:has(img[src^="data:image/svg+xml"])::after { content: "Artwork pending"; position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-1); text-align: center; font-size: var(--ui-caption); color: var(--text-secondary); background: var(--surface-inset); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); }
 .info-item-art :is(img, .conduit-icon-frame, .conduit-icon) { width: 100%; height: 100%; object-fit: contain; }
-.info-item-art > :is(.conduit-details-art, .ref-store-hero) { width: 80px; height: 80px; margin: 0; }
+.info-item-art > :is(.conduit-details-art) { width: 80px; height: 80px; margin: 0; }
 .info-item-art .conduit-upgrade-meter { display: none; }
 .info-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; gap: var(--space-4); }
 .info-catalog-choice { display: block; width: 100%; height: 100%; text-align: left; }
@@ -219,35 +219,23 @@ html body #app .info-surface :is(small, .rarity-badge, .conduit-element-label),
 html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) :is(small, .rarity-badge, .conduit-element-label) { font-size: var(--ui-caption) !important; line-height: 1.4 !important; color: var(--text-muted); }
 html body #app .info-surface .quiet,
 html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) .quiet { font-size: var(--ui-body) !important; color: var(--text-secondary); }
-html body #app .info-surface :is(.info-price, .info-price *, .info-number, .info-number *, .info-stat-table dd span, .info-stat-table strong, .inventory-quantity, .inventory-currency strong, .ref-detail-facts dd, .conduit-price, .conduit-upgrade-cost),
-html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) :is(.info-price, .info-price *, .info-number, .info-number *, .info-stat-table strong) { font-size: 16px !important; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+html body #app .info-surface :is(.info-price, .info-price *, .info-number, .info-number *, .info-stat-table dd span, .info-stat-table strong, .inventory-quantity, .conduit-price), html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) :is(.info-price, .info-price *, .info-number, .info-number *, .info-stat-table strong) { font-size: 16px !important; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 html body #app .info-surface .info-label,
 html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) .info-label { color: var(--text-secondary); font-size: var(--ui-label) !important; line-height: 1.4 !important; font-weight: 600; }
 html body #app .info-surface :is(p, .info-effects, .summon-rules > ul),
 html body :is(.information-modal, .selection-modal, .reward-screen, .game-dialog) :is(p, .info-effects, .summon-rules > ul) { max-width: 52ch; }
-html body #app .info-surface :is(.ref-panel, .inventory-item, .archive-card, .info-catalog-choice) {
+html body #app .info-surface :is(.ref-panel, .archive-card, .info-catalog-choice) {
   padding: var(--card-padding) !important;
   gap: var(--space-3) !important;
   border-color: var(--panel-border);
   border-radius: var(--panel-radius) !important;
 }
-html body #app .info-surface .inventory-item > strong { -webkit-line-clamp: unset !important; overflow: visible !important; font-size: var(--ui-section) !important; }
-html body #app .info-surface .inventory-item:has(> .info-catalog) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; align-content: start; }
-html body #app .info-surface .inventory-item > .info-catalog { padding: 0; border: 0; background: transparent; }
-html body #app .info-surface .info-item-art > .inventory-item-art { width: 80px; height: 80px; max-width: 100%; }
+
 html body #app .info-surface .info-item-header h3,
 html body #app .info-surface .info-offer h3 { margin: 0; }
 html body #app .info-surface :is(.radiant-passive, .radiant-leader),
 html body :is(.information-modal, .game-dialog) .info-character :is(.radiant-passive, .radiant-leader) { padding: 0; margin: 0; border: 0; background: none; }
 html body :is(.information-modal, .game-dialog) .summon-rules > ul { padding-inline-start: var(--space-6); }
-html body #app .info-surface .ref-exchange-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-html body #app .info-surface :is(.ref-market, .ref-conduit-store) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; overflow: visible; }
-html body #app .info-surface :is(.ref-market, .ref-conduit-store) > .ref-panel:not(.ref-store-detail) { order: 2; }
-html body #app .info-surface :is(.ref-market, .ref-conduit-store) > .ref-store-detail { order: 1; }
-html body #app .info-surface :is(.ref-store-catalog, .ref-store-detail) { height: auto; max-height: none; overflow: visible; }
-html body #app .info-surface .ref-store-catalog > .ref-scroll { overflow: visible; max-height: none; }
-html body #app .sanctuary-shell .info-surface .ref-store-detail > .ref-store-hero { display: none !important; }
-html body #app .info-surface .ref-store-detail { display: grid; align-content: start; gap: var(--space-4); }
 
 html body #app .info-surface .info-ability.is-locked { opacity: 1; }
 html body #app .info-surface .archive-card h3 { overflow: visible !important; white-space: normal !important; -webkit-line-clamp: unset !important; text-overflow: clip; max-height: none; }

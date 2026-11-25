@@ -13,10 +13,10 @@ function roster(): HTMLElement {
   return document.body;
 }
 function store(selected: string): HTMLElement {
-  document.body.innerHTML = `<section class="ref-conduit-store" data-store-mode="ordinary"><div class="info-catalog-grid">
-    <button class="info-catalog-choice" data-store-conduit="vigil-core" aria-pressed="${selected === 'vigil-core'}"></button>
-    <button class="info-catalog-choice" data-store-conduit="siegebound-drive" aria-pressed="${selected === 'siegebound-drive'}"></button></div>
-    <aside class="ref-store-detail"><div class="ref-store-hero"></div></aside></section>`;
+  document.body.innerHTML = `<div data-conduit-store data-store-mode="ordinary"><div data-store-catalog>
+    <button data-store-conduit="vigil-core" aria-pressed="${selected === 'vigil-core'}"></button>
+    <button data-store-conduit="siegebound-drive" aria-pressed="${selected === 'siegebound-drive'}"></button></div>
+    <aside><div data-store-detail><div data-store-hero></div></div></aside></div>`;
   return document.body;
 }
 function loadout(owner: string): HTMLElement {
@@ -59,7 +59,7 @@ describe('Element-Bearer and Conduit workshop entrance (D-466)', () => {
     expect(glinting()).toBe(0);
     animateUnitWorkshop(store('siegebound-drive'));
     expect(cascading()).toBe(0);
-    expect(document.querySelector('.ref-store-hero .luster-sheen')).not.toBeNull();
+    expect(document.querySelector('[data-store-hero] .luster-sheen')).not.toBeNull();
     vi.advanceTimersByTime(2000);
     expect(glinting()).toBe(0);
   });
@@ -83,8 +83,8 @@ describe('Element-Bearer and Conduit workshop entrance (D-466)', () => {
 describe('Workshop Jewel & Gold skin (D-466)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('replaces mono-gray surfaces, borders and text with tokens', () => {
-    for (const name of ['upgrade-result.css', 'calamitic-ascension.css', 'calamity.css', 'shop-host.css', 'roster.css',
-      'conduit-loadout.css', 'conduit-store.css', 'conduit-upgrade.css', '../character-screen.css']) {
+    for (const name of ['upgrade-result.css', 'calamitic-ascension.css', 'calamity.css', 'roster.css',
+      'conduit-loadout.css', 'conduit-store.css', '../character-screen.css']) {
       expect(css(name), name).not.toMatch(/#(1a1a1c|18181b|131314|0b0b0c|09090c|2d2d31|3a3a3f|a9a9ae|f4f4f5|211b1b|a94646)\b/i);
     }
   });

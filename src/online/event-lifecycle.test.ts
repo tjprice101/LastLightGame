@@ -7,7 +7,7 @@ import { validateGameResponse } from './server-game';
 import { storyRules } from '../content/story';
 import { moonSunshadeEvents, moonSunshadeShopPrices, type ScheduledEventWindow } from '../content/moon-sunshade-events';
 import { summonHub } from '../presentation/summon-screen';
-import { onlineStores } from '../presentation/online-store-profile';
+import { onlineStores } from '../presentation/stores-screen';
 import { roseEvent } from '../presentation/rose-event';
 import { createCreatureCopy } from '../game/character-instances';
 import { purchaseEventDevourer, saveAccount, ACCOUNT_KEY, emptyAccount } from '../game/account';

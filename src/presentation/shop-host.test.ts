@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { emptyAccount } from '../game/account';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
-import { onlineStores } from './online-store-profile';
+import { onlineStores } from './stores-screen';
 import { bindShopHosts, setShopHostLine, shopHost } from './shop-host';
 
 afterEach(() => document.body.replaceChildren());

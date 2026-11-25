@@ -40,18 +40,17 @@ function workshopView(host: ParentNode): WorkshopView | null {
   // The Team hub, collections, squad cards and loadout choices rise in on the kit's own stagger (`ui-kit/screens/team.css`).
   const loadouts = host.querySelector<HTMLElement>('[data-saved-loadouts]');
   if (loadouts) return { key: 'loadouts', container: loadouts, selector: '[data-saved-entry]:not([hidden]) .lk-loadout-member' };
-  const store = host.querySelector<HTMLElement>('.ref-conduit-store');
+  const store = host.querySelector<HTMLElement>('[data-conduit-store]');
   if (store) return {
-    key: `store:${store.dataset.storeMode ?? ''}`, container: store, selector: '.info-catalog-choice',
-    selection: selectedConduit(store, '[data-store-conduit][aria-pressed="true"]', element => element.dataset.storeConduit, '.ref-store-detail .ref-store-hero'),
+    key: `store:${store.dataset.storeMode ?? ''}`, container: store, selector: '[data-store-conduit]',
+    selection: selectedConduit(store, '[data-store-conduit][aria-pressed="true"]', element => element.dataset.storeConduit, '[data-store-detail] [data-store-hero]'),
   };
-  const upgrade = host.querySelector<HTMLElement>('.ref-conduit-upgrade');
+  const upgrade = host.querySelector<HTMLElement>('[data-upgrade-root]');
   if (upgrade) return {
-    key: 'upgrade', container: upgrade, selector: '.ref-upgrade-catalog-grid > *',
-    selection: selectedConduit(upgrade, '[data-upgrade-card]', element => element.dataset.upgradeCard, '.ref-upgrade-identity .ref-store-hero'),
+    key: 'upgrade', container: upgrade, selector: '[data-upgrade-rows] > *',
+    selection: selectedConduit(upgrade, '[data-upgrade-card]', element => element.dataset.upgradeCard, '[data-upgrade-hero]'),
   };
-  const devourers = host.querySelector<HTMLElement>('.event-devourer-grid');
-  if (devourers) return { key: 'event-devourers', container: devourers, selector: '.event-devourer-card' };
+  // Material, frame and Event Elemental-Devourer cards rise in on the kit's own stagger (`ui-kit/screens/stores.css`).
   return null;
 }
 

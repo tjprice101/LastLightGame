@@ -6,27 +6,11 @@
  */
 @layer menu-reference {
   /* Growth progress is luster, not a gain: gold fills replace mint (D-461 keeps green for gains). */
-  
-  
-  
-  
 
   /* Level and Evolve preview: the stat column was squeezed beside the comparison, breaking words and
      numbers one character per line at 1280px. Comparison on top, stats in two readable columns. */
-  
-  
-  
-  
-  
-  
 
   /* Evolve fodder: the pager sat beside a two-column list, leaving each copy about 30px of text width. */
-  
-  
-  
-  
-  
-  
 
   /* Calamitic Ascension entry: the rollout's flex:1 on every child span stretched the crown into a lens. */
   .sanctuary-shell .calamitic-ascension-entry > .ascension-crown:not(#_):not(#_):not(#_):not(#_) {
@@ -36,135 +20,29 @@
   }
 
   /* Squad formation: Change / Remove / Choose were 40px tall, under the 44px target. */
-  
-  
 
   /* Conduit loadout. */
-  
-  
-  
-  
+
   /* Owned Conduits: the list filled with as many rows as fit (fittedPageSize in conduit-loadout.ts) instead of
      two. Header, tools and filters unwrap into one grid so Sort sits in the heading row and the equipment
      filter beside Search, giving the list the height of a whole filter row. Rows are compact; wide panels
      show two columns. */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Narrow panels: Search takes the whole row and the equipment filter moves below it. */
-  
-  @media (min-width: 1200px) {
-    /* Wider owned panel so Search keeps its full placeholder beside the equipment filter. */
-    
-  }
-  
-  
-  
-  
-  
 
-  /* Conduit Store detail: content sat on the panel edge with a 40px artwork. */
-  .sanctuary-shell .ref-conduit-store .ref-store-detail:not(#_):not(#_):not(#_):not(#_) { padding: 14px !important; gap: 10px !important; }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail :is(.info-catalog, .info-offer):not(#_):not(#_):not(#_):not(#_) {
-    padding: 12px 14px !important;
-    border: 1px solid var(--gild-hairline) !important;
-    border-radius: var(--radius-md) !important;
-    background: var(--glass-panel) !important;
+  /* Narrow panels: Search takes the whole row and the equipment filter moves below it. */
+
+  @media (min-width: 1200px) {
+
   }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail .info-catalog .info-item-header:not(#_):not(#_):not(#_):not(#_) {
-    grid-template-columns: 72px minmax(0, 1fr) !important;
-    align-items: center !important;
-    gap: 12px !important;
-  }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail .info-catalog .info-item-art:not(#_):not(#_):not(#_):not(#_) {
-    width: 72px !important;
-    height: 72px !important;
-    border: 1px solid var(--gild-line) !important;
-    border-radius: var(--radius-sm) !important;
-    background: radial-gradient(circle at 50% 40%, #f7e3a11f, transparent 70%), var(--surface-inset) !important;
-  }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail .info-catalog .info-item-art:not(#_):not(#_):not(#_):not(#_) { display: grid !important; place-items: center !important; overflow: hidden !important; }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail .info-catalog .info-item-art :is(.conduit-details-art, .conduit-icon-frame):not(#_):not(#_):not(#_):not(#_) {
-    width: 64px !important;
-    height: 64px !important;
-    margin: 0 !important;
-    border: 0 !important;
-    background: none !important;
-  }
-  .sanctuary-shell .ref-conduit-store .ref-store-detail .info-catalog .info-item-art img:not(#_):not(#_):not(#_):not(#_) { width: 64px !important; height: 64px !important; object-fit: contain !important; }
-  .sanctuary-shell .ref-conduit-store .info-catalog-choice[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { box-shadow: var(--glow-gild) !important; }
 
   /* Conduit Upgrade: the whole page scrolled at 720px and pushed the Upgrade action below the dock.
      Both columns now fill the work area and scroll on their own. */
-  @media (min-width: 1000px) {
-    .sanctuary-shell .ref-conduit-upgrade:not(#_):not(#_):not(#_):not(#_) {
-      height: 100% !important;
-      min-height: 0 !important;
-      grid-template-rows: auto minmax(0, 1fr) !important;
-      align-items: stretch !important;
-    }
-    .sanctuary-shell .ref-conduit-upgrade > :is(.ref-upgrade-owned, .ref-upgrade-detail, .ref-empty):not(#_):not(#_):not(#_):not(#_) {
-      min-height: 0 !important;
-      max-height: 100% !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: var(--gild-line) transparent;
-    }
-    .sanctuary-shell .ref-conduit-upgrade > .ref-upgrade-information:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; }
-  }
-  .sanctuary-shell .ref-conduit-upgrade .conduit-upgrade-values:not(#_):not(#_):not(#_):not(#_) {
-    border: 1px solid var(--gild-line) !important;
-    background: linear-gradient(110deg, var(--glass-raised), var(--glass-panel)) !important;
-  }
-  .sanctuary-shell .ref-conduit-upgrade .ref-effect-progression > .is-current:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-mid) !important;
-    box-shadow: var(--glow-gild) !important;
-  }
-  .sanctuary-shell .ref-conduit-upgrade [data-select-upgrade-conduit][aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { box-shadow: var(--glow-gild) !important; }
-
-  /* Event Elemental-Devourer shop: the disabled Buy label sat left-aligned. */
-  .sanctuary-shell .ref-event-devourer-store .event-devourer-card > button:not(#_):not(#_):not(#_):not(#_) { justify-content: center !important; text-align: center !important; }
-
-  /* Shop host card (Store, Upgrade and Event shop keepers): gilded portrait slot. */
-  .sanctuary-shell .shop-host-mark:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-line) !important;
-    color: var(--gild-light) !important;
-    font-family: var(--ui-font) !important;
-  }
-
-  /* Current / Next comparison boxes were near-black slabs; jewel glass with a gold hairline. */
-  
-  
 
   /* Formation Information button was 32px tall. */
-  
 
   /* Lore disclosures in Conduit detail panels: collapsed boxes were black slabs taller than their label. */
-  .sanctuary-shell :is(.ref-conduit-store, .ref-conduit-upgrade) .info-lore:not(#_):not(#_):not(#_):not(#_) {
-    min-height: 0 !important;
-    padding: 4px 14px !important;
-    border-color: var(--gild-hairline) !important;
-    background: var(--surface-inset) !important;
-  }
 
   /* Elemental-Bearers menu: the rollout's flex: 1 1 0% squeezed the four "Make them stronger" actions
      below their content at 720px, cutting off each description. Content-sized rows, contained scroll. */
-  
-  
-  
 
   /* Level and Evolve costs must be visible without scrolling the panel (owner request). Desktop widths:
      Level uses two columns, summary and level-up costs on the left, Convergent Light full height on the
@@ -172,37 +50,11 @@
      value, so the summary's four stat tiles step aside. Evolve tightens its preview and lays the
      required resources in one row. */
   @media (min-width: 1200px) {
-    
-    
-    
-    
-    
+
     /* Convergent Light: the two rank actions stack; each has its button beside the heading and a compact
        multi-column cost grid, so a long Rank 20 bill (up to eight materials) stays inside the panel. */
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
 
-    
-    
-    
     /* With copies to choose: preview and costs own the left column; the step bar tops the copies picker. */
-    
-    
-    
-    
-    
-    
-    
-    
+
   }
 }

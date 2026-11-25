@@ -29,7 +29,7 @@ import { elementLabel } from './element-label';
 import { homeScreen } from './home-screen';
 import { teamScreen as referenceTeam } from './team-screen';
 import { portrait } from './portrait';
-import { onlineStores } from './online-store-profile';
+import { onlineStores } from './stores-screen';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -115,7 +115,7 @@ describe('visible UI copy', () => {
     expect(gameplay).toContain('10% chance to recruit');
     expect(gameplay).toContain('Evo.2 (Uncommon) Lv.0');
     expect(gameplay).toContain('Rise’s constructs guard 25 floors.');
-    const store = plain(conduitStore(account, undefined, 'Calamitic'));
+    const store = plain(conduitStore(account, undefined, 'Calamitic')).replace(/<[^>]+>/g, '');
     expect(store).toContain('100 Calamitic Tokens');
     expect(store).toContain('five-per-character limit');
     expect(conduitStore(emptyAccount(), undefined, 'Calamitic')).toContain('Clear a Calamity tier.');
@@ -250,7 +250,7 @@ describe('visible UI copy', () => {
     expect(header).toContain('id="lycalis-balance">9');
     expect(header).toContain('currencies/fractalis.png');
     expect(header).toContain('currencies/lycalis.png');
-    expect(inventoryView(account)).toContain('aria-label="Null-Prismatica balance"');
+    expect(inventoryView(account)).toContain('<dt class="lk-stat-label">Null-Prismatica</dt>');
   });
   it('uses spaced slashes for counts and middle dots for labels, never tildes', () => {
     const account = emptyAccount();

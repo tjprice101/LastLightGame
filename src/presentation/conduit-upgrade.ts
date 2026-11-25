@@ -1,18 +1,17 @@
-import { conduits, getConduit, isConduitId, conduitEffect, conduitUpgradeCap, conduitUpgradeCost, conduitUpgradeCosts, conduitUpgradeRarityMultipliers, type ConduitId } from '../content/conduits';
+import { conduits, getConduit, isConduitId, conduitEffect, conduitUpgradeCap, conduitUpgradeCost, conduitUpgradeCosts, conduitUpgradeRarityMultipliers, type Conduit, type ConduitId } from '../content/conduits';
 import { upgradeConduit, conduitMaxLevelPlan, upgradeConduitToMaximum, type ConduitMaxLevelPlan, type Account } from '../game/account';
 import { type ProfileStorage } from '../game/profile';
 import { conduitIcon, conduitRarity } from './conduit-store';
 import { conduitElement, omnicTheme } from './conduit-element';
 import { mechanicalComponentIcon } from './mechanical-component-icon';
-import { information } from './information';
-import './conduit-upgrade.css';
+import { bar, button, info, panel, screen, segmented } from '../ui-kit/html';
+import { uiIcon } from './ui-icon';
 import { machineComponentRulesText } from '../content/mechanical-components';
 import { gameConfirm } from './game-dialog';
 import { presentReward } from './reward-screen';
 import { conduitReward } from './conduit-presentation';
 import { readableEffect } from './effect-copy';
 import { setShopHostLine, shopHost } from './shop-host';
-import { catalogInformation } from './information-layout';
 
 const pageSize = 6;
 interface CatalogState { query: string; rarity: string; status: string; sort: string; page: number }
@@ -42,11 +41,11 @@ function catalogPage(entries: OwnedEntry[], components: number, selected: string
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   state.page = Math.max(0, Math.min(state.page, pages - 1));
   const start = state.page * pageSize;
-  return `<div class="ref-upgrade-catalog-grid" aria-label="Owned Conduits to upgrade">${filtered.slice(start, start + pageSize).map(entry => {
+  return `<div class="lk-upgrade-rows" data-upgrade-rows aria-label="Owned Conduits to upgrade">${filtered.slice(start, start + pageSize).map(entry => {
     const conduit = getConduit(entry.id);
-    return `<button type="button" class="ref-member-row ${entry.id === selected ? 'is-selected' : ''}" ${omnicTheme(entry.id)} aria-pressed="${entry.id === selected}" data-select-upgrade-conduit="${entry.id}"><span class="ref-thumb">${conduitIcon(entry.id, entry.level)}</span><span><b>${conduit.name}</b><small>${conduit.rarity} · +${entry.level} / ${conduitUpgradeCap}</small>${conduitElement(entry.id)}<small>Owned ${entry.copies}</small></span></button>`;
-  }).join('') || '<p class="ref-upgrade-no-matches">No matching owned Conduits. Adjust your filters.</p>'}</div>
-    <nav class="ref-upgrade-pagination" aria-label="Owned Conduit pages"><button type="button" data-upgrade-page="-1" aria-label="Previous owned Conduit page" ${state.page === 0 ? 'disabled' : ''}>←</button><span role="status">${filtered.length ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}` : '0 of 0'} · Page ${state.page + 1} / ${pages}</span><button type="button" data-upgrade-page="1" aria-label="Next owned Conduit page" ${state.page + 1 === pages ? 'disabled' : ''}>→</button></nav>`;
+    return `<button type="button" class="lk-upgrade-row lk-frame" ${omnicTheme(entry.id)} aria-pressed="${entry.id === selected}" data-select-upgrade-conduit="${entry.id}"><span class="lk-upgrade-thumb" data-upgrade-thumb>${conduitIcon(entry.id, entry.level)}</span><span class="lk-upgrade-row-copy"><b>${conduit.name}</b><small>${conduit.rarity} · +${entry.level} / ${conduitUpgradeCap}</small>${conduitElement(entry.id)}<small>Owned ${entry.copies}</small></span></button>`;
+  }).join('') || '<p class="lk-muted lk-upgrade-none">No matching owned Conduits. Adjust your filters.</p>'}</div>
+    <nav class="lk-upgrade-pages" data-upgrade-pages aria-label="Owned Conduit pages">${button({ label: 'Previous', attrs: `data-upgrade-page="-1" aria-label="Previous owned Conduit page"`, disabled: state.page === 0 })}<span data-upgrade-page-status role="status">${filtered.length ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}` : '0 of 0'} · Page ${state.page + 1} / ${pages}</span>${button({ label: 'Next', attrs: `data-upgrade-page="1" aria-label="Next owned Conduit page"`, disabled: state.page + 1 === pages })}</nav>`;
 }
 
 function ownedEntries(account: Account | null): OwnedEntry[] {
@@ -60,8 +59,36 @@ function upgradeStatEffect(id: ConduitId, level: number): string {
   return readableEffect(effect);
 }
 
-export function conduitUpgradeMenu(account: Account | null, selected?: string): string {
-  return renderConduitUpgradeMenu(account, selected, initialState());
+export function conduitUpgradeMenu(account: Account | null, selected?: string, arrive = false): string {
+  return screen({ page: 'conduit-upgrade', title: 'Conduit Upgrade', flavour: 'Tune your Conduits with salvaged parts.', arrive,
+    actions: button({ label: 'Conduit Store', variant: 'quiet', attrs: 'data-page="conduit-store"' }),
+    body: renderConduitUpgradeMenu(account, selected, initialState()) });
+}
+
+const rarityOptions = ['Common', 'Rare', 'Legendary', 'Omnic', 'Calamitic'] as const;
+const statusOptions = [['', 'All'], ['available', 'Can upgrade'], ['unfinished', 'Below maximum'], ['maximum', 'Maximum +5']] as const;
+
+function upgradeDetail(account: Account, choice: Conduit): string {
+  const level = account.conduitUpgrades?.[choice.id] ?? 0;
+  const cost = conduitUpgradeCost(choice, level);
+  const components = account.mechanicalComponents ?? 0;
+  const affordable = cost !== null && components >= cost;
+  const maximum = conduitMaxLevelPlan(account, choice.id);
+  return panel(`${shopHost('edda')}
+    <div class="lk-upgrade-identity"><span class="lk-upgrade-hero" data-upgrade-hero>${conduitIcon(choice.id, level)}</span>
+      <div><h2 class="lk-upgrade-name">${choice.name}</h2><p class="lk-upgrade-meta">${conduitRarity(choice.id)} · Upgrade +${level} / ${conduitUpgradeCap} · Owned ${account.conduits?.[choice.id] ?? 0}</p></div></div>
+    <section class="lk-upgrade-values" data-upgrade-values><div><p class="lk-eyebrow">Current · +${level}</p><p>${upgradeStatEffect(choice.id, level)}</p></div><span class="lk-upgrade-arrow" aria-hidden="true">→</span><div>${cost !== null ? `<p class="lk-eyebrow">Next · +${level + 1}</p><p>${upgradeStatEffect(choice.id, level + 1)}</p>` : '<p class="lk-eyebrow">Maximum · +5</p><p>Maximum upgrade reached.</p>'}</div></section>
+    <details class="lk-upgrade-ladder"><summary>Effect at every upgrade</summary><ol class="lk-upgrade-steps" data-upgrade-steps>${Array.from({ length: conduitUpgradeCap + 1 }, (_, upgrade) => `<li${upgrade === level ? ' aria-current="step"' : ''}><small>+${upgrade}${upgrade === level ? ' · Current' : ''}</small><p>${upgradeStatEffect(choice.id, upgrade)}</p></li>`).join('')}</ol></details>
+    <section class="lk-upgrade-resources" data-upgrade-resources>
+      <div class="lk-upgrade-balance">${mechanicalComponentIcon()}<p><strong id="mechanical-components-balance">${components.toLocaleString('en-US')}</strong> Broken Mechanical Components</p></div>
+      ${cost === null ? '<p class="lk-upgrade-cost">Maximum upgrade reached.</p>' : bar({ value: Math.min(components, cost), max: cost, ariaLabel: 'Components towards upgrade', label: `Next upgrade <b>${Math.min(components, cost).toLocaleString('en-US')} / ${cost.toLocaleString('en-US')}</b>` })}
+      <div class="lk-upgrade-actions">
+        ${button({ label: cost === null ? 'Maximum upgrade +5' : `Upgrade to +${level + 1} · ${cost} components`, variant: 'primary', disabled: !affordable, attrs: `data-upgrade-conduit="${choice.id}" data-expected-upgrade="${level}"` })}
+        ${button({ label: `Max Level${maximum.targetLevel > level ? ` · +${maximum.targetLevel} · ${maximum.cost} components` : ''}`, disabled: maximum.targetLevel <= level, attrs: `data-upgrade-conduit="${choice.id}" data-max-conduit data-expected-upgrade="${level}" data-target-upgrade="${maximum.targetLevel}" data-total-cost="${maximum.cost}"` })}
+      </div>
+      ${cost !== null && !affordable ? '<p class="lk-upgrade-short" data-tone="loss">Not enough Broken Mechanical Components.</p>' : ''}
+      ${button({ label: 'Earn components in Machines', variant: 'quiet', attrs: 'data-page="gameplay" data-machine-activity' })}
+    </section>`, { attrs: `data-upgrade-card="${choice.id}"` });
 }
 
 function renderConduitUpgradeMenu(account: Account | null, selected: string | undefined, state: CatalogState): string {
@@ -71,35 +98,22 @@ function renderConduitUpgradeMenu(account: Account | null, selected: string | un
   const costInformation = Object.entries(conduitUpgradeRarityMultipliers).map(([rarity, multiplier]) =>
     `<p>${rarity}: ${conduitUpgradeCosts.map((cost) => cost * multiplier).join(' / ')} components for +1 through +5.</p>`).join('')
     + '<p>Max Level previews the highest affordable upgrade and its total cost.</p>';
-  return `<section class="conduit-upgrade-menu ref-screen ref-conduit-upgrade" data-upgrade-owned="${escapeAttribute(JSON.stringify(entries))}" data-upgrade-components="${account?.mechanicalComponents ?? 0}">
-    <nav class="ref-market-tabs" aria-label="Elemental-Bearers"><button aria-current="page">Conduit Upgrade</button></nav>
-    <aside class="ref-panel ref-upgrade-owned">${shopHost('edda')}<header class="ref-panel-heading">Owned · ${owned.length}</header>
-      <div class="ref-upgrade-tools"><label class="ref-upgrade-search"><span class="ref-sr-only">Search owned Conduits</span><input type="search" data-upgrade-search placeholder="Search Conduits…" value="${escapeAttribute(state.query)}"></label>
-      <label class="ref-upgrade-sort"><span class="ref-sr-only">Sort owned Conduits</span><select data-upgrade-sort>${[['name', 'Name A–Z'], ['rarity', 'Rarity highest'], ['level', 'Upgrade highest']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
-      <div class="ref-upgrade-filters">
-      <div class="ref-upgrade-chips" role="group" aria-label="Filter owned Conduits by rarity">${[['', 'All'], ...['Common', 'Rare', 'Legendary', 'Omnic', 'Calamitic'].map(rarity => [rarity, rarity])].map(([value, label]) => `<button type="button" data-upgrade-rarity-chip="${value}" aria-pressed="${state.rarity === value}">${label}</button>`).join('')}</div>
-      <select hidden data-native-select data-upgrade-rarity aria-label="Rarity"><option value="">All rarities</option>${['Common', 'Rare', 'Legendary', 'Omnic', 'Calamitic'].map(rarity => `<option ${state.rarity === rarity ? 'selected' : ''}>${rarity}</option>`).join('')}</select>
-      <div class="ref-upgrade-chips" role="group" aria-label="Filter owned Conduits by upgrade status">${[['', 'All'], ['available', 'Can upgrade'], ['unfinished', 'Below maximum'], ['maximum', 'Maximum +5']].map(([value, label]) => `<button type="button" data-upgrade-status-chip="${value}" aria-pressed="${state.status === value}">${label}</button>`).join('')}</div>
-      <select hidden data-native-select data-upgrade-status aria-label="Status">${[['', 'All statuses'], ['available', 'Can upgrade'], ['unfinished', 'Below maximum'], ['maximum', 'Maximum +5']].map(([value, label]) => `<option value="${value}" ${state.status === value ? 'selected' : ''}>${label}</option>`).join('')}</select></div>
-      <div class="ref-upgrade-catalog">${catalogPage(entries, account?.mechanicalComponents ?? 0, choice?.id, state)}</div></aside>
-    ${account && choice ? (() => {
-      const level = account.conduitUpgrades?.[choice.id] ?? 0;
-      const cost = conduitUpgradeCost(choice, level);
-      const affordable = cost !== null && (account.mechanicalComponents ?? 0) >= cost;
-      const maximum = conduitMaxLevelPlan(account, choice.id);
-      return `<section class="ref-panel ref-upgrade-detail" data-upgrade-card="${choice.id}"><div class="ref-upgrade-identity">${catalogInformation({ name: choice.name, art: `<div class="ref-store-hero">${conduitIcon(choice.id, level)}</div>`, metadata: `${conduitRarity(choice.id)} · Upgrade +${level} / ${conduitUpgradeCap}`, owned: account.conduits?.[choice.id], lore: choice.lore })}</div>
-      <section class="conduit-upgrade-values"><div><h4>Current · +${level}</h4><p>${upgradeStatEffect(choice.id, level)}</p></div><span aria-hidden="true">→</span><div>${cost !== null ? `<h4>Next · +${level + 1}</h4><p>${upgradeStatEffect(choice.id, level + 1)}</p>` : '<h4>Maximum · +5</h4><p>Maximum upgrade reached.</p>'}</div></section>
-      <header class="ref-panel-heading">Effect by upgrade</header><div class="ref-effect-progression">${Array.from({ length: conduitUpgradeCap + 1 }, (_, upgrade) => `<article class="${upgrade === level ? 'is-current' : ''}" ${upgrade === level ? 'aria-current="step"' : ''}><small>+${upgrade}${upgrade === level ? ' · Current' : ''}</small><p>${upgradeStatEffect(choice.id, upgrade)}</p></article>`).join('')}</div>
-      <aside class="ref-panel ref-upgrade-resources"><header class="ref-panel-heading">Required resources</header><article class="component-balance">${mechanicalComponentIcon()}<div><strong id="mechanical-components-balance">${account.mechanicalComponents ?? 0}</strong><span>Broken Mechanical Components</span></div></article>
-      <p class="conduit-upgrade-cost">${cost === null ? 'No further upgrades' : `${cost} Broken Mechanical Components required`}</p>${cost === null ? '<p>Maximum upgrade reached.</p>' : `<meter min="0" max="${cost}" value="${Math.min(account.mechanicalComponents ?? 0, cost)}" aria-label="Components towards upgrade"></meter>`}
-      <footer><button class="primary-button" type="button" data-upgrade-conduit="${choice.id}" data-expected-upgrade="${level}" ${affordable ? '' : 'disabled'}>${cost === null ? 'Maximum upgrade +5' : `Upgrade to +${level + 1} · ${cost} components`}</button>
-      <button class="primary-button" type="button" data-upgrade-conduit="${choice.id}" data-max-conduit data-expected-upgrade="${level}" data-target-upgrade="${maximum.targetLevel}" data-total-cost="${maximum.cost}" ${maximum.targetLevel > level ? '' : 'disabled'}>Max Level${maximum.targetLevel > level ? ` · +${maximum.targetLevel} · ${maximum.cost} components` : ''}</button>
-      ${cost !== null && !affordable ? '<p class="quiet">Not enough Broken Mechanical Components.</p>' : ''}<button class="ref-link" data-page="gameplay" data-machine-activity>Earn components →</button></footer></aside></section>`;
-    })() : `<section class="ref-panel ref-empty"><p ${account ? '' : 'role="alert"'}>${account ? 'No owned Conduits to upgrade.' : 'Conduit upgrades unavailable. Resolve the save error.'}</p><button class="ref-link" data-page="conduit-store">Open Conduit Store →</button></section>`}
-    <div class="ref-upgrade-information">
-    ${information('conduit-upgrade-information', 'Conduit upgrades', `<p>Upgrades apply account-wide, up to +5. No copies consumed.</p><p>Each rank multiplies every Radiant effect value by 1 + 0.1 × rank; +5 gives 1.5×. Fixed caps (such as 80% pierce and 60% Defense enhancement) do not scale.</p><h3>Component costs</h3>${costInformation}<p>${machineComponentRulesText}</p><p>Upgrade changes apply to the next run.</p>`)}
-    <p id="conduit-upgrade-result" role="status" tabindex="-1"></p>
-  </div></section>`;
+  const list = panel(`<div class="lk-upgrade-tools"><label class="lk-upgrade-field"><span class="lk-eyebrow">Search</span><input class="lk-input" type="search" data-upgrade-search placeholder="Conduit name" aria-label="Search owned Conduits" value="${escapeAttribute(state.query)}"></label>
+      <label class="lk-upgrade-field"><span class="lk-eyebrow">Sort</span><select class="lk-select" data-upgrade-sort data-native-select aria-label="Sort owned Conduits">${[['name', 'Name A–Z'], ['rarity', 'Rarity highest'], ['level', 'Upgrade highest']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
+    <div class="lk-upgrade-filters">
+      ${segmented({ label: 'Filter owned Conduits by rarity', options: [['', 'All'], ...rarityOptions.map(rarity => [rarity, rarity])].map(([value, label]) => ({ label, attrs: `data-upgrade-rarity-chip="${value}"`, selected: state.rarity === value })) })}
+      <select hidden data-native-select data-upgrade-rarity aria-label="Rarity"><option value="">All rarities</option>${rarityOptions.map(rarity => `<option ${state.rarity === rarity ? 'selected' : ''}>${rarity}</option>`).join('')}</select>
+      ${segmented({ label: 'Filter owned Conduits by upgrade status', options: statusOptions.map(([value, label]) => ({ label, attrs: `data-upgrade-status-chip="${value}"`, selected: state.status === value })) })}
+      <select hidden data-native-select data-upgrade-status aria-label="Status">${statusOptions.map(([value, label]) => `<option value="${value}" ${state.status === value ? 'selected' : ''}>${value ? label : 'All statuses'}</option>`).join('')}</select></div>
+    <div class="lk-upgrade-catalog" data-upgrade-catalog>${catalogPage(entries, account?.mechanicalComponents ?? 0, choice?.id, state)}</div>`,
+  { title: 'Owned', aside: `<span data-upgrade-owned-count>${owned.length}</span>`, glyph: uiIcon('weapon'), attrs: 'data-upgrade-list' });
+  const detail = account && choice ? upgradeDetail(account, choice)
+    : panel(`${shopHost('edda')}<p ${account ? '' : 'role="alert"'}>${account ? 'No owned Conduits to upgrade.' : 'Conduit upgrades unavailable. Resolve the save error.'}</p>${button({ label: 'Open Conduit Store', variant: 'primary', attrs: 'data-page="conduit-store"' })}`, { attrs: 'data-upgrade-empty' });
+  return `<div class="lk-upgrade" data-upgrade-root data-upgrade-owned="${escapeAttribute(JSON.stringify(entries))}" data-upgrade-components="${account?.mechanicalComponents ?? 0}">
+    <p id="conduit-upgrade-result" class="lk-upgrade-result" role="status" tabindex="-1"></p>
+    <div class="lk-upgrade-layout">${list}<div class="lk-upgrade-side">${detail}
+      <div class="lk-upgrade-links">${info({ label: 'Conduit upgrades', body: `<p>Upgrades apply account-wide, up to +5. No copies consumed.</p><p>Each rank multiplies every Radiant effect value by 1 + 0.1 × rank; +5 gives 1.5×. Fixed caps (such as 80% pierce and 60% Defense enhancement) do not scale.</p><p class="lk-eyebrow">Component costs</p>${costInformation}<p>${machineComponentRulesText}</p><p>Upgrade changes apply to the next run.</p>` })}<span class="lk-upgrade-link-label">Upgrade rules and costs</span></div></div></div>
+  </div>`;
 }
 
 export function bindConduitUpgrades(host: HTMLElement, storage: ProfileStorage,
@@ -152,34 +166,35 @@ export function bindConduitUpgrades(host: HTMLElement, storage: ProfileStorage,
 }
 
 export function updateConduitUpgradeMenu(host: HTMLElement, account: Account | null, selected?: string): void {
-  const current = host.querySelector<HTMLElement>('.ref-conduit-upgrade');
+  const current = host.querySelector<HTMLElement>('[data-upgrade-root]');
   if (!current) throw new Error('Conduit Upgrade is missing.');
   const template = document.createElement('template');
   const state = catalogStates.get(current) ?? initialState();
   catalogStates.set(current, state);
   template.innerHTML = renderConduitUpgradeMenu(account, selected ?? current.querySelector<HTMLElement>('[data-upgrade-card]')?.dataset.upgradeCard, state);
   const next = template.content;
-  const nextScreen = next.querySelector<HTMLElement>('.ref-conduit-upgrade')!;
+  const nextScreen = next.querySelector<HTMLElement>('[data-upgrade-root]')!;
   current.dataset.upgradeOwned = nextScreen.dataset.upgradeOwned;
   current.dataset.upgradeComponents = nextScreen.dataset.upgradeComponents;
   const chosen = next.querySelector<HTMLElement>('[data-upgrade-card]')?.dataset.upgradeCard;
-  const heading = current.querySelector('.ref-upgrade-owned > .ref-panel-heading');
-  if (heading) heading.textContent = `Owned · ${ownedEntries(account).length}`;
+  const heading = current.querySelector('[data-upgrade-owned-count]');
+  if (heading) heading.textContent = String(ownedEntries(account).length);
   updateCatalog(current, chosen, state);
-  const panel = current.querySelector<HTMLElement>('.ref-upgrade-detail, .ref-empty');
-  const updated = next.querySelector<HTMLElement>('.ref-upgrade-detail, .ref-empty');
+  const panel = current.querySelector<HTMLElement>('[data-upgrade-card], [data-upgrade-empty]');
+  const updated = next.querySelector<HTMLElement>('[data-upgrade-card], [data-upgrade-empty]');
   if (!panel || !updated) throw new Error('Conduit Upgrade panels are missing.');
-  const resource = panel.querySelector('.ref-upgrade-resources');
+  const resource = panel.querySelector('[data-upgrade-resources]');
   const earnComponents = resource?.querySelector('[data-machine-activity]');
   const active = document.activeElement;
   const focusedAction = active instanceof HTMLElement && panel.contains(active)
     ? active.hasAttribute('data-max-conduit') ? 'maximum' : active.hasAttribute('data-upgrade-conduit') ? 'upgrade' : active.hasAttribute('data-machine-activity') ? 'earn' : undefined
     : undefined;
-  panel.className = updated.className;
   if (updated.dataset.upgradeCard) panel.dataset.upgradeCard = updated.dataset.upgradeCard;
   else delete panel.dataset.upgradeCard;
+  if (updated.hasAttribute('data-upgrade-empty')) panel.setAttribute('data-upgrade-empty', '');
+  else panel.removeAttribute('data-upgrade-empty');
   panel.replaceChildren(...Array.from(updated.childNodes));
-  const nextResource = panel.querySelector('.ref-upgrade-resources');
+  const nextResource = panel.querySelector('[data-upgrade-resources]');
   if (resource && nextResource) {
     resource.replaceChildren(...Array.from(nextResource.childNodes));
     nextResource.replaceWith(resource);
@@ -193,13 +208,13 @@ export function updateConduitUpgradeMenu(host: HTMLElement, account: Account | n
 }
 
 function updateCatalog(screen: HTMLElement, selected: string | undefined, state: CatalogState): void {
-  const catalog = screen.querySelector<HTMLElement>('.ref-upgrade-catalog');
+  const catalog = screen.querySelector<HTMLElement>('[data-upgrade-catalog]');
   if (!catalog) throw new Error('Conduit Upgrade catalog is missing.');
   const template = document.createElement('template');
   template.innerHTML = catalogPage(JSON.parse(screen.dataset.upgradeOwned ?? '[]') as OwnedEntry[],
     Number(screen.dataset.upgradeComponents ?? 0), selected, state);
-  const grid = catalog.querySelector('.ref-upgrade-catalog-grid')!;
-  const nextGrid = template.content.querySelector('.ref-upgrade-catalog-grid')!;
+  const grid = catalog.querySelector('[data-upgrade-rows]')!;
+  const nextGrid = template.content.querySelector('[data-upgrade-rows]')!;
   const existing = new Map(Array.from(grid.querySelectorAll<HTMLElement>('[data-select-upgrade-conduit]'))
     .map(card => [card.dataset.selectUpgradeConduit, card]));
   const active = document.activeElement;
@@ -207,11 +222,10 @@ function updateCatalog(screen: HTMLElement, selected: string | undefined, state:
     if (!(node instanceof HTMLElement)) return node;
     const card = existing.get(node.dataset.selectUpgradeConduit);
     if (!card) return node;
-    card.className = node.className;
     card.setAttribute('aria-pressed', node.getAttribute('aria-pressed') ?? 'false');
     if (card.querySelector('.conduit-icon-frame')?.getAttribute('data-conduit-upgrade')
       !== node.querySelector('.conduit-icon-frame')?.getAttribute('data-conduit-upgrade')) {
-      card.querySelector('.ref-thumb')?.replaceChildren(...Array.from(node.querySelector('.ref-thumb')!.childNodes));
+      card.querySelector('[data-upgrade-thumb]')?.replaceChildren(...Array.from(node.querySelector('[data-upgrade-thumb]')!.childNodes));
     }
     card.querySelectorAll('small').forEach((small, index) => { small.textContent = node.querySelectorAll('small')[index]?.textContent ?? ''; });
     return card;
@@ -221,16 +235,16 @@ function updateCatalog(screen: HTMLElement, selected: string | undefined, state:
   else if (active instanceof HTMLElement && [...existing.values()].includes(active)) {
     screen.querySelector<HTMLElement>('[data-upgrade-search]')?.focus({ preventScroll: true });
   }
-  const pagination = catalog.querySelector('.ref-upgrade-pagination')!;
-  const nextPagination = template.content.querySelector('.ref-upgrade-pagination')!;
-  pagination.querySelector('span')!.textContent = nextPagination.querySelector('span')!.textContent;
+  const pagination = catalog.querySelector('[data-upgrade-pages]')!;
+  const nextPagination = template.content.querySelector('[data-upgrade-pages]')!;
+  pagination.querySelector('[data-upgrade-page-status]')!.textContent = nextPagination.querySelector('[data-upgrade-page-status]')!.textContent;
   pagination.querySelectorAll<HTMLButtonElement>('button').forEach((button, index) => {
     button.disabled = nextPagination.querySelectorAll<HTMLButtonElement>('button')[index].disabled;
   });
 }
 
 function bindUpgradeCatalog(host: HTMLElement): void {
-  const screen = host.querySelector<HTMLElement>('.ref-conduit-upgrade');
+  const screen = host.querySelector<HTMLElement>('[data-upgrade-root]');
   if (!screen || boundCatalogs.has(screen)) return;
   boundCatalogs.add(screen);
   const state = catalogStates.get(screen) ?? initialState();

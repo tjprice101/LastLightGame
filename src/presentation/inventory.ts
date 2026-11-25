@@ -3,12 +3,11 @@ import { type Account } from '../game/account';
 import { conduits, conduitEffect } from '../content/conduits';
 import { mechanicalComponentIcon } from './mechanical-component-icon';
 import { currencyIcon } from './currency-icon';
-import { conduitIcon, conduitRarity } from './conduit-store';
-import { conduitElement, conduitElementLabel, conduitElementTheme, omnicTheme } from './conduit-element';
+import { conduitIcon } from './conduit-store';
+import { conduitElement } from './conduit-element';
 import { materialArt, materialName } from '../content/dungeon-art';
 import { assetUrl } from './portrait';
-import { information, informationTopics } from './information';
-import './inventory.css';
+import { informationDialog, informationTopics } from './information';
 import { masterChest, masterConduits as allMasters } from '../content/master-conduits';
 import { radiantMasterEffect } from './master-text';
 import { characterReleased, materialReleased } from '../content/release-visibility';
@@ -25,7 +24,7 @@ import { calamityChest, parseCalamityChestId } from '../content/calamity';
 import { calamityLoot, calamityChestIcon } from './calamity';
 import { conduitGlossary } from '../content/conduit-glossary';
 import { catalogInformation } from './information-layout';
-import { menuPager } from './menu-pagination';
+import { button, chip, screen, segmented, stat, statRow, text, type Html } from '../ui-kit/html';
 
 export type InventoryTab = 'materials' | 'conduits';
 export type InventorySection = InventoryTab;
@@ -35,13 +34,12 @@ export interface InventoryFilters { query: string; type: string; rarity: string;
 export const defaultInventoryFilters: Readonly<InventoryFilters> = { query: '', type: '', rarity: '', element: '', sort: 'rarity' };
 
 function itemMetadata(name: string, type: string, rarity = '', element = '', level = 0): string {
-  return `data-inventory-entry data-menu-page-item data-item-name="${escapeDialogText(name)}" data-item-type="${type}" data-item-rarity="${rarity}" data-item-level="${level}"${rarity ? ` data-rarity="${rarity}"` : ''} data-item-elements="${element}"`;
+  return `data-inventory-entry data-item-name="${escapeDialogText(name)}" data-item-type="${type}" data-item-rarity="${rarity}" data-item-level="${level}"${rarity ? ` data-rarity="${rarity}"` : ''} data-item-elements="${element}"`;
 }
 
 function inventoryInspectionTemplate(id: string, name: string, art: string, badge: string, rows: readonly [string, string][], description: string, extra = '', descriptionHtml = false): string {
   const safeName = escapeDialogText(name);
-  return `<button type="button" class="inventory-inspect-trigger" data-inventory-inspect="${escapeDialogText(id)}" aria-label="Inspect ${safeName}"></button>
-    <template data-inventory-inspection-template="${escapeDialogText(id)}" data-inspection-name="${safeName}">
+  return `<template data-inventory-inspection-template="${escapeDialogText(id)}" data-inspection-name="${safeName}">
       <div class="inventory-inspection-art">${art}</div><div class="inventory-inspection-details">
         ${badge ? `<span class="inventory-inspection-badge">${escapeDialogText(badge)}</span>` : ''}
         ${rows.some(([label]) => label === 'Level') ? `<p class="inventory-inspection-level">${escapeDialogText(rows.find(([label]) => label === 'Level')?.[1] ?? '')}<span>level</span></p>` : ''}
@@ -55,7 +53,7 @@ function inventoryInspectionTemplate(id: string, name: string, art: string, badg
 function inventoryInspectionDialog(): string {
   return `<dialog class="information-modal lk-dialog inventory-inspection" id="inventory-item-inspection" aria-labelledby="inventory-inspection-heading">
     <header class="drawer-heading"><h2 id="inventory-inspection-heading" tabindex="-1"></h2><button type="button" class="drawer-close" data-close-information aria-label="Close item details">&times;</button></header>
-    <div class="inventory-inspection-content" aria-live="polite"></div>
+    <div class="inventory-inspection-content" data-inventory-inspection-content aria-live="polite"></div>
     <nav class="inventory-inspection-nav" aria-label="Owned item details">
       <button type="button" data-inventory-inspection-step="-1" aria-label="Previous item">&lsaquo;</button>
       <span data-inventory-inspection-count aria-live="polite"></span>
@@ -71,6 +69,11 @@ function materialMetadata(id: string): string {
   const specialty = specialtyMaterials.find(entry => entry.id === id);
   return itemMetadata(materialName(id), calamitic ? 'calamitic' : 'materials', calamitic?.rarity ?? ordinary?.rarity ?? rose?.rarity ?? '',
     ordinary?.elementId ?? (specialty ? elements.filter(element => id.startsWith(`${element.infusion}-`)).map(element => element.id).join(' ') : ''));
+}
+
+/** A kit pill that opens one of the shared information dialogs (their look moves with the dialogs in N8). */
+function information(id: string, title: string, content: string, label = 'Information'): string {
+  return `${button({ label: text(label), variant: 'quiet', attrs: `data-information="${id}" aria-haspopup="dialog"` })}${informationDialog(id, title, content, label)}`;
 }
 
 function inventoryInformation(): string {
@@ -107,105 +110,114 @@ function materialDescription(id: string): string {
   return 'Levels and evolves matching Element-Bearers.';
 }
 
-export function inventoryView(account: Account | null, selected: InventoryTab = 'materials', sections: Readonly<InventorySections> = defaultInventorySections, filters: Readonly<InventoryFilters> = defaultInventoryFilters): string {
+/** One owned item: art, name, one line and the exact count. Inspectable items open the shared item dialog. */
+function itemCard(o: { hooks: string; art: Html; name: string; meta?: Html; count: number; inspect?: { id: string; template: Html }; actions?: Html; equipped?: boolean; accent?: string; index: number }): Html {
+  const inner = `<span class="lk-inv-art" aria-hidden="true">${o.art}</span><span class="lk-inv-copy"><strong class="lk-inv-name">${text(o.name)}</strong>${o.meta ? `<small class="lk-inv-meta">${o.meta}</small>` : ''}</span><span class="lk-inv-count">×${o.count.toLocaleString('en-US')}</span>`;
+  const card = o.inspect
+    ? `<button type="button" class="lk-inv-card" data-inventory-inspect="${escapeDialogText(o.inspect.id)}" aria-label="Inspect ${escapeDialogText(o.name)}, owned ${o.count.toLocaleString('en-US')}">${inner}</button>${o.inspect.template}`
+    : `<div class="lk-inv-card">${inner}</div>`;
+  return `<li class="lk-inv-item lk-frame" style="--lk-i:${Math.min(o.index, 12)}" ${o.hooks}${o.accent ? ` data-accent="${o.accent}"` : ''}>${o.equipped ? `<span class="lk-inv-tag">${chip('Equipped', { on: true })}</span>` : ''}${card}${o.actions ? `<div class="lk-inv-actions">${o.actions}</div>` : ''}</li>`;
+}
+
+function materialArtwork(id: string, full = false): Html {
+  const art = materialArt(id);
+  return art ? `<img src="${assetUrl(`materials/${art}.png`)}" alt=""${full ? '' : ' aria-hidden="true" width="256" height="256" loading="lazy"'}>` : '<span class="lk-inv-pending">Artwork pending</span>';
+}
+
+export function inventoryView(account: Account | null, selected: InventoryTab = 'materials', _sections: Readonly<InventorySections> = defaultInventorySections, filters: Readonly<InventoryFilters> = defaultInventoryFilters, arrive = false): string {
   const materials = Object.entries(account?.materials ?? {}).filter(([id, amount]) => amount > 0 && materialReleased(id));
   const components = account?.mechanicalComponents ?? 0;
   const calamityChests = Object.entries(account?.calamityChests ?? {}).filter(([, count]) => count > 0);
   const resourceCount = materials.length + (components > 0 ? 1 : 0) + calamityChests.length + ((account?.masterChests ?? 0) > 0 ? 1 : 0);
   const ownedConduits = conduits.filter((conduit) => (account?.conduits?.[conduit.id] ?? 0) > 0);
   const ownedMasters = masterConduits.filter(entry => account?.masterConduits?.[entry.id] === 1);
+  let index = 0;
   const chestItems = calamityChests.map(([id, count]) => {
     const { activity, tier } = parseCalamityChestId(id);
     const chest = calamityChest(activity, tier);
-    return `<li class="inventory-item" data-inventory-chest="${id}" ${itemMetadata(chest.name, 'chests')}>
-      ${catalogInformation({ name: chest.name, art: `<div class="inventory-item-art">${calamityChestIcon(tier)}</div>`, owned: count })}
-      <div class="inventory-item-actions">${information(`inventory-${id}-loot`, 'Calamity chest · View Loot', calamityLoot(activity, tier), 'View Loot')}
-      <button type="button" class="primary-button" data-open-calamity-chest="${id}">Open</button></div></li>`;
-  }).join('') + ((account?.masterChests ?? 0) > 0 ? `<li class="inventory-item" data-inventory-chest="${masterChest.id}" ${itemMetadata(masterChest.name, 'chests')}>
-    ${catalogInformation({ name: masterChest.name, art: `<div class="inventory-item-art">${masterChestIcon()}</div>`, owned: account?.masterChests, effects: ['Choose one unowned Omnic Master. Equip it in Team.'] })}
-    <div class="inventory-item-actions">${information('inventory-chest-details', masterChest.name, catalogInformation({ name: masterChest.name, art: masterChestIcon(), effects: ['Choose one unowned Omnic Master. Equip it in Team.'], acquisition: `Final Awaken the Machines boss: ${masterChest.chance * 100}% per defeat. Each Calamity EX+3 chest: two. Extra chests stay unopened once you own every Master.` }), 'Details')}
-    <button type="button" class="primary-button" data-open-master-chest aria-label="Open ${masterChest.name} · Choose a Master" ${ownedMasters.length === masterConduits.length ? 'disabled' : ''}>Open</button></div></li>` : '');
+    return itemCard({ hooks: `data-inventory-chest="${id}" ${itemMetadata(chest.name, 'chests')}`, art: calamityChestIcon(tier), name: chest.name, meta: 'Calamity chest', count, index: index++,
+      actions: `${information(`inventory-${id}-loot`, 'Calamity chest · View Loot', calamityLoot(activity, tier), 'View Loot')}${button({ label: 'Open', variant: 'primary', attrs: `data-open-calamity-chest="${id}"` })}` });
+  }).join('') + ((account?.masterChests ?? 0) > 0 ? itemCard({ hooks: `data-inventory-chest="${masterChest.id}" ${itemMetadata(masterChest.name, 'chests')}`, art: masterChestIcon(), name: masterChest.name,
+    meta: 'Choose one unowned Omnic Master', count: account?.masterChests ?? 0, index: index++,
+    actions: `${information('inventory-chest-details', masterChest.name, catalogInformation({ name: masterChest.name, art: masterChestIcon(), effects: ['Choose one unowned Omnic Master. Equip it in Team.'], acquisition: `Final Awaken the Machines boss: ${masterChest.chance * 100}% per defeat. Each Calamity EX+3 chest: two. Extra chests stay unopened once you own every Master.` }), 'Details')}
+      ${button({ label: 'Open', variant: 'primary', disabled: ownedMasters.length === masterConduits.length, attrs: `data-open-master-chest aria-label="Open ${masterChest.name} · Choose a Master"` })}` }) : '');
   const ordinaryMaterials = materials.filter(([id]) => !isCalamiticMaterialId(id));
   const calamiticMaterialItems = materials.filter(([id]) => isCalamiticMaterialId(id));
   const renderMaterials = (items: typeof materials) => items.map(([id, amount]) => {
-    const art = materialArt(id);
     const name = materialName(id);
-    const rarity = materialRarities.find(value => id.includes(value.toLowerCase())) ?? '';
+    const rarity = materialRarities.find(value => id.includes(value.toLowerCase())) ?? calamiticMaterials.find(entry => entry.id === id)?.rarity ?? '';
     const element = elements.find(value => id.startsWith(`${value.infusion}-`));
     const inspectionRows: [string, string][] = [['Type', isCalamiticMaterialId(id) ? 'Calamitic material' : 'Material'], ['Owned', amount.toLocaleString('en-US')]];
     if (rarity) inspectionRows.splice(1, 0, ['Rarity', rarity]);
     if (element) inspectionRows.splice(1, 0, ['Element', element.name]);
-    return `<li class="inventory-item" data-inventory-material="${id}" ${materialMetadata(id)}>${catalogInformation({ name, art: `<div class="inventory-item-art">${art ? `<img src="${assetUrl(`materials/${art}.png`)}" alt="" aria-hidden="true" width="256" height="256" loading="lazy">` : '<span>Artwork pending</span>'}</div>`, owned: amount })}
-      ${inventoryInspectionTemplate(`material:${id}`, name, art ? `<img src="${assetUrl(`materials/${art}.png`)}" alt="">` : '<span>Artwork pending</span>', rarity || 'Material', inspectionRows, materialDescription(id))}</li>`;
+    return itemCard({ hooks: `data-inventory-material="${id}" ${materialMetadata(id)}`, art: materialArtwork(id), name, meta: text([rarity, element?.name].filter(Boolean).join(' · ') || 'Material'), count: amount, index: index++,
+      inspect: { id: `material:${id}`, template: inventoryInspectionTemplate(`material:${id}`, name, materialArtwork(id, true), rarity || 'Material', inspectionRows, materialDescription(id)) } });
   }).join('');
   const componentDescription = "Upgrades ordinary Conduits up to +5; Conduit Upgrade shows costs. Masters can't be upgraded.";
-  const masterItems = ownedMasters.map(entry => {
-    const bearer = getStarter(entry.character);
-    const equipped = account?.masterEquipment?.[entry.character] === entry.id;
-    const effect = plainEffect(escapeDialogText(radiantMasterEffect(entry.id)));
-    return `<li class="inventory-item" ${conduitElementTheme(bearer.elementId)} data-inventory-master="${entry.id}" ${itemMetadata(`${entry.name} ${bearer.name}`, 'masters', entry.rarity, bearer.elementId)}>${equipped ? '<span class="inventory-equipped-badge">Equipped</span>' : ''}${catalogInformation({ name: entry.name, art: `<div class="inventory-item-art">${masterConduitIcon(entry.id)}</div>`, metadata: `<span class="conduit-identity-badges"><small>Omnic Master · ${bearer.name}</small>${conduitElementLabel(bearer.elementId)}</span>`, owned: 1 })}
-      ${inventoryInspectionTemplate(`master:${entry.id}`, entry.name, masterConduitIcon(entry.id), 'Omnic Master', [['Rarity', entry.rarity], ['Equipped', equipped ? `Equipped by ${bearer.name}` : 'Not equipped'], ['Owned', '1']], effect, `${bearer.name} only · Cannot be upgraded. ${entry.lore}`, true)}</li>`;
-  }).join('');
+  const componentItem = components > 0 ? itemCard({ hooks: `data-inventory-resource="${mechanicalComponents.id}" ${itemMetadata(mechanicalComponents.name, 'components')}`, art: mechanicalComponentIcon(), name: mechanicalComponents.name, meta: 'Conduit upgrades', count: components, index: index++,
+    inspect: { id: 'resource:mechanical-components', template: inventoryInspectionTemplate('resource:mechanical-components', mechanicalComponents.name, mechanicalComponentIcon(), 'Resource', [['Type', 'Component'], ['Owned', components.toLocaleString('en-US')]], componentDescription, machineComponentRulesText) } }) : '';
+  index = 0;
   const conduitItems = ownedConduits.map(conduit => {
     const level = account?.conduitUpgrades?.[conduit.id] ?? 0;
     const amount = account?.conduits?.[conduit.id] ?? 0;
     const equipped = Object.values(account?.conduitEquipment ?? {}).some(slots => slots?.includes(conduit.id));
     const effect = plainEffect(escapeDialogText(conduitEffect(conduit, level)));
-    return `<li class="inventory-item" ${omnicTheme(conduit.id)} data-inventory-conduit="${conduit.id}" ${itemMetadata(conduit.name, 'conduits', conduit.rarity, conduit.element ?? '', level)}>${equipped ? '<span class="inventory-equipped-badge">Equipped</span>' : ''}
-      ${catalogInformation({ name: conduit.name, art: `<div class="inventory-item-art">${conduitIcon(conduit.id, level)}</div>`, metadata: `<span class="conduit-identity-badges">${conduitRarity(conduit.id)}</span>${conduitElement(conduit.id)}`, owned: amount })}
-      ${inventoryInspectionTemplate(`conduit:${conduit.id}`, conduit.name, conduitIcon(conduit.id, level), conduit.rarity,
+    return itemCard({ hooks: `data-inventory-conduit="${conduit.id}" ${itemMetadata(conduit.name, 'conduits', conduit.rarity, conduit.element ?? '', level)}`, accent: conduit.rarity === 'Omnic' ? conduit.element : undefined, art: conduitIcon(conduit.id, level), name: conduit.name,
+      meta: `${conduitElement(conduit.id)}${text(conduit.rarity)} · +${level} / 5`, count: amount, equipped, index: index++,
+      inspect: { id: `conduit:${conduit.id}`, template: inventoryInspectionTemplate(`conduit:${conduit.id}`, conduit.name, conduitIcon(conduit.id, level), conduit.rarity,
         [['Rarity', conduit.rarity], ['Level', `${level} / 5`], ['Equipped', equipped ? 'Equipped' : 'Not equipped'], ['Owned', amount.toLocaleString('en-US')]],
-        effect, `${conduit.lore} Equip in Team; equipping does not consume a copy.`, true)}</li>`;
+        effect, `${conduit.lore} Equip in Team; equipping does not consume a copy.`, true) } });
   }).join('');
-  const empty = (tab: InventoryTab) => `<div class="inventory-empty-slots" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
-    <div class="inventory-empty"><h3>${tab === 'materials' ? 'No resources yet' : 'No Conduits owned yet'}</h3></div>`;
-  return `<section class="inventory-hub ref-screen ref-inventory" aria-label="Inventory holdings" data-inventory-active-tab="${selected}">
-    <div class="inventory-introduction">
-    ${inventoryInformation()}</div>
-    <div class="inventory-currencies">${(['fractalis', 'lycalis'] as const).map((id) => `<article class="inventory-currency ref-panel" aria-label="${id === 'fractalis' ? 'Prismatica' : 'Null-Prismatica'} balance">
-      ${currencyIcon(id)}<div><strong>${account ? account[id] : 'Unavailable'}</strong>
-      <span>${id === 'fractalis' ? 'Prismatica' : 'Null-Prismatica'}</span></div></article>`).join('')}
-      <article class="inventory-currency ref-panel" aria-label="Calamitic Tokens balance">${currencyIcon('calamitic-tokens')}<div><strong>${account ? (account.calamiticTokens ?? 0) : 'Unavailable'}</strong><span>Calamitic Tokens</span></div></article></div>
-    ${!account ? '<p role="alert">Currency inventory unavailable. Check the save error.</p>' : ''}
-    <div class="inventory-tools" role="search" aria-label="Find owned items">
-      <label class="inventory-search">Search items<input type="search" data-inventory-query placeholder="Search item names" value="${escapeDialogText(filters.query)}" ${!account ? 'disabled' : ''}></label>
-      <label class="inventory-type-filter">Item type<select data-inventory-filter="type" ${!account ? 'disabled' : ''}>${[
+  const masterItems = ownedMasters.map(entry => {
+    const bearer = getStarter(entry.character);
+    const equipped = account?.masterEquipment?.[entry.character] === entry.id;
+    const effect = plainEffect(escapeDialogText(radiantMasterEffect(entry.id)));
+    return itemCard({ hooks: `data-inventory-master="${entry.id}" ${itemMetadata(`${entry.name} ${bearer.name}`, 'masters', entry.rarity, bearer.elementId)}`, accent: bearer.elementId, art: masterConduitIcon(entry.id), name: entry.name,
+      meta: `Omnic Master · ${text(bearer.name)}`, count: 1, equipped, index: index++,
+      inspect: { id: `master:${entry.id}`, template: inventoryInspectionTemplate(`master:${entry.id}`, entry.name, masterConduitIcon(entry.id), 'Omnic Master', [['Rarity', entry.rarity], ['Equipped', equipped ? `Equipped by ${bearer.name}` : 'Not equipped'], ['Owned', '1']], effect, `${bearer.name} only · Cannot be upgraded. ${entry.lore}`, true) } });
+  }).join('');
+  const conduitCount = ownedConduits.length + ownedMasters.length;
+  const empty = (tab: InventoryTab) => `<div class="lk-inv-empty"><h3>${tab === 'materials' ? 'No resources yet' : 'No Conduits owned yet'}</h3></div>`;
+  const disabled = !account ? ' disabled' : '';
+  const option = (value: string, label: string, current: string) => `<option value="${value}"${current === value ? ' selected' : ''}>${label}</option>`;
+  const wallet = statRow([
+    stat({ label: 'Prismatica', value: account ? account.fractalis.toLocaleString('en-US') : 'Unavailable', icon: currencyIcon('fractalis') }),
+    stat({ label: 'Null-Prismatica', value: account ? account.lycalis.toLocaleString('en-US') : 'Unavailable', icon: currencyIcon('lycalis') }),
+    stat({ label: 'Calamitic Tokens', value: account ? (account.calamiticTokens ?? 0).toLocaleString('en-US') : 'Unavailable', icon: currencyIcon('calamitic-tokens') }),
+  ], 'data-inventory-wallet aria-label="Balances"');
+  const elementChips = segmented({ label: 'Filter by element', attrs: 'data-inventory-chip-set="element"', options: ([
+    ['', 'All'], ...elements.map(element => [element.id, element.name] as const), ['none', 'Shared'] as const,
+  ] as const).map(([value, label]) => ({ label: text(label), attrs: `data-inventory-chip="element" data-inventory-value="${value}"${value && value !== 'none' ? ` data-accent="${value}"` : ''}${disabled}`, selected: filters.element === value || (!filters.element && value === '') })) });
+  const tools = `<div class="lk-inv-tools" role="search" aria-label="Find owned items">
+      <label class="lk-inv-field lk-inv-search"><span class="lk-eyebrow">Search</span><input class="lk-input" type="search" data-inventory-query placeholder="Item name" aria-label="Search items" value="${escapeDialogText(filters.query)}"${disabled}></label>
+      <label class="lk-inv-field"><span class="lk-eyebrow">Type</span><select class="lk-select" data-native-select data-inventory-filter="type" aria-label="Item type"${disabled}>${[
         ['', 'All types'], ['materials', 'Materials'], ['calamitic', 'Calamitic materials'], ['conduits', 'Conduits'], ['masters', 'Master Conduits'], ['chests', 'Chests'], ['components', 'Components'],
-      ].map(([value, text]) => `<option value="${value}" ${filters.type === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label>
-      <label class="inventory-sort-filter">Sort by<select data-inventory-sort ${!account ? 'disabled' : ''}>${[
+      ].map(([value, label]) => option(value, label, filters.type)).join('')}</select></label>
+      <label class="lk-inv-field"><span class="lk-eyebrow">Rarity</span><select class="lk-select" data-native-select data-inventory-filter="rarity" aria-label="Rarity"${disabled}>${[['', 'All rarities'], ...materialRarities.map(rarity => [rarity, rarity]), ['Calamitic', 'Calamitic'], ['none', 'No rarity']].map(([value, label]) => option(value, label, filters.rarity)).join('')}</select></label>
+      <label class="lk-inv-field"><span class="lk-eyebrow">Sort</span><select class="lk-select" data-native-select data-inventory-sort aria-label="Sort by"${disabled}>${[
         ['rarity', 'Rarity (highest first)'], ['level', 'Upgrade level (highest first)'], ['name', 'Name (A–Z)'],
-      ].map(([value, text]) => `<option value="${value}" ${filters.sort === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label>
-      ${([
-        ['rarity', 'Rarity', [['', 'All rarities'], ...materialRarities.map(rarity => [rarity, rarity]), ['Calamitic', 'Calamitic'], ['none', 'No rarity']]],
-        ['element', 'Element', [['', 'All elements'], ...elements.map(element => [element.id, element.name]), ['none', 'No element']]],
-      ] as const).map(([key, label, options]) => `<label class="inventory-filter-source inventory-${key}-select">${label}<select data-inventory-filter="${key}" aria-label="${label}" ${!account ? 'disabled' : ''}>${options.map(([value, text]) => `<option value="${value}" ${filters[key] === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`).join('')}
-      <button type="button" class="text-button" data-inventory-clear ${!account ? 'disabled' : ''}>Clear</button>
+      ].map(([value, label]) => option(value, label, filters.sort)).join('')}</select></label>
+      <select hidden data-native-select data-inventory-filter="element" aria-label="Element"${disabled}>${[['', 'All elements'], ...elements.map(element => [element.id, element.name]), ['none', 'No element']].map(([value, label]) => option(value, label, filters.element)).join('')}</select>
+      ${button({ label: 'Clear', variant: 'quiet', disabled: !account, attrs: 'data-inventory-clear' })}
     </div>
-    <nav class="inventory-filter-chips inventory-element-filters" data-inventory-chip-set="element" aria-label="Filter by element">${([
-      ['', 'All', 'all'], ...elements.map(element => [element.id, element.name, element.id] as const), ['none', 'Shared', 'shared'] as const,
-    ] as const).map(([value, label, icon]) => `<button type="button" data-inventory-chip="element" data-inventory-value="${value}" aria-pressed="${filters.element === value || (!filters.element && value === '')}">${icon === 'all' ? '<span aria-hidden="true">•</span>' : icon === 'shared' ? '<span aria-hidden="true">◇</span>' : `<span class="inventory-element-dot" data-element="${icon}" aria-hidden="true"></span>`}${label}</button>`).join('')}</nav>
-    <nav class="inventory-filter-chips inventory-rarity-filters" data-inventory-chip-set="rarity" aria-label="Filter by rarity">${([
-      ['', 'All'], ...materialRarities.map(value => [value, value] as const), ['Calamitic', 'Calamitic'] as const,
-    ] as const).map(([value, label]) => `<button type="button" data-inventory-chip="rarity" data-inventory-value="${value}" aria-pressed="${filters.rarity === value || (!filters.rarity && value === '')}"><span class="rarity-chip-dot" data-rarity="${label}" aria-hidden="true"></span>${label}</button>`).join('')}</nav>
-    <p class="inventory-results" data-inventory-results role="status" ${!account ? 'hidden' : ''}></p>
-    <div class="inventory-tabs" role="tablist" aria-label="Inventory sections">${([
-      ['materials', 'Resources &amp; Items', account ? resourceCount : 'Unavailable'],
-      ['conduits', 'Conduits', account ? ownedConduits.length + ownedMasters.length : 'Unavailable'],
-    ] as const).map(([tab, label, count]) => `<button type="button" role="tab" id="inventory-tab-${tab}" class="inventory-tab" data-inventory-tab="${tab}" aria-controls="inventory-panel-${tab}" aria-selected="${selected === tab}" tabindex="${selected === tab ? 0 : -1}">${label} · ${count}</button>`).join('')}</div>
-    <section class="inventory-panel ref-panel" id="inventory-panel-materials" role="tabpanel" aria-labelledby="inventory-tab-materials" data-inventory-section="materials" data-menu-page-size="24" ${selected === 'materials' ? '' : 'hidden'}>
-    <div class="ref-scroll">
-    ${!account ? '<p role="alert">Resource inventory unavailable. Check the save error.</p>' : resourceCount
-      ? `<ul class="inventory-item-grid">${chestItems}${components > 0 ? `<li class="inventory-item" data-inventory-resource="${mechanicalComponents.id}" ${itemMetadata(mechanicalComponents.name, 'components')}>
-        ${catalogInformation({ name: mechanicalComponents.name, art: `<div class="inventory-item-art">${mechanicalComponentIcon()}</div>`, owned: components })}
-        ${inventoryInspectionTemplate('resource:mechanical-components', mechanicalComponents.name, mechanicalComponentIcon(), 'Resource', [['Type', 'Component'], ['Owned', components.toLocaleString('en-US')]], componentDescription, machineComponentRulesText)}</li>` : ''}${renderMaterials(ordinaryMaterials)}${renderMaterials(calamiticMaterialItems)}</ul>` : empty('materials')}</div>
-    ${account && resourceCount ? menuPager('Inventory resources') : ''}</section>
-    <section class="inventory-panel ref-panel" id="inventory-panel-conduits" role="tabpanel" aria-labelledby="inventory-tab-conduits" data-inventory-section="conduits" data-menu-page-size="32" ${selected === 'conduits' ? '' : 'hidden'}>
-    <div class="ref-scroll">
-    ${!account ? '<p role="alert">Conduit inventory unavailable. Check the save error.</p>' : ownedConduits.length + ownedMasters.length
-      ? `<ul class="inventory-item-grid">${conduitItems}${masterItems}</ul>`
-      : empty('conduits')}</div>      ${account && ownedConduits.length + ownedMasters.length ? menuPager('Owned Conduits') : ''}</section>
-      ${inventoryInspectionDialog()}
-  </section>`;
+    <div class="lk-inv-chips">${elementChips}</div>`;
+  const tabs = `<div class="lk-seg lk-inv-tabs" role="tablist" aria-label="Inventory sections">${([
+    ['materials', 'Resources &amp; Items', account ? resourceCount : 'Unavailable'],
+    ['conduits', 'Conduits', account ? conduitCount : 'Unavailable'],
+  ] as const).map(([tab, label, count]) => `<button type="button" role="tab" id="inventory-tab-${tab}" data-inventory-tab="${tab}" aria-controls="inventory-panel-${tab}" aria-selected="${selected === tab}" tabindex="${selected === tab ? 0 : -1}">${label} · ${count}</button>`).join('')}</div>`;
+  const section = (tab: InventoryTab, content: Html) => `<section class="lk-panel lk-inv-panel" id="inventory-panel-${tab}" role="tabpanel" aria-labelledby="inventory-tab-${tab}" data-inventory-section="${tab}"${selected === tab ? '' : ' hidden'}>${content}</section>`;
+  const body = `<div class="lk-inv" data-inventory-root data-inventory-active-tab="${selected}" aria-label="Inventory holdings">
+    ${wallet}
+    ${!account ? '<p class="lk-inv-alert" role="alert">Currency inventory unavailable. Check the save error.</p>' : ''}
+    ${tools}
+    <div class="lk-inv-bar">${tabs}<p class="lk-inv-results" data-inventory-results role="status"${!account ? ' hidden' : ''}></p></div>
+    ${section('materials', !account ? '<p role="alert">Resource inventory unavailable. Check the save error.</p>' : resourceCount
+      ? `<ul class="lk-inv-grid" aria-label="Resources and items">${chestItems}${componentItem}${renderMaterials(ordinaryMaterials)}${renderMaterials(calamiticMaterialItems)}</ul>` : empty('materials'))}
+    ${section('conduits', !account ? '<p role="alert">Conduit inventory unavailable. Check the save error.</p>' : conduitCount
+      ? `<ul class="lk-inv-grid" aria-label="Owned Conduits">${conduitItems}${masterItems}</ul>` : empty('conduits'))}
+    ${inventoryInspectionDialog()}
+  </div>`;
+  return screen({ page: 'inventory', title: 'Inventory', flavour: 'Everything you carry between the beacons.', arrive, actions: inventoryInformation(), body });
 }
 
 export function inventorySections(host: HTMLElement): InventorySections {
@@ -249,8 +261,8 @@ function sortInventoryItems(host: HTMLElement, sort: InventoryFilters['sort']): 
 }
 
 export function bindInventory(host: HTMLElement, onSelect: (tab: InventoryTab) => void, onToggle?: (state: InventorySections) => void, onFilter?: (state: InventoryFilters) => void): void {
-  if (!host.querySelector('.inventory-hub')) return;
-  const inventory = host.querySelector<HTMLElement>('.inventory-hub')!;
+  const inventory = host.querySelector<HTMLElement>('[data-inventory-root]');
+  if (!inventory) return;
   const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-inventory-tab]'));
   const select = (tab: InventoryTab, focus = false): void => {
     for (const button of tabs) {
@@ -261,9 +273,6 @@ export function bindInventory(host: HTMLElement, onSelect: (tab: InventoryTab) =
     }
     host.querySelectorAll<HTMLElement>('[data-inventory-section]').forEach(panel => { panel.hidden = panel.dataset.inventorySection !== tab; });
     inventory.dataset.inventoryActiveTab = tab;
-    host.querySelectorAll<HTMLElement>('[data-inventory-chip-set]').forEach(set => {
-      set.hidden = set.dataset.inventoryChipSet !== (tab === 'materials' ? 'element' : 'rarity');
-    });
     onSelect(tab);
     onToggle?.(inventorySections(host));
   };
@@ -273,7 +282,7 @@ export function bindInventory(host: HTMLElement, onSelect: (tab: InventoryTab) =
   };
   const inspectionDialog = host.querySelector<HTMLDialogElement>('#inventory-item-inspection');
   if (!inspectionDialog) throw new Error('Inventory item inspection is missing.');
-  const inspectionContent = inspectionDialog.querySelector<HTMLElement>('.inventory-inspection-content');
+  const inspectionContent = inspectionDialog.querySelector<HTMLElement>('[data-inventory-inspection-content]');
   const inspectionTitle = inspectionDialog.querySelector<HTMLElement>('#inventory-inspection-heading');
   const inspectionCount = inspectionDialog.querySelector<HTMLElement>('[data-inventory-inspection-count]');
   const inspectionSteps = Array.from(inspectionDialog.querySelectorAll<HTMLButtonElement>('[data-inventory-inspection-step]'));
@@ -330,8 +339,6 @@ export function bindInventory(host: HTMLElement, onSelect: (tab: InventoryTab) =
       item.hidden = hidden;
     }
     sortInventoryItems(host, state.sort);
-    host.querySelectorAll<HTMLElement>('[data-inventory-section][data-menu-page-size]')
-      .forEach(panel => panel.dispatchEvent(new Event('menu-list-filtered')));
     const visibleIn = (tab: InventoryTab): number => Array.from(host.querySelectorAll<HTMLElement>(`[data-inventory-section="${tab}"] [data-inventory-entry]`)).filter(item => !item.hidden).length;
     const wanted: InventoryTab | null = state.type === 'conduits' || state.type === 'masters' ? 'conduits' : state.type ? 'materials' : null;
     if (wanted && wanted !== current()) select(wanted);
@@ -350,9 +357,6 @@ export function bindInventory(host: HTMLElement, onSelect: (tab: InventoryTab) =
       if (key !== 'element' && key !== 'rarity') throw new Error('Unknown Inventory filter chip.');
       const value = state[key];
       button.setAttribute('aria-pressed', String(button.dataset.inventoryValue === value || (!value && !button.dataset.inventoryValue)));
-    });
-    host.querySelectorAll<HTMLElement>('[data-inventory-chip-set]').forEach(set => {
-      set.hidden = set.dataset.inventoryChipSet !== (current() === 'materials' ? 'element' : 'rarity');
     });
     // With nothing owned, the panel's own empty heading already says so; an unavailable save shows its alert instead.
     const unavailable = host.querySelector<HTMLInputElement>('[data-inventory-query]')?.disabled ?? false;

@@ -4,7 +4,7 @@ import { calamiticConduits, calamiticLockMessage } from '../content/calamitic-co
 import { getConduit } from '../content/conduits';
 import { emptyAccount, type Account } from '../game/account';
 import { conduitStore, updateConduitStore, conduitDetails, conduitIcon } from './conduit-store';
-import { onlineStores } from './online-store-profile';
+import { onlineStores } from './stores-screen';
 import { inventoryView } from './inventory';
 import { archives } from './archives';
 import { conduitUpgradeMenu } from './conduit-upgrade';
@@ -34,7 +34,7 @@ describe('Calamitic market and shared surfaces', () => {
     for (const account of [null, emptyAccount(), { ...emptyAccount(), normalFinalClears: { machines: true } }]) {
       const before = structuredClone(account);
       const host = render(conduitStore(account, first, 'Calamitic'));
-      const lock = host.querySelector('.calamitic-store-lock')!;
+      const lock = host.querySelector('.lk-store-lock > p')!;
       expect(lock.textContent).toBe(calamiticLockMessage);
       expect(host.querySelectorAll('[data-buy-conduit], [data-store-conduit], dialog')).toHaveLength(0);
       expect(host.querySelectorAll('img')).toHaveLength(0);
@@ -50,7 +50,7 @@ describe('Calamitic market and shared surfaces', () => {
     const host = render(conduitStore(account, first, 'Calamitic'));
     expect(host.querySelectorAll('[data-store-conduit]')).toHaveLength(14);
     expect(host.textContent).toContain('Universal');
-    expect(host.textContent).toContain('100 Calamitic Tokens');
+    expect(host.textContent!.replace(/\s+/g, ' ')).toContain('100 Calamitic Tokens');
     expect(host.querySelector<HTMLButtonElement>('[data-buy-conduit]')!.disabled).toBe(false);
     expect(calamiticConduits.filter(design => 'art' in design && design.art === null)).toHaveLength(0);
     for (const design of calamiticConduits) {
@@ -65,7 +65,7 @@ describe('Calamitic market and shared surfaces', () => {
     updateConduitStore(host, { ...account, calamiticTokens: 0, conduits: { [first]: 1 } }, first, 'Calamitic');
     expect(host.querySelector<HTMLButtonElement>('[data-buy-conduit]')!.disabled).toBe(true);
     expect(host.querySelector('[data-buy-conduit]')!.textContent).toBe('Owned');
-    expect(host.querySelector(':scope > section > aside')!.textContent).toContain('0 Calamitic Tokens');
+    expect(host.querySelector('[data-store-detail]')!.textContent!.replace(/\s+/g, ' ')).toContain('You have0 Calamitic Tokens');
     expect(host.textContent).not.toContain('Not enough Calamitic Tokens.');
   });
 
@@ -74,7 +74,7 @@ describe('Calamitic market and shared surfaces', () => {
     expect(host.querySelectorAll('[data-store-conduit]')).toHaveLength(10);
     updateConduitStore(host, emptyAccount(), first, 'Calamitic');
     expect(host.querySelectorAll('[data-store-conduit]')).toHaveLength(0);
-    expect(host.querySelector('.calamitic-store-lock')!.textContent).toBe(calamiticLockMessage);
+    expect(host.querySelector('.lk-store-lock > p')!.textContent).toBe(calamiticLockMessage);
     updateConduitStore(host, unlocked(), first, 'Calamitic');
     expect(host.querySelectorAll('[data-store-conduit]')).toHaveLength(14);
     updateConduitStore(host, unlocked());
@@ -85,7 +85,7 @@ describe('Calamitic market and shared surfaces', () => {
   it('carries the real currency, rarity, costs and acquisition into Inventory, Collections and Upgrade', () => {
     const account = { ...unlocked(), conduits: { [first]: 1 } };
     const inventory = render(inventoryView(account));
-    expect(inventory.querySelector('[aria-label="Calamitic Tokens balance"]')!.textContent).toContain('100');
+    expect(Array.from(inventory.querySelectorAll('[data-inventory-wallet] .lk-stat')).find(entry => entry.textContent?.includes('Calamitic Tokens'))!.textContent).toContain('100');
     expect(inventory.querySelector('option[value="Calamitic"]')).not.toBeNull();
     const upgrade = render(conduitUpgradeMenu(account, first));
     expect(upgrade.querySelector('[data-upgrade-rarity-chip="Calamitic"]')).not.toBeNull();

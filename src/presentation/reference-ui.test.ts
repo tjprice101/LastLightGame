@@ -8,7 +8,8 @@ import { teamScreen as referenceTeam } from './team-screen';
 import { summonHub } from './summon-screen';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
-import { onlineProfile, onlineStores } from './online-store-profile';
+import { onlineProfile } from './online-store-profile';
+import { onlineStores } from './stores-screen';
 import { storyMap, storyRegionView } from './story';
 import { playScreenAllCategories } from './play-screen';
 import { storyEncounter, storyRules } from '../content/story';
@@ -334,7 +335,7 @@ describe('replacement reference screen structures', () => {
     expect(upgrade.match(/data-select-upgrade-conduit=/g)).toHaveLength(2);
     expect(upgrade.match(/data-upgrade-conduit=/g)).toHaveLength(2);
     expect(upgrade).toContain('data-upgrade-conduit="worldbreaker-drive"');
-    expect(upgrade.match(/class="is-current"/g)).toHaveLength(1);
+    expect(upgrade.match(/aria-current="step"/g)).toHaveLength(1);
     expect(wallet).toEqual(before);
   });
 

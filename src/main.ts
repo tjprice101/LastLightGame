@@ -103,7 +103,8 @@ import { animateSocial } from './presentation/social-luster';
 import { animateUnitWorkshop } from './presentation/unit-luster';
 import { conduitReward } from './presentation/conduit-presentation';
 import { openOnlineAccount as showOnlineAccount } from './presentation/online-account';
-import { onlineStores, onlineProfile, friendProfileScreen, bindProfileEditor, refreshProfileTracking, refreshFriendPresence, type StoreTab, type OnlineProfileDisplay, type SocialDisplay } from './presentation/online-store-profile';
+import { onlineStores, type StoreTab } from './presentation/stores-screen';
+import { onlineProfile, friendProfileScreen, bindProfileEditor, refreshProfileTracking, refreshFriendPresence, type OnlineProfileDisplay, type SocialDisplay } from './presentation/online-store-profile';
 import { assertRoseEventActive, type EventAccess } from './content/event-schedule';
 import { bindEventDevourerPurchases, presentSavedEventDevourer } from './presentation/event-devourer-purchase';
 import { bindShopHosts, setShopHostLine } from './presentation/shop-host';
@@ -165,6 +166,8 @@ import './ui-kit/screens/play.css';
 import './ui-kit/screens/team.css';
 import './ui-kit/screens/team-gear.css';
 import './ui-kit/screens/summon.css';
+import './ui-kit/screens/stores.css';
+import './ui-kit/screens/inventory.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -949,8 +952,8 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive']);
-let lastRenderedPage: MenuPage | null = null;
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade']);
+let lastRenderedPage: string | null = null;
 
 function renderMenu(): void {
   battleView?.destroy();
@@ -981,8 +984,10 @@ function renderMenu(): void {
   const migrated = migratedPages.has(menuPage);
   // The first run opens Story without a Play route; give it the current region's.
   if (menuPage === 'story' && playRouteFromHash(location.hash).category !== 'story') history.replaceState(null, '', `${location.pathname}${location.search}${storyEntryHash(account)}`);
-  const arrive = menuPage !== lastRenderedPage;
-  lastRenderedPage = menuPage;
+  // A different Shop store counts as an arrival, so its offers settle in like a new screen's.
+  const arrivalKey = menuPage === 'stores' ? `stores:${storeTab}` : menuPage === 'conduit-store' ? `conduit-store:${storeRarity === 'Calamitic'}` : menuPage;
+  const arrive = arrivalKey !== lastRenderedPage;
+  lastRenderedPage = arrivalKey;
   const dialogs = `<dialog id="settings-drawer" class="settings-drawer lk-dialog lk-drawer" aria-labelledby="settings-heading">
     ${settingsPanel(motionPreference, bindings, speed, musicPreferences)}
     ${menuPage === 'battle' ? `<p class="currency-reward">${currencyIcon('fractalis')}<span>Prismatica <strong id="fractalis-balance">${fractalis ?? 'Unavailable'}</strong></span></p>` : ''}
@@ -999,7 +1004,11 @@ function renderMenu(): void {
         ? teamScreen(account, teamState(), { arrive })
         : menuPage === 'summon' || menuPage === 'special-banner-archive'
           ? summonHub(account, menuPage === 'summon' ? selectedBanner : selectedBanner === 'standard' ? 'roses' : selectedBanner, eventAccess(), menuPage === 'special-banner-archive')
-          : '';
+          : menuPage === 'inventory' ? inventoryHub(account, inventoryTab, inventoryExpanded, inventoryFilterState, arrive)
+            : menuPage === 'stores' ? onlineStores(account, playerProfile, storeTab, marketMaterial, marketFrame, eventAccess(), arrive)
+              : menuPage === 'conduit-store' ? conduitStore(account, storeConduit, storeRarity, arrive)
+                : menuPage === 'conduit-upgrade' ? conduitUpgradeMenu(account, upgradeConduitSelection, arrive)
+                  : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -1225,6 +1234,7 @@ function renderMenu(): void {
           if (page === 'profile' && playMode === 'online') await performOnline({ kind: 'read' });
           if (page === 'stores' && button.hasAttribute('data-market-cosmetics')) storeTab = 'cosmetics';
           if (page === 'stores' && button.hasAttribute('data-market-materials')) storeTab = 'materials';
+          if (page === 'stores' && button.hasAttribute('data-market-devourers')) storeTab = 'event-devourers';
           if (page === 'battle' && menuPage !== 'battle') {
             if (!account) throw new Error('Progression save unavailable. Resolve the save error before battling.');
             await enterBattle({ kind: 'training' });
@@ -1739,8 +1749,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
   if (!journey.profile) throw new Error('A saved Element-Bearer is required.');
   const starter = getStarter(journey.profile.starterId);
   if (page === 'battle') return '<div id="battle-root"></div>';
-  if (page === 'inventory') return inventoryHub(account, inventoryTab, inventoryExpanded, inventoryFilterState);
-  if (page === 'stores') return onlineStores(account, playerProfile, storeTab, marketMaterial, marketFrame, eventAccess());
   if (page === 'profile') return menuWorkspace
     ? '<section class="ref-panel"><h1 tabindex="-1">Social · Online account required</h1><p>Friends, chat, attendance, gifts, mail and public profile editing require a signed-in online account. They are unavailable in this isolated local workspace; no real account is accessed.</p><p>Local gameplay and settings use the temporary test save. Resetting or reloading discards only this test session.</p><button class="text-button" data-exit-debug>Reset test save</button></section>'
     : gameStorage.active
@@ -1748,8 +1756,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
     : viewedFriend ? friendProfileScreen(viewedFriend.account, { ...viewedFriend.profile, userId: viewedFriend.userId })
     : onlineProfile(account, playerProfile, socialDisplay, profileTab, friendRequestTab);
   if (page === 'collections') return archives(account);
-  if (page === 'conduit-store') return conduitStore(account, storeConduit, storeRarity);
-  if (page === 'conduit-upgrade') return conduitUpgradeMenu(account, upgradeConduitSelection);
   if (page === 'archives' || page === 'glossary') return archives(account, page === 'glossary' ? 'creatures' : 'characters');
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
@@ -1905,10 +1911,12 @@ app.addEventListener('click', async event => {
   else if (button.dataset.storeConduit) storeConduit = id;
   else upgradeConduitSelection = id;
   try {
-    refreshConduitMenu();
+    // Switching store from the strip draws the other store whole, so its links are bound and it arrives like a screen.
+    if (button.closest('.lk-store-strip')) renderMenu();
+    else refreshConduitMenu();
     if (id) setShopHostLine(app, menuPage === 'conduit-upgrade' ? 'edda' : storeRarity === 'Calamitic' ? 'sarev' : 'torven', 'inspect');
     if (id && isConduitId(id)) {
-      const target = app.querySelector<HTMLElement>('.ref-store-hero, .conduit-upgrade-hero');
+      const target = app.querySelector<HTMLElement>('[data-store-hero], [data-upgrade-hero]');
       if (target) rarityFeedback(target, getConduit(id).rarity);
     }
   }

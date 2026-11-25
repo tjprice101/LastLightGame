@@ -20,8 +20,9 @@ describe('shared menu information', () => {
     for (const rarity of ['', 'Calamitic']) {
       const host = document.createElement('div');
       host.innerHTML = conduitStore(account, undefined, rarity);
-      const text = plain(host.querySelector('#store-information .information-content')?.textContent);
-      expect(text).toContain('Unlock once, equip across your Squad');
+      const tip = Array.from(host.querySelectorAll('[data-store-detail] .lk-tip')).find(entry => entry.querySelector('.lk-eyebrow')?.textContent === 'Conduit purchases');
+      const text = plain(tip?.querySelector('.lk-copy')?.textContent);
+      expect(text).toMatch(/Unlock once, equip across your squad/i);
       expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(30);
       expect(text).not.toMatch(/Purchase with|Equip them in|bought once|each name equips/);
       if (rarity) expect(text).toContain('five-per-character limit');

@@ -737,6 +737,95 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Inventory, Shop, Conduit Store and Conduit Upgrade on the kit (D-498 step N7b, D-499 frames, 2026-11-25)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the layout and
+skin of "Inventory holdings and item inspection (D-459)", the Market and Conduit
+Store parts of "Viewer, equipment and Market refinements (D-458)" and the store
+layouts in the older reference sections; their purchase rules still apply.
+`inventory`, `stores`, `conduit-store` and `conduit-upgrade` are in
+`migratedPages`. No scene focus (the screens keep the default scene).
+
+- **Files:** `src/presentation/inventory.ts` (`inventoryView`, `bindInventory`),
+  `stores-screen.ts` (Shop: `storeStrip`, `storeScreen`, `offerCard`,
+  `offerHero`, `storeFacts`, `storeReason`, `buyButton`, `materialExchange`,
+  `onlineStores`; moved out of `online-store-profile.ts`), `conduit-store.ts`
+  (`conduitStore`, `updateConduitStore`), `conduit-upgrade.ts`,
+  `shop-host.ts`; styles in `src/ui-kit/screens/inventory.css` and
+  `stores.css`. The item details dialog keeps the shared dialog look
+  (`menu-reference-rollout.css`) until N8.
+- **Inventory:** title and flavour line, Information in the action group.
+  Balances as three exact values (Prismatica, Null-Prismatica, Calamitic
+  Tokens), one row of finding tools (Search, Type, Rarity, Sort, Clear), the
+  element chips (All, six elements, Shared; shown on both sections), then the
+  two sections as tabs (`Resources & Items · n`, `Conduits · n`) beside the
+  results line, and one grid of item cards: art, name, one line (rarity and
+  element, or rarity and `+n / 5`, with the element label for Omnic
+  Conduits) and the exact count (`×n`, grouped digits). Inspectable cards are
+  one button that opens the item details dialog (`Inspect <name>, owned n`);
+  chests keep View Loot / Details and Open under the card. Equipped items
+  carry an Equipped chip. No pages: every holding is in the one scroll body.
+  Empty sections show one heading; Inventory has no navigation buttons.
+- **Shop:** title Shop, one flavour line for every store, and a strip of five
+  store pills (Material Exchange, Conduit Store, Calamitic Conduits, Event
+  Elemental-Devourers, Cosmetic Store; the open one `aria-current`). Each store
+  is a catalog panel of offer cards (art, name, one line, exact price, Owned)
+  beside a sticky side panel: the host (portrait-pending mark, name, role,
+  Talk, one live line), the chosen offer large with its name and use, exact
+  facts (Owned, price, You have), the purchase actions and the reason when one
+  cannot be bought (red only when a currency is short), and rules behind
+  information. Below 980px the side panel follows the catalog; below 520px the
+  strip is two columns.
+  - *Material Exchange:* Elemental / Event in the panel header; the unlock
+    line; Buy 1 / 5 / 10 as full-width pills with each exact total.
+  - *Event Elemental-Devourers:* one card per copy with art, name, price, Buy
+    and its reason; the status line and purchase rules in the side panel.
+  - *Cosmetic Store:* frame cards; Buy frame / Equip / Equipped.
+  - *Conduit Store / Calamitic Conduits:* rarity filter with counts (ordinary)
+    or "Universal · Any element"; the chosen Conduit's effect at its level and
+    at +5, Buy one, Lore and Purchase rules behind information. Locked
+    Calamitic Conduits show only the lock message and Go to Play beside Sarev.
+    Switching between the two from the strip draws the store whole; a filter,
+    selection or purchase refreshes in place (`updateConduitStore`).
+- **Conduit Upgrade:** title, flavour line, Conduit Store in the action group,
+  the result line, then the Owned list (search, sort, rarity and status
+  filters, six rows per page with Previous / Next and the exact page status)
+  beside the chosen Conduit: Edda, the Conduit with rarity, level and copies,
+  Current → Next effect, "Effect at every upgrade" (all six levels, the current
+  one marked) as a disclosure, the component balance, a bar towards the next
+  upgrade, Upgrade and Max Level with exact costs, the shortfall note and Earn
+  components in Machines. Rules and costs behind information.
+- **Hooks kept:** every `data-*` hook and id the handlers use
+  (`data-inventory-*`, `#inventory-item-inspection`, `data-open-*-chest`,
+  `data-store-tab`, `data-market-*`, `data-buy-*`, `data-equip-frame`,
+  `data-store-rarity`, `data-store-conduit`, `#conduit-purchase-result`,
+  `data-select-upgrade-conduit`, `data-upgrade-*`, `data-expected-upgrade`,
+  `data-max-conduit`, `data-target-upgrade`, `data-total-cost`,
+  `#mechanical-components-balance`, `#conduit-upgrade-result`,
+  `data-machine-activity`, `data-shop-host`, `data-shop-talk`,
+  `data-shop-line`). New: `data-market-devourers` (Event Elemental-Devourers
+  from the Conduit Store page). Class hooks became data hooks:
+  `data-inventory-root`, `data-inventory-inspection-content`,
+  `data-inventory-wallet`, `data-store-root`, `data-conduit-store`,
+  `data-store-catalog`, `data-store-detail`, `data-store-hero`,
+  `data-store-owned`, `data-store-filter`, `data-event-price`,
+  `data-upgrade-root`, `data-upgrade-list`, `data-upgrade-owned-count`,
+  `data-upgrade-catalog`, `data-upgrade-rows`, `data-upgrade-thumb`,
+  `data-upgrade-pages`, `data-upgrade-page-status`, `data-upgrade-card`,
+  `data-upgrade-empty`, `data-upgrade-hero`, `data-upgrade-values`,
+  `data-upgrade-steps`, `data-upgrade-resources`.
+- **Motion:** the strip, panels, Inventory cards and material / frame / copy
+  cards rise once per arrival (a different store counts as an arrival);
+  Conduit Store cards and Upgrade rows keep the workshop cascade and the
+  chosen Conduit's glint (`unit-luster.ts`). Static under Reduce motion.
+- **Removed:** `inventory.css`, `shop-host.css`, `conduit-upgrade.css`,
+  `event-devourers.css`, the store rules of `conduit-store.css` and
+  `online-store-profile.css`, Inventory / Store / Event-shop pagination, the
+  Market pager patch in `menu-workspace.ts`, and 550 dead rules across 12
+  shared stylesheets (only class families this step retired, checked against
+  all non-test source; retired classes inside `:is()` / `:not()` lists were
+  removed from the list, not the rule). Budget ceilings 76 / 2,008 / 198.
+
 ## Summon on the kit (D-498 step N7a, D-499 frames, 2026-11-25)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the hub

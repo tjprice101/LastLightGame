@@ -107,16 +107,16 @@ describe('Omnic element presentation (D-403)', () => {
       for (const card of cards) {
         expect(card.querySelector(':scope strong.conduit-element-label')).not.toBeNull();
         if (card.hasAttribute('data-inventory-conduit')) {
-          expect(card.querySelector(':scope > .info-catalog')).not.toBeNull();
+          expect(card.querySelector(':scope > [data-inventory-inspect]')).not.toBeNull();
           const inspection = card.querySelector<HTMLTemplateElement>(':scope > template[data-inventory-inspection-template]');
           expect(inspection?.content.querySelector('.inventory-inspection-description')?.textContent?.trim()).toBeTruthy();
-          expect(card.querySelector('.conduit-identity-badges .conduit-rarity')).not.toBeNull();
+          expect(card.querySelector('.lk-inv-meta')?.textContent).toContain('Omnic');
         }
       }
     }
     for (const entry of omnics) {
       const host = parse(conduitUpgradeMenu({ ...account, conduits: { [entry.id]: 1 } }, entry.id));
-      expect(host.querySelector('.ref-upgrade-identity .conduit-element-label')?.textContent).toBe(getElement(entry.element!).name);
+      expect(host.querySelector('.lk-upgrade-identity .conduit-element-label')?.textContent).toBe(getElement(entry.element!).name);
       const reward = conduitReward(entry.id, account, 'Unlocked', 'Saved receipt');
       expect(parse(reward.details).querySelector('.conduit-element-label')?.textContent).toBe(getElement(entry.element!).name);
     }

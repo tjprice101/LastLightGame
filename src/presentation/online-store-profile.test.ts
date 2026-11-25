@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyAccount } from '../game/account';
 import { storyRules } from '../content/story';
-import { bindProfileEditor, friendPresence, onlineProfile, onlineStores, profileFrames, refreshFriendPresence, refreshProfileTracking, type OnlineProfileDisplay } from './online-store-profile';
+import { onlineStores } from './stores-screen';
+import { bindProfileEditor, friendPresence, onlineProfile, profileFrames, refreshFriendPresence, refreshProfileTracking, type OnlineProfileDisplay } from './online-store-profile';
 import { starters as allStarters } from '../content/starters';
 import { creatures as allCreatures } from '../content/creatures';
 import { characterReleased, creatureReleased } from '../content/release-visibility';
@@ -10,7 +11,6 @@ const starters = allStarters.filter(character => characterReleased(character.id)
 const creatures = allCreatures.filter(creature => creatureReleased(creature.id));
 import { profilePictures } from '../content/profile-pictures';
 import { eventDevourers, eventDevourerAvailable } from '../content/event-devourers';
-import { bindMenuPagination } from './menu-pagination';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -22,22 +22,13 @@ const profile: OnlineProfileDisplay = {
 };
 
 describe('online Material Exchange and Cosmetic Store', () => {
-  it('paginates every event Devourer without losing its purchase control', () => {
+  it('shows every event Devourer at once, each with its purchase control', () => {
     document.body.innerHTML = onlineStores(emptyAccount(), null, 'event-devourers');
-    bindMenuPagination(document.body);
-    const seen = new Set<string>();
-    for (let page = 1; page <= 2; page++) {
-      expect(document.querySelector('[data-menu-page-status]')?.textContent).toBe(`${page} / 2`);
-      const cards = Array.from(document.querySelectorAll<HTMLElement>('.event-devourer-card:not([hidden])'));
-      expect(cards).toHaveLength(6);
-      for (const card of cards) {
-        expect(card.querySelector('[data-buy-event-devourer]')).not.toBeNull();
-        seen.add(card.dataset.creature!);
-      }
-      if (page < 2) document.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.click();
-    }
-    expect(seen.size).toBe(12);
-    expect(document.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.disabled).toBe(true);
+    expect(document.querySelector('[data-menu-page]')).toBeNull();
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-event][data-creature]'));
+    expect(cards).toHaveLength(12);
+    for (const card of cards) expect(card.querySelector('[data-buy-event-devourer]')).not.toBeNull();
+    expect(new Set(cards.map(card => card.dataset.creature)).size).toBe(12);
   });
   it('lists released event copies with delivered Moon art and hides Sunshade', () => {
     document.body.innerHTML = onlineStores(emptyAccount(), null, 'event-devourers');
@@ -45,17 +36,17 @@ describe('online Material Exchange and Cosmetic Store', () => {
     expect(buttons).toHaveLength(12);
     for (const button of buttons) {
       expect(button.disabled).toBe(true);
-      expect(button.matches('.event-devourer-card > button')).toBe(true);
-      expect(button.closest('.event-devourer-card')?.getAttribute('data-creature')).toBeTruthy();
+      expect(button.matches('[data-creature] > button')).toBe(true);
+      expect(button.closest('[data-event]')?.getAttribute('data-creature')).toBeTruthy();
     }
-    expect(document.querySelectorAll('.event-devourer-card[data-event="moon"]')).toHaveLength(6);
-    expect(document.querySelectorAll('.event-devourer-card[data-event="sunshade"]')).toHaveLength(0);
-    expect(document.querySelectorAll('.event-devourer-card[data-event="roses"]')).toHaveLength(6);
-    expect(document.querySelectorAll('.event-devourer-card[data-creature]')).toHaveLength(12);
-    for (const card of Array.from(document.querySelectorAll('.event-devourer-card'))) {
+    expect(document.querySelectorAll('[data-creature][data-event="moon"]')).toHaveLength(6);
+    expect(document.querySelectorAll('[data-creature][data-event="sunshade"]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-creature][data-event="roses"]')).toHaveLength(6);
+    expect(document.querySelectorAll('[data-event][data-creature]')).toHaveLength(12);
+    for (const card of Array.from(document.querySelectorAll('[data-event][data-creature]'))) {
       const product = eventDevourers.find(entry => entry.id === card.getAttribute('data-creature'))!;
       expect(card.querySelector('h3')?.textContent).toBe(product.creature.name);
-      expect(card.querySelector('.event-card-price')?.textContent).toContain(product.price.toLocaleString('en-US'));
+      expect(card.querySelector('[data-event-price]')?.textContent).toContain(product.price.toLocaleString('en-US'));
       expect(card.querySelector('.info-effects, .info-stats, .info-encounter')).toBeNull();
       const button = card.querySelector('button')!;
       const reason = document.getElementById(button.getAttribute('aria-describedby')!);
@@ -71,10 +62,8 @@ describe('online Material Exchange and Cosmetic Store', () => {
     expect(eventDevourerAvailable('moon', Date.now())).toBe(false);
     expect(eventDevourerAvailable('sunshade', Date.now())).toBe(false);
     expect(document.body.textContent).not.toContain('Sunshade');
-    const styles = readFileSync(resolve('src', 'presentation', 'event-devourers.css'), 'utf8');
-    const rule = styles.match(/\.event-devourer-card > button\s*\{([^}]+)\}/)?.[1];
-    expect(rule).toMatch(/position:\s*relative/);
-    expect(rule).toMatch(/overflow:\s*hidden/);
+    const styles = readFileSync(resolve('src', 'ui-kit', 'screens', 'stores.css'), 'utf8');
+    expect(styles).toMatch(/\.lk-store-copy \.lk-button \{ width: 100%; \}/);
   });
   it('separates all ordinary material tiers from event materials with 1/5/10 purchase buttons', () => {
     const account = emptyAccount();
@@ -83,8 +72,8 @@ describe('online Material Exchange and Cosmetic Store', () => {
     account.fractalis = 1000;
     const before = structuredClone(account);
     const html = onlineStores(account, profile, 'materials');
-    expect(html).toContain('data-market-category="normal" aria-pressed="true"');
-    expect(html).toContain('data-market-category="event" aria-pressed="false"');
+    expect(html).toContain('aria-pressed="true" data-market-category="normal"');
+    expect(html).toContain('aria-pressed="false" data-market-category="event"');
     expect(html.match(/data-market-material=/g)).toHaveLength(36);
     expect(html.match(/data-buy-material="infernic"/g)).toHaveLength(3);
     for (const quantity of [1, 5, 10]) expect(html).toContain(`data-quantity="${quantity}"`);
@@ -98,7 +87,7 @@ describe('online Material Exchange and Cosmetic Store', () => {
     }
     expect(html).not.toContain('data-showcase-item="rosethorn');
     const event = onlineStores({ ...account, fractalis: 3000 }, profile, 'materials', 'rosethorn-common');
-    expect(event).toContain('data-market-category="event" aria-pressed="true"');
+    expect(event).toContain('aria-pressed="true" data-market-category="event"');
     expect(event.match(/data-market-material="rosethorn-/g)).toHaveLength(6);
     expect(event).toContain('Rosetta, Thornia, Crinso');
     expect(event).toContain('2,500');
@@ -141,7 +130,7 @@ describe('online Material Exchange and Cosmetic Store', () => {
     for (const id of ['thin-outline', 'double-outline', 'corner-brackets']) {
       const selected = onlineStores(emptyAccount(), { ...profile, ownedFrames: ['default', 'thin-outline'] }, 'cosmetics', 'infernic', id);
       expect(selected).toContain(`${id === 'thin-outline' ? 'data-equip-frame' : 'data-buy-frame'}="${id}"`);
-      expect(selected).toContain('10 Null-Prismatica');
+      expect(selected).toContain('<strong>10</strong> Null-Prismatica');
     }
     expect(html.match(/data-market-frame=/g)).toHaveLength(4);
     expect(html).toContain('No gameplay effects');

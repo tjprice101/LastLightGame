@@ -13,10 +13,10 @@ import { filterTeamCollection } from './reference-team';
 import { menuPager } from './menu-pagination';
 
 describe('live redesigned menus', () => {
-  it('does not reset the selected Market product page while applying Team collection filters', () => {
+  it('does not reset a paged legacy list while applying Team collection filters', () => {
     const root = document.createElement('div');
     root.innerHTML = `<section class="ref-exchange" data-menu-page-size="8" data-menu-current-page="1">
-      <div class="exchange-catalog">${Array.from({ length: 16 }, (_, i) => `<button data-market-material="${i}">${i}</button>`).join('')}</div>${menuPager('Materials')}</section>
+      <div>${Array.from({ length: 16 }, (_, i) => `<button data-menu-page-item>${i}</button>`).join('')}</div>${menuPager('Materials')}</section>
       <ul class="lk-team-cards"><li data-collection-item data-collection-search="ember"></li><li data-collection-item data-collection-search="tide"></li></ul>`;
     formatMenuWorkspace(root);
     filterTeamCollection(root, 'tide');

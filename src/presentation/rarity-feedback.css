@@ -17,7 +17,7 @@ html body :is([data-rarity="Calamitic"], .conduit-calamitic) { --rarity-color: v
 html body :is(.rarity-badge, .conduit-rarity) { --rarity-metal: var(--rarity-color, #c7cbd1); color: var(--rarity-metal); border-color: var(--rarity-metal); }
 html body :is(#app, dialog) :is(.rarity-badge, .conduit-rarity) { color: var(--rarity-metal); border-color: var(--rarity-metal); }
 html body .conduit-icon-frame[data-rarity] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity-color) 50%, transparent); }
-html body .inventory-item[data-rarity] { border-color: color-mix(in srgb, var(--rarity-color) 45%, #333339); }
+
 html body .summon-ten-result[data-rarity] { border-color: var(--rarity-color); }
 html body [data-rarity="Omnic"] { --rarity-sheen: linear-gradient(110deg, transparent 15%, #f8b9dd70 28%, #ffeaa380 38%, #b6f3dc80 46%, #fff 50%, #b5e7ff90 55%, #d4c0ff80 65%, transparent 80%); }
 html body [data-rarity="Calamitic"] { --rarity-sheen: linear-gradient(110deg, transparent 15%, #08080b 30%, #fff9 43%, #fff 50%, #dc254b 57%, #0a0a0d 70%, transparent 85%); }

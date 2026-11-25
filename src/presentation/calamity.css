@@ -14,7 +14,7 @@
 .calamity-boss-contrast, html body .battle-screen #battle-root .battle-sprite img.calamity-boss-contrast { filter: drop-shadow(0 2px 2px #000) drop-shadow(0 0 6px #ffffff80); }
 #battle-root .battle-scenery.calamity-scenery { filter: brightness(.55) saturate(.8); }
 .calamity-chest-art { display: block; width: 96px; height: 96px; max-width: 100%; object-fit: contain; margin: .5rem auto; }
-.inventory-item-art .calamity-chest-art { width: 100%; height: 100%; margin: 0; }
+
 .reward-screen .calamity-chest-art { width: 100%; height: 100%; margin: 0; }
 
 html body dialog.information-modal:has(.calamity-loot) {

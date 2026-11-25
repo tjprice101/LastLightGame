@@ -30,6 +30,12 @@ vi.mock('./game-dialog', async (importOriginal) => ({
 vi.mock('./reward-screen', () => ({ presentReward: vi.fn().mockResolvedValue(undefined) }));
 
 afterEach(() => vi.unstubAllGlobals());
+/** The single-step Upgrade action for a Conduit in rendered markup. */
+function upgradeAction(html: string, id: string): HTMLButtonElement {
+  const host = document.createElement('div');
+  host.innerHTML = html;
+  return host.querySelector<HTMLButtonElement>(`[data-upgrade-conduit="${id}"]:not([data-max-conduit])`)!;
+}
 function wallet() {
   return { ...emptyAccount(), characters: { ember: { level: 0, evolution: 1 } },
     conduits: { 'vigil-core': 2, 'worldbreaker-drive': 1 }, conduitUpgrades: { 'worldbreaker-drive': 4 },
@@ -48,9 +54,9 @@ describe('Conduit Upgrade and account-aware icons', () => {
     host.innerHTML = html;
     expect(host.textContent?.replace(/[[\]]/g, '')).toContain(effectText(getConduit('worldbreaker-drive'), 5));
     expect(html).toContain('Upgrade to +5 · 1000 components');
-    expect(html).toMatch(/data-upgrade-conduit="worldbreaker-drive"[^>]+disabled/);
+    expect(upgradeAction(html, 'worldbreaker-drive').disabled).toBe(true);
     account.mechanicalComponents = 1000;
-    expect(conduitUpgradeMenu(account, 'worldbreaker-drive')).not.toMatch(/data-upgrade-conduit="worldbreaker-drive"[^>]+disabled/);
+    expect(upgradeAction(conduitUpgradeMenu(account, 'worldbreaker-drive'), 'worldbreaker-drive').disabled).toBe(false);
     for (const row of ['Common: 25 / 50 / 100 / 175 / 250',
       'Rare: 50 / 100 / 200 / 350 / 500', 'Legendary: 100 / 200 / 400 / 700 / 1000',
       'Omnic: 5000 / 10000 / 20000 / 35000 / 50000']) expect(html).toContain(row);
@@ -68,9 +74,9 @@ describe('Conduit Upgrade and account-aware icons', () => {
     account.mechanicalComponents = 24;
     account.conduitUpgrades['worldbreaker-drive'] = 5;
     const html = conduitUpgradeMenu(account);
-    expect(html).toMatch(/data-upgrade-conduit="vigil-core"[^>]+disabled/);
+    expect(upgradeAction(html, 'vigil-core').disabled).toBe(true);
     const max = conduitUpgradeMenu(account, 'worldbreaker-drive');
-    expect(max).toMatch(/data-upgrade-conduit="worldbreaker-drive"[^>]+disabled/);
+    expect(upgradeAction(max, 'worldbreaker-drive').disabled).toBe(true);
     expect(max).toContain('Maximum upgrade +5');
     expect(html).toContain('Not enough Broken Mechanical Components');
     expect(conduitUpgradeMenu(emptyAccount())).toContain('No owned Conduits to upgrade');
