@@ -283,8 +283,8 @@ Implemented, unreleased.
   (`src/scene/scene-context.ts`) keeps scene and interface accent together.
   `focus({ element })`, `focus({ palette })` or `focus({ scene })` makes both
   follow the item selected on the current screen; the focus ends when it is
-  cleared or the screen changes. No screen calls it yet (Play in N5, Summon
-  in N7).
+  cleared or the screen changes. Play (N5) and Team (N6) focus the open
+  activity's or Element-Bearer's element; Summon (N7a) keeps the Astral scene.
 - **Low-end switch:** a weak device, or one whose scene had to lower its
   resolution, sets `html[data-scene-quality="low"]`, which turns the glass
   blur off.
@@ -736,6 +736,52 @@ for the compiled-style filter correction.
 failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
+
+## Summon on the kit (D-498 step N7a, D-499 frames, 2026-11-25)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the hub
+layout and skin in "Summon hub and reveal (D-464)"; the D-464 draw rules,
+entrance and receipt behaviour still apply.
+
+- **Files:** `src/presentation/summon-screen.ts` (`summonHub`,
+  `bannerNavigation`, `bindSummonRates`; moved out of `roster.ts`), styles in
+  `src/ui-kit/screens/summon.css`; the receipt skin in
+  `presentation/summon-reveal.css`. `summon` and `special-banner-archive` are
+  in `migratedPages`. The scene stays Astral (no element focus).
+- **Layout:** title and flavour line, Special Banner Archive in the action
+  group (the Archive gets a Summon crumb instead); the banner strip (one pill
+  per released banner, the open one `aria-current`); the banner art large
+  with its name (honest Artwork pending tile when missing) beside the Draw
+  panel (event status when informational, Owned / Per draw with exact
+  Null-Prismatica, Summon and Summon 10-Pull as full-width pills with the
+  exact cost, the blocker note, the saved-draw status, Rates & Information,
+  Event rules in the Archive, Earn more in Play when short) and the Pity
+  guarantees bar (`n / limit`, "Next draw guaranteed"); then Featured
+  Element-Bearers by tier as face cards in their element, owned ones marked.
+  Below 980px the stage stacks; below 520px the wallet stacks.
+- **Copy:** the blocker note is red only when Null-Prismatica is short;
+  sign-in and Archive blockers are neutral. Rates, pity and reward rules stay
+  in the Rates & Information dialog unchanged.
+- **Hooks kept:** `data-summon-banner`, `data-page`, `#summon-character`,
+  `#summon-ten` (full cost in `aria-label`, `aria-describedby` the note),
+  `#banner-cost-note`, `#summon-result`, `data-information="summon-information"`
+  and `archived-rose-event`, every `data-rate-*` / `data-banner-entry` hook
+  and the Back snapshot of the rate filter. Class hooks became data hooks:
+  `data-summon-root` (with `data-banner`, `data-summon-view`),
+  `data-summon-hero`, `data-summon-art`, `data-summon-draw`,
+  `data-summon-pity`, `data-summon-wallet`, `data-summon-featured`
+  (`summon-hub.ts` reads them).
+- **Motion:** banner pills, hero and side panels rise once per arrival; the
+  art sheen and featured cascade play once per banner (`summon-hub.ts`).
+  Static under Reduce motion.
+- **Receipt:** summon receipts keep the kit's luminous dialog frame and recolour
+  it (Astral accent; warm light for a 5-star tier, prismatic for 6-star);
+  10-pull cards edge by awarded rarity; no gold frames. Timing, validation and
+  save-before-reveal are unchanged. The shared item details block and the
+  Continue / Skip buttons keep the shared dialog look until N8.
+- **Removed:** the old `summonHub` markup and `bannerCharacters` (dead),
+  `summon-hub.css`, and 160 dead Summon rules across 10 shared stylesheets.
+  Budget ceilings 80 / 3,251 / 445.
 
 ## Team panels, Conduits, Elemental-Devourers and Loadouts on the kit (D-498 step N6b, 2026-11-25)
 

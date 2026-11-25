@@ -9,7 +9,7 @@ import { SAVE_KEY, type ProfileStorage } from './profile';
 import { lootArt, lootItems } from '../presentation/battle-loot';
 import { battleResults, encounterRewards } from '../presentation/battle-results';
 import { creatureGlossary } from '../presentation/creature-glossary';
-import { summonHub } from '../presentation/roster';
+import { summonHub } from '../presentation/summon-screen';
 import { infusionEncounter } from '../content/infusions';
 
 function storage(): ProfileStorage {

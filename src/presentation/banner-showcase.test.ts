@@ -5,7 +5,7 @@ import { characterName } from '../content/character-art';
 import { portraitAttributes } from './portrait';
 import { bannerShowcase } from './banner-showcase';
 import { homeHub } from './hub';
-import { summonHub } from './roster';
+import { summonHub } from './summon-screen';
 import { emptyAccount } from '../game/account';
 import { eventReleased } from '../content/release-visibility';
 

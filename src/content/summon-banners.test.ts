@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getSummonBanner, isSummonBannerId, summonBanners } from './summon-banners';
 import { standardBannerPool } from './standard-banner';
-import { bannerNavigation, summonHub } from '../presentation/roster';
+import { bannerNavigation, summonHub } from '../presentation/summon-screen';
 import { ACCOUNT_KEY, emptyAccount, saveAccount, summonCharacter } from '../game/account';
 import { SAVE_KEY, type ProfileStorage } from '../game/profile';
 

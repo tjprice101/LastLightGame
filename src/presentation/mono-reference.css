@@ -34,8 +34,6 @@ html body .sanctuary-shell .sanctuary-dock button[aria-current] { background: wh
 html body .sanctuary-shell .sanctuary-dock .ui-icon { width: 1.1rem; height: 1.1rem; }
 html body .sanctuary-shell .sanctuary-content { padding: var(--space-4) var(--space-4); }
 html body .sanctuary-shell .hub-heading { display: none; }
-html body .sanctuary-shell :is(.sanctuary-team-tabs,.section-navigation,.character-sections,.summon-banner-navigation,.archive-navigation) button { border-radius: .6rem; background: var(--mono-raised); border: 1px solid var(--mono-line); color: var(--mono-muted); }
-html body .sanctuary-shell :is(.sanctuary-team-tabs,.section-navigation,.character-sections,.summon-banner-navigation,.archive-navigation) button:is([aria-pressed=true],[aria-current=page]) { background: white; color: #0b0b0c; border-color: white; }
 html body .sanctuary-shell .home-hub { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-areas: "identity identity story story" "identity identity squad squad" "identity identity destinations destinations" "identity identity stores stores"; grid-template-rows: auto auto auto auto; gap: .9rem; min-height: calc(100svh - 7rem); align-items: stretch; }
 html body .sanctuary-shell .home-hub .hub-showcase { grid-area: identity; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid var(--mono-line); border-radius: .9rem; overflow: hidden; padding: 0; min-width: 0; background: radial-gradient(circle at 50% 45%,#252528,var(--mono-panel) 72%); }
 html body .sanctuary-shell .home-hub .hub-portrait { flex: 1; display: grid; place-items: center; width: 100%; min-height: 260px; max-height: 440px; padding: 1rem; margin: 0; }
@@ -118,7 +116,6 @@ html body .sanctuary-shell .artifact-slot :is(label,span) { font-size: .68rem; }
 html body .sanctuary-shell .artifact-slot .conduit-icon-frame { width: 48px; height: 48px; }
 html body .sanctuary-shell .artifact-slot select { width: 100%; }
 html body .sanctuary-shell .master-relic { padding: .5rem; border: 1px solid var(--mono-line); border-radius: .6rem; background: var(--mono-raised); }
-html body .sanctuary-shell :is(.inventory-currency,.inventory-panel,.conduit-card,.conduit-upgrade-card,.archive-card,.activity-card,.summon-sidebar,.summon-rates) { background: var(--mono-panel); border: 1px solid var(--mono-line); border-radius: .9rem; box-shadow: none; }
 html body .sanctuary-shell .inventory-currencies { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-4); }
 html body .sanctuary-shell .inventory-item-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(115px,1fr)); gap: .6rem; }
 html body .sanctuary-shell .inventory-item { border: 1px solid var(--mono-line); border-radius: .7rem; background: var(--mono-raised); padding: .7rem; }
@@ -126,16 +123,8 @@ html body .sanctuary-shell .inventory-item-art { height: 80px; }
 html body .sanctuary-shell .inventory-item strong { font-size: .8rem; }
 html body .sanctuary-shell .inventory-quantity { font-size: .72rem; color: var(--mono-muted); }
 html body .sanctuary-shell .summon-layout { display: grid; grid-template-columns: 15rem minmax(0,1fr) 17rem; gap: .9rem; }
-html body .sanctuary-shell .summon-layout > .summon-banner-navigation { display: flex; flex-direction: column; align-self: start; gap: .45rem; padding: .95rem; border: 1px solid var(--mono-line); border-radius: .9rem; background: var(--mono-panel); }
 html body .sanctuary-shell .summon-layout .summon-hub, html body .sanctuary-shell .summon-main { display: contents; }
 html body .sanctuary-shell .summon-hub > :is(.eyebrow,h2) { display: none; }
-html body .sanctuary-shell .summon-visual { display: flex; flex-direction: column; border: 1px solid var(--mono-line); border-radius: .9rem; background: var(--mono-panel); overflow: hidden; padding: 0; }
-html body .sanctuary-shell .summon-banner-art { aspect-ratio: 16/9; border: 0; border-radius: 0; min-height: 240px; }
-html body .sanctuary-shell .summon-banner-art img { width: 100%; height: 100%; object-fit: cover; }
-html body .sanctuary-shell .banner-characters { padding: 1rem; }
-html body .sanctuary-shell .banner-characters ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; }
-html body .sanctuary-shell .banner-characters li { border-color: var(--mono-line); background: var(--mono-raised); padding: .5rem; font-size: .74rem; }
-html body .sanctuary-shell .summon-sidebar { display: flex; flex-direction: column; gap: .7rem; padding: .95rem; }
 html body .sanctuary-shell .summon-rates { grid-column: 1/-1; padding: var(--space-4); }
 html body .sanctuary-shell .summon-drop-table { width: 100%; font-size: .78rem; }
 html body .sanctuary-shell .conduit-catalog { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .9rem; }
@@ -178,7 +167,6 @@ html body .sanctuary-shell #gameplay-story > h2 { display: none; }
   html body .sanctuary-shell .sanctuary-dock button { justify-content: center; padding: .55rem .4rem; font-size: .8rem; }
   html body .sanctuary-shell { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   html body .sanctuary-shell .summon-layout { grid-template-columns: 12rem minmax(0,1fr); }
-  html body .sanctuary-shell .summon-sidebar { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; }
   html body .sanctuary-shell .conduit-catalog { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
@@ -195,10 +183,7 @@ html body .sanctuary-shell #gameplay-story > h2 { display: none; }
   html body .sanctuary-shell .character-roster-strip .owned-roster { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   html body .sanctuary-shell .artifact-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   html body .sanctuary-shell .inventory-currencies { grid-template-columns: 1fr; }
-  html body .sanctuary-shell .summon-layout > .summon-banner-navigation { flex-direction: row; flex-wrap: wrap; }
-  html body .sanctuary-shell .summon-sidebar { display: flex; }
   html body .sanctuary-shell .activity-group { grid-column: 1; }
-  html body .sanctuary-shell .banner-characters ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
   html body .sanctuary-shell .conduit-catalog { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 :root[data-motion=reduced] .sanctuary-shell *, :root[data-motion=reduced] .sanctuary-shell *::before, :root[data-motion=reduced] .sanctuary-shell *::after { animation: none !important; transition: none !important; }

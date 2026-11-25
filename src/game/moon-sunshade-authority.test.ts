@@ -5,7 +5,7 @@ import { summonBanners } from '../content/summon-banners';
 import { activityAccess } from './activity-access';
 import { ACCOUNT_KEY, emptyAccount, saveAccount, summonCharacter } from './account';
 import { SAVE_KEY, type ProfileStorage } from './profile';
-import { summonHub } from '../presentation/roster';
+import { summonHub } from '../presentation/summon-screen';
 
 function storage(): ProfileStorage {
   const values = new Map([[SAVE_KEY, '{"version":1,"starterId":"ember"}']]);

@@ -1,0 +1,130 @@
+/*
+ * Summon and the Special Banner Archive (D-498 step N7a, D-499 frames). Kit rules apply: `lk-` markup only, tokens
+ * only, no `!important`, no guards. One screen in the Astral scene: the banner strip, the banner's artwork large
+ * beside the draw panel and pity counter, then the featured Element-Bearers by tier. The receipt dialog is styled
+ * in `presentation/summon-reveal.css` until the dialogs move in N8.
+ */
+.lk-summon { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.lk-summon-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lk-summon [hidden] { display: none; }
+
+/* Panels and faces rise in once per arrival; nothing under Reduce motion. The banner art's sheen and the featured
+   cascade on banner change are `summon-hub.ts`. */
+@keyframes lk-summon-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] :is(.lk-summon-banner, .lk-summon-hero, .lk-summon-side > .lk-panel) {
+  animation: lk-summon-rise var(--motion-arrive) var(--ease-out) both;
+  animation-delay: calc(var(--lk-i, 0) * 40ms);
+}
+
+/* ---------- Banner strip ---------- */
+.lk-summon-banners { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lk-summon-banner {
+  --lk-notch: var(--frame-notch-sm);
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, color-mix(in srgb, var(--glass-strong) 80%, transparent)), color-mix(in srgb, var(--glass-strong) 90%, transparent));
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-2) var(--space-6);
+  font-family: var(--display-font);
+  font-size: var(--ui-label);
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease, color var(--motion-nav) ease;
+}
+.lk-summon-banner:hover { transform: translateY(-1px); color: var(--text-primary); }
+.lk-summon-banner:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-summon-banner[aria-current="page"] {
+  --lk-edge-size: 100% 100%;
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 42%, var(--glass-strong)), color-mix(in srgb, var(--accent) 18%, var(--glass-strong)));
+  color: var(--text-primary);
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+/* ---------- Banner and draw ---------- */
+.lk-summon-stage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(360px, 4fr); gap: var(--space-4); align-items: start; }
+.lk-summon-hero { display: grid; margin: 0; box-shadow: 0 18px 50px color-mix(in srgb, var(--surface-inset) 70%, transparent), 0 0 46px var(--accent-glow); }
+.lk-summon-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1456 / 816;
+  overflow: hidden;
+  clip-path: polygon(var(--lk-notch) 0, 100% 0, 100% calc(100% - var(--lk-notch)), calc(100% - var(--lk-notch)) 100%, 0 100%, 0 var(--lk-notch));
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%), var(--surface-inset);
+}
+.lk-summon-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Honest neutral tile while a banner has no artwork. */
+.lk-summon-pending { font-size: var(--ui-label); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.lk-summon-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-6) var(--space-6) var(--space-4);
+  font-family: var(--display-font);
+  font-size: var(--ui-title);
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  color: var(--text-primary);
+  text-shadow: 0 2px 12px var(--surface-inset), 0 0 22px var(--accent-glow);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--surface-inset) 82%, transparent), transparent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--lk-notch)), calc(100% - var(--lk-notch)) 100%, 0 100%);
+  pointer-events: none;
+}
+
+.lk-summon-side { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.lk-summon-status { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: color-mix(in srgb, var(--accent) 45%, var(--text-primary)); }
+.lk-summon-wallet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.lk-summon-wallet > div { display: grid; gap: 2px; min-width: 0; }
+.lk-summon-wallet dt { font-size: var(--ui-caption); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.lk-summon-wallet dd { display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin: 0; font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-summon-wallet dd > span { min-width: 0; overflow-wrap: anywhere; }
+.lk-summon-wallet strong { display: block; white-space: nowrap; font-size: var(--ui-section); color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-summon-wallet img, .lk-summon-wallet svg { flex: none; width: 28px; height: 28px; }
+
+.lk-summon-actions { display: grid; gap: var(--space-2); }
+.lk-summon-draw { justify-content: space-between; gap: var(--space-2); min-height: 56px; padding: var(--space-2) var(--space-4); letter-spacing: .08em; }
+.lk-summon-draw-label, .lk-summon-draw-cost { white-space: nowrap; }
+.lk-summon-draw-label { font-size: var(--ui-body); letter-spacing: .1em; }
+.lk-summon-draw-cost { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--ui-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .02em; text-transform: none; font-variant-numeric: tabular-nums lining-nums; }
+.lk-summon-draw-cost img, .lk-summon-draw-cost svg { width: 18px; height: 18px; }
+.lk-summon-note { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
+/* Red only for a missing resource (not enough Null-Prismatica); access blockers stay neutral. */
+.lk-summon-note[data-tone="loss"] { color: var(--tone-loss); }
+.lk-summon-result { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
+.lk-summon-result:empty { display: none; }
+.lk-summon-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.lk-summon-pity .lk-bar-label b { color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- Featured Element-Bearers ---------- */
+.lk-summon-featured { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+.lk-summon-tier { display: grid; gap: var(--space-2); min-width: 0; }
+.lk-summon-tier-title { margin: 0; font-size: var(--ui-label); letter-spacing: .15em; color: var(--gild-light); }
+.lk-summon-faces { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-summon-face {
+  --lk-notch: var(--frame-notch-sm);
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--glass-strong) 80%, transparent)), color-mix(in srgb, var(--glass-strong) 92%, transparent));
+  display: grid;
+  grid-template-rows: auto auto;
+  width: 112px;
+}
+.lk-summon-face-art { display: block; height: 104px; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%); }
+.lk-summon-face-art > span { display: block; width: 100%; height: 100%; }
+.lk-summon-face-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.lk-summon-face-name { padding: var(--space-1) var(--space-2) var(--space-2); font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .04em; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.lk-summon-owned { position: absolute; top: var(--space-1); right: var(--space-1); z-index: 3; }
+.lk-summon-owned .lk-chip { min-height: 0; padding: 0 var(--space-2); font-size: var(--ui-caption); }
+
+@container stage (max-width: 980px) {
+  .lk-summon-stage { grid-template-columns: minmax(0, 1fr); }
+}
+@container stage (max-width: 520px) {
+  .lk-summon-face { width: calc(50% - var(--space-1)); }
+  .lk-summon-wallet { grid-template-columns: minmax(0, 1fr); }
+  .lk-summon-draw { flex-wrap: wrap; justify-content: center; }
+  .lk-summon-name { font-size: var(--ui-section); padding: var(--space-4) var(--space-3) var(--space-3); }
+}

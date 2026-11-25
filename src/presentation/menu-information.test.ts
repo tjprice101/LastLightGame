@@ -7,7 +7,7 @@ const starters = allStarters.filter(character => characterReleased(character.id)
 import { archives } from './archives';
 import { playScreenAllCategories } from './play-screen';
 import { characterHub, characterInformation, characterTabs, inventoryHub } from './hub';
-import { summonHub } from './roster';
+import { summonHub } from './summon-screen';
 import { bracketReferences } from './reference-text';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';

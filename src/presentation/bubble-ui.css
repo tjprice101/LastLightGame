@@ -58,12 +58,9 @@ html body .sanctuary-shell h3 { text-shadow: 0 2px 12px color-mix(in srgb, var(-
 html body .sanctuary-shell :is(.ref-panel-heading, .eyebrow, .calamity-loot-eyebrow) { font-variant: small-caps; letter-spacing: .12em; font-weight: 700; color: var(--menu-text, #f4f1e9); }
 
 /* ---------- Glass bubble panels ---------- */
-html body .sanctuary-shell :is(.ref-panel, .inventory-panel, .calamity-loot-panel, .summon-featured) { border-radius: var(--surface-radius) !important; border: 1px solid var(--bubble-line) !important; background: var(--surface-panel) !important; box-shadow: var(--surface-shadow) !important; backdrop-filter: blur(10px); transition: box-shadow var(--control-duration), border-color var(--control-duration); }
 html body .sanctuary-shell .ref-panel:hover { box-shadow: inset 0 1px #ffffff1f, 0 0 34px var(--bubble-faint), 0 20px 60px #0004 !important; }
 
 html body .sanctuary-shell :is(.ref-bar, meter) { border-radius: 99px; overflow: hidden; }
-html body .sanctuary-shell .summon-pity-progress { overflow: visible !important; border-radius: 0 !important; }
-html body .sanctuary-shell .summon-sidebar :is(button, .text-button, .primary-button) { line-height: 1.25 !important; text-wrap: balance; }
 
 /* ---------- Gel buttons ---------- */
 /* Zero specificity so authored absolute/fixed button positioning (map beacons, orbit bubbles) still wins. */

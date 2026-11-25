@@ -154,17 +154,6 @@
 
 .sanctuary-shell .summon-hub { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 26px; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
 .sanctuary-shell .summon-hub > :is(.eyebrow, h2) { display: none; }
-.summon-visual, .summon-sidebar { min-width: 0; }
-.sanctuary-shell .summon-sidebar { display: grid; gap: 16px; align-content: start; position: sticky; top: 20px; }
-.sanctuary-shell .summon-sidebar .summon-command,
-.sanctuary-shell .summon-sidebar .banner-pity { margin: 0; padding: 22px; border: 1px solid #ffffff30; border-radius: 18px; background: linear-gradient(140deg, #292929ed, #191919f5); }
-.sanctuary-shell .summon-sidebar .summon-command .primary-button { width: 100%; min-width: 0; min-height: 64px; font-size: 22px; white-space: normal; }
-.sanctuary-shell .summon-sidebar h3 { margin: 0 0 16px; font-size: 28px; }
-.sanctuary-shell .summon-sidebar .summon-pity-progress { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
-.sanctuary-shell .summon-hub .banner-characters { margin-bottom: 0; }
-.sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sanctuary-shell .summon-hub .banner-characters li { padding: 14px; }
-.sanctuary-shell .summon-hub .banner-characters .element-label { flex-wrap: wrap; }
 
 .sanctuary-shell .archive-navigation { margin: 16px 0; }
 .sanctuary-shell #archive-characters .archive-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
@@ -186,7 +175,6 @@
   .sanctuary-shell .character-hub .hub-rail { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .sanctuary-shell .character-hub .character-nav-group > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sanctuary-shell .summon-hub { grid-template-columns: minmax(0, 1fr) 320px; }
-  .sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 800px) {
   .sanctuary-shell .menu-screen.sanctuary-content { padding: var(--space-4) var(--space-4) var(--space-6); }
@@ -201,8 +189,6 @@
   .sanctuary-shell .character-hub .character-control-panel .artifact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sanctuary-shell .character-hub .hub-rail { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .summon-hub { grid-template-columns: minmax(0, 1fr); }
-  .sanctuary-shell .summon-sidebar { position: static; order: -1; }
-  .sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   
   
   .sanctuary-shell .character-copy-management .archive-card[data-captured-copy] { grid-template-columns: minmax(0, 1fr); }
@@ -224,7 +210,6 @@
   .sanctuary-shell .character-hub .character-nav-group > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sanctuary-shell .character-hub .hub-rail-button { min-height: 68px; }
   .sanctuary-shell .character-hub .hub-rail-button .hub-symbol { flex-basis: 48px; width: 48px; height: 48px; }
-  .sanctuary-shell .summon-hub .banner-characters ul { grid-template-columns: minmax(0, 1fr); }
   
   .sanctuary-menu-links { grid-template-columns: minmax(0, 1fr); }
   .sanctuary-shell .gameplay-hub .activity-card { padding: 18px; }

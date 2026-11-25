@@ -5,7 +5,8 @@ import { characterRarity, displayEvolution, evolutionRarity } from '../content/p
 import { isCalamiticCharacter } from '../content/calamitic-characters';
 import { characterRating, starBadge } from './character-rating';
 import { characterHub, homeHub } from './hub';
-import { characterRoster, summonHub } from './roster';
+import { characterRoster } from './roster';
+import { summonHub } from './summon-screen';
 import { emptyAccount } from '../game/account';
 import { isWarCharacter } from '../content/war-characters';
 import { moonSunshadeEvents } from '../content/moon-sunshade-events';

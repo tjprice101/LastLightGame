@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { bannerCharacterTierRates, resolveBannerPull, standardBannerPool, validateBannerPity, type BannerOutcome } from '../content/standard-banner';
 import { ACCOUNT_KEY, emptyAccount, loadAccount, saveAccount, summonCharacter, summonCharacters, validateAccount } from './account';
 import { getSummonBanner } from '../content/summon-banners';
-import { summonHub } from '../presentation/roster';
+import { summonHub } from '../presentation/summon-screen';
 import { SAVE_KEY, type ProfileStorage } from './profile';
 
 const pool = standardBannerPool();

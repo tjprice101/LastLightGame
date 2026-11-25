@@ -5,7 +5,7 @@ import { getStarter } from '../content/starters';
 import { createCreatureCopy } from '../game/character-instances';
 import { characterArt, characterName } from '../content/character-art';
 import { teamScreen as referenceTeam } from './team-screen';
-import { summonHub } from './roster';
+import { summonHub } from './summon-screen';
 import { conduitStore } from './conduit-store';
 import { conduitUpgradeMenu } from './conduit-upgrade';
 import { onlineProfile, onlineStores } from './online-store-profile';
@@ -308,12 +308,12 @@ describe('replacement reference screen structures', () => {
     expect(html).not.toContain('data-upgrade-kind="evolve"');
   });
 
-  it('positions banner selection and pity before the hero, draw command and all real rate tiers', () => {
+  it('positions the banner strip before the hero, then the draw command and pity, with all real rate tiers in the dialog', () => {
     const html = summonHub(account(), 'standard');
-    const leftEnd = html.indexOf('</aside>');
-    expect(html.slice(0, leftEnd)).toContain('banner-pity');
-    expect(html.indexOf('ref-summon-hero')).toBeLessThan(html.indexOf('ref-summon-draw'));
-    expect(html.indexOf('ref-summon-draw')).toBeLessThan(html.indexOf('id="summon-information"'));
+    expect(html.indexOf('aria-label="Summon banners"')).toBeLessThan(html.indexOf('data-summon-hero'));
+    expect(html.indexOf('data-summon-hero')).toBeLessThan(html.indexOf('data-summon-draw'));
+    expect(html.indexOf('data-summon-draw')).toBeLessThan(html.indexOf('data-summon-pity'));
+    expect(html.indexOf('data-summon-pity')).toBeLessThan(html.indexOf('id="summon-information"'));
     expect(html).not.toContain('ref-summon-rates');
     expect(html).not.toContain('data-banner-character');
     expect(html).not.toContain('banner-showcase-control');

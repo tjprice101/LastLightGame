@@ -6,7 +6,7 @@ import type { GameOperation } from './server-game';
 import { validateGameResponse } from './server-game';
 import { storyRules } from '../content/story';
 import { moonSunshadeEvents, moonSunshadeShopPrices, type ScheduledEventWindow } from '../content/moon-sunshade-events';
-import { summonHub } from '../presentation/roster';
+import { summonHub } from '../presentation/summon-screen';
 import { onlineStores } from '../presentation/online-store-profile';
 import { roseEvent } from '../presentation/rose-event';
 import { createCreatureCopy } from '../game/character-instances';
@@ -205,7 +205,7 @@ describe('archive and event availability presentation', () => {
   it('disables timed draws/entries offline and closes them online after the boundary', () => {
     const game = fixture();
     for (const access of [{ online: false, now: before }, { online: true, now: after }]) {
-      expect(summonHub(game.account, 'roses', access)).toContain('class="primary-button" disabled aria-describedby="banner-cost-note"');
+      expect(summonHub(game.account, 'roses', access)).toMatch(/id="summon-character"[^>]*disabled aria-describedby="banner-cost-note"/);
       expect(roseEvent(game.account, true, access)).not.toContain('data-infusion="roses"');
     }
     expect(roseEvent(game.account, true, { online: true, now: before })).toContain('data-infusion="roses"');

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyAccount } from '../game/account';
 import { getSummonBanner } from '../content/summon-banners';
-import { summonHub, bindSummonRates } from './roster';
+import { summonHub, bindSummonRates } from './summon-screen';
 
 describe('Uncluttered banner layout', () => {
   it.each(['standard', 'roses'] as const)('keeps %s rates and all outcome details inside one dialog', id => {
@@ -16,9 +16,9 @@ describe('Uncluttered banner layout', () => {
     expect(host.querySelectorAll('[data-banner-character], .star-badge, .banner-showcase-control, .ref-summon-rates')).toHaveLength(0);
     expect(dialog.querySelectorAll('[data-banner-entry]')).toHaveLength(getSummonBanner(id).pool().length);
     expect(host.querySelectorAll('.summon-rates')).toHaveLength(1);
-    expect(host.querySelector('.ref-summon-hero')?.textContent?.trim()).toBe(getSummonBanner(id).name);
+    expect(host.querySelector('[data-summon-hero]')?.textContent?.trim()).toBe(getSummonBanner(id).name);
     const characters = getSummonBanner(id).pool().filter(entry => entry.kind === 'character');
-    const featured = host.querySelector('.summon-featured')!;
+    const featured = host.querySelector('[data-summon-featured]')!;
     expect(featured.querySelectorAll('[data-featured-character]')).toHaveLength(characters.length);
     expect(Array.from(featured.querySelectorAll<HTMLElement>('[data-featured-tier]')).map(tier => tier.dataset.featuredTier))
       .toEqual([...new Set(characters.map(entry => String(entry.stars)))].sort().reverse());

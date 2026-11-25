@@ -3,12 +3,11 @@ import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout, radian
 import { gameChoose } from './game-dialog';
 import { readableEffect } from './effect-copy';
 import { getStarter, isStarterId, type StarterId } from '../content/starters';
-import { ownedCharacters, ownedProgress, creatureSaleOffer, isSellableCreatureMode, multiSummonCount, type Account } from '../game/account';
+import { ownedCharacters, ownedProgress, creatureSaleOffer, isSellableCreatureMode, type Account } from '../game/account';
 import { saleControls, saleLabel } from './creature-sale';
 import { portrait } from './portrait';
 import { characterRole } from './character-role';
-import { characterRating, starBadge } from './character-rating';
-import { currencyIcon } from './currency-icon';
+import { characterRating } from './character-rating';
 import { formatStat } from '../content/combat';
 import { phaseZeroStatsReady } from '../content/phase-zero-stats';
 import './roster.css';
@@ -23,18 +22,8 @@ import { conduits, getConduit, conduitEffect, conduitEquipReason, conduitSlotCou
 import { conduitIcon } from './conduit-store';
 import { conduitElement } from './conduit-element';
 import { itemShowcase } from './item-showcase';
-import { bannerPercent, bannerPityLimits, validateBannerPity, type BannerOutcome } from '../content/standard-banner';
-import { summonBanners as allBanners, getSummonBanner, type SummonBannerId } from '../content/summon-banners';
-import { eventReleased } from '../content/release-visibility';
-const summonBanners = allBanners.filter(banner => eventReleased(banner.id));
-import { characterRarity, displayEvolution, evolutionRarity } from '../content/progression';
-import { information } from './information';
+import { displayEvolution } from '../content/progression';
 import { characterName } from '../content/character-art';
-import { materialName } from '../content/dungeon-art';
-import { bannerMaterialTiers, bannerDuplicateMaterialAmount } from '../content/banner-materials';
-import { roseEventActive, roseAccessMessage, type EventAccess } from '../content/event-schedule';
-import { roseEventRules } from './rose-event';
-import { isNewEventId, newEventAccessMessage, newEventWindowActive, moonSunshadePityLimit } from '../content/moon-sunshade-events';
 
 function lockControl(account: Account, id: string): string {
   const protection = characterProtection(account, id);
@@ -320,131 +309,4 @@ export function assignSquadSlot(slots: readonly string[], index: number, id: str
   }
   next[index] = id;
   return next;
-}
-
-export function bannerCharacters(pool: readonly BannerOutcome[]): string {
-  const characters = pool.filter((entry) => entry.kind === 'character' && (entry.stars === 5 || entry.stars === 6));
-  if (!characters.length) return '';
-  return `<section class="banner-characters" aria-label="Available 5–6-star Element-Bearers"><h3>Available Element-Bearers</h3>
-    <ul>${characters.map((entry) => {
-      if (!isStarterId(entry.id)) throw new Error('Banner character definition is missing.');
-      const character = getStarter(entry.id);
-      const rarity = characterRarity(entry.id, 1);
-      return `<li data-banner-character="${entry.id}" style="--element:${character.color}">
-        ${elementLabel(character.elementId)}<strong>${characterName(character.id)}</strong>
-        <span class="banner-character-rating">${starBadge(entry.stars)}<span class="rarity-badge rarity-${rarity.toLowerCase()}" data-rarity="${rarity}">${rarity}</span></span>
-      </li>`;
-    }).join('')}</ul></section>`;
-}
-
-export function bannerNavigation(banners: readonly { id: string; name: string }[], selected: string): string {
-  if (!banners.some((banner) => banner.id === selected)) throw new Error('Selected summon banner is missing.');
-  return `<nav class="summon-banner-navigation" aria-label="Summon banners">${banners.map((banner) =>
-    `<button type="button" data-summon-banner="${banner.id}" ${banner.id === selected ? 'aria-current="page"' : ''}>${banner.name}</button>`).join('')}</nav>`;
-}
-
-const selectedRateTiers = new Map<string, string>();
-
-function bannerRates(banner: { id: string; name: string }, pool: readonly BannerOutcome[]): string {
-  const tiers = [...new Set(pool.map((entry) => entry.stars))].sort((a, b) => b - a);
-  const tierName = (stars: number): string => stars <= 3 ? `${bannerMaterialTiers[stars - 1].rarity} materials` : `${stars}-star`;
-  return `<section class="summon-rates" aria-label="Banner drop rates" data-rate-banner="${banner.id}"><header><h3>Drop rates</h3><p class="quiet" id="banner-rate-note">Base rates exclude pity guarantees. Values are rounded to six decimal places.</p></header>
-    <nav class="banner-rate-filters" aria-label="Filter rates by reward tier"><button type="button" data-rate-stars="all" aria-pressed="true">All</button>${tiers.map((stars) => `<button type="button" data-rate-stars="${stars}" aria-pressed="false">${tierName(stars)}</button>`).join('')}</nav>
-    <div class="ref-rate-columns">${tiers.map(stars => `<section class="ref-rate-tier" data-rate-tier="${stars}"><h4>${tierName(stars)} · ${bannerPercent(pool.filter(entry => entry.stars === stars).reduce((sum, entry) => sum + entry.chance, 0))}</h4><div class="ref-scroll"><table class="summon-drop-table" aria-describedby="banner-rate-note"><caption>${banner.name} · ${tierName(stars)} outcomes</caption>
-      <thead class="ref-sr-only"><tr><th scope="col">Name</th><th scope="col">Rarity · Stars</th><th scope="col">Rate</th></tr></thead>
-      <tbody>${pool.filter(entry => entry.stars === stars).map((entry) => {
-        let name: string;
-        if (entry.kind === 'character') {
-          if (!isStarterId(entry.id)) throw new Error('Banner character definition is missing.');
-          name = characterName(entry.id);
-        } else if (entry.kind === 'material') name = `${bannerMaterialTiers[entry.stars - 1].amount} ${materialName(entry.id)}`;
-        else name = getCreature(entry.id).name;
-        const rarity = entry.kind === 'character' ? characterRarity(entry.id as StarterId, 1) : evolutionRarity(entry.stars);
-        return `<tr data-banner-entry="${entry.id}" data-entry-stars="${entry.stars}"><th scope="row">${name}</th><td>${rarity}${entry.kind === 'character' ? `<span>${entry.stars}-star</span>` : ''}</td><td>${bannerPercent(entry.chance)} per draw</td></tr>`;
-      }).join('')}</tbody></table></div></section>`).join('')}</div></section>`;
-}
-
-export function bindSummonRates(host: HTMLElement): void {
-  const panel = host.querySelector<HTMLElement>('[data-rate-banner]');
-  if (!panel) return;
-  const banner = panel.dataset.rateBanner;
-  if (!banner) throw new Error('Rate table is missing its banner.');
-  const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-rate-stars]'));
-  const select = (stars: string): void => {
-    if (!buttons.some((button) => button.dataset.rateStars === stars)) throw new Error('Unknown banner star filter.');
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.rateStars === stars)));
-    panel.querySelectorAll<HTMLTableRowElement>('[data-entry-stars]').forEach((row) => {
-      row.hidden = stars !== 'all' && row.dataset.entryStars !== stars;
-    });
-    panel.querySelectorAll<HTMLElement>('[data-rate-tier]').forEach(tier => {
-      tier.hidden = stars !== 'all' && tier.dataset.rateTier !== stars;
-    });
-    selectedRateTiers.set(banner, stars);
-  };
-  buttons.forEach((button) => button.addEventListener('click', () => select(button.dataset.rateStars ?? '')));
-  select(selectedRateTiers.get(banner) ?? 'all');
-}
-
-function featuredCharacters(account: Account, pool: readonly BannerOutcome[]): string {
-  const owned = new Set(ownedCharacters(account));
-  const tiers = [...new Set(pool.filter(entry => entry.kind === 'character').map(entry => entry.stars))].sort((a, b) => b - a);
-  if (!tiers.length) return '';
-  return `<section class="ref-panel summon-featured" aria-label="Featured Element-Bearers">${tiers.map(stars => `<div class="summon-featured-tier" data-featured-tier="${stars}"><h3>${stars}<span aria-hidden="true">★</span><span class="ref-sr-only"> star</span></h3><ul>${pool.filter(entry => entry.kind === 'character' && entry.stars === stars).map(entry => {
-    if (!isStarterId(entry.id)) throw new Error('Banner character definition is missing.');
-    const starter = getStarter(entry.id);
-    const isOwned = owned.has(entry.id);
-    return `<li data-featured-character="${entry.id}" title="${characterName(entry.id)}${isOwned ? ' · Owned' : ''}"><span class="summon-featured-art">${portrait(starter)}</span><span class="summon-featured-name">${starter.name}</span>${isOwned ? '<span class="summon-featured-owned" aria-label="Owned">✓</span>' : ''}</li>`;
-  }).join('')}</ul></div>`).join('')}</section>`;
-}
-
-export function summonHub(account: Account | null, selected: SummonBannerId = 'standard',
-  access: EventAccess = { online: true, now: Date.now() }, archive = false): string {
-  if (!account) return '<p role="alert">Summoning unavailable. Resolve the save error.</p>';
-  if (!eventReleased(selected)) return '<p role="alert">This banner is not released.</p>';
-  const banner = getSummonBanner(selected);
-  const eventBanner = isNewEventId(banner.id);
-  const timed = banner.id === 'roses' || eventBanner;
-  const active = eventBanner ? newEventWindowActive(banner.id, access.now) : roseEventActive(access.now);
-  const eventMessage = eventBanner ? newEventAccessMessage(banner.id, access.online, access.now) : roseAccessMessage(access);
-  const available = banner.available && !archive && (!timed || access.online && active);
-  const pool = banner.pool();
-  const pityLimit = eventBanner ? moonSunshadePityLimit : bannerPityLimits.pulls;
-  const pity = eventBanner ? account.eventBannerPity?.[banner.id] ?? 0
-    : validateBannerPity(account.bannerPity?.[banner.id] ?? { highestStar: 0, unownedHighestStar: 0 }).highestStar;
-  const eventRules = `<section class="summon-rules"><h3>Event banner rules</h3><ul>
-    <li>1.1% total six-star rate, split equally among six featured Element-Bearers.</li>
-    <li>Independent ${moonSunshadePityLimit}-pull pity; any event character resets this banner’s counter. Progress carries through explicitly scheduled reruns.</li>
-    <li>Owned featured Element-Bearers convert to ${bannerDuplicateMaterialAmount} Rare ${banner.id === 'moon' ? 'Moonwake' : 'Dawnforge'} materials (Bloom).</li>
-    <li>Other outcomes grant ${bannerMaterialTiers.map(tier => `${tier.amount} ${tier.rarity}`).join(' / ')} materials from this event family only. No bonus Conduit roll.</li>
-    <li>Draws remain unavailable until this event has an explicitly published window.</li>
-    </ul></section>`;
-  return `<div class="ref-screen ref-summon" data-banner="${banner.id}" data-summon-view="${archive ? 'archive' : 'summon'}">
-    <aside class="ref-summon-left"><section class="ref-panel"><h3>${archive ? 'Special Banner Archive' : 'Banners'}</h3>${archive ? `${bannerNavigation(summonBanners.filter(entry => entry.id !== 'standard'), selected)}<p>${active ? 'Current event record' : 'Archived event'} · Browse only. Reruns must be explicitly scheduled.</p>` : bannerNavigation(summonBanners, selected)}
-    <button type="button" data-page="${archive ? 'summon' : 'special-banner-archive'}">${archive ? 'Back to Summon' : 'Special Banner Archive'}</button>
-    ${timed && (available || archive) ? `<p class="summon-event-status" role="status">${eventMessage}</p>` : ''}</section>
-      <section class="ref-panel banner-pity" aria-label="Banner pity"><h3>Pity guarantees</h3>
-      <dl class="summon-pity-progress"><div><dt>Guaranteed Element-Bearer</dt><dd>${pity} / ${pityLimit}${pity + 1 >= pityLimit ? ' · Next draw guaranteed' : ''}</dd><meter min="0" max="${pityLimit}" value="${Math.min(pity, pityLimit)}" aria-label="${pityLimit}-pull pity progress"></meter></div></dl></section></aside>
-    <div class="ref-summon-main"><section class="ref-panel ref-summon-hero"><div class="summon-visual">
-    <div class="summon-banner-art ${banner.artwork.path ? '' : 'art-pending'}" aria-label="${banner.name} artwork">
-      ${banner.artwork.path ? `<img src="${assetUrl(banner.artwork.path)}" alt="${banner.artwork.alt}" width="1456" height="816">`
-        : `<div class="summon-banner-placeholder"><strong>${banner.name}</strong><span>Artwork pending</span></div>`}</div>
-    <div class="ref-summon-overlay"><h2>${banner.name}</h2></div></div></section>${featuredCharacters(account, pool)}</div>
-    <aside class="ref-panel ref-summon-draw" aria-label="${archive ? 'Archived banner information' : 'Summon'}">
-    <div class="summon-command"><h3>${archive ? 'Preserved draw rules' : 'Summon'}</h3>
-    <dl class="summon-wallet">
-      <div><dt>Owned</dt><dd>${currencyIcon('lycalis')}<span><strong>${account.lycalis}</strong> Null-Prismatica</span></dd></div>
-      <div><dt>Per draw</dt><dd><span><strong>${banner.cost}</strong> Null-Prismatica</span></dd></div>
-    </dl>
-    <meter class="summon-affordability" min="0" max="${banner.cost}" value="${Math.min(account.lycalis, banner.cost)}" aria-label="Null-Prismatica towards one draw"></meter>
-    <p id="summon-result" role="status"></p>
-    ${archive ? '<p>Archive browsing only. No draws or purchases here. Pity, ownership and event progress are retained.</p>' : `<button id="summon-character" class="primary-button" ${!available || account.lycalis < banner.cost ? 'disabled' : ''} aria-describedby="banner-cost-note" aria-label="Summon · ${banner.cost} Null-Prismatica"><span class="summon-action-label">Summon</span><span class="summon-action-cost">${banner.cost} Null-Prismatica</span></button>
-    <button id="summon-ten" class="primary-button" ${!available || account.lycalis < banner.cost * multiSummonCount ? 'disabled' : ''} aria-describedby="banner-cost-note" aria-label="Summon 10-Pull · ${banner.cost * multiSummonCount} Null-Prismatica"><span class="summon-action-label">Summon 10-Pull</span><span class="summon-action-cost">${banner.cost * multiSummonCount} Null-Prismatica</span></button>`}
-    <p id="banner-cost-note" class="quiet" ${available && account.lycalis >= banner.cost * multiSummonCount ? 'hidden' : ''}>${!available ? archive ? 'Archived information only.' : timed ? eventMessage : 'Banner unavailable.' : account.lycalis < banner.cost ? 'Not enough Null-Prismatica.' : account.lycalis < banner.cost * multiSummonCount ? `A 10-Pull needs ${banner.cost * multiSummonCount} Null-Prismatica.` : ''}</p>
-    ${!archive && account.lycalis < banner.cost ? '<button class="text-button" type="button" data-page="gameplay">Earn more in Gameplay &rarr;</button>' : ''}</div>
-    ${information('summon-information', 'Rates & Information', `${bannerRates(banner, pool)}${eventBanner ? eventRules : `<section class="summon-rules"><h3>Pity and reward rules</h3>
-      <ul><li>Each banner has its own ${bannerPityLimits.pulls}-pull counter. A new 5-star or 6-star Element-Bearer resets only this banner's counter. Natural duplicates advance it instead.</li><li>The guarantee chooses an unowned 5-star or unowned 6-star with a 50 / 50 tier chance, then equally among eligible characters in that tier.</li><li>If one tier has no unowned characters, the other tier is guaranteed instead. If every character in this banner is owned, the guarantee awards a duplicate with the usual conversion and restarts this banner's pity cycle.</li><li>Only this banner's characters are eligible. A banner with only one character tier uses that tier. A full pity counter guarantees the next draw.</li></ul>
-      <p>Bonus Legendary Conduit: 0.5% per pull, 0.1% each of five. Never auto-equipped.</p>
-      <p>Non-character draws give ${bannerMaterialTiers.map(tier => `${tier.amount} ${tier.rarity}`).join(' / ')} materials ${banner.id === 'roses' ? '(Rosethorn materials)' : eventBanner ? `(${banner.id === 'moon' ? 'Moonwake' : 'Dawnforge'} materials)` : 'from one of the six elements, equally likely'}. Owned Element-Bearers convert to ${bannerDuplicateMaterialAmount} Rare ${banner.id === 'roses' ? 'Rosethorn materials' : eventBanner ? `${banner.id === 'moon' ? 'Moonwake' : 'Dawnforge'} materials` : 'materials of one random element'}.</p>
-      <p>A 10-Pull uses the same rates and guarantees as ten single pulls. No extra bonus or discount.</p></section>`}`, 'Rates & Information')}
-      ${archive ? information('archived-rose-event', 'Event rules and progression', roseEventRules) : ''}</aside></div>`;
 }

@@ -23,7 +23,6 @@ html body .settings-drawer :is(label, p) { font-size: .8rem; line-height: 1.5; }
 html body .sanctuary-shell .ref-panel > h3 { font-size: var(--ui-section); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #707076; margin: 0 0 var(--space-2); }
 html body .sanctuary-shell [data-information] { text-decoration: none; }
 html body .sanctuary-shell .ref-archive-manage { display: flex; flex-direction: column; gap: var(--space-2); }
-html body .sanctuary-shell .ref-summon-draw > [data-information], html body .sanctuary-shell .ref-summon-draw .banner-showcase-control { width: 100%; }
 html body .sanctuary-shell .ref-inventory .inventory-item > small { font-size: var(--ui-caption); line-height: 1.4; color: #a9a9ae; }
 html body .banner-showcase-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .7rem; }
 html body .banner-showcase-grid > li { padding: .7rem; gap: .5rem; background: #1a1a1c; border-color: #2d2d31; }
@@ -334,58 +333,6 @@ html body :is(.sanctuary-help-drawer, .sanctuary-menu-drawer, .settings-drawer) 
 html body :is(.sanctuary-help-drawer, .sanctuary-menu-drawer, .settings-drawer)::backdrop { background: #0009; }
 html body .sanctuary-shell > #status { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 30; width: max-content; max-width: min(90vw, 48rem); padding: .65rem 1.1rem; border: 1px solid #2d2d31; border-radius: .7rem; background: #f4f4f5; color: #0b0b0c; font-size: .8rem; margin: 0; overflow-wrap: anywhere; }
 html body .sanctuary-shell > #status:empty { display: none; }
-html body .sanctuary-shell .ref-summon { grid-template-columns: 13rem minmax(0, 1fr) 17rem; grid-template-rows: auto; align-items: start; }
-.ref-summon-left { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; overflow: visible; }
-.ref-summon-left .banner-pity { flex: 1; }
-html body .sanctuary-shell .ref-summon .summon-banner-navigation { display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
-.ref-summon h3 { font-size: var(--ui-section); margin: 0 0 var(--space-2); }
-.ref-summon-left .summon-pity-progress { display: flex; flex-direction: column; gap: var(--space-4); }
-.ref-summon-left .summon-pity-progress dt { font-size: var(--ui-label); color: #a9a9ae; }
-.ref-summon-left .summon-pity-progress dd { font-size: var(--ui-body); margin: var(--space-1) 0; }
-html body .sanctuary-shell .ref-summon .ref-summon-hero { position: relative; padding: 0; overflow: hidden; }
-html body .sanctuary-shell .ref-summon .ref-summon-hero { width: 100%; max-width: min(100%, 38.75rem); margin-inline: auto; justify-self: center; }
-@media (min-width: 961px) { html body .sanctuary-shell .ref-summon .ref-summon-hero { max-width: min(100%, 60rem, max(22rem, calc((100dvh - 26.5rem) * 16 / 9))); } }
-html body .sanctuary-shell .ref-summon-hero .summon-visual { aspect-ratio: 16 / 9; min-height: 0; display: block; }
-html body .sanctuary-shell .ref-summon-hero .summon-banner-art { height: 100%; min-height: 0; border: 0; border-radius: 0; aspect-ratio: auto; }
-.ref-summon-hero .summon-banner-art img { width: 100%; height: 100%; object-fit: cover; }
-.ref-summon-overlay { position: absolute; inset: auto 0 0; background: linear-gradient(transparent, #0b0b0ce6 45%); padding: var(--space-8) var(--space-4) var(--space-4); }
-.ref-summon-overlay h2 { font-size: var(--ui-title); margin: var(--space-1) 0 var(--space-3); }
-.ref-summon-overlay .banner-characters { border: 0; padding: 0; background: none; margin: 0; }
-.ref-summon-overlay .banner-characters h3 { display: none; }
-.ref-summon-overlay .banner-characters ul { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.ref-summon-overlay .banner-characters li { display: block; padding: var(--space-1) var(--space-2); border: 1px solid #ffffff40; border-radius: 99px; background: #0b0b0c99; }
-.ref-summon-overlay .banner-characters li strong { font-size: var(--ui-body); }
-.ref-summon-overlay .element-label { display: none; }
-.ref-summon-overlay .banner-character-rating { display: inline; font-size: var(--ui-label); color: #a9a9ae; margin-left: var(--space-1); }
-.ref-summon-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-html body .sanctuary-shell .ref-summon .summon-featured { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); }
-html body .sanctuary-shell .ref-summon .summon-featured-tier { display: flex; flex: 0 1 auto; width: auto; max-width: 100%; justify-content: flex-start; align-items: center; gap: var(--space-3); min-width: 0; }
-.summon-featured-tier + .summon-featured-tier { padding-left: var(--space-4); border-left: 1px solid #2d2d31; }
-.ref-summon .summon-featured-tier h3 { margin: 0; font-size: var(--ui-section); color: #f4f4f5; white-space: nowrap; }
-.summon-featured-tier ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.summon-featured-tier li { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: 5.5rem; max-width: 100%; }
-.summon-featured-art { display: block; width: 100%; aspect-ratio: 1; border: 1px solid #2d2d31; border-radius: .6rem; background: radial-gradient(circle at 50% 40%, #2a2a2e, #141416); overflow: hidden; box-sizing: border-box; }
-.summon-featured-art .character-idle { display: block; width: 100%; height: 100%; animation: none; }
-.summon-featured-art img { width: 100%; height: 100%; object-fit: contain; }
-.summon-featured-name { max-width: 100%; font-size: var(--ui-label); color: #c9c9ce; text-align: center; overflow-wrap: anywhere; }
-.summon-featured-owned { position: absolute; top: .25rem; right: .25rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #f4f4f5; color: #0b0b0c; font-size: var(--ui-label); }
-@media (max-width: 700px) {
-  .summon-featured-tier + .summon-featured-tier { padding-left: 0; border-left: 0; }
-  html body .sanctuary-shell .ref-summon .summon-featured-tier { flex-direction: column; align-items: stretch; width: 100%; }
-  .summon-featured-tier ul { justify-content: center; }
-  .summon-featured-tier li { width: min(5.5rem, calc((100% - 1.35rem) / 4)); }
-}
-.ref-summon-draw { overflow: visible; justify-content: flex-start; }
-.ref-summon-draw .summon-command { display: flex; flex-direction: column; gap: var(--space-3); border: 0; padding: 0; background: none; }
-.ref-summon-draw .currency-reward { font-size: var(--ui-label); }
-.ref-summon-draw .quiet { font-size: var(--ui-label); color: #a9a9ae; }
-.ref-summon-rates { grid-column: 1 / -1; max-height: 17rem; }
-.ref-summon-rates .summon-rates { display: flex; flex-direction: column; min-height: 0; padding: 0; border: 0; background: none; gap: var(--space-2); }
-.ref-summon-rates .summon-rates header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
-.ref-summon-rates #banner-rate-note { font-size: var(--ui-label); color: #707076; }
-.ref-summon-rates :is(.banner-tier-bar, .banner-tier-totals) { display: none; }
-.ref-summon-rates .banner-rate-filters { display: flex; gap: var(--space-1); }
-.ref-summon-rates .banner-rate-filters button { min-height: 44px; padding: var(--space-1) var(--space-2); font-size: var(--ui-label); }
 .ref-rate-columns { display: flex; gap: var(--space-4); min-height: 0; }
 .ref-rate-tier { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .ref-rate-tier h4 { font-size: var(--ui-section); padding-bottom: var(--space-1); }
@@ -422,15 +369,6 @@ html body #summon-information .banner-rate-filters button { min-height: 44px; }
   
   html body .sanctuary-shell .ref-copy-management .archive-card { grid-template-columns: 1fr; }
   html body .sanctuary-shell .ref-copy-management .archive-portrait { height: 18rem; }
-  
-  
-  
-  
-  
-  html body .sanctuary-shell .ref-summon { grid-template-columns: 1fr; grid-template-rows: auto; }
-  .ref-summon-left { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
-  html body .sanctuary-shell .ref-summon-hero { height: auto; }
-  .ref-summon-rates { max-height: none; grid-column: 1; }
   .ref-rate-columns { display: grid; grid-template-columns: 1fr 1fr; }
   .ref-rate-tier .ref-scroll { max-height: 15rem; }
   html body .sanctuary-shell :is(.ref-market, .ref-conduit-store, .ref-conduit-upgrade, .ref-inventory) { grid-template-columns: 1fr; grid-template-rows: auto; }
@@ -585,7 +523,6 @@ html body .sanctuary-shell .archive-panel .archive-card > .archive-mechanism :is
   max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; box-sizing: border-box;
 }
 html body .sanctuary-shell .archive-panel .archive-card > .archive-mechanism .conduit-icon-frame { padding-bottom: var(--space-3); }
-html body .sanctuary-shell :is(.ref-market-tabs, .ref-segment, .archive-navigation, .ref-rarity-filter, .summon-banner-navigation, .banner-rate-filters) button { font-size: var(--ui-label); line-height: 1.4; }
 html body .sanctuary-shell .ref-rate-tier table { font-size: var(--ui-label); line-height: 1.5; }
 html body .sanctuary-shell .ref-rate-tier :is(th, td) { padding-block: var(--space-2); }
 html body .sanctuary-shell .ref-play .activity-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
@@ -626,14 +563,12 @@ html body .master-art-pending { display: grid; place-items: center; min-height: 
   html body .sanctuary-shell .sanctuary-header .currency-strip { grid-column: 1 / -1; width: 100%; }
   html body .sanctuary-shell .sanctuary-content { padding: var(--space-4) var(--space-3); }
   html body .sanctuary-shell .sanctuary-dock { justify-content: stretch; }
-  html body .sanctuary-shell .ref-summon-hero { height: auto; }
 }
 @media (max-width: 540px) {
   html body .sanctuary-shell .sanctuary-header .currency-strip { flex-direction: column; flex: 1 1 9rem; }
   html body .sanctuary-shell .sanctuary-header .currency-strip > button { width: 100%; max-width: none; }
   html body .sanctuary-shell .sanctuary-header .currency-strip strong { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
   html body .sanctuary-shell .sanctuary-brand { align-self: start; padding-top: .35rem; }
-  html body .sanctuary-shell :is(.ref-rate-columns, .ref-summon-left, .mono-growth-options) { grid-template-columns: 1fr; }
   
   
   

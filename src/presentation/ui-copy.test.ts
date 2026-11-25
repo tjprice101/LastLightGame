@@ -11,7 +11,8 @@ import { defaultBindings } from '../game/hotkeys';
 import { homeHub, characterHub } from './hub';
 import { playScreenAllCategories } from './play-screen';
 import { roseEvent } from './rose-event';
-import { summonHub, squadHub } from './roster';
+import { squadHub } from './roster';
+import { summonHub } from './summon-screen';
 import { archives } from './archives';
 import { settingsPanel } from './settings-panel';
 import { conduitStore } from './conduit-store';
@@ -205,7 +206,7 @@ describe('visible UI copy', () => {
     const summon = primary(summonHub(account));
     expect(summon).not.toContain('You will confirm before spending.');
     expect(summon).not.toContain('Drop rates');
-    expect(summon).toContain('Rates & Information');
+    expect(summon).toContain('Rates &amp; Information');
     expect(summon).toContain('Pity guarantees');
     expect(summon).toContain('<dt>Per draw</dt><dd><span><strong>10</strong> Null-Prismatica');
     expect(primary(sanctuaryHeader('inventory', 10000, 100) + sanctuaryHelpDialog('inventory'))).not.toContain('Prelude 0.1');

@@ -6,8 +6,8 @@ vi.mock('./settings', () => ({ reducedMotion: () => motion.reduced }));
 import { animateSummonHub, resetSummonHubEntrance } from './summon-hub';
 
 function render(banner: string, view = 'summon'): HTMLElement {
-  document.body.innerHTML = `<div class="ref-summon" data-banner="${banner}" data-summon-view="${view}">
-    <div class="summon-banner-art"></div><section class="summon-featured"><ul>
+  document.body.innerHTML = `<div data-summon-root data-banner="${banner}" data-summon-view="${view}">
+    <div data-summon-art></div><section data-summon-featured><ul>
     <li data-featured-character="a"></li><li data-featured-character="b"></li></ul></section></div>`;
   return document.body;
 }
@@ -19,8 +19,8 @@ afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; });
 describe('summon hub entrance (D-464)', () => {
   it('plays once per banner arrival and never on a same-banner re-render', () => {
     animateSummonHub(render('standard'));
-    expect(document.querySelector('.summon-banner-art .luster-sheen')).not.toBeNull();
-    expect(document.querySelectorAll('.summon-featured .luster-stagger-item')).toHaveLength(2);
+    expect(document.querySelector('[data-summon-art] .luster-sheen')).not.toBeNull();
+    expect(document.querySelectorAll('[data-summon-featured] .luster-stagger-item')).toHaveLength(2);
     vi.advanceTimersByTime(2000);
     expect(playing()).toBe(false);
     animateSummonHub(render('standard'));

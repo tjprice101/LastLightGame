@@ -12,7 +12,7 @@ import { playScreenAllCategories } from './play-screen';
 import { teamScreen as referenceTeam } from './team-screen';
 import { archives } from './archives';
 import { creatureGlossary } from './creature-glossary';
-import { summonHub } from './roster';
+import { summonHub } from './summon-screen';
 import { bindInformation } from './information';
 import { bracketReferences } from './reference-text';
 

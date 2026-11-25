@@ -9,16 +9,6 @@
 .roster-summon { min-height: 44px; padding: 12px; border: 1px solid var(--gild-line); border-radius: 14px; background: #ffffff05; color: var(--text-primary); }
 .summon-hub { padding: clamp(var(--space-3), 2vw, var(--space-6)); background: #18181bd9; border: 1px solid var(--gild-line); border-radius: 18px; }
 .summon-hub > p { font-size: var(--ui-body); line-height: 1.6; }
-
-.summon-banner-art { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--gild-line); border-radius: 14px; background: #24242b; }
-.summon-banner-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.summon-banner-placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-3); height: 100%; padding: var(--space-4); text-align: center; color: #d9d9df; }
-.summon-banner-placeholder strong { font: 600 clamp(20px, 3vw, 38px) var(--ui-font); color: #fff; }
-.summon-banner-placeholder > span:last-child { font-size: var(--ui-label); }
-.summon-pity-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); }
-.summon-pity-progress > div { padding: var(--space-3); border: 1px solid var(--gild-line); border-radius: 10px; }
-.summon-pity-progress dt { color: var(--text-secondary); font-size: var(--ui-label); }
-.summon-pity-progress dd { margin: var(--space-1) 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .summon-drop-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: var(--space-3) 0 var(--space-4); font-size: var(--ui-label); }
 .summon-drop-table caption { text-align: left; color: var(--text-secondary); font-size: var(--ui-caption); padding-bottom: var(--space-2); }
 .summon-drop-table th, .summon-drop-table td { padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--gild-line); text-align: left; overflow-wrap: anywhere; }
@@ -32,8 +22,6 @@
 @media (max-width: 480px) {
   .summon-drop-table { font-size: var(--ui-label); }
   .summon-drop-table th, .summon-drop-table td { padding: var(--space-2) var(--space-1); }
-  .summon-banner-placeholder { gap: var(--space-1); }
-  .summon-banner-placeholder .eyebrow { font-size: var(--ui-caption); }
 }
 .owned-roster button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .summon-hub .primary-button { min-height: 44px; padding: var(--space-3) var(--space-4); white-space: normal; }

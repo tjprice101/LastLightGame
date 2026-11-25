@@ -27,7 +27,8 @@ import { bindCreatureGlossary } from './presentation/creature-glossary';
 import { archives, bindArchives } from './presentation/archives';
 import { getStarter, isStarterId, type StarterId } from './content/starters';
 import { liveRadiantCalibrationId } from './content/enemy-calibration';
-import { characterCopyManagement, squadHub, summonHub, bindSquadPreview, bindSummonRates, squadSelectionFromForm } from './presentation/roster';
+import { characterCopyManagement, squadHub, bindSquadPreview, squadSelectionFromForm } from './presentation/roster';
+import { summonHub, bindSummonRates } from './presentation/summon-screen';
 import { Journey } from './game/flow';
 import { SAVE_KEY } from './game/profile';
 import { portrait, portraitAttributes, characterFacing } from './presentation/portrait';
@@ -163,6 +164,7 @@ import './ui-kit/screens/home.css';
 import './ui-kit/screens/play.css';
 import './ui-kit/screens/team.css';
 import './ui-kit/screens/team-gear.css';
+import './ui-kit/screens/summon.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -947,7 +949,7 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad']);
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive']);
 let lastRenderedPage: MenuPage | null = null;
 
 function renderMenu(): void {
@@ -995,7 +997,9 @@ function renderMenu(): void {
       ? playScreen(account, { route: playRouteFromHash(location.hash), arrive, eventAccess: eventAccess() })
       : menuPage === 'team' || menuPage === 'character' || menuPage === 'squad'
         ? teamScreen(account, teamState(), { arrive })
-        : '';
+        : menuPage === 'summon' || menuPage === 'special-banner-archive'
+          ? summonHub(account, menuPage === 'summon' ? selectedBanner : selectedBanner === 'standard' ? 'roses' : selectedBanner, eventAccess(), menuPage === 'special-banner-archive')
+          : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -1747,8 +1751,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
   if (page === 'conduit-store') return conduitStore(account, storeConduit, storeRarity);
   if (page === 'conduit-upgrade') return conduitUpgradeMenu(account, upgradeConduitSelection);
   if (page === 'archives' || page === 'glossary') return archives(account, page === 'glossary' ? 'creatures' : 'characters');
-  if (page === 'summon') return summonHub(account, selectedBanner, eventAccess());
-  if (page === 'special-banner-archive') return summonHub(account, selectedBanner === 'standard' ? 'roses' : selectedBanner, eventAccess(), true);
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
 

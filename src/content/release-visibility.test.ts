@@ -6,7 +6,7 @@ import { moonSunshadeEvents, newEventWindowActive } from './moon-sunshade-events
 import { archives } from '../presentation/archives';
 import { inventoryView } from '../presentation/inventory';
 import { onlineStores } from '../presentation/online-store-profile';
-import { summonHub } from '../presentation/roster';
+import { summonHub } from '../presentation/summon-screen';
 import { moonEvent } from '../presentation/rose-event';
 import { freshGame, resolveOperation } from '../../supabase/functions/game-operation/engine';
 import { characterReleased } from './release-visibility';

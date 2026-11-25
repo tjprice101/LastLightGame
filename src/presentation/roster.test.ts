@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyAccount } from '../game/account';
-import { assignSquadSlot, bannerCharacters, characterCopyManagement, characterRoster, squadEligibleMembers, squadHub, squadSelectionFromForm, summonHub } from './roster';
+import { assignSquadSlot, characterCopyManagement, characterRoster, squadEligibleMembers, squadHub, squadSelectionFromForm } from './roster';
+import { summonHub } from './summon-screen';
 import { standardBannerPool } from '../content/standard-banner';
 import { characterArt } from '../content/character-art';
 import { ownedCompanion } from './owned-companion';
@@ -80,33 +81,31 @@ describe('roster, squad and summon screens', () => {
   });
   it('lists the owned balance and per-draw cost and explains a blocked 10-Pull beside the action (D-464)', () => {
     const html = summonHub({ ...account, lycalis: 1234567 });
-    expect(html).toContain('<dl class="summon-wallet">');
+    expect(html).toContain('<dl class="lk-summon-wallet" data-summon-wallet>');
     expect(html).toContain('<dt>Owned</dt>');
     expect(html).toContain('<strong>1234567</strong> Null-Prismatica');
     expect(html).toContain('<dt>Per draw</dt><dd><span><strong>10</strong> Null-Prismatica');
     expect(html).toContain('aria-label="Summon 10-Pull · 100 Null-Prismatica"');
-    expect(html).toMatch(/id="banner-cost-note" class="quiet" hidden>/);
+    expect(html).toMatch(/id="banner-cost-note" class="lk-summon-note" hidden>/);
     const short = summonHub({ ...account, lycalis: 50 });
     expect(short).not.toMatch(/id="summon-character"[^>]*disabled/);
     expect(short).toMatch(/id="summon-ten"[^>]*disabled/);
     expect(short).toContain('A 10-Pull needs 100 Null-Prismatica.');
-    expect(short).not.toMatch(/id="banner-cost-note" class="quiet" hidden/);
+    expect(short).not.toMatch(/id="banner-cost-note" class="lk-summon-note" hidden/);
   });
-  it('keeps a draw blocker beside the action instead of repeating it in the banner column (D-464)', () => {
+  it('keeps a draw blocker beside the action instead of repeating it as event status (D-464)', () => {
     const html = summonHub(account, 'roses', { online: false, now: Date.UTC(2026, 10, 16) });
-    const left = html.slice(html.indexOf('<aside class="ref-summon-left">'), html.indexOf('<div class="ref-summon-main">'));
-    expect(left).not.toContain('summon-event-status');
-    expect(html).toMatch(/id="banner-cost-note" class="quiet" >Sign in online/);
+    expect(html).not.toContain('data-summon-status');
+    expect(html).toMatch(/id="banner-cost-note" class="lk-summon-note">Sign in online/);
   });
   it('places one summon action beside its cost and gives the artwork and real rates their own main panel', () => {
     const html = summonHub(account);
     expect(html.match(/id="summon-character"/g)).toHaveLength(1);
     expect(html.match(/id="banner-cost-note"/g)).toHaveLength(1);
-    expect(html).toContain('class="ref-panel ref-summon-hero"');
-    expect(html.indexOf('class="summon-banner-art')).toBeLessThan(html.indexOf('<table'));
+    expect(html).toContain('data-summon-hero');
+    expect(html.indexOf('data-summon-art')).toBeLessThan(html.indexOf('<table'));
     expect(html).toContain('aria-describedby="banner-cost-note"');
-    expect(html).toContain('class="summon-visual"');
-    expect(html).toContain('class="ref-panel ref-summon-draw"');
+    expect(html.indexOf('data-summon-hero')).toBeLessThan(html.indexOf('data-summon-draw'));
     expect(html).toContain('data-information="summon-information"');
     expect(html).toContain('class="summon-rates"');
     expect(html).toContain('data-rate-stars="all"');
@@ -193,8 +192,8 @@ describe('roster, squad and summon screens', () => {
     const html = summonHub(wallet);
     expect(html).toContain('199 / 80');
     expect(html).not.toContain('499 / 150');
-    expect(html).toContain('max="80" value="80"');
-    expect(html).not.toContain('max="150" value="150"');
+    expect(html).toContain('aria-valuemax="80" aria-valuenow="80"');
+    expect(html).not.toContain('aria-valuemax="150"');
     expect(html.match(/data-banner-entry=/g)).toHaveLength(standardBannerPool().length);
     for (const outcome of standardBannerPool()) {
       expect(html).toContain(`data-banner-entry="${outcome.id}" data-entry-stars="${outcome.stars}"`);
@@ -244,35 +243,6 @@ describe('roster, squad and summon screens', () => {
     expect(html).not.toContain('summon-pool');
     expect(html).toContain('<section class="summon-rules">');
     expect(html).not.toContain('<details');
-  });
-  it('shows only the banner’s real high-star Element-Bearers with their awarded rarity and element', () => {
-    const html = bannerCharacters(standardBannerPool());
-    const start = html.indexOf('<section class="banner-characters"');
-    const featured = html.slice(start, html.indexOf('</section>', start));
-    expect(featured.match(/data-banner-character=/g)).toHaveLength(10);
-    for (const [id, name, element] of [
-      ['ember', 'Infernis', 'infernic'], ['tide', 'Tizu', 'aquatic'], ['sprout', 'Flora', 'efflorescent'],
-    ]) {
-      expect(featured).toContain(`data-banner-character="${id}"`);
-      expect(featured).toContain(`<strong>${name}</strong>`);
-      expect(featured).toContain(`assets/elements/${element}.png`);
-    }
-    expect(featured.match(/aria-label="5-star character"/g)).toHaveLength(6);
-    expect(featured.match(/aria-label="6-star character"/g)).toHaveLength(4);
-    expect(featured.match(/rarity-common" data-rarity="Common">Common/g)).toHaveLength(10);
-    expect(featured).not.toMatch(/Omnic|infusion:|characters\/|abilities\/|portrait/);
-    expect(bannerCharacters(standardBannerPool().filter((entry) => entry.kind === 'creature'))).toBe('');
-  });
-  it('uses authored outcome stars, excludes lower tiers and Elemental-Devourers, and rejects missing definitions', () => {
-    const html = bannerCharacters([
-      { kind: 'character', id: 'ember', stars: 6, chance: .001 },
-      { kind: 'character', id: 'tide', stars: 4, chance: .1 },
-      { kind: 'creature', id: 'infusion:treasury:5', stars: 6, chance: .1 },
-    ]);
-    expect(html.match(/data-banner-character=/g)).toHaveLength(1);
-    expect(html).toContain('aria-label="6-star character"');
-    expect(html).not.toContain('Tizu');
-    expect(() => bannerCharacters([{ kind: 'character', id: 'missing', stars: 5, chance: .01 }])).toThrow('definition is missing');
   });
   it('uses Element-Bearer terminology without changing legacy DOM hooks', () => {
     for (const html of [characterRoster(account, 'tide'), squadHub(account), summonHub(account)]) {

@@ -1,5 +1,62 @@
 # Current state and handoff
 
+## UI rework step N7a: Summon on the kit (D-498, D-499, 2026-11-25)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N7a section). N7 is split: N7a Summon, N7b
+Inventory / Stores / Conduit Store and Upgrade, N7c Collections.
+
+**What changed:**
+- Summon and the Special Banner Archive are one kit screen
+  (`src/presentation/summon-screen.ts`, `src/ui-kit/screens/summon.css`):
+  banner strip, the banner art large with its name, a Draw panel (Owned /
+  Per draw, full-width Summon and Summon 10-Pull pills with exact cost,
+  blocker note, saved-draw status, Rates & Information, Event rules in the
+  Archive), the Pity guarantees bar and Featured Element-Bearers as face
+  cards by tier. The Archive has a Summon crumb.
+- The summon receipt keeps the kit dialog frame and recolours it (Astral;
+  warm light at 5-star, prismatic at 6-star); 10-pull cards edge by rarity;
+  gold frames removed. Choreography, validation and save-first unchanged.
+- Hooks kept (`data-summon-banner`, `#summon-character`, `#summon-ten`,
+  `#summon-result`, `#banner-cost-note`, `data-information`, `data-rate-*`,
+  Back snapshot of the rate filter); class hooks became data hooks
+  (`data-summon-root/hero/art/draw/pity/wallet/featured`), read by
+  `summon-hub.ts`.
+- The blocker note is red only when Null-Prismatica is short.
+- Removed: old `summonHub` markup and dead `bannerCharacters` from
+  `roster.ts`, `summon-hub.css`, and 160 dead Summon rules across 10 shared
+  stylesheets. Budget ceilings 80 / 3,251 / 445.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,319 of 11,321. The 2 failures are the known
+  load timeouts (`acquisition-surfaces`, `archives-controls`); run alone with
+  `home-screen`: 36 of 36. Summon tests (roster, layout, entrance, reference,
+  copy, information, banner, event lifecycle, game/content banner tests)
+  were updated for the new markup with the same checks.
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1440x900,
+  1280x720 and 390x844 (Reduce motion at 390), Standard, Roses and the
+  Archive: one `<h1>`, no sideways overflow or page scroll, no control under
+  44px, no console errors. Looked at the pixels; fixed cramped two-line draw
+  buttons, a clipped 10-Pull cost and a balance wrapping mid-number at 390.
+- Click-through on the workspace's in-memory save: Summon 10-Pull (receipt,
+  `#summon-result` "10-Pull saved: ...", balance down 100), single Summon,
+  banner switch, Rates & Information filter to 6-star, leave to Team and
+  Back (Roses and the 6-star filter restored).
+
+**Not done / known:**
+- The receipt's shared item-details block and Skip / Continue buttons keep
+  the shared dialog look until N8; the Rates & Information dialog content too.
+- No 5-star or 6-star hit was rolled on screen, so the tier receipt colours
+  were not seen live (CSS only; unit tests cover the tier attributes).
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** N7b Inventory, Stores, Conduit Store and Upgrade (Opus, fresh
+session), then N7c Collections.
+
 ## UI rework step N6b: Team panels, Conduits, Elemental-Devourers and Loadouts on the kit (D-498, D-499, 2026-11-25)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
