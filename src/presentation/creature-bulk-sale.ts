@@ -3,25 +3,29 @@ import { saleLabel } from './creature-sale';
 import { capturedRarity } from './owned-companion';
 import { rarityFeedback } from './rarity-feedback';
 import { escapeDialogText } from './game-dialog';
+import { button } from '../ui-kit/html';
 import './creature-bulk-sale.css';
 
+/** Sets a kit button's label without dropping its label span. */
+const label = (control: HTMLButtonElement, value: string): void => { (control.querySelector('span') ?? control).textContent = value; };
+
 export function bulkSaleControls(): string {
-  return `<section class="creature-bulk-sale" aria-label="Multi-select sale">
-    <div class="creature-bulk-actions"><button class="text-button" data-bulk-sale-toggle aria-pressed="false">Multi-select sell</button>
-      <button class="text-button" data-bulk-sale-all hidden>Select available</button>
-      <button class="text-button" data-bulk-sale-clear hidden>Clear selection</button>
-      <button class="primary-button" data-bulk-sale-confirm hidden disabled>Review sale</button></div>
-    <p data-bulk-sale-summary role="status" hidden></p></section>`;
+  return `<section class="lk-team-bulk" data-bulk-sale aria-label="Multi-select sale">
+    <div class="lk-team-actions">${button({ label: 'Multi-select sell', variant: 'quiet', attrs: 'data-bulk-sale-toggle aria-pressed="false"' })}
+      ${button({ label: 'Select available', variant: 'quiet', attrs: 'data-bulk-sale-all hidden' })}
+      ${button({ label: 'Clear selection', variant: 'quiet', attrs: 'data-bulk-sale-clear hidden' })}
+      ${button({ label: 'Review sale', variant: 'primary', disabled: true, attrs: 'data-bulk-sale-confirm hidden' })}</div>
+    <p class="lk-team-note" data-bulk-sale-summary role="status" hidden></p></section>`;
 }
 
 export function bulkSaleCopy(account: Account, id: string): string {
   const sale = creatureSaleOffer(account, id);
   const index = (account.capturedCharacters ?? []).findIndex(copy => copy.instanceId === id) + 1;
-  return `<div class="creature-bulk-copy" data-bulk-sale-copy hidden>
-    <label class="creature-bulk-check"><input type="checkbox" data-bulk-sale-id="${id}" aria-label="Select copy ${index} for sale" ${sale.reasons.length ? 'disabled' : ''}>
+  return `<div class="lk-team-bulk-copy" data-bulk-sale-copy hidden>
+    <label class="lk-team-check"><input type="checkbox" data-bulk-sale-id="${id}" aria-label="Select copy ${index} for sale" ${sale.reasons.length ? 'disabled' : ''}>
       <span>${sale.reasons.length ? `Protected: ${sale.reasons.join(', ')}` : 'Select for sale'}</span></label>
-    <label data-bulk-payout-label hidden>Payout for this copy
-      <select data-bulk-sale-payout="${id}" data-native-select ${sale.reasons.length ? 'disabled' : ''}>
+    <label class="lk-team-field" data-bulk-payout-label hidden><span class="lk-eyebrow">Payout for this copy</span>
+      <select class="lk-select" data-bulk-sale-payout="${id}" data-native-select ${sale.reasons.length ? 'disabled' : ''}>
         ${sale.options.map(option => `<option value="${option.id}">${escapeDialogText(saleLabel(option))}</option>`).join('')}
       </select></label></div>`;
 }
@@ -29,7 +33,7 @@ export function bulkSaleCopy(account: Account, id: string): string {
 export function bindCreatureBulkSale(host: HTMLElement, account: Account,
   sell: (selections: { id: string; saleOption: string }[]) => Promise<void>,
   error: (error: unknown) => void): void {
-  const toolbar = host.querySelector<HTMLElement>('.creature-bulk-sale');
+  const toolbar = host.querySelector<HTMLElement>('[data-bulk-sale]');
   if (!toolbar) return;
   const collection = toolbar.parentElement!;
   const toggle = toolbar.querySelector<HTMLButtonElement>('[data-bulk-sale-toggle]')!;
@@ -50,7 +54,7 @@ export function bindCreatureBulkSale(host: HTMLElement, account: Account,
   const refreshSelection = (): void => {
     const chosen = selections();
     confirm.disabled = busy || !chosen.length;
-    confirm.textContent = `Review sale${chosen.length ? ` (${chosen.length})` : ''}`;
+    label(confirm, `Review sale${chosen.length ? ` (${chosen.length})` : ''}`);
     clear.disabled = busy || !chosen.length;
     all.disabled = busy || !boxes.some(box => !box.disabled && !box.checked && visible(box));
     const hiddenSelections = boxes.filter(box => box.checked && !visible(box)).length;
@@ -65,11 +69,11 @@ export function bindCreatureBulkSale(host: HTMLElement, account: Account,
       copy.hidden = !active;
       copy.querySelector<HTMLElement>('[data-bulk-payout-label]')!.hidden = !box.checked;
       copy.querySelector<HTMLSelectElement>('[data-bulk-sale-payout]')!.disabled = busy || !box.checked || protectedBoxes.has(box);
-      box.closest('.ref-collection-card')?.classList.toggle('is-sale-selected', box.checked);
+      box.closest('[data-collection-item]')?.toggleAttribute('data-sale-selected', box.checked);
     }
     all.hidden = clear.hidden = confirm.hidden = summary.hidden = !active;
     toggle.disabled = busy;
-    toggle.textContent = active ? 'Cancel multi-select' : 'Multi-select sell';
+    label(toggle, active ? 'Cancel multi-select' : 'Multi-select sell');
     toggle.setAttribute('aria-pressed', String(active));
     refreshSelection();
   };
@@ -88,7 +92,7 @@ export function bindCreatureBulkSale(host: HTMLElement, account: Account,
       if (box.checked) {
         const copy = account.capturedCharacters?.find(copy => copy.instanceId === box.dataset.bulkSaleId);
         if (!copy) throw new Error('Selected Elemental-Devourer is no longer owned.');
-        rarityFeedback(box.closest<HTMLElement>('.ref-collection-card')!, capturedRarity(copy.creatureId));
+        rarityFeedback(box.closest<HTMLElement>('[data-collection-item]')!, capturedRarity(copy.creatureId));
       }
     }));
     box.closest('[data-bulk-sale-copy]')!.querySelector('[data-bulk-sale-payout]')!.addEventListener('change', () => guarded(() => {}));
@@ -96,7 +100,7 @@ export function bindCreatureBulkSale(host: HTMLElement, account: Account,
   collection.addEventListener('click', event => {
     if (!active || busy || !(event.target instanceof Element)) return;
     const art = event.target.closest('[data-team-capture-detail]');
-    const box = art?.closest('.ref-collection-card')?.querySelector<HTMLInputElement>('[data-bulk-sale-id]');
+    const box = art?.closest('[data-collection-item]')?.querySelector<HTMLInputElement>('[data-bulk-sale-id]');
     if (!box) return;
     event.preventDefault();
     event.stopPropagation();

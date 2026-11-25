@@ -122,7 +122,8 @@ import { acknowledgeAcquisitions, type AcquisitionMarkers } from './game/acquisi
 import { saveAccount } from './game/account';
 import './presentation/mono-reference.css';
 import { homeScreen, updateHomeAttendance } from './presentation/home-screen';
-import { bindCaptureTabs, filterTeamCollection, type ReferenceTeamState, type ReferenceTeamView } from './presentation/reference-team';
+import { filterTeamCollection, type ReferenceTeamState, type ReferenceTeamView } from './presentation/reference-team';
+import { bindCaptureTabs } from './presentation/team-devourers';
 import { teamScreen, teamSceneElement } from './presentation/team-screen';
 import './presentation/reference-layout.css';
 import './presentation/leader-theme.css';
@@ -161,6 +162,7 @@ import './ui-kit/overlay.css';
 import './ui-kit/screens/home.css';
 import './ui-kit/screens/play.css';
 import './ui-kit/screens/team.css';
+import './ui-kit/screens/team-gear.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -2363,7 +2365,7 @@ app.addEventListener('change', (event) => {
   if (!(event.target instanceof HTMLInputElement) || !event.target.matches('[data-evolution-fodder]')) return;
   try {
     updateEvolutionSelection(app);
-    const card = event.target.closest<HTMLElement>('.evolution-fodder-copy');
+    const card = event.target.closest<HTMLElement>('[data-fodder-copy]');
     if (card && event.target.checked && !event.target.disabled) {
       rarityFeedback(card, evolutionRarity(Number(event.target.dataset.fodderValue)));
     }
@@ -2522,18 +2524,15 @@ app.addEventListener('click', async event => {
         : operation.kind.startsWith('delete') ? 'deleted' : 'saved'}`;
     if (journey.screen === 'menu' && menuPage === previousPage && teamView === previousView) {
       const scroll = window.scrollY;
-      const loadoutScroll = app.querySelector('.saved-loadout-scroll')?.scrollTop ?? 0;
-      const loadoutLibraryScroll = app.querySelector('.saved-loadout-sidebar')?.scrollTop ?? 0;
+      const loadoutScroll = app.querySelector('.lk-screen-body')?.scrollTop ?? 0;
       if ('character' in operation) refreshLoadout(operation.character);
       else renderMenu();
       if (!('character' in operation) && app.querySelector('[data-saved-loadouts]')) {
         selectSquadLoadout(app, operation.kind === 'deleteSquadLoadout' ? '' : operation.id);
       }
       window.scrollTo({ top: scroll });
-      const loadoutList = app.querySelector('.saved-loadout-scroll');
-      if (loadoutList) loadoutList.scrollTop = loadoutScroll;
-      const loadoutLibrary = app.querySelector('.saved-loadout-sidebar');
-      if (loadoutLibrary) loadoutLibrary.scrollTop = loadoutLibraryScroll;
+      const loadoutBody = app.querySelector('.lk-screen-body');
+      if (loadoutBody) loadoutBody.scrollTop = loadoutScroll;
       const entry = 'character' in operation
         ? app.querySelector<HTMLElement>(`[data-config-character="${operation.character}"][data-config-index="${operation.index}"]`)
         : app.querySelector<HTMLElement>(`[data-saved-id="${operation.kind === 'deleteSquadLoadout' ? '' : operation.id}"]`);
@@ -2581,7 +2580,7 @@ app.addEventListener('change', async (event) => {
     account = playMode === 'online' ? (await performOnline({ kind: 'equipConduit', character: id, slot, conduit })).account : equipConduit(gameStorage, id, slot, conduit);
     refreshLoadout(id);
     if (conduit) {
-      const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('.captured-equipment');
+      const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('[data-conduit-loadout]');
       if (target) rarityFeedback(target, getConduit(conduit).rarity, 'Conduit equipped');
       equipBanner(getConduit(conduit).name, getConduit(conduit).rarity);
     }
@@ -2603,7 +2602,7 @@ app.addEventListener('change', async (event) => {
     account = playMode === 'online' ? (await performOnline({ kind: 'equipConduit', character: selectedCharacter, slot, conduit: id })).account : equipConduit(gameStorage, selectedCharacter, slot, id);
     refreshLoadout(selectedCharacter);
     if (id && isConduitId(id)) {
-      const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('.conduit-loadout');
+      const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('[data-conduit-loadout]');
       if (target) rarityFeedback(target, getConduit(id).rarity, 'Conduit equipped');
       equipBanner(getConduit(id).name, getConduit(id).rarity);
     }
@@ -2641,7 +2640,7 @@ async function openConduitPage(): Promise<void> {
       characterTab = 'overview';
       renderMenu();
     });
-    app.querySelector<HTMLElement>('.loadout-back')?.focus({ preventScroll: true });
+    app.querySelector<HTMLElement>('.lk-screen[data-menu-screen="team"] .lk-title')?.focus({ preventScroll: true });
   } catch (error) {
     console.error('Conduit loadout navigation failed', error);
     showError(errorMessage(error));
@@ -2662,7 +2661,7 @@ app.addEventListener('click', async (event) => {
       refreshLoadout(owner);
       const status = app.querySelector('#conduit-equipment-result');
       if (status) status.textContent = `All Conduits${starter ? ', including the Master,' : ''} unequipped. Owned Conduits and upgrades are unchanged.`;
-      app.querySelector<HTMLElement>('.loadout-back')?.focus({ preventScroll: true });
+      app.querySelector<HTMLElement>('.lk-screen[data-menu-screen="team"] .lk-title')?.focus({ preventScroll: true });
       return;
     }
     const equip = button.dataset.loadoutEquip;

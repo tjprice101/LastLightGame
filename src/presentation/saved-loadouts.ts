@@ -8,23 +8,24 @@ import { conduitIcon } from './conduit-store';
 import { masterConduitIcon } from './master-conduits';
 import { escapeDialogText as escape, gameConfirm } from './game-dialog';
 import type { GameOperation } from '../online/server-game';
-import './saved-loadouts.css';
-import { information } from './information';
+import { informationDialog } from './information';
+import { button as kitButton, chip, panel } from '../ui-kit/html';
 
 export type SavedLoadoutOperation = Extract<GameOperation, { kind:
   'saveSquadLoadout' | 'renameSquadLoadout' | 'equipSquadLoadout' | 'deleteSquadLoadout' |
   'saveConduitConfiguration' | 'renameConduitConfiguration' | 'equipConduitConfiguration' }>;
 
 function equipmentPreview(equipment: SavedEquipment, account: Account): string {
-  return `<div class="saved-loadout-gear"><ol class="saved-loadout-slots" aria-label="Ordinary Conduit slots">${equipment.conduits.map((id, index) =>
-    `<li${id ? '' : ' class="is-empty"'} aria-label="Slot ${index + 1}: ${id ? escape(getConduit(id).name) : 'Empty'}" title="Slot ${index + 1}: ${id ? escape(getConduit(id).name) : 'Empty'}"><span class="saved-loadout-slot-art" aria-hidden="true">${id ? conduitIcon(id, account.conduitUpgrades?.[id]) : '<span class="saved-loadout-empty">—</span>'}<span class="saved-loadout-slot-number">${index + 1}</span></span><span class="saved-loadout-slot-copy"><small>Slot ${index + 1}</small><span class="saved-loadout-slot-name" title="${id ? escape(getConduit(id).name) : 'Empty'}">${id ? escape(getConduit(id).name) : 'Empty'}</span></span></li>`).join('')}</ol>
-    <div class="saved-loadout-master"><span class="saved-loadout-slot-art" aria-hidden="true">${equipment.master ? masterConduitIcon(equipment.master) : '<span class="saved-loadout-empty">—</span>'}</span><span class="saved-loadout-slot-copy"><small>Master</small><span class="saved-loadout-slot-name" title="${equipment.master ? escape(getMasterConduit(equipment.master).name) : 'None equipped'}">${equipment.master ? escape(getMasterConduit(equipment.master).name) : 'None equipped'}</span></span></div></div>`;
+  const name = (id: SavedEquipment['conduits'][number]) => id ? escape(getConduit(id).name) : 'Empty';
+  return `<div class="lk-loadout-gear"><ol class="lk-loadout-slots" aria-label="Ordinary Conduit slots">${equipment.conduits.map((id, index) =>
+    `<li${id ? '' : ' data-empty'} aria-label="Slot ${index + 1}: ${name(id)}" title="Slot ${index + 1}: ${name(id)}"><span class="lk-loadout-slot-art" aria-hidden="true">${id ? conduitIcon(id, account.conduitUpgrades?.[id]) : ''}<span class="lk-loadout-slot-number">${index + 1}</span></span></li>`).join('')}</ol>
+    <p class="lk-loadout-master"><span class="lk-loadout-slot-art" aria-hidden="true">${equipment.master ? masterConduitIcon(equipment.master) : ''}</span><span><small class="lk-eyebrow">Master</small><span class="lk-loadout-master-name">${equipment.master ? escape(getMasterConduit(equipment.master).name) : 'None equipped'}</span></span></p></div>`;
 }
 function nameInput(name: string, label: string, placeholder = ''): string {
-  return `<label class="saved-loadout-name"><span>${escape(label)}</span><input data-saved-name type="text" maxlength="${loadoutNameLimit}" value="${escape(name)}"${placeholder ? ` placeholder="${escape(placeholder)}"` : ''} required autocomplete="off"></label>`;
+  return `<label class="lk-loadout-name"><span class="lk-eyebrow">${escape(label)}</span><input class="lk-input" data-saved-name type="text" maxlength="${loadoutNameLimit}" value="${escape(name)}"${placeholder ? ` placeholder="${escape(placeholder)}"` : ''} required autocomplete="off"></label>`;
 }
-function button(action: SavedLoadoutOperation['kind'], label: string, disabled = false): string {
-  return `<button type="button" data-saved-loadout-action="${action}"${disabled ? ' disabled' : ''}>${label}</button>`;
+function action(kind: SavedLoadoutOperation['kind'], label: string, disabled = false, variant: 'primary' | 'secondary' | 'quiet' | 'danger' = 'secondary'): string {
+  return kitButton({ label, variant, disabled, attrs: `data-saved-loadout-action="${kind}"` });
 }
 export function squadLoadoutsPanel(account: Account): string {
   const owned = new Set(ownedCharacterInstances(account));
@@ -32,7 +33,9 @@ export function squadLoadoutsPanel(account: Account): string {
   const currentIssue = squadEligibilityIssue(account, current);
   const memberPreview = (id: string, index: number, equipment: SavedEquipment): string => {
     const member = ownedCompanion(account, id);
-    return `<article class="saved-loadout-member"><header class="saved-loadout-member-heading"><span class="ref-thumb">${member.compactArt}</span><div><small>${index ? `Member ${index + 1}` : 'Leader'}</small><b>${escape(member.name)}</b><small>${escape(member.element)} · Lv.${member.level}</small></div></header>${equipmentPreview(equipment, account)}<p class="saved-loadout-equipment-count">Conduits · ${equipment.conduits.filter(Boolean).length} of 8</p></article>`;
+    return `<article class="lk-loadout-member lk-frame"><span class="lk-loadout-face" aria-hidden="true">${member.compactArt}</span>
+      <span class="lk-loadout-member-copy"><small class="lk-eyebrow">${index ? `Member ${index + 1}` : 'Leader'}</small><strong>${escape(member.name)}</strong><small>${escape(member.element)} · Lv.${member.level} · Conduits ${equipment.conduits.filter(Boolean).length} of 8</small></span>
+      ${equipmentPreview(equipment, account)}</article>`;
   };
   // D-471 read-only view: a loadout saved with more than three members shows and equips its first three.
   const entries = (account.squadLoadouts ?? []).map(entry => ({ ...entry,
@@ -42,48 +45,36 @@ export function squadLoadoutsPanel(account: Account): string {
     current.join('|') === members.map(member => member.character).join('|') &&
     members.every(member => equipmentMatches(member, currentEquipment(account, member.character)));
   const selected = entries.find(entry => matchesCurrent(entry.members))?.id ?? '';
-  const summary = (ids: readonly string[]) => `<span class="saved-loadout-summary-art" aria-hidden="true">${ids.map(id =>
-    `<span class="ref-thumb">${owned.has(id) ? ownedCompanion(account, id).compactArt : '—'}</span>`).join('')}</span>`;
-  return `<section class="ref-panel saved-loadouts" data-saved-loadouts aria-labelledby="saved-loadouts-title">
-    <header class="ref-panel-heading"><span>${entries.length} saved</span></header>
-    <div class="ref-scroll saved-loadout-scroll">
-    <nav class="saved-loadout-sidebar" aria-label="Squad loadouts">
-      <h2 id="saved-loadouts-title">Loadouts</h2><p class="saved-loadout-library-intro">A loadout saves your whole squad and every member's Conduits, so you can swap setups in one tap.</p>
-      ${entries.length ? `<button type="button" class="saved-loadout-choice is-current" data-loadout-select="" aria-controls="loadout-current" aria-pressed="${selected === ''}">
-        <b>Current setup</b>${summary(current)}<span>${current.length} / ${squadMemberLimit} members</span><strong>+ New loadout</strong>
-      </button>` : ''}
-      ${entries.map(entry => `<button type="button" class="saved-loadout-choice" data-loadout-select="${entry.id}" aria-controls="loadout-${entry.id}" aria-pressed="${selected === entry.id}">
-        <b>${escape(entry.name)}</b>${matchesCurrent(entry.members) ? '<span class="saved-loadout-match">Equipped</span>' : ''}
-        ${summary(entry.members.map(member => member.character))}
-        <span>${entry.members.length} members · ${entry.members.reduce((count, member) => count + member.conduits.filter(Boolean).length + Number(!!member.master), 0)} Conduits</span>
-      </button>`).join('')}
-      ${entries.length ? '' : '<p class="saved-loadout-empty-library"><strong>No saved loadouts yet</strong><span>Name your current setup and press Save to get started.</span></p>'}
-    </nav><div class="saved-loadout-detail">
-    <section id="loadout-current" class="saved-loadout-card" data-saved-entry data-saved-id="" aria-label="Save a new squad loadout"${selected === '' ? '' : ' hidden'}>
-      <header class="saved-loadout-card-heading"><h3>Current squad</h3><span>${current.length} / ${squadMemberLimit} members</span></header>
-      <p class="saved-loadout-intro">Save your squad and every member's equipped Conduits together.</p>
-      <div class="saved-loadout-editor">${nameInput('', 'New loadout name', 'Name this loadout (required)')}<div class="saved-loadout-actions">${button('saveSquadLoadout', 'Save new loadout', !!currentIssue)}</div></div>
-      ${currentIssue ? `<p role="note">Cannot save: ${escape(currentIssue)} Update your current squad first.</p>` : ''}
-      <div class="saved-loadout-members">${current.map((id, index) => memberPreview(id, index, currentEquipment(account, id))).join('')}</div>
-    </section>
-    ${entries.map(entry => {
-      const issue = squadEligibilityIssue(account, entry.members.map(member => member.character));
-      const available = !issue;
-      const equipped = available && current.join('|') === entry.members.map(member => member.character).join('|') &&
-        entry.members.every(member => equipmentMatches(member, currentEquipment(account, member.character)));
-      return `<article id="loadout-${entry.id}" class="saved-loadout-card" data-saved-entry data-saved-id="${entry.id}"${selected === entry.id ? '' : ' hidden'}>
-        <header class="saved-loadout-card-heading"><h3>${escape(entry.name)}</h3>${equipped ? '<span class="saved-loadout-match">Matches current</span>' : `<span>${entry.members.length} / ${squadMemberLimit} members</span>`}</header>
-        ${entry.trimmed ? `<p role="note">Saved before squads held at most ${squadMemberLimit} members. Its first ${squadMemberLimit} are shown and equipped; Update with current setup to resave it.</p>` : ''}
-        ${equipped ? '<p class="saved-loadout-equipped" role="note">Currently equipped. Your squad and every member’s Conduits match this loadout.</p>' : ''}
-        <div class="saved-loadout-members">${entry.members.map((member, index) => owned.has(member.character)
+  const faces = (ids: readonly string[]) => `<span class="lk-loadout-faces" aria-hidden="true">${ids.map(id =>
+    `<span class="lk-loadout-face">${owned.has(id) ? ownedCompanion(account, id).compactArt : ''}</span>`).join('')}</span>`;
+  const choice = (id: string, title: string, line: string, ids: readonly string[], equipped: boolean, index: number) =>
+    `<li class="lk-team-cell" style="--lk-i:${Math.min(index, 10)}"><button type="button" class="lk-loadout-choice lk-frame" data-loadout-select="${id}" aria-controls="${id ? `loadout-${id}` : 'loadout-current'}" aria-pressed="${selected === id}">
+      <span class="lk-loadout-choice-head"><strong>${title}</strong>${equipped ? chip('Equipped', { on: true }) : ''}</span>${faces(ids)}<small>${line}</small></button></li>`;
+  const library = `<ul class="lk-loadouts-library" aria-label="Squad loadouts">
+      ${choice('', 'Current squad', `${current.length} / ${squadMemberLimit} members · Save as new`, current, false, 0)}
+      ${entries.map((entry, index) => choice(entry.id, escape(entry.name), `${entry.members.length} members · ${entry.members.reduce((count, member) => count + member.conduits.filter(Boolean).length + Number(!!member.master), 0)} Conduits`,
+        entry.members.map(member => member.character), matchesCurrent(entry.members), index + 1)).join('')}</ul>
+    ${entries.length ? '' : '<p class="lk-muted lk-loadouts-empty">No saved loadouts yet. Name your current squad and press Save new loadout.</p>'}`;
+  const currentCard = panel(`<div class="lk-loadout-editor">${nameInput('', 'New loadout name', 'Name this loadout (required)')}<div class="lk-team-actions">${action('saveSquadLoadout', 'Save new loadout', !!currentIssue, 'primary')}</div></div>
+      ${currentIssue ? `<p role="note" class="lk-team-note">Cannot save: ${escape(currentIssue)} Update your current squad first.</p>` : ''}
+      <div class="lk-loadout-members">${current.map((id, index) => memberPreview(id, index, currentEquipment(account, id))).join('')}</div>`,
+  { title: 'Current squad', aside: chip(`${current.length} / ${squadMemberLimit} members`), attrs: `id="loadout-current" data-saved-entry data-saved-id="" aria-label="Save a new squad loadout"${selected === '' ? '' : ' hidden'}` });
+  const saved = entries.map(entry => {
+    const issue = squadEligibilityIssue(account, entry.members.map(member => member.character));
+    const equipped = !issue && matchesCurrent(entry.members);
+    return panel(`${entry.trimmed ? `<p role="note" class="lk-team-note">Saved before squads held at most ${squadMemberLimit} members. Its first ${squadMemberLimit} are shown and equipped; Update with current squad to resave it.</p>` : ''}
+        ${equipped ? '<p class="lk-team-note" role="note">Equipped. Your squad and every member’s Conduits match this loadout.</p>' : ''}
+        <div class="lk-loadout-members">${entry.members.map((member, index) => owned.has(member.character)
           ? memberPreview(member.character, index, member)
-          : `<article class="saved-loadout-member"><header class="saved-loadout-member-heading"><span class="ref-thumb" aria-hidden="true">—</span><div><b>${escape(member.name)}</b><p>Member no longer owned</p></div></header>${equipmentPreview(member, account)}</article>`).join('')}</div>
-        <footer class="saved-loadout-footer">${nameInput(entry.name, 'Loadout name')}<div class="saved-loadout-actions">${button('equipSquadLoadout', equipped ? 'Equipped' : 'Equip', !available || equipped)}
-          ${button('saveSquadLoadout', 'Update with current setup', !!currentIssue)}${button('renameSquadLoadout', 'Rename')}${button('deleteSquadLoadout', 'Delete')}</div></footer>
-        ${issue ? `<p role="note">Cannot equip: ${escape(issue)} ${currentIssue ? 'Update your current squad before overwriting.' : 'Overwrite with your current squad, or delete it.'}</p>` : ''}
-      </article>`;
-    }).join('')}</div></div>
-    <p data-saved-loadout-status role="status" aria-live="polite"></p></section>`;
+          : `<article class="lk-loadout-member lk-frame" data-missing><span class="lk-loadout-face" aria-hidden="true"></span><span class="lk-loadout-member-copy"><strong>${escape(member.name)}</strong><small>Member no longer owned</small></span>${equipmentPreview(member, account)}</article>`).join('')}</div>
+        <div class="lk-loadout-editor">${nameInput(entry.name, 'Loadout name')}<div class="lk-team-actions">${action('equipSquadLoadout', equipped ? 'Equipped' : 'Equip', !!issue || equipped, 'primary')}
+          ${action('saveSquadLoadout', 'Update with current squad', !!currentIssue)}${action('renameSquadLoadout', 'Rename')}${action('deleteSquadLoadout', 'Delete', false, 'danger')}</div></div>
+        ${issue ? `<p role="note" class="lk-team-note">Cannot equip: ${escape(issue)} ${currentIssue ? 'Update your current squad before overwriting.' : 'Overwrite with your current squad, or delete it.'}</p>` : ''}`,
+    { title: entry.name, aside: equipped ? chip('Matches current', { on: true }) : chip(`${entry.members.length} / ${squadMemberLimit} members`), attrs: `id="loadout-${entry.id}" data-saved-entry data-saved-id="${entry.id}"${selected === entry.id ? '' : ' hidden'}` });
+  }).join('');
+  return `<section class="lk-loadouts" data-saved-loadouts aria-labelledby="saved-loadouts-title"><h2 id="saved-loadouts-title" class="lk-team-sr">Loadouts · ${entries.length} saved</h2>
+    <div class="lk-loadouts-side">${library}</div><div class="lk-loadouts-detail">${currentCard}${saved}</div>
+    <p class="lk-team-result" data-saved-loadout-status role="status" aria-live="polite"></p></section>`;
 }
 
 export function selectSquadLoadout(root: ParentNode, id: string): void {
@@ -104,23 +95,23 @@ export function bindSquadLoadouts(root: ParentNode): void {
   }));
 }
 export function conduitConfigurationsPanel(account: Account, character: string): string {
-  if (!ownedCharacterInstances(account).includes(character)) return '<p>Conduit configurations are available for owned characters.</p>';
+  if (!ownedCharacterInstances(account).includes(character)) return '<p class="lk-muted">Conduit configurations are available for owned characters.</p>';
   const current = currentEquipment(account, character);
-  const content = `<section class="ref-panel saved-configurations" data-saved-configurations aria-label="Three named Conduit configurations">
-    <header class="ref-panel-heading"><h3>Conduit configurations</h3><span>${account.conduitConfigurations?.[character]?.filter(Boolean).length ?? 0} / 3 saved</span></header>
+  const savedCount = account.conduitConfigurations?.[character]?.filter(Boolean).length ?? 0;
+  const content = `<section class="lk-configs" data-saved-configurations aria-label="Three named Conduit configurations">
     <p>Save or equip a configuration. Equipment changes leave saved configurations unchanged.</p>
-    <div class="saved-configuration-grid">${[0, 1, 2].map(index => {
+    <div class="lk-configs-grid">${[0, 1, 2].map(index => {
       const entry = account.conduitConfigurations?.[character]?.[index];
       const matches = !!entry && equipmentMatches(current, entry);
-      return `<article class="saved-loadout-card" data-saved-entry data-config-character="${escape(character)}" data-config-index="${index}" data-config-saved="${!!entry}">
-        <header class="saved-loadout-card-heading"><h4><span class="saved-configuration-number" aria-hidden="true">0${index + 1}</span>Configuration ${index + 1}</h4><span${matches ? ' class="saved-loadout-match"' : ''}>${matches ? 'Matches current' : entry ? 'Saved' : 'Empty slot'}</span></header>
+      return `<article class="lk-config lk-frame" data-saved-entry data-config-character="${escape(character)}" data-config-index="${index}" data-config-saved="${!!entry}">
+        <header class="lk-config-head"><h3 class="lk-config-title"><span class="lk-config-number" aria-hidden="true">0${index + 1}</span>Configuration ${index + 1}</h3>${chip(matches ? 'Matches current' : entry ? 'Saved' : 'Empty slot', { on: matches })}</header>
         ${nameInput(entry?.name ?? `Configuration ${index + 1}`, `Configuration ${index + 1} name`)}
-        <div class="saved-loadout-actions">${button('saveConduitConfiguration', entry ? 'Overwrite with current' : 'Save current')}${button('equipConduitConfiguration', 'Equip', !entry)}${button('renameConduitConfiguration', 'Rename', !entry)}</div>
-        ${entry ? `<details class="saved-configuration-equipment"><summary>Saved equipment <span>${entry.conduits.filter(Boolean).length} / 8 Conduits${entry.master ? ' + Master' : ''}</span></summary>${equipmentPreview(entry, account)}</details>` : '<div class="saved-configuration-empty">Empty configuration</div>'}
+        <div class="lk-team-actions">${action('saveConduitConfiguration', entry ? 'Overwrite with current' : 'Save current', false, entry ? 'secondary' : 'primary')}${action('equipConduitConfiguration', 'Equip', !entry, 'primary')}${action('renameConduitConfiguration', 'Rename', !entry)}</div>
+        ${entry ? `<details class="lk-config-gear" data-config-equipment><summary>Saved equipment · ${entry.conduits.filter(Boolean).length} / 8 Conduits${entry.master ? ' + Master' : ''}</summary>${equipmentPreview(entry, account)}</details>` : '<p class="lk-muted">Empty configuration</p>'}
       </article>`;
-    }).join('')}</div><p data-saved-loadout-status role="status" aria-live="polite"></p></section>`;
-  return information(`conduit-configurations-${character}`, 'Conduit configurations', content,
-    `Configurations · ${account.conduitConfigurations?.[character]?.filter(Boolean).length ?? 0} / 3`);
+    }).join('')}</div><p class="lk-team-result" data-saved-loadout-status role="status" aria-live="polite"></p></section>`;
+  const dialog = `conduit-configurations-${character}`;
+  return `${kitButton({ label: `Configurations · ${savedCount} / 3`, attrs: `data-information="${dialog}"` })}${informationDialog(dialog, 'Conduit configurations', content, 'Conduit configurations')}`;
 }
 export async function savedLoadoutOperation(button: HTMLButtonElement): Promise<SavedLoadoutOperation | null> {
   const entry = button.closest<HTMLElement>('[data-saved-entry]');

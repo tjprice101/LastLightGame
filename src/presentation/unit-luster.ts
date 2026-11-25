@@ -26,20 +26,20 @@ function selectedConduit(screen: HTMLElement, pick: string, read: (element: HTML
 }
 
 function workshopView(host: ParentNode): WorkshopView | null {
-  const conduitPage = host.querySelector<HTMLElement>('.conduit-loadout');
+  const conduitPage = host.querySelector<HTMLElement>('[data-conduit-loadout]');
   if (conduitPage) {
-    const owner = conduitPage.querySelector<HTMLElement>('[data-loadout-owner]')?.dataset.loadoutOwner ?? '';
-    return { key: `loadout:${owner}`, container: conduitPage, selector: '.loadout-slot, .loadout-master, .loadout-owned-row:not([hidden])' };
+    const owner = conduitPage.dataset.characterEquipment ?? '';
+    return { key: `loadout:${owner}`, container: conduitPage, selector: '[data-loadout-slot], [data-loadout-master], [data-loadout-conduit]:not([hidden])' };
   }
   const detail = host.querySelector<HTMLElement>('[data-team-detail-view][data-character-view]');
   if (detail) {
     const name = detail.dataset.acquisitionCharacter ?? '';
-    const panels = detail.querySelector<HTMLElement>('.ref-character-panels') ?? detail;
-    return { key: `detail:${name}:${detail.dataset.characterView}`, container: panels, selector: '.ref-compact-kit > *, .workspace-growth-summary, .convergent-rank-panel, .character-upgrade-grid > :not([hidden]), .calamitic-ascension-entry, .upgrade-payment' };
+    const panels = detail.querySelector<HTMLElement>('[data-character-panel]') ?? detail;
+    return { key: `detail:${name}:${detail.dataset.characterView}`, container: panels, selector: '.lk-team-kit > *, .lk-team-panels > *' };
   }
-  // The Team hub, collection and squad cards rise in on the kit's own stagger (`ui-kit/screens/team.css`).
-  const loadouts = host.querySelector<HTMLElement>('.ref-saved-loadouts-page');
-  if (loadouts) return { key: 'loadouts', container: loadouts, selector: '.saved-loadout-card, .saved-loadout-choice, .saved-loadouts-member' };
+  // The Team hub, collections, squad cards and loadout choices rise in on the kit's own stagger (`ui-kit/screens/team.css`).
+  const loadouts = host.querySelector<HTMLElement>('[data-saved-loadouts]');
+  if (loadouts) return { key: 'loadouts', container: loadouts, selector: '[data-saved-entry]:not([hidden]) .lk-loadout-member' };
   const store = host.querySelector<HTMLElement>('.ref-conduit-store');
   if (store) return {
     key: `store:${store.dataset.storeMode ?? ''}`, container: store, selector: '.info-catalog-choice',

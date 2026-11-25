@@ -15,7 +15,7 @@ function fixture() {
   account.capturedCharacters = copies;
   const host = document.createElement('section');
   document.body.append(host);
-  host.innerHTML = `<div data-team-collection="creatures">${bulkSaleControls()}${copies.map(copy => `<article class="ref-collection-card" data-collection-item data-collection-search="${copy.creatureId}"><button data-team-capture-detail="${copy.instanceId}">Portrait</button>${bulkSaleCopy(account, copy.instanceId)}</article>`).join('')}</div>`;
+  host.innerHTML = `<div data-team-collection="creatures">${bulkSaleControls()}${copies.map(copy => `<article data-collection-item data-collection-search="${copy.creatureId}"><button data-team-capture-detail="${copy.instanceId}">Portrait</button>${bulkSaleCopy(account, copy.instanceId)}</article>`).join('')}</div>`;
   const sell = vi.fn(async (_selections: { id: string; saleOption: string }[]) => {});
   const error = vi.fn();
   bindCreatureBulkSale(host, account, sell, error);
@@ -32,7 +32,7 @@ describe('multi-select sale UI', () => {
     expect(button('confirm').disabled).toBe(true);
     expect(boxes[3].disabled).toBe(true);
     boxes[0].click();
-    expect(host.querySelector('.is-sale-selected')).not.toBeNull();
+    expect(host.querySelector('[data-sale-selected]')).not.toBeNull();
     expect(host.querySelectorAll('.rarity-feedback')).toHaveLength(1);
     const payout = host.querySelector<HTMLSelectElement>(`[data-bulk-sale-payout="${copies[0].instanceId}"]`)!;
     payout.value = 'heavens-level';
@@ -60,7 +60,7 @@ describe('multi-select sale UI', () => {
     button('all').click();
     button('toggle').click();
     expect(boxes.every(box => !box.checked)).toBe(true);
-    expect(host.querySelector('.is-sale-selected')).toBeNull();
+    expect(host.querySelector('[data-sale-selected]')).toBeNull();
     expect(button('confirm').hidden).toBe(true);
   });
 

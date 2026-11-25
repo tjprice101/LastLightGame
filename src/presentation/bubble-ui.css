@@ -297,14 +297,6 @@ html body .sanctuary-shell .bubble-rail-edit { margin-left: auto; min-height: 48
 @keyframes bubble-portrait-float { 0%, 100% { transform: translateY(0) rotate(-.4deg); } 50% { transform: translateY(-12px) rotate(.4deg); } }
 @keyframes bubble-arena-pan { from { transform: scale(1.06) translateX(-1.5%); } to { transform: scale(1.12) translateX(1.5%); } }
 
-@media (min-width: 961px) {
-  html body #app .sanctuary-shell .ref-team { height: calc(100dvh - 146px) !important; min-height: 540px !important; align-items: stretch !important; }
-  
-  
-  
-  
-}
-
 html body .bubble-portal { position: fixed; z-index: 60; width: 120px; height: 120px; margin: -60px; border-radius: 50%; pointer-events: none; border: 1px solid var(--accent, #e88); background: radial-gradient(ellipse at 30% 20%, #ffffff66, transparent 35%), radial-gradient(circle, #161c28f5 30%, color-mix(in srgb, var(--accent, #e88) 40%, #151923) 95%); box-shadow: 0 0 35px var(--accent, #e88), inset 0 0 25px #ffffff25; animation: bubble-portal-zoom .65s cubic-bezier(.55,.02,.4,1) both; }
 html[data-motion="reduced"] .bubble-backdrop,
 html[data-motion="reduced"] .bubble-backdrop *,
@@ -488,10 +480,7 @@ html body .game-dialog .game-destructive:not(:disabled):not(#_) { color: var(--c
 }
 
 /* Stats & Skills: mock-up glass ability cards and stat bubbles */
-html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; gap: var(--space-2) !important; }
-html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) > div { display: grid; gap: var(--space-1); align-content: center; min-height: 64px; padding: var(--space-2) var(--space-3) !important; border-radius: 20px !important; border: 1px solid color-mix(in srgb, var(--accent) 16%, #ffffff14) !important; background: radial-gradient(circle at 18% 0%, #ffffff12, transparent 60%), linear-gradient(160deg, #20232bb3, #0f1218cc) !important; box-shadow: inset 0 1px #ffffff1a, 0 8px 20px #0006; }
-html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) > div small { font-size: var(--ui-caption) !important; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 45%, #c9cbd3) !important; }
-html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) > div strong { font-size: 16px !important; color: #f4f1ec; }
+
 html body #app .sanctuary-shell .ref-ability-buttons:not(#_) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)) !important; gap: 12px !important; }
 html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-information] { display: grid !important; grid-template-columns: 64px minmax(0, 1fr) !important; align-items: start !important; justify-items: start; gap: 14px !important; width: 100% !important; min-height: 0 !important; height: auto !important; padding: 16px 18px !important; text-align: left !important; white-space: normal !important; border-radius: 26px !important; border: 1px solid color-mix(in srgb, var(--accent) 18%, #ffffff16) !important; background: radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), linear-gradient(160deg, #20232bcc, #0f1218e0) !important; box-shadow: inset 0 1px #ffffff22, 0 12px 28px #0007 !important; color: #f4f1ec !important; transition: border-color .2s, transform .25s cubic-bezier(.2,1,.3,1), box-shadow .25s !important; }
 html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-information]:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important; transform: translateY(-3px); box-shadow: inset 0 1px #ffffff2a, 0 16px 34px #000a, 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent) !important; }
@@ -505,33 +494,8 @@ html body #app .sanctuary-shell .ref-ability-buttons .bubble-skill-summary { dis
 html body #app .sanctuary-shell .ref-ability-buttons .bubble-skill-cost { font-size: .7rem; color: #ffd98c; }
 html[data-motion="reduced"] body #app .sanctuary-shell .ref-ability-buttons > button[data-information] > .ability-icon { animation: none !important; }
 html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-information]::before { display: none !important; }
-html body #app .sanctuary-shell .ref-character-overview .hub-stats:not(#_) > div > * { text-align: left !important; justify-self: start !important; }
 
 /* Conduit loadout: everything (slots, bonuses, list, pager) visible; never clipped by the Team height lock */
-html body #app .sanctuary-shell .ref-team.ref-conduit-page:not(#_) { height: auto !important; min-height: calc(100dvh - 146px) !important; overflow: visible !important; }
-html body #app .sanctuary-shell .ref-conduit-page > .ref-loadout-page:not(#_) { height: auto !important; max-height: none !important; overflow: visible !important; }
-html body #app .sanctuary-shell .ref-conduit-page :is(.ref-character-panels, .character-detail-content, .ref-equipment-workspace):not(#_) { height: auto !important; max-height: none !important; overflow: visible !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-layout:not(#_) { align-items: start !important; gap: var(--space-3) !important; }
-html body #app .sanctuary-shell .conduit-loadout :is(.loadout-slots, .loadout-owned):not(#_) { height: auto !important; max-height: none !important; overflow: visible !important; gap: var(--space-2) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-master:not(#_) { min-height: 0 !important; padding: var(--space-2) var(--space-3) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-master-art:not(#_) { flex: 0 0 auto; display: grid !important; place-items: center !important; width: 80px !important; height: 80px !important; min-height: 0 !important; padding: var(--space-1) !important; box-sizing: border-box; overflow: hidden; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-master-art .master-art:not(#_) { width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; margin: 0 !important; object-fit: contain !important; object-position: center !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-grid:not(#_) { gap: var(--space-2) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-slot:not(#_) { min-height: 0 !important; height: auto !important; padding: var(--space-2) var(--space-2) var(--space-2) !important; gap: var(--space-1) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-slot:not(#_) .loadout-slot-plus { height: 72px !important; min-height: 0 !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-slot:not(#_) :is(.loadout-slot-art, .loadout-slot-plus) img { max-height: 72px !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-tools:not(#_) { align-items: center !important; gap: var(--space-2) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-tools:not(#_) label { height: auto !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-filters:not(#_) { gap: var(--space-1) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-list:not(#_) { height: auto !important; max-height: none !important; overflow: visible !important; gap: var(--space-2) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-row:not(#_) { min-height: 0 !important; padding: var(--space-2) var(--space-2) !important; border-radius: 18px; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-pager:not(#_) { position: relative; z-index: 1; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: var(--space-2); margin-top: var(--space-1); }
-html body #app .sanctuary-shell .conduit-loadout .loadout-pager:not(#_) button { min-height: 44px !important; padding: var(--space-2) var(--space-4) !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-row:not(#_) { grid-template-columns: 56px minmax(0, 1fr) auto auto !important; grid-template-areas: none !important; grid-template-rows: auto !important; align-items: center !important; column-gap: var(--space-2) !important; row-gap: 0 !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-row:not(#_) > * { grid-row: 1 !important; grid-area: auto !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-row:not(#_) > .loadout-owned-art { width: 56px !important; height: 56px !important; }
-html body #app .sanctuary-shell .conduit-loadout .loadout-owned-row:not(#_) > button { min-height: 44px !important; height: 44px !important; padding: 0 var(--space-3) !important; align-self: center !important; }
-html body #app .sanctuary-shell .conduit-loadout :is(.loadout-target-cue, .loadout-search-status):not(#_) { margin: 0 !important; }
 
 /* ---------- Palette-matched celebrations (owner request): banners and cinematics use the obtained thing's colours ---------- */
 .fx-scope { position: fixed; inset: 0; pointer-events: none; z-index: 903; overflow: hidden; }

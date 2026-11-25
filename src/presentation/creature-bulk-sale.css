@@ -1,12 +1,3 @@
-.creature-bulk-sale { padding: 16px; margin: 12px 0; border: 1px solid var(--gild-line); border-radius: var(--radius-md); background: var(--glass-panel); box-shadow: var(--gild-inner); }
-.creature-bulk-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.creature-bulk-sale p { margin: 12px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
-.creature-bulk-copy { padding: 10px; margin: 8px; border: 1px solid var(--gild-hairline); border-radius: var(--radius-sm); background: var(--surface-inset); }
-.creature-bulk-copy label { display: grid; gap: 8px; margin: 6px 0; }
-.creature-bulk-copy .creature-bulk-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.creature-bulk-copy input { width: 22px; height: 22px; accent-color: var(--element, #ddd); }
-.creature-bulk-copy select { width: 100%; min-height: 44px; white-space: normal; }
-html body #app .ref-collection-card.is-sale-selected { outline: 2px solid var(--element, #ddd); outline-offset: -2px; }
-.creature-bulk-copy[hidden], .creature-bulk-copy [hidden], .creature-bulk-sale [hidden] { display: none; }
+/* The multi-select sale review dialog (`main.ts`). The sale controls themselves are on the kit (`ui-kit/screens/team.css`). */
 .creature-bulk-review { display: grid; gap: 10px; padding: 0; list-style: none; }
 .creature-bulk-review li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; padding: 12px; border: 1px solid var(--gild-hairline); border-radius: var(--radius-sm); background: var(--glass-raised); }

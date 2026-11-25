@@ -27,7 +27,6 @@ import { getConduit } from '../content/conduits';
 import { radiantConduitDescription } from '../content/conduit-effect-text';
 import { bracketReferences } from './reference-text';
 import { radiantConduitPrimitives } from '../content/conduit-effects';
-import { information } from './information';
 import { radiantAttunementNames, radiantAttunementProfile as radiantAttunementStatText } from './master-text';
 
 export const radiantStatKeys = ['hp', 'attack', 'defense', 'recovery'] as const;
@@ -127,7 +126,13 @@ export function radiantFlareTierUnlocked(loadout: RadiantLoadout, tier: Converge
   return loadout.form >= tierForm[tier] && loadout.convergenceRank >= tierRank[tier];
 }
 
-function flareCost(loadout: RadiantLoadout, tier: ConvergentLightTier): string {
+/** The rank and form a Convergent Light tier unlocks at. */
+export function radiantFlareRequirement(tier: ConvergentLightTier): { rank: number; form: number } {
+  return { rank: tierRank[tier], form: tierForm[tier] };
+}
+
+/** Exact Luminosity cost of a Convergent Light tier after this loadout's Skill Efficiency, e.g. "100 Luminosity". */
+export function flareCost(loadout: RadiantLoadout, tier: ConvergentLightTier): string {
   const cost = radiantFlareTierCost(radiantBearerKits[loadout.starter].baseCost, tier,
     radiantLoadoutSkillStats(loadout, 'flare').skillEfficiency);
   return `${cost} Luminosity`;
@@ -292,21 +297,6 @@ export function radiantKitSections(loadout: RadiantLoadout): string {
     { title: 'Convergent Light', kind: 'flares', content: `<div class="info-flare-grid">${(['sparkling', 'glimmering', 'ultimate'] as const).map(tier => radiantFlareArticle(loadout, tier)).join('')}</div>` },
     { title: 'Passive Skill', kind: 'passive', content: radiantPassiveArticle(loadout) },
   ]);
-}
-
-export function radiantCompactOverview(loadout: RadiantLoadout): string {
-  const activeTier = convergentLightTier(loadout.convergenceRank);
-  return `<div class="ref-compact-kit">
-    ${radiantLeaderArticle(loadout)}${radiantSkillArticle(loadout, 1)}${radiantSkillArticle(loadout, 2)}${radiantPassiveArticle(loadout)}
-    <section class="ref-flare-summary"><header class="ref-flare-heading"><h3>${radiantFlareTierNames[activeTier]} · ${escape(radiantSkillName(loadout.starter, 'flare'))} · Rank ${loadout.convergenceRank}</h3>
-      ${information(`unit-reference-${loadout.id}`, characterName(loadout.starter, loadout.form),
-        radiantCharacterSheet(loadout, false), 'Full character information', 'Details')}</header>
-      <p data-radiant-kit-text="flare">${escape(radiantFlareText(loadout.starter, activeTier))}</p>
-      <div class="ref-flare-actions" aria-label="Convergent Light rank bands">${(['sparkling', 'glimmering', 'ultimate'] as const).map(tier =>
-        information(`unit-flare-${loadout.id}-${tier}`, radiantFlareTierNames[tier], radiantFlareArticle(loadout, tier),
-          radiantFlareTierNames[tier], tier === 'sparkling' ? 'Sparkling' : tier === 'glimmering' ? 'Glimmering' : 'Ultimate')).join('')}</div>
-    </section>
-  </div>`;
 }
 
 export function radiantCharacterSheet(loadout: RadiantLoadout, includeProfile = true, squadState = 'Form preview'): string {

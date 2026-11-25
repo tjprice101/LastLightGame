@@ -38,10 +38,10 @@ describe('explicit in-game motion preference', () => {
   });
 
   it('supports both system and explicit in-game reduced motion for the portrait animation', () => {
-    const workspaceCss = readFileSync(join(process.cwd(), 'src', 'presentation', 'menu-workspace.css'), 'utf8');
-    expect(workspaceCss).toContain('html[data-menu-workspace]:not([data-motion="reduced"])');
-    expect(workspaceCss).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(workspaceCss).toContain('.ref-character-portrait::before { animation: none !important; }');
+    // The Team figure rises only under full effective motion, which folds in both the system and the in-game setting.
+    const teamCss = readFileSync(join(process.cwd(), 'src', 'ui-kit', 'screens', 'team.css'), 'utf8');
+    expect(teamCss).toContain(':root[data-motion-effective="full"] .lk-screen[data-arrive] .lk-team-figure img');
+    expect(teamCss).not.toMatch(/^\.lk-team-figure img[^{]*\{[^}]*animation/m);
     expect(readFileSync(join(process.cwd(), 'src', 'style.css'), 'utf8'))
       .toContain(':root[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }');
   });

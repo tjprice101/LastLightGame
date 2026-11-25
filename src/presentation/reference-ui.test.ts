@@ -135,19 +135,20 @@ describe('replacement reference screen structures', () => {
     expect(grid).toContain(`aria-label="${characterName('tide', 1)}, level 20"`);
   });
 
-  it('separates Team growth and equipment into persistent sub-menus and ability dialogs', () => {
+  it('separates Team growth and equipment into persistent sub-menus with exact kit details', () => {
     const wallet = account();
     const html = referenceTeam(wallet, { view: 'detail', selected: 'ember', element: '', sort: 'level' });
     expect(html).not.toContain('ref-team-sidebar');
     expect(html).toContain('lk-team-plate');
     expect(html).toContain('data-reference-level>12 / 30');
     expect(html.match(/<i data-filled>/g)).toHaveLength(1);
+    for (const eyebrow of ['Skill 1', 'Skill 2', 'Leader Skill', 'Passive Skill', 'Attunement']) expect(html).toContain(`<p class="lk-eyebrow">${eyebrow}</p>`);
     for (const heading of ['Stats', 'Skill stats', 'Leader Skill', 'Skills', 'Convergent Light', 'Passive Skill', 'Personal Master / Conduits']) expect(html).toContain(`>${heading}</h3>`);
     expect(html).toContain('Attunement · Equinox');
     for (const tab of ['overview', 'upgrade-1', 'upgrade-0', 'equipment']) expect(html).toContain(`data-character-tab="${tab}"`);
     expect(html).not.toContain('data-information="bearer-lore-');
-    expect(html.match(/class="hub-ability radiant-flare/g)).toHaveLength(6);
-    expect(html.match(/data-information="unit-flare-/g)).toHaveLength(3);
+    expect(html.match(/class="hub-ability radiant-flare/g)).toHaveLength(3);
+    expect(html.match(/class="lk-team-tier"/g)).toHaveLength(3);
     expect(html).toContain('data-character-view="overview"');
     expect(html).toContain('aria-label="Current combat stats"');
     expect(html).toContain('>Health</dt>');
@@ -157,22 +158,22 @@ describe('replacement reference screen structures', () => {
     expect(html).not.toContain('data-upgrade=');
     expect(html).toContain('data-make-leader="ember"');
     expect(html).not.toContain('character-upgrade-grid');
+    expect(html).not.toContain('lk-legacy');
     expect(html).toContain(characterName('ember'));
     const state = { view: 'detail', selected: 'ember', element: '', sort: 'level' } as const;
-    const equipment = referenceTeam(wallet, { ...state, tab: 'equipment' });
+    const equipment = referenceTeam(wallet, { ...state, view: 'conduits' });
     expect(equipment.match(/data-conduit-slot=/g)).toHaveLength(8);
     expect(equipment).toContain('Master slot');
-    expect(equipment).not.toContain('loadout-heading-links');
     expect(equipment).not.toContain('data-upgrade="level"');
     for (const [tab, action] of [['upgrade-1', 'level'], ['upgrade-0', 'evolve']]) {
       const growth = referenceTeam(wallet, { ...state, tab });
       expect(growth).toContain(`aria-pressed="true" data-character-tab="${tab}"`);
       expect(growth).toContain(`data-upgrade="${action}"`);
       expect(growth).toContain('Owned / Required');
-      expect(growth).toContain('upgrade-stat-preview');
-      expect(growth).toContain(`class="ref-growth-preview-heading">${tab === 'upgrade-0' ? 'Stat &amp; form preview' : 'Level &amp; stat preview'}</h3>`);
-      expect(growth).not.toContain('<details class="ref-growth-preview"');
-      expect(growth).not.toContain('<summary>Stat');
+      expect(growth).toContain('class="lk-team-changes"');
+      expect(growth).toContain('class="lk-team-step"');
+      expect(growth).not.toContain('<details');
+      expect(growth).not.toContain('lk-legacy');
       expect(growth).toContain('id="upgrade-result"');
     }
   });
@@ -204,7 +205,7 @@ describe('replacement reference screen structures', () => {
     expect(html).not.toContain('ref-team-sidebar');
     expect(html).toContain('data-character-tab="equipment"');
     expect(html).not.toContain('data-information="bearer-lore-');
-    expect(html.match(/class="hub-ability radiant-flare/g)).toHaveLength(6);
+    expect(html.match(/class="hub-ability radiant-flare/g)).toHaveLength(3);
     expect(html).not.toContain('Select an ability to see');
     expect(header).toContain(selected === 'tide' ? 'Squad leader' : selected === 'ember' ? 'data-make-leader="ember"' : 'Add to squad');
     expect(wallet).toEqual(before);
@@ -218,37 +219,35 @@ describe('replacement reference screen structures', () => {
     const html = referenceTeam(wallet, { view: 'creatures', selected: 'ember', element: '', sort: 'level' });
     for (const copy of [first, second]) expect(html).toContain(`data-team-capture-detail="${copy.instanceId}"`);
     expect(html).toContain('data-team-collection="creatures"');
-    expect(html).toContain('data-menu-page-size="4"');
-    expect(html).toContain('class="ref-collection-card ref-capture-card"');
-    expect(html).toContain('aria-label="Captured Elemental-Devourers pages"');
+    expect(html).not.toContain('data-menu-page-size');
+    expect(html).toContain('class="lk-team-cards" aria-label="Captured Elemental-Devourers"');
     expect(html).toContain('Search captured Elemental-Devourers');
     expect(html).toContain('data-team-sort');
     expect(html).toContain('data-collection-item');
     expect(html).toContain('Filter captured Elemental-Devourers');
+    expect(html).toContain('data-bulk-sale');
     expect(html).toContain(`data-character-lock="${first.instanceId}" data-lock-value="true" aria-pressed="false"`);
     expect(html).toContain(`data-character-lock="${second.instanceId}" data-lock-value="false" aria-pressed="true"`);
-    expect(html.match(/Copy [12]/g)).toHaveLength(4);
     expect(html).not.toContain('data-captured-copy');
+    expect(html).not.toMatch(/class="[^"]*\b(ref|hub)-/);
     const detail = referenceTeam(wallet, { view: 'capture', selected: 'ember', capture: first.instanceId, element: '', sort: 'level' });
-    expect(detail).toContain('ref-character-header');
-    expect(detail).toContain('ref-character-panels');
-    expect(detail).toContain('ref-character-overview ref-capture-panel');
+    expect(detail).toContain('lk-team-plate');
+    expect(detail).toContain('data-capture-panel="overview"');
     expect(detail).toContain('data-capture-tab="upgrade-1"');
     expect(detail).toContain('data-capture-tab="sale"');
     expect(detail).not.toContain('mono-character-quad');
-    expect(detail).not.toContain('All captured Elemental-Devourers</button>');
     expect(detail).not.toContain('data-conduit-count');
-    expect(detail).not.toContain('ref-master-slot');
+    expect(detail).not.toContain('data-master-equipment');
     expect(detail).not.toContain('data-owned-capture');
     expect(detail.match(/data-captured-copy=/g)).toHaveLength(1);
     expect(detail).not.toContain('data-capture-conduit=');
     expect(detail).not.toContain('loadout-summary');
     expect(detail.match(/data-open-loadout/g)).toHaveLength(1);
     expect(detail).not.toContain('data-team-view="formation">Edit squad');
-    expect(detail.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
     expect(detail).not.toContain(`data-level-capture="${first.instanceId}"`);
     expect(detail).toContain('Maximum level 60');
     expect(detail).toContain(`data-max-level="${first.instanceId}"`);
+    expect(detail).not.toMatch(/class="[^"]*\b(ref|hub)-/);
   });
 
   it('searches and filters the owned Element-Bearer collection without mutating account data', () => {
@@ -278,23 +277,22 @@ describe('replacement reference screen structures', () => {
     wallet.squad = [copy.instanceId, 'ember'];
     const before = structuredClone(wallet);
     const html = referenceTeam(wallet, { view: 'capture', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
-    expect(html).toContain('ref-team-detail ref-capture-detail');
-    expect(html).not.toContain('captured-stage');
-    expect(html).not.toContain('ref-copy-management');
-    expect(html).toContain(stats(copy));
+    expect(html).toContain(`class="lk-team-detail" data-captured-copy="${copy.instanceId}"`);
+    expect(html).toContain('aria-label="Archived stats"');
+    expect(html.match(/class="lk-stat"/g)).toHaveLength(10);
     expect(html).not.toContain('loadout-summary');
     expect(html).toContain('data-open-loadout');
-    expect(html).not.toContain('ref-equipment-slot loadout-slot');
+    expect(html).not.toContain('data-loadout-slot=');
     const loadout = referenceTeam(wallet, { view: 'capture-conduits', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
     expect(loadout).toContain('Character Masters are for their named Element-Bearer only.');
-    expect(loadout).toContain('ref-master-slot');
+    expect(loadout).toContain('data-loadout-master');
     expect(html).not.toContain('data-master-equipment=');
     expect(html).toContain(`data-character-lock="${copy.instanceId}"`);
     expect(html).toContain('Fixed form · Cannot evolve');
     for (const skill of capturedProgress(copy).skills) expect(html).toContain(skill.name);
     if (creatureId.includes('heavens')) {
-      expect(html.match(/class="creature-sale-choice" data-sell-creature="[^"]+" data-sale-option="[^"]+" disabled/g)).toHaveLength(4);
-    } else expect(html).toContain(`data-sell-creature="${copy.instanceId}" disabled`);
+      expect(html.match(/disabled data-sell-creature="[^"]+" data-sale-option="[^"]+"/g)).toHaveLength(4);
+    } else expect(html).toContain(`disabled data-sell-creature="${copy.instanceId}"`);
     expect(html).toContain('Sale protected: In squad');
     expect(wallet).toEqual(before);
   });
@@ -304,7 +302,7 @@ describe('replacement reference screen structures', () => {
     const copy = createCreatureCopy('infusion:treasury:0', 1, 120);
     wallet.capturedCharacters = [copy];
     const html = referenceTeam(wallet, { view: 'capture', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
-    expect(html).toContain(`data-sell-creature="${copy.instanceId}" >Sell copy`);
+    expect(html).toContain(`data-variant="danger" data-sell-creature="${copy.instanceId}"><span>Sell copy</span>`);
     expect(html).toContain('Maximum level 60');
     expect(html).not.toContain('data-level-capture');
     expect(html).not.toContain('data-upgrade-kind="evolve"');

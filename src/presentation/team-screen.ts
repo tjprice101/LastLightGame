@@ -5,8 +5,8 @@
  * evolution and combat stats on a glass plate and the kit and growth behind tabs; the squad is three slots
  * with a picker. Every `data-*` hook the handlers in `main.ts` use is unchanged.
  *
- * N6a keeps the detail tab panels (Overview, Level, Evolve), Captured Elemental-Devourers, Loadouts and the
- * Conduit pages in a legacy embed until step N6b. Rendering never writes to the account.
+ * The tab panels are `team-panels.ts`, captured Elemental-Devourers `team-devourers.ts`, the Conduit page
+ * `conduit-loadout.ts` and Loadouts `saved-loadouts.ts`, all on the kit (N6b). Rendering never writes to the account.
  */
 import { elements, type ElementId } from '../content/activities';
 import { characterArt, characterName } from '../content/character-art';
@@ -18,10 +18,14 @@ import { getStarter, isStarterId, type StarterId } from '../content/starters';
 import { equippedSquad, ownedCharacters, ownedProgress, type Account } from '../game/account';
 import { bar, button, chip, info, panel, screen, segmented, text, type Html } from '../ui-kit/html';
 import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout, radiantLeaderText } from './character-combat';
-import { characterDetail } from './hub';
+import { bearerPanel } from './team-panels';
 import { portrait } from './portrait';
 import { compactPortrait } from './compact-portrait';
-import { captureView, conduitView, loadoutsView, type ReferenceTeamState } from './reference-team';
+import { type ReferenceTeamState } from './reference-team';
+import { conduitLoadout } from './conduit-loadout';
+import { squadLoadoutsPanel } from './saved-loadouts';
+import { devourerCollection, devourerDetail } from './team-devourers';
+import { getCreature } from '../content/creatures';
 import { squadFormation } from './roster';
 import { teamHeroStats } from './team-hero';
 import { uiIcon } from './ui-icon';
@@ -29,15 +33,13 @@ import { escapeDialogText } from './game-dialog';
 
 type Icon = Parameters<typeof uiIcon>[0];
 
-const legacyEmbed = (inner: Html): Html =>
-  `<div class="shell sanctuary-shell lk-legacy lk-legacy-embed"><div class="sanctuary-content">${inner}</div></div>`;
-
 /** Crumbs are buttons on the Team handler (`data-team-view`), so Back history records each level. */
 function crumbs(parts: readonly [string, string][]): Html {
   return parts.map(([view, label]) => `<button type="button" class="lk-crumb" data-team-view="${view}">${text(label)}</button>`).join('<span class="lk-crumb-sep" aria-hidden="true">›</span>');
 }
 const toHub = crumbs([['menu', 'Team']]);
 const toCollection = crumbs([['menu', 'Team'], ['bearers', 'Element-Bearers']]);
+const toCreatures = crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers']]);
 
 /** A face crop for small cards; the full figure is kept for the hero and the squad slots. */
 const face = (id: StarterId, account: Account): Html => {
@@ -169,12 +171,12 @@ function detail(account: Account, id: StarterId, tab: string): { title: string; 
     <span data-owned-progress class="lk-team-sr">Lv.${progress.level} · Evo.${displayEvolution(id, progress.evolution)}</span>
   </div>`;
   const tabs = segmented({ label: 'Element-Bearer sections', attrs: 'data-character-tabs', options: detailTabs.map(([key, label]) => ({ label, attrs: `data-character-tab="${key}"`, selected: key === tab })) });
-  const panels = legacyEmbed(`<div class="ref-screen ref-team ref-team-focused"><section class="ref-team-detail ref-bearer-detail"><section class="hub-detail ref-character-panels" aria-label="Element-Bearer details and upgrades">${characterDetail(starter, tab, account, true)}</section></section></div>`);
+  const panels = bearerPanel(starter, tab, account);
   return {
     title: characterName(id, progress.evolution, rise), flavour: `${characterArt(id, progress.evolution).title} · ${starter.weapon}`, accent: starter.elementId,
     body: `<div class="lk-team-detail" data-team-detail-view data-acquisition-character="${id}" data-character-view="${tab}">
       <div class="lk-team-hero"><div class="lk-team-figure" data-team-portrait><span class="lk-team-halo" aria-hidden="true"></span><span class="lk-team-portrait">${portrait(starter, progress.evolution, rise)}</span></div></div>
-      <div class="lk-team-work">${plate}${tabs}<div data-character-panel>${panels}</div></div></div>`,
+      <div class="lk-team-work">${plate}${tabs}<div class="lk-team-panel" data-character-panel>${panels}</div></div></div>`,
   };
 }
 
@@ -193,14 +195,27 @@ function level(account: Account, state: ReferenceTeamState): TeamLevel {
       const squad = squadFormation(account);
       return { title: 'Squad', flavour: `Up to ${squadMemberLimit} Element-Bearers. The first slot leads.`, crumbs: toHub, actions: squad.actions, body: squad.body };
     }
-    case 'loadouts': return { title: 'Loadouts', flavour: 'Save a squad and every member’s Conduits, then swap in one tap.', crumbs: toHub, body: legacyEmbed(loadoutsView(account)) };
-    case 'creatures': return { title: 'Elemental-Devourers', flavour: 'Captured in the field. Lock the ones you want to keep.', crumbs: toHub, body: legacyEmbed(captureView(account, state)) };
-    case 'capture': return { title: 'Elemental-Devourer', crumbs: crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers']]), body: legacyEmbed(captureView(account, state)) };
-    case 'conduits': case 'capture-conduits': {
-      const owner = state.view === 'conduits' && account.characters[state.selected] ? getStarter(state.selected) : null;
+    case 'loadouts': return { title: 'Loadouts', flavour: 'Save a squad and every member’s Conduits, then swap in one tap.', crumbs: toHub, body: squadLoadoutsPanel(account) };
+    case 'creatures': return { title: 'Elemental-Devourers', flavour: 'Captured in the field. Lock the ones you want to keep.', crumbs: toHub, body: devourerCollection(account, state) };
+    case 'capture': {
+      const copy = devourerDetail(account, state.capture ?? '', state.tab);
+      return { ...copy, accent: copy.accent as ElementId, crumbs: toCreatures };
+    }
+    case 'conduits': {
+      if (!account.characters[state.selected]) throw new Error('Choose an owned Element-Bearer.');
+      const owner = getStarter(state.selected);
       return {
-        title: 'Conduits', flavour: owner ? `Equipping ${nameOf(owner.id, account)}.` : undefined, accent: owner?.elementId,
-        crumbs: state.view === 'conduits' ? toCollection : crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers']]), body: legacyEmbed(conduitView(account, state)),
+        title: 'Conduits', flavour: `Equipping ${nameOf(owner.id, account)}.`, accent: owner.elementId,
+        crumbs: crumbs([['menu', 'Team'], ['bearers', 'Element-Bearers'], ['detail', owner.name]]), body: conduitLoadout(owner.id, nameOf(owner.id, account), owner.elementId, account),
+      };
+    }
+    case 'capture-conduits': {
+      const copy = account.capturedCharacters?.find(entry => entry.instanceId === state.capture);
+      if (!copy) throw new Error('Choose an owned captured Elemental-Devourer.');
+      const creature = getCreature(copy.creatureId);
+      return {
+        title: 'Conduits', flavour: `Equipping ${creature.name}. Archived only: these Conduits do not affect live battles.`, accent: creature.element,
+        crumbs: crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers'], ['capture', creature.name]]), body: conduitLoadout(copy.instanceId, creature.name, creature.element, account),
       };
     }
     default: {

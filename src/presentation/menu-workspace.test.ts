@@ -17,13 +17,12 @@ describe('live redesigned menus', () => {
     const root = document.createElement('div');
     root.innerHTML = `<section class="ref-exchange" data-menu-page-size="8" data-menu-current-page="1">
       <div class="exchange-catalog">${Array.from({ length: 16 }, (_, i) => `<button data-market-material="${i}">${i}</button>`).join('')}</div>${menuPager('Materials')}</section>
-      <section class="ref-team-collection" data-menu-page-size="1" data-menu-current-page="1">
-        <button data-collection-item data-menu-page-item></button><button data-collection-item data-menu-page-item></button>${menuPager('Units')}</section>`;
+      <ul class="lk-team-cards"><li data-collection-item data-collection-search="ember"></li><li data-collection-item data-collection-search="tide"></li></ul>`;
     formatMenuWorkspace(root);
-    filterTeamCollection(root, '');
+    filterTeamCollection(root, 'tide');
     expect(root.querySelector('.ref-exchange')!.getAttribute('data-menu-current-page')).toBe('1');
     expect(root.querySelector('.ref-exchange [data-menu-page-status]')!.textContent).toBe('2 / 2');
-    expect(root.querySelector('.ref-team-collection')!.getAttribute('data-menu-current-page')).toBe('0');
+    expect(Array.from(root.querySelectorAll<HTMLElement>('[data-collection-item]'), item => item.hidden)).toEqual([true, false]);
   });
   it('leaves the shell alone: the collapse toggles are gone and nothing is patched onto it (D-497)', () => {
     const root = document.createElement('div');

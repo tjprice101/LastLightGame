@@ -8,8 +8,8 @@ vi.mock('./settings', () => ({ reducedMotion: () => motion.reduced }));
 import { animateUnitWorkshop, resetUnitWorkshopEntrance } from './unit-luster';
 
 function roster(): HTMLElement {
-  // The Team collection now rises on the kit's own stagger (N6a); the Loadouts page still cascades here until N6b.
-  document.body.innerHTML = '<div class="ref-saved-loadouts-page"><article class="saved-loadout-card"></article><article class="saved-loadout-card"></article><article class="saved-loadout-card"></article></div>';
+  // The Team collection rises on the kit's own stagger (N6a); the open saved loadout's members cascade here (N6b).
+  document.body.innerHTML = '<section data-saved-loadouts><div data-saved-entry><article class="lk-loadout-member"></article><article class="lk-loadout-member"></article><article class="lk-loadout-member"></article></div><div data-saved-entry hidden><article class="lk-loadout-member"></article></div></section>';
   return document.body;
 }
 function store(selected: string): HTMLElement {
@@ -20,8 +20,8 @@ function store(selected: string): HTMLElement {
   return document.body;
 }
 function loadout(owner: string): HTMLElement {
-  document.body.innerHTML = `<section class="conduit-loadout"><section class="loadout-master"></section><article class="loadout-slot"></article><article class="loadout-slot"></article>
-    <div class="loadout-owned-list"><article class="loadout-owned-row"><button data-loadout-owner="${owner}"></button></article><article class="loadout-owned-row" hidden></article></div></section>`;
+  document.body.innerHTML = `<section data-conduit-loadout data-character-equipment="${owner}"><div data-loadout-master></div><ol><li data-loadout-slot="0"></li><li data-loadout-slot="1"></li></ol>
+    <div data-loadout-list><article data-loadout-conduit="vigil-core"></article><article data-loadout-conduit="siegebound-drive" hidden></article></div></section>`;
   return document.body;
 }
 const cascading = () => document.querySelectorAll('.luster-stagger-item').length;
@@ -43,7 +43,7 @@ describe('Element-Bearer and Conduit workshop entrance (D-466)', () => {
   it('skips hidden owned Conduits and treats each Bearer loadout as its own arrival', () => {
     animateUnitWorkshop(loadout('ember'));
     expect(cascading()).toBe(4);
-    expect(document.querySelector('.loadout-owned-row[hidden]')?.classList.contains('luster-stagger-item')).toBe(false);
+    expect(document.querySelector('[data-loadout-conduit][hidden]')?.classList.contains('luster-stagger-item')).toBe(false);
     vi.advanceTimersByTime(2000);
     animateUnitWorkshop(loadout('ember'));
     expect(cascading()).toBe(0);
@@ -84,13 +84,13 @@ describe('Workshop Jewel & Gold skin (D-466)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('replaces mono-gray surfaces, borders and text with tokens', () => {
     for (const name of ['upgrade-result.css', 'calamitic-ascension.css', 'calamity.css', 'shop-host.css', 'roster.css',
-      'saved-loadouts.css', 'conduit-loadout.css', 'conduit-store.css', 'conduit-upgrade.css', '../character-screen.css']) {
+      'conduit-loadout.css', 'conduit-store.css', 'conduit-upgrade.css', '../character-screen.css']) {
       expect(css(name), name).not.toMatch(/#(1a1a1c|18181b|131314|0b0b0c|09090c|2d2d31|3a3a3f|a9a9ae|f4f4f5|211b1b|a94646)\b/i);
     }
   });
-  it('fills growth progress with gold and keeps mint off Level and Evolution bars', () => {
+  it('keeps the workshop stylesheet in the menu-reference layer (growth bars are kit bars since N6b)', () => {
     const workshop = css('unit-workshop.css');
-    expect(workshop).toMatch(/\.workspace-evolution-steps \.is-filled i[^{]*\{\s*background: var\(--gild-fill\)/);
+    expect(workshop).not.toContain('workspace-evolution-steps');
     expect(workshop).toContain('@layer menu-reference');
   });
   it('keeps Squad formation controls at the 44px target (kit buttons and slot cards, N6a)', () => {

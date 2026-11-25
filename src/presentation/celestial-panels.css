@@ -5,22 +5,6 @@ html body #app .sanctuary-shell .sanctuary-header {
   box-shadow: inset 0 1px #ffffff30, 0 7px 22px #0007 !important;
 }
 
-html body #app .sanctuary-shell .ref-roster-toolbar {
-  align-items: center;
-  padding: 8px;
-  border: 1px solid #ffffff24;
-  border-radius: 10px;
-  background: #070a10a6;
-}
-html body #app .sanctuary-shell .ref-roster-toolbar .ref-collection-search {
-  display: flex;
-  flex: 1 1 16rem;
-  min-width: min(100%, 16rem);
-}
-html body #app .sanctuary-shell .ref-roster-toolbar .ref-collection-search input { width: 100%; min-width: 0; }
-html body #app .sanctuary-shell .ref-team-collection [data-collection-item][hidden],
-html body #app .sanctuary-shell .ref-team-collection [data-collection-empty][hidden] { display: none !important; }
-
 html body #app .sanctuary-shell .bubble-squad-formation::before {
   content: "";
   position: absolute;
@@ -56,33 +40,6 @@ html body #app .sanctuary-shell .bubble-squad-caption {
 html body #app .sanctuary-shell .bubble-squad-caption :is(b, small) {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-html body #app .sanctuary-shell .ref-bearer-detail .ref-bar {
-  border: 1px solid #e6edf36b;
-  box-shadow: inset 0 2px 5px #000b;
-}
-html body #app .sanctuary-shell .ref-character-panels .character-upgrade-grid > .character-category {
-  border: 1px solid #b8c5d34d;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #202a35e8, #090e16f5);
-  box-shadow: inset 0 1px #ffffff24, 0 8px 18px #0005;
-}
-html body #app .sanctuary-shell .ref-character-panels .upgrade-stat-preview > span {
-  min-width: 0;
-  padding: var(--space-2);
-  border: 1px solid #d7e1ed24;
-  border-radius: 5px;
-  background: #070b12a6;
-  overflow-wrap: anywhere;
-}
-html body #app .sanctuary-shell .ref-character-panels .upgrade-stat-preview strong {
-  font-size: 16px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-html body #app .sanctuary-shell .ref-character-panels .upgrade-resources > li {
-  border-radius: 7px;
 }
 
 @media (min-width: 961px) {

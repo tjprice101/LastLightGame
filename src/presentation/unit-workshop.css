@@ -6,77 +6,27 @@
  */
 @layer menu-reference {
   /* Growth progress is luster, not a gain: gold fills replace mint (D-461 keeps green for gains). */
-  .sanctuary-shell .workspace-evolution-steps .is-filled i:not(#_):not(#_):not(#_):not(#_) {
-    background: var(--gild-fill) !important;
-    box-shadow: 0 0 10px #f7e3a140;
-  }
-  .sanctuary-shell .workspace-growth-meter:not(#_):not(#_):not(#_):not(#_)::-webkit-meter-optimum-value { background: var(--gild-fill) !important; }
-  .sanctuary-shell .workspace-growth-meter:not(#_):not(#_):not(#_):not(#_)::-moz-meter-bar { background: var(--gild-fill) !important; }
-  .sanctuary-shell .workspace-complete-label:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-line) !important;
-    color: var(--gild-light) !important;
-    background: #e0b45a14 !important;
-  }
+  
+  
+  
+  
 
   /* Level and Evolve preview: the stat column was squeezed beside the comparison, breaking words and
      numbers one character per line at 1280px. Comparison on top, stats in two readable columns. */
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .ref-growth-preview:not(#_):not(#_):not(#_):not(#_) {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .ref-growth-preview .hub-comparison:not(#_):not(#_):not(#_):not(#_) {
-    min-width: 0 !important;
-    gap: 8px !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .ref-growth-preview .upgrade-stat-preview:not(#_):not(#_):not(#_):not(#_) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .upgrade-stat-preview > span:not(#_):not(#_):not(#_):not(#_) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: baseline !important;
-    justify-content: space-between !important;
-    gap: 2px 8px !important;
-    padding: 6px 10px !important;
-    border: 1px solid var(--gild-hairline) !important;
-    border-radius: var(--radius-sm) !important;
-    background: var(--glass-panel) !important;
-    overflow-wrap: normal !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .upgrade-stat-preview :is(small, strong):not(#_):not(#_):not(#_):not(#_) {
-    overflow-wrap: normal !important;
-    word-break: normal !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .upgrade-stat-preview strong:not(#_):not(#_):not(#_):not(#_) {
-    white-space: nowrap !important;
-    font-variant-numeric: tabular-nums;
-  }
+  
+  
+  
+  
+  
+  
 
   /* Evolve fodder: the pager sat beside a two-column list, leaving each copy about 30px of text width. */
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-pages:not(#_):not(#_):not(#_):not(#_) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 6px !important;
-  }
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-pages > .menu-pager:not(#_):not(#_):not(#_):not(#_) { justify-self: center !important; }
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-copy:not(#_):not(#_):not(#_):not(#_) {
-    grid-template-columns: 24px 36px minmax(0, 1fr) !important;
-    align-items: center !important;
-    padding: 6px 8px !important;
-    border: 1px solid var(--gild-hairline) !important;
-    border-radius: var(--radius-sm) !important;
-  }
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-copy:has(input:checked):not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-mid) !important;
-    box-shadow: var(--glow-gild) !important;
-  }
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-copy > img:not(#_):not(#_):not(#_):not(#_) { width: 36px !important; height: 36px !important; }
-  .sanctuary-shell .ref-evolution-detail .evolution-fodder-copy :is(.evolution-fodder-info, strong, small):not(#_):not(#_):not(#_):not(#_) {
-    overflow-wrap: normal !important;
-    word-break: normal !important;
-    min-width: 0 !important;
-  }
+  
+  
+  
+  
+  
+  
 
   /* Calamitic Ascension entry: the rollout's flex:1 on every child span stretched the crown into a lens. */
   .sanctuary-shell .calamitic-ascension-entry > .ascension-crown:not(#_):not(#_):not(#_):not(#_) {
@@ -90,79 +40,40 @@
   
 
   /* Conduit loadout. */
-  .sanctuary-shell .conduit-loadout .loadout-master .loadout-master-select:not(#_):not(#_):not(#_):not(#_) { flex: none !important; }
-  .sanctuary-shell .conduit-loadout .loadout-master .loadout-master-text:not(#_):not(#_):not(#_):not(#_) { flex: 1 1 auto !important; min-width: 0 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-master .selection-trigger:not(#_):not(#_):not(#_):not(#_) {
-    width: max-content !important;
-    max-width: none !important;
-    white-space: nowrap !important;
-  }
-  .sanctuary-shell .conduit-loadout .loadout-slot.is-target:not(#_):not(#_):not(#_):not(#_) {
-    border-color: var(--gild-mid) !important;
-    box-shadow: var(--glow-gild) !important;
-    outline-color: var(--gild-light) !important;
-  }
+  
+  
+  
+  
   /* Owned Conduits: the list filled with as many rows as fit (fittedPageSize in conduit-loadout.ts) instead of
      two. Header, tools and filters unwrap into one grid so Sort sits in the heading row and the equipment
      filter beside Search, giving the list the height of a whole filter row. Rows are compact; wide panels
      show two columns. */
-  .sanctuary-shell .conduit-loadout .loadout-owned:not(#_):not(#_):not(#_):not(#_) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
-    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto !important;
-    align-items: center !important;
-    gap: 6px 8px !important;
-    container: loadout-owned / inline-size;
-  }
-  .sanctuary-shell .conduit-loadout .loadout-owned > :is(.ref-panel-heading, .loadout-tools, .loadout-filters):not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .ref-panel-heading > span:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; grid-column: 1 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-sort:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; grid-column: 2 !important; width: 100% !important; max-width: none !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .ref-panel-heading > [data-page="conduit-store"]:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; grid-column: 3 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-search:not(#_):not(#_):not(#_):not(#_) { grid-row: 2 !important; grid-column: 1 !important; min-width: 0 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-filter-group:last-child:not(#_):not(#_):not(#_):not(#_) { grid-row: 2 !important; grid-column: 2 / -1 !important; justify-self: end !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-filter-group:first-child:not(#_):not(#_):not(#_):not(#_) { grid-row: 3 !important; grid-column: 1 / -1 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-filter-group:not(#_):not(#_):not(#_):not(#_) { display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-search input:not(#_):not(#_):not(#_):not(#_) { padding-inline: 12px !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > :is(.loadout-target-cue, .loadout-search-status):not(#_):not(#_):not(#_):not(#_) { grid-row: 5 !important; align-self: center !important; margin: 0 !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .loadout-target-cue:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; border-left-color: var(--gild-mid) !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .loadout-search-status:not(#_):not(#_):not(#_):not(#_) { grid-column: 2 / -1 !important; text-align: right !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .loadout-owned-list:not(#_):not(#_):not(#_):not(#_) {
-    grid-row: 6 !important;
-    grid-column: 1 / -1 !important;
-    align-self: stretch !important;
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
-    grid-auto-rows: max-content !important;
-    align-content: start !important;
-    gap: 6px !important;
-    overflow: hidden !important;
-  }
-  .sanctuary-shell .conduit-loadout .loadout-owned > .loadout-pager:not(#_):not(#_):not(#_):not(#_) { grid-row: 7 !important; grid-column: 1 / -1 !important; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Narrow panels: Search takes the whole row and the equipment filter moves below it. */
-  @container loadout-owned (max-width: 515px) {
-    .sanctuary-shell .conduit-loadout .loadout-owned .loadout-search:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; }
-    .sanctuary-shell .conduit-loadout .loadout-owned .loadout-filter-group:last-child:not(#_):not(#_):not(#_):not(#_) { grid-row: 3 !important; grid-column: 1 / -1 !important; justify-self: start !important; }
-    .sanctuary-shell .conduit-loadout .loadout-owned .loadout-filter-group:first-child:not(#_):not(#_):not(#_):not(#_) { grid-row: 4 !important; }
-  }
+  
   @media (min-width: 1200px) {
     /* Wider owned panel so Search keeps its full placeholder beside the equipment filter. */
-    .sanctuary-shell .ref-conduit-page .loadout-layout:not(#_):not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important; }
+    
   }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-owned-row:not(#_):not(#_):not(#_):not(#_) {
-    grid-template-columns: 44px minmax(0, 1fr) auto auto !important;
-    gap: 8px !important;
-    min-height: 0 !important;
-    padding: 4px 8px !important;
-  }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-owned-art:not(#_):not(#_):not(#_):not(#_) { width: 44px !important; height: 44px !important; grid-row: auto !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-owned-text:not(#_):not(#_):not(#_):not(#_) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 0 6px !important;
-  }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-owned-text b:not(#_):not(#_):not(#_):not(#_) { flex-basis: 100% !important; line-height: 1.25 !important; overflow-wrap: normal !important; }
-  .sanctuary-shell .conduit-loadout .loadout-owned .loadout-owned-text small:not(#_):not(#_):not(#_):not(#_) { line-height: 1.3 !important; }
+  
+  
+  
+  
+  
 
   /* Conduit Store detail: content sat on the panel edge with a 40px artwork. */
   .sanctuary-shell .ref-conduit-store .ref-store-detail:not(#_):not(#_):not(#_):not(#_) { padding: 14px !important; gap: 10px !important; }
@@ -235,14 +146,8 @@
   }
 
   /* Current / Next comparison boxes were near-black slabs; jewel glass with a gold hairline. */
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .hub-comparison > div:not(#_):not(#_):not(#_):not(#_) {
-    border: 1px solid var(--gild-hairline) !important;
-    background: var(--glass-panel) !important;
-  }
-  .sanctuary-shell .ref-bearer-detail[data-character-view^="upgrade-"] .hub-comparison > div:last-child:not(#_):not(#_):not(#_):not(#_) {
-    border-style: dashed !important;
-    border-color: var(--gild-line) !important;
-  }
+  
+  
 
   /* Formation Information button was 32px tall. */
   
@@ -267,88 +172,37 @@
      value, so the summary's four stat tiles step aside. Evolve tightens its preview and lays the
      required resources in one row. */
   @media (min-width: 1200px) {
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail:not(#_):not(#_):not(#_):not(#_) {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-      grid-template-rows: auto minmax(0, 1fr) !important;
-      align-content: start !important;
-      align-items: start !important;
-      gap: 8px 12px !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .workspace-growth-summary:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; grid-row: 1 !important; padding: 12px 14px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .upgrade-payment:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; grid-row: 2 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .character-upgrade-grid:not(#_):not(#_):not(#_):not(#_) {
-      grid-column: 1 !important;
-      grid-row: 2 !important;
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: 10px !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .convergent-rank-panel:not(#_):not(#_):not(#_):not(#_) { grid-column: 2 !important; grid-row: 1 / 3 !important; }
+    
+    
+    
+    
+    
     /* Convergent Light: the two rank actions stack; each has its button beside the heading and a compact
        multi-column cost grid, so a long Rank 20 bill (up to eight materials) stays inside the panel. */
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions:not(#_):not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > :is(.convergent-rank-panel, .workspace-growth-summary, .upgrade-payment, .character-upgrade-grid > *):not(#_):not(#_):not(#_):not(#_) { padding: 10px 14px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .workspace-growth-summary > header:not(#_):not(#_):not(#_):not(#_) { margin-bottom: 4px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions > div:not(#_):not(#_):not(#_):not(#_) {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) auto !important;
-      grid-auto-rows: auto !important;
-      align-items: center !important;
-      gap: 2px 10px !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions > div > :is(h4, .info-label):not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; margin: 0 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions > div > button:not(#_):not(#_):not(#_):not(#_) { grid-column: 2 !important; grid-row: 1 / span 2 !important; margin: 0 !important; align-self: center !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions > div > .upgrade-resources:not(#_):not(#_):not(#_):not(#_) {
-      grid-column: 1 / -1 !important;
-      display: grid !important;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
-      gap: 4px !important;
-      margin: 2px 0 0 !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions .upgrade-resources li:not(#_):not(#_):not(#_):not(#_) {
-      grid-template-columns: 24px minmax(0, 1fr) !important;
-      gap: 0 8px !important;
-      padding: 3px 8px !important;
-      min-height: 0 !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail .convergent-rank-actions .upgrade-resources li > :is(img, .currency-icon):not(#_):not(#_):not(#_):not(#_) { width: 24px !important; height: 24px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail:has(.upgrade-stat-preview) > .workspace-growth-summary .radiant-stats:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .workspace-growth-summary .radiant-stats:not(#_):not(#_):not(#_):not(#_) {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 6px !important;
-      margin-top: 10px !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-1"] .ref-growth-detail > .workspace-growth-summary .radiant-stats > div:not(#_):not(#_):not(#_):not(#_) {
-      display: flex !important;
-      align-items: baseline !important;
-      justify-content: space-between !important;
-      gap: 8px !important;
-      padding: 6px 10px !important;
-    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail > .workspace-growth-summary:not(#_):not(#_):not(#_):not(#_) { padding-block: 6px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail .hub-comparison .evolution-silhouette:not(#_):not(#_):not(#_):not(#_) { width: 44px !important; height: 44px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail .upgrade-payment .upgrade-resources:not(#_):not(#_):not(#_):not(#_) {
-      display: grid !important;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important;
-      gap: 6px !important;
-    }
+    
+    
+    
     /* With copies to choose: preview and costs own the left column; the step bar tops the copies picker. */
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder):not(#_):not(#_):not(#_):not(#_) {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
-      grid-template-rows: auto auto minmax(0, 1fr) !important;
-      align-content: start !important;
-      align-items: start !important;
-      gap: 8px 12px !important;
-    }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) > .character-upgrade-grid:not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) > .workspace-growth-summary:not(#_):not(#_):not(#_):not(#_) { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) .upgrade-benefits:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; grid-row: 1 / 3 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) .upgrade-payment:not(#_):not(#_):not(#_):not(#_) { grid-column: 1 !important; grid-row: 3 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) .evolution-fodder:not(#_):not(#_):not(#_):not(#_) { grid-column: 2 !important; grid-row: 2 / 4 !important; margin: 0 !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail:has(.evolution-fodder) > .workspace-growth-summary:not(#_):not(#_):not(#_):not(#_) { grid-template-columns: auto minmax(0, 1fr) !important; gap: 12px !important; }
-    .sanctuary-shell .ref-bearer-detail[data-character-view="upgrade-0"] .ref-evolution-detail .ref-evolution-action:not(#_):not(#_):not(#_):not(#_) { min-height: 44px !important; padding-block: 0 !important; }
+    
+    
+    
+    
+    
+    
+    
+    
   }
 }

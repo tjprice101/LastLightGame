@@ -4,7 +4,7 @@ import { radiantGearAmount } from '../content/conduit-effects';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyAccount, type Account } from '../game/account';
 import { createCreatureCopy } from '../game/character-instances';
-import { applyConduitSearch, bindConduitLoadout, conduitBuffLine, conduitLoadout, conduitLoadoutPageSize, conduitLoadoutView, conduitMatchesSearch, conduitRuleText, conduitSummary, filledConduitSlots, refreshConduitLoadout, resetConduitLoadoutView } from './conduit-loadout';
+import { applyConduitSearch, bindConduitLoadout, conduitBuffLine, conduitLoadout, conduitLoadoutPageSize, conduitLoadoutView, conduitMatchesSearch, conduitRuleText, filledConduitSlots, refreshConduitLoadout, resetConduitLoadoutView } from './conduit-loadout';
 import { conduits, getConduit, conduitEffect } from '../content/conduits';
 import { teamScreen as referenceTeam } from './team-screen';
 import { updateCharacterTab } from './hub';
@@ -41,7 +41,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(wallet).toEqual(before);
     dragEvent('drop', '[data-loadout-slot="0"]');
     expect(change).toHaveBeenLastCalledWith({ owner: 'ember', slot: 0, conduit: 'vigil-core' });
-    expect(host.querySelector('.is-dragging, .is-drop-target')).toBeNull();
+    expect(host.querySelector('[data-dragging], [data-drop-target]')).toBeNull();
     dragEvent('dragstart', '[data-loadout-slot="0"]');
     dragEvent('drop', '[data-loadout-slot="1"]');
     expect(change).toHaveBeenLastCalledWith({ owner: 'ember', slot: 1, conduit: 'siegebound-drive', fromSlot: 0 });
@@ -60,9 +60,9 @@ describe('Conduit loadout (D-229)', () => {
     event('drop', '[data-loadout-slot="0"]');
     event('dragstart', '[data-loadout-conduit="vigil-core"]');
     event('dragend', '[data-loadout-conduit="vigil-core"]');
-    expect(host.querySelector('.is-dragging')).toBeNull();
+    expect(host.querySelector('[data-dragging]')).toBeNull();
     event('dragstart', '[data-loadout-conduit="vigil-core"]');
-    host.querySelector<HTMLElement>('.conduit-loadout')!.dataset.loadoutSignature = 'changed';
+    host.querySelector<HTMLElement>('[data-conduit-loadout]')!.dataset.loadoutSignature = 'changed';
     event('drop', '[data-loadout-slot="0"]');
     expect(change).not.toHaveBeenCalled();
   });
@@ -76,7 +76,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(button().textContent).toBe('Unequip All');
     expect(button().dataset.loadoutOwner).toBe('ember');
     expect(button().getAttribute('aria-label')).toContain('including Master');
-    expect(button().closest('.loadout-slots')).not.toBeNull();
+    expect(button().closest('[data-loadout-slots]')).not.toBeNull();
     wallet.conduitEquipment = {};
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     expect(button().disabled).toBe(true);
@@ -97,15 +97,15 @@ describe('Conduit loadout (D-229)', () => {
     const wallet = account();
     const before = structuredClone(wallet);
     const html = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
-    expect(html).toContain('Infernis · Conduits');
-    expect(html).toContain('class="loadout-back" data-team-detail="ember">← Back to Infernis</button>');
-    expect(html).toContain('1 of 8 slots filled');
+    expect(html).toContain('aria-label="Infernis equipment"');
+    expect(html).not.toContain('Back to Infernis');
+    expect(html).toContain('<b>1</b> of 8 slots filled');
     expect(html).toContain('Loadout · 1 of 8');
     expect(html.match(/data-page="conduit-store"/g)).toHaveLength(1);
     expect(html).not.toContain('loadout-heading-links');
     expect(html.match(/data-page="conduit-upgrade"/g)).toHaveLength(1);
     expect(html.match(/data-conduit-slot=/g)).toHaveLength(8);
-    expect(html.match(/class="ref-equipment-slot loadout-slot is-empty"/g)).toHaveLength(7);
+    expect(html.match(/data-loadout-slot="\d" data-empty/g)).toHaveLength(7);
     expect(html).toContain('Slot 2 · Empty');
     expect(html).toContain('conduit-icon-frame');
     expect(html).toContain('data-conduit-upgrade="2"');
@@ -121,14 +121,14 @@ describe('Conduit loadout (D-229)', () => {
     const html = conduitLoadout('ember', 'Infernis', 'infernic', account());
     expect(html).toContain('Your Conduits · 3');
     expect(html).toContain('Equipped on this character');
-    expect(html).toContain('data-loadout-equip="vigil-core" data-loadout-owner="ember" data-loadout-target="1" >');
-    expect(html).toMatch(/data-loadout-equip="ward-stitch-spool"[^>]*disabled/);
+    expect(html).toContain('data-loadout-equip="vigil-core" data-loadout-owner="ember" data-loadout-target="1">');
+    expect(html).toMatch(/disabled data-loadout-equip="ward-stitch-spool"/);
     expect(html).toContain('Requires Oceanic');
     const full = account();
     full.conduitEquipment = { ember: conduits.filter((entry) => !entry.element && entry.id !== 'vigil-core').slice(0, 8).map((entry) => entry.id) };
     const fullHtml = conduitLoadout('ember', 'Infernis', 'infernic', full);
-    expect(fullHtml).toContain('8 of 8 slots filled');
-    expect(fullHtml).toMatch(/data-loadout-equip="vigil-core"[^>]*data-loadout-target="-1" disabled/);
+    expect(fullHtml).toContain('<b>8</b> of 8 slots filled');
+    expect(fullHtml).toMatch(/disabled data-loadout-equip="vigil-core"[^>]*data-loadout-target="-1"/);
     expect(fullHtml).toContain('All slots full');
   });
 
@@ -137,7 +137,8 @@ describe('Conduit loadout (D-229)', () => {
     wallet.conduitEquipment = { ember: ['vigil-core', null, null, null, null, null, null, null] };
     const dom = document.createElement('div');
     dom.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
-    expect(dom.querySelector('.loadout-bonus-heading')?.textContent).toBe('Combined effects');
+    expect(dom.querySelector('#conduit-totals-ember-heading')?.textContent).toBe('Combined Conduit effects');
+    expect(dom.querySelector('[data-information="conduit-totals-ember"]')?.textContent).toBe('Effects & rules');
     expect(dom.querySelector('[data-radiant-effect="hp"]')?.textContent).toBe('Maximum Health increases by 20%.');
     expect(conduitLoadout('tide', 'Tizu', 'oceanic', account())).toContain('No combined modifiers yet');
     wallet.conduitEquipment = { ember: ['wardglass-transformer', 'bastion-lock', null, null, null, null, null, null] };
@@ -201,7 +202,8 @@ describe('Conduit loadout (D-229)', () => {
     const host = document.createElement('div');
     host.innerHTML = referenceTeam(wallet, { view: 'conduits', selected: 'ember', element: '', sort: 'level' });
     applyConduitSearch(host, 'attack');
-    updateCharacterTab(host, getStarter('ember'), 'equipment', wallet);
+    wallet.conduitEquipment = { ember: ['siegebound-drive', 'vigil-core', null, null, null, null, null, null] };
+    expect(refreshConduitLoadout(host, 'ember', 'Infernis', 'infernic', wallet)).toBe(true);
     expect(host.querySelector<HTMLInputElement>('[data-loadout-search]')?.value).toBe('attack');
     expect(host.querySelector('[data-loadout-search-status]')?.textContent).toBe('Showing 1 of 3 Conduits');
     expect(host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"]')?.hidden).toBe(true);
@@ -223,32 +225,22 @@ describe('Conduit loadout (D-229)', () => {
     expect(filledConduitSlots('tide', account())).toBe(0);
   });
 
-  it('opens a full page with squad tabs instead of the Team sidebar and character header', () => {
+  it('opens a full kit page with squad tabs, crumbs and no legacy markup', () => {
     const wallet = account();
     const before = structuredClone(wallet);
-    const html = referenceTeam(wallet, { view: 'conduits', selected: 'ember', element: '', sort: 'level' });
-    expect(html).toContain('ref-screen ref-team ref-conduit-page');
-    expect(html).toContain('hub-detail ref-character-panels');
-    expect(html).not.toContain('ref-team-sidebar');
-    expect(html).not.toContain('ref-character-header');
-    expect(html).not.toContain('ref-character-submenus');
-    expect(html.match(/data-conduit-slot=/g)).toHaveLength(8);
-    expect(html).toContain('data-team-detail="tide" data-team-tab="equipment" aria-pressed="false"');
-    expect(html).toContain('data-team-detail="ember" data-team-tab="equipment" aria-pressed="true"');
+    const host = document.createElement('main');
+    host.innerHTML = referenceTeam(wallet, { view: 'conduits', selected: 'ember', element: '', sort: 'level' });
+    expect(host.querySelector('.lk-screen[data-menu-screen="team"] [data-conduit-loadout][data-character-equipment="ember"]')).not.toBeNull();
+    expect(host.querySelector('.lk-title')?.textContent).toBe('Conduits');
+    expect(Array.from(host.querySelectorAll('.lk-crumb'), crumb => crumb.textContent)).toEqual(['Team', 'Element-Bearers', 'Infernis']);
+    expect(host.innerHTML).not.toMatch(/class="[^"]*\b(ref|hub|sanctuary)-/);
+    expect(host.querySelectorAll('[data-conduit-slot]')).toHaveLength(8);
+    expect(host.querySelector('[data-team-detail="tide"][data-team-tab="equipment"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('[data-team-detail="ember"][data-team-tab="equipment"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(wallet).toEqual(before);
     const detail = referenceTeam(wallet, { view: 'detail', selected: 'ember', element: '', sort: 'level' });
     expect(detail).not.toContain('data-conduit-count');
     expect(detail).toContain('data-character-tab="equipment"');
-  });
-
-  it('summarizes equipped Conduits on the overview with an open-full-view action', () => {
-    const summary = conduitSummary('ember', account());
-    expect(summary).toContain('Conduits · 1 of 8');
-    expect(summary).toContain('Siegebound Drive');
-    expect(summary.match(/data-open-loadout/g)).toHaveLength(2);
-    expect(conduitSummary('tide', account())).toContain('No Conduits equipped.');
-    const overview = referenceTeam(account(), { view: 'detail', selected: 'ember', element: '', sort: 'level' });
-    expect(overview).not.toContain('loadout-summary');
   });
 
   it('uses captured-copy slot controls without a Master selector', () => {
@@ -261,23 +253,22 @@ describe('Conduit loadout (D-229)', () => {
     expect(html).not.toContain('data-loadout-unequip');
   });
 
-  it('opens a captured member full page with copy-specific Back, tabs and slot controls', () => {
+  it('opens a captured member full page with copy-specific crumbs, tabs and slot controls', () => {
     const wallet = account();
     const copy = createCreatureCopy('infusion:treasury:0', 1, 65);
     wallet.capturedCharacters = [copy];
     wallet.squad = ['ember', copy.instanceId];
     wallet.conduitEquipment![copy.instanceId] = ['vigil-core', null, null, null, null, null, null, null];
     const before = structuredClone(wallet);
-    const html = referenceTeam(wallet, { view: 'capture-conduits', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
-    expect(html).toContain('ref-screen ref-team ref-conduit-page');
-    expect(html).toContain('hub-detail ref-character-panels');
-    expect(html).not.toContain('ref-team-sidebar');
-    expect(html).not.toContain('ref-character-header');
-    expect(html).toContain(`class="loadout-back" data-team-capture-detail="${copy.instanceId}">← Back to`);
-    expect(html).toContain(`data-team-capture-detail="${copy.instanceId}" data-team-tab="equipment" aria-pressed="true"`);
-    expect(html.match(new RegExp(`data-capture-conduit="${copy.instanceId}"`, 'g'))).toHaveLength(8);
-    expect(html).toContain(`data-loadout-unequip="0" data-loadout-owner="${copy.instanceId}"`);
-    expect(html).not.toContain('data-master-equipment');
+    const host = document.createElement('main');
+    host.innerHTML = referenceTeam(wallet, { view: 'capture-conduits', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
+    expect(host.querySelector(`[data-conduit-loadout][data-character-equipment="${copy.instanceId}"]`)).not.toBeNull();
+    expect(host.querySelector('.lk-crumb[data-team-view="capture"]')).not.toBeNull();
+    expect(host.querySelector('.lk-flavour')?.textContent).toContain('do not affect live battles');
+    expect(host.querySelector(`[data-team-capture-detail="${copy.instanceId}"][data-team-tab="equipment"]`)?.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelectorAll(`[data-capture-conduit="${copy.instanceId}"]`)).toHaveLength(8);
+    expect(host.querySelector(`[data-loadout-unequip="0"][data-loadout-owner="${copy.instanceId}"]`)).not.toBeNull();
+    expect(host.querySelector('[data-master-equipment]')).toBeNull();
     expect(wallet).toEqual(before);
   });
 
@@ -306,15 +297,15 @@ describe('Conduit loadout (D-229)', () => {
     wallet.masterEquipment = { ember: 'master-ember-1' } as Account['masterEquipment'];
     const host = document.createElement('div');
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
-    const loadout = host.querySelector('.loadout-slots')!;
-    expect(loadout.querySelector('.ref-master-slot.loadout-master [data-master-equipment="ember"]')).not.toBeNull();
+    const loadout = host.querySelector('[data-loadout-slots]')!;
+    expect(loadout.querySelector('[data-loadout-master] [data-master-equipment="ember"]')).not.toBeNull();
     expect(loadout.querySelector('[data-loadout-master-rule="master-ember-1"]')).not.toBeNull();
-    expect(loadout.querySelectorAll('.loadout-grid > [data-loadout-slot]')).toHaveLength(8);
-    expect(loadout.querySelector('.loadout-bonuses')?.textContent).toContain('Combined effects');
-    expect(loadout.querySelectorAll('.loadout-bonuses [data-radiant-effect]').length).toBeGreaterThan(0);
-    expect(host.querySelectorAll('.loadout-slot.is-empty .loadout-slot-plus [data-conduit-slot]')).toHaveLength(7);
+    expect(loadout.querySelectorAll('.lk-gear-slots > [data-loadout-slot]')).toHaveLength(8);
+    expect(loadout.querySelector('#conduit-totals-ember .lk-gear-bonuses')).not.toBeNull();
+    expect(loadout.querySelectorAll('.lk-gear-bonuses [data-radiant-effect]').length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('[data-loadout-slot][data-empty] .lk-gear-slot-pick [data-conduit-slot]')).toHaveLength(7);
     expect(host.querySelector('[data-loadout-unequip="0"]')?.textContent).toBe('Remove');
-    expect(host.querySelector('.loadout-owned-list.ref-scroll')).toBeNull();
+    expect(host.querySelector('[data-loadout-list].lk-scroll')).toBeNull();
     const rows = host.querySelectorAll<HTMLElement>('[data-loadout-conduit]');
     expect(rows).toHaveLength(conduits.length);
     applyConduitSearch(host, '');
@@ -328,7 +319,7 @@ describe('Conduit loadout (D-229)', () => {
     const host = document.createElement('div');
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', fullAccount());
     document.body.append(host);
-    const list = host.querySelector<HTMLElement>('.loadout-owned-list')!;
+    const list = host.querySelector<HTMLElement>('[data-loadout-list]')!;
     Object.defineProperty(list, 'clientHeight', { configurable: true, value: 300 });
     host.querySelectorAll<HTMLElement>('[data-loadout-conduit]').forEach(row => Object.defineProperty(row, 'offsetHeight', { configurable: true, value: 60 }));
     bindConduitLoadout(host);
@@ -400,7 +391,7 @@ describe('Conduit loadout (D-229)', () => {
     document.body.append(host);
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     bindConduitLoadout(host);
-    host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"] .loadout-owned-text')!.click();
+    host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"] .lk-gear-row-copy')!.click();
     host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!.click();
     expect(conduitLoadoutView().rarity).toBe('');
     expect(host.querySelector('button[data-loadout-rarity=""]')?.getAttribute('aria-pressed')).toBe('true');
@@ -415,16 +406,16 @@ describe('Conduit loadout (D-229)', () => {
     host.querySelector<HTMLButtonElement>('[data-loadout-equipment-filter="unequipped"]')!.click();
     host.querySelector<HTMLInputElement>('[data-loadout-search]')!.value = 'vigil';
     applyConduitSearch(host, 'vigil');
-    const screen = host.querySelector('.conduit-loadout');
+    const screen = host.querySelector('[data-conduit-loadout]');
     const art = host.querySelector('[data-loadout-conduit="ward-stitch-spool"] img');
     const slotArt = host.querySelector('[data-loadout-slot="0"] img');
     wallet.conduitEquipment = { ember: ['siegebound-drive', 'vigil-core', null, null, null, null, null, null] };
     expect(refreshConduitLoadout(host, 'ember', 'Infernis', 'infernic', wallet)).toBe(true);
-    expect(host.querySelector('.conduit-loadout')).toBe(screen);
+    expect(host.querySelector('[data-conduit-loadout]')).toBe(screen);
     expect(host.querySelector('[data-loadout-conduit="ward-stitch-spool"] img')).toBe(art);
     expect(host.querySelector('[data-loadout-slot="0"] img')).toBe(slotArt);
     expect(host.querySelector('[data-loadout-slot="1"]')?.getAttribute('data-loadout-slot-name')).toBe(getConduit('vigil-core').name);
-    expect(host.querySelector('[data-loadout-conduit="vigil-core"]')?.classList.contains('is-equipped')).toBe(true);
+    expect(host.querySelector('[data-loadout-conduit="vigil-core"]')?.hasAttribute('data-equipped')).toBe(true);
     expect(host.querySelector<HTMLInputElement>('[data-loadout-search]')!.value).toBe('vigil');
     expect(conduitLoadoutView().equipment).toBe('unequipped');
     expect(host.querySelector('[data-loadout-equipment-filter="unequipped"]')?.getAttribute('aria-pressed')).toBe('true');
@@ -443,7 +434,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(vigil().textContent).toBe('Equip');
     click(host, '[data-loadout-select-slot="0"]');
     expect(host.querySelector('[data-loadout-select-slot="0"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(host.querySelector('[data-loadout-slot="0"]')?.classList.contains('is-target')).toBe(true);
+    expect(host.querySelector('[data-loadout-slot="0"]')?.hasAttribute('data-target')).toBe(true);
     expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('Replacing Slot 1 · Siegebound Drive');
     expect(vigil().dataset.loadoutTarget).toBe('0');
     expect(vigil().dataset.loadoutOwner).toBe('ember');

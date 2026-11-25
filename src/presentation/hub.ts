@@ -37,11 +37,12 @@ import { applyConduitSearch, conduitLoadout, filledConduitSlots } from './condui
 import { phaseZeroStatsReady, statDisplayUnit } from '../content/phase-zero-stats';
 import { displayStatLabels, type DisplayStatKey } from './stat-preview';
 import { radiantAttunementSection, radiantCharacterLoadout, radiantCharacterSheet, radiantConvergenceRankPanel, radiantFlareArticle, radiantKitSections, radiantLeaderArticle, radiantPassiveArticle,
-  radiantStatPreview, radiantStatsPanel, radiantUnavailable, radiantCompactOverview, radiantAttunementName } from './character-combat';
+  radiantStatPreview, radiantStatsPanel, radiantUnavailable, radiantAttunementName } from './character-combat';
 import { setKitBar, teamHeroStats } from './team-hero';
 import { escapeDialogText } from './game-dialog';
 import { bindMenuPagination, menuPager } from './menu-pagination';
 import { formatMenuWorkspace } from './menu-workspace';
+import { acceptedFodderValues, bearerPanel } from './team-panels';
 
 const radiantTabLabels: Partial<Record<string, string>> = {
   'upgrade-3': 'Passive & Leader Skills', 'upgrade-4': 'Sparkling Convergent Light',
@@ -222,15 +223,11 @@ export function inventoryHub(account: Account | null = emptyAccount(), selected:
   return inventoryView(account, selected, sections, filters);
 }
 
-function upgradePanel(starter: Starter, evolve: boolean, account: Account | null, result = true, compact = false, organized = false): string {
+function upgradePanel(starter: Starter, evolve: boolean, account: Account | null, result = true, compact = false): string {
   if (!account) return '<p>Upgrades unavailable. Check the save error.</p><button class="primary-button" disabled>Upgrade unavailable</button>';
   const current = ownedProgress(account, starter.id);
   const cap = characterLevelCap(current.evolution, starter.id, current.ascension?.stats === true);
   const finished = evolve ? current.evolution === characterGrowth.forms : current.level === cap;
-  if (finished && organized) return `<section class="character-category upgrade-payment workspace-growth-complete"><div><h3>${evolve ? 'Required resources' : 'To level up'}</h3>
-    <p>${evolve ? 'Final evolution reached. No further evolution materials are needed.' : current.evolution === characterGrowth.forms ? 'Maximum level reached. No leveling materials are needed.' : 'Level cap reached. Evolve to raise the cap.'}</p></div>
-    ${evolve ? '<button class="primary-button" disabled>Final evolution</button>' : `<button class="text-button" type="button" data-max-level="${starter.id}" disabled>Max Level</button>`}
-    ${result ? '<p id="upgrade-result" role="status"></p>' : ''}</section>`;
   if (finished) return `<p class="upgrade-progress">Lv.${current.level} / ${cap} &middot; Evo.${displayEvolution(starter.id, current.evolution)} / ${displayEvolution(starter.id, characterGrowth.forms)}</p>
     <p>${evolve ? 'Final evolution reached.' : current.evolution === characterGrowth.forms ? 'Maximum level reached.' : 'Level cap reached. Evolution required.'}</p>
     ${!evolve ? `<button class="text-button" type="button" data-max-level="${starter.id}">Max Level</button>` : ''}${result ? '<p id="upgrade-result" role="status"></p>' : ''}`;
@@ -273,25 +270,25 @@ function upgradePanel(starter: Starter, evolve: boolean, account: Account | null
     <section class="ref-growth-preview"><h3 class="ref-growth-preview-heading">Stat changes</h3><div>${preview('div')}</div></section>
     ${selection}<button class="primary-button" data-upgrade="${evolve ? 'evolve' : 'level'}" data-fodder-value-required="${count}" data-upgrade-blocked="${!!reason}" ${reason || count ? 'disabled' : ''}>${evolve ? 'Evolve' : 'Level up'}</button>
     ${!evolve ? `<button class="ref-link" data-max-level="${starter.id}">Max Level</button>` : ''}<p class="quiet">${reason}</p>`;
-  return `${organized ? '' : `<p class="upgrade-progress">Lv.${current.level} / ${cap} &middot; Evo.${displayEvolution(starter.id, current.evolution)} / ${displayEvolution(starter.id, characterGrowth.forms)}</p>`}
-    <div class="character-upgrade-grid"><section class="character-category upgrade-benefits">${organized ? `<div class="ref-growth-preview"><h3 class="ref-growth-preview-heading">${evolve ? 'Stat &amp; form preview' : 'Level &amp; stat preview'}</h3>` : ''}${organized ? '' : `<h3>${evolve ? 'Evolution preview' : 'Level preview'}</h3>`}
+  return `<p class="upgrade-progress">Lv.${current.level} / ${cap} &middot; Evo.${displayEvolution(starter.id, current.evolution)} / ${displayEvolution(starter.id, characterGrowth.forms)}</p>
+    <div class="character-upgrade-grid"><section class="character-category upgrade-benefits"><h3>${evolve ? 'Evolution preview' : 'Level preview'}</h3>
     <div class="hub-comparison"><div><small>CURRENT</small><strong>${evolve ? `Evo.${displayEvolution(starter.id, current.evolution)}` : `Lv.${current.level}`}</strong></div>
     <div><small>NEXT</small>${nextPortrait ? `<div class="evolution-silhouette unreached-character-art"><span class="character-idle" data-character="${starter.id}"><img draggable="false" src="${nextPortrait.src}" alt="${characterName(starter.id, next.evolution, false)} next evolution silhouette" ${characterFacingAttributes(starter.id, next.evolution)} width="150" height="150"></span></div>` : ''}<strong>${evolve ? `Evo.${displayEvolution(starter.id, next.evolution)} · Cap ${characterLevelCap(next.evolution, starter.id)}` : `Lv.${next.level}`}</strong></div></div>
     <div class="upgrade-stat-preview">${preview('span')}</div>
-    ${organized ? '</div>' : ''}</section><section class="character-category upgrade-payment"><h3>Required resources${organized ? ' <small class="resource-key">Owned / Required</small>' : ''}</h3>${organized ? '' : '<p class="resource-key">Owned / Required</p>'}
+    </section><section class="character-category upgrade-payment"><h3>Required resources</h3><p class="resource-key">Owned / Required</p>
     <ul class="upgrade-resources">${resources.map((resource) => `<li class="${resource.owned < resource.needed ? 'resource-missing' : 'resource-sufficient'}">${resource.icon}<strong>${resource.name}</strong><span>${resource.owned} / ${resource.needed}</span></li>`).join('')}</ul>
     ${evolve && !account.firstFracture ? `<p class="currency-reward">${currencyIcon('lycalis')}<span>First Fracture reward: +10 Null-Prismatica.</span></p>` : ''}
-    ${organized ? '' : selection}${organized ? `<div class="ref-growth-action${evolve ? ' ref-evolution-action' : ''}">` : ''}<button class="primary-button" data-upgrade="${evolve ? 'evolve' : 'level'}" data-fodder-value-required="${count}" data-upgrade-blocked="${!!reason}" ${reason || count ? 'disabled' : ''}>${evolve ? 'Evolve' : 'Level up'}</button>
+    ${selection}<button class="primary-button" data-upgrade="${evolve ? 'evolve' : 'level'}" data-fodder-value-required="${count}" data-upgrade-blocked="${!!reason}" ${reason || count ? 'disabled' : ''}>${evolve ? 'Evolve' : 'Level up'}</button>
     ${!evolve ? `<button class="text-button" type="button" data-max-level="${starter.id}">Max Level</button>` : ''}
-    <p class="quiet">${reason}</p>${organized ? '</div>' : ''}
-    ${result ? '<p id="upgrade-result" role="status"></p>' : ''}</section>${organized ? selection : ''}</div>`;
+    <p class="quiet">${reason}</p>
+    ${result ? '<p id="upgrade-result" role="status"></p>' : ''}</section></div>`;
 }
 
 export function updateEvolutionSelection(host: HTMLElement): void {
   const button = host.querySelector<HTMLButtonElement>('[data-upgrade="evolve"]');
   const status = host.querySelector<HTMLElement>('[data-fodder-status]');
   const progress = host.querySelector<HTMLMeterElement>('[data-fodder-progress]');
-  const fieldset = host.querySelector<HTMLElement>('.evolution-fodder');
+  const fieldset = host.querySelector<HTMLElement>('[data-evolution-fodder-set], .evolution-fodder');
   if (!button || !status || !progress || !fieldset) throw new Error('Evolution selection controls are missing.');
   const values = Array.from(fieldset.querySelectorAll<HTMLInputElement>('[data-evolution-fodder]:checked'), (input) => Number(input.dataset.fodderValue));
   const { total, required, surplus, ready } = fodderSelectionStatus(values, Number(button.dataset.fodderValueRequired));
@@ -299,13 +296,6 @@ export function updateEvolutionSelection(host: HTMLElement): void {
   progress.value = Math.min(total, required);
   fieldset.dataset.selectionState = surplus ? 'excess' : ready ? 'complete' : 'incomplete';
   status.textContent = `${total} / ${required} value chosen · ${status.dataset.eligibleCount} available${surplus ? ' · Remove extra Elemental-Devourers' : ready ? ' · Ready to evolve' : ''}`;
-}
-
-function acceptedFodderValues(mode: string): string {
-  return [1, 2, 3, 4, 5, 6].map((form) => {
-    const name = creatures.find((creature) => creature.id === `infusion:${mode}:${form - 1}`)?.name;
-    return name ? `[${name}] ${form}` : '';
-  }).filter(Boolean).join(', ');
 }
 
 export function characterInformation(): string {
@@ -322,7 +312,7 @@ export function characterInformation(): string {
 
 
 
-export function characterDetail(starter: Starter, selectedTab: string, account: Account | null = emptyAccount(), organized = false): string {
+export function characterDetail(starter: Starter, selectedTab: string, account: Account | null = emptyAccount()): string {
   const tab = characterTabs.find((entry) => entry.id === selectedTab);
   if (!tab) throw new Error('Unknown character upgrade area.');
   const progress = account ? ownedProgress(account, starter.id) : undefined;
@@ -330,46 +320,35 @@ export function characterDetail(starter: Starter, selectedTab: string, account: 
   const issue = radiant?.issue ? `<p role="note" class="radiant-loadout-issue">${escapeDialogText(radiant.issue)}</p>` : '';
   const radiantOverview = radiant ? `${issue}${radiantCharacterSheet(radiant.loadout, false)}` : radiantUnavailable();
   let detail: string;
-  if (selectedTab === 'overview' && organized) {
-    detail = `<div class="ref-character-overview radiant-character-overview">${radiant ? `${issue}${radiantCompactOverview(radiant.loadout)}` : radiantUnavailable()}</div>`;
-  } else if (selectedTab === 'overview') {
+  if (selectedTab === 'overview') {
     detail = `<div class="mono-character-quad radiant-character-overview">${radiantOverview}
       <section class="character-category mono-character-growth"><h3>Growth</h3><div class="mono-growth-options"><article><h4>Level up</h4>${upgradePanel(starter, false, account, false, true)}</article><article><h4>Evolve</h4>${upgradePanel(starter, true, account, false, true)}</article></div><p id="upgrade-result" role="status"></p></section>
       <section class="character-category mono-character-conduits"><h3>Conduits</h3>${equipment(starter, account, true)}</section></div>`;
   } else if (selectedTab === 'equipment') {
-    detail = organized ? `<div class="ref-equipment-workspace">${referenceEquipment(starter.id, characterName(starter.id, progress?.evolution, progress?.ascension?.stats === true), starter.elementId, account)}</div>` : equipment(starter, account);
+    detail = equipment(starter, account);
   } else if (selectedTab === 'upgrade-0' || selectedTab === 'upgrade-1') {
     const evolve = selectedTab === 'upgrade-0';
-    const upgrade = upgradePanel(starter, evolve, account, true, false, organized);
     const specialty = evolve ? ascensionEntry(starter, account, progress) :
       radiant && account ? radiantConvergenceRankPanel(radiant.loadout, account) : '';
-    if (organized && progress) {
-      const cap = characterLevelCap(progress.evolution, starter.id, progress.ascension?.stats === true);
-      const value = evolve ? displayEvolution(starter.id, progress.evolution) : progress.level;
-      const maximum = evolve ? displayEvolution(starter.id, characterGrowth.forms) : cap;
-      const complete = value === maximum;
-      detail = `<section class="workspace-growth-summary character-category"><header><div><h3>${evolve ? 'Evolution' : 'Level'}</h3><strong>${value}<small> / ${maximum}</small></strong></div>
-        ${complete ? `<span class="workspace-complete-label">${evolve ? 'Final evolution reached' : 'Maximum level reached'}</span>` : ''}</header>
-        ${evolve ? `<div class="workspace-evolution-steps" role="meter" aria-label="Evolution progress" aria-valuemin="${displayEvolution(starter.id, 1)}" aria-valuemax="${maximum}" aria-valuenow="${value}">${Array.from({ length: characterGrowth.forms }, (_, index) => `<span class="${index < progress.evolution ? 'is-filled' : ''}"><i></i>${displayEvolution(starter.id, index + 1)}</span>`).join('')}</div>` : `<meter class="workspace-growth-meter" min="0" max="${cap}" value="${progress.level}" aria-label="Level progress"></meter>${radiant ? radiantStatsPanel(radiant.loadout) : radiantUnavailable()}`}</section>
-        ${specialty}${upgrade}`;
-    } else detail = upgrade + specialty;
+    detail = upgradePanel(starter, evolve, account, true, false) + specialty;
   } else {
     if (!upgradePaths.some((path) => path.id === selectedTab)) throw new Error('Unknown upgrade definition.');
     const specific = !radiant ? radiantUnavailable() : selectedTab === 'upgrade-3' ? radiantPassiveArticle(radiant.loadout) + radiantLeaderArticle(radiant.loadout)
       : radiantFlareArticle(radiant.loadout, selectedTab === 'upgrade-4' ? 'sparkling' : selectedTab === 'upgrade-5' ? 'glimmering' : 'ultimate');
     detail = `<section class="character-category"><h3>Current effect</h3>${specific}</section>`;
   }
-  return `<h2 id="upgrade-heading" tabindex="-1">${tab.label}</h2><div class="character-detail-content${organized ? ' ref-organized-detail' : ''}${organized && (selectedTab === 'upgrade-0' || selectedTab === 'upgrade-1') ? ' ref-growth-detail' : ''}${organized && selectedTab === 'upgrade-0' ? ' ref-evolution-detail' : ''}">${detail}</div>`;
+  return `<h2 id="upgrade-heading" tabindex="-1">${tab.label}</h2><div class="character-detail-content">${detail}</div>`;
 }
 
 export function updateCharacterTab(host: HTMLElement, starter: Starter, selectedTab: string, account: Account | null = emptyAccount()): void {
   const referenceDetail = host.querySelector<HTMLElement>('[data-team-detail-view]');
   if (referenceDetail) referenceDetail.dataset.characterView = selectedTab;
   const conduitSearch = host.querySelector<HTMLInputElement>('[data-loadout-search]')?.value ?? '';
-  const content = characterDetail(starter, selectedTab, account, !!host.querySelector('.ref-character-panels'));
-  const panel = host.querySelector<HTMLElement>('.hub-detail');
+  // The Team screen draws its kit panels (D-498 N6b); the legacy character hub keeps its own.
+  const kitPanel = referenceDetail?.querySelector<HTMLElement>('[data-character-panel]');
+  const panel = kitPanel ?? host.querySelector<HTMLElement>('.hub-detail');
   if (!panel) throw new Error('Character detail panel is missing.');
-  panel.innerHTML = content;
+  panel.innerHTML = kitPanel && account ? bearerPanel(starter, selectedTab, account) : characterDetail(starter, selectedTab, account);
   bindMenuPagination(panel);
   applyConduitSearch(host, conduitSearch);
   const image = host.querySelector<HTMLImageElement>('[data-team-portrait] img, .hub-showcase .hub-portrait img');

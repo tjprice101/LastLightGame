@@ -3,7 +3,11 @@
 html[data-leader-element] body :is(.shell, .battle-screen, .game-dialog, .information-modal, .selection-modal, .online-account, .settings-drawer, .reward-screen) :is(button, a, input, select, textarea, summary):focus-visible {
   outline-color: var(--ui-accent);
 }
-html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .settings-drawer, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button), html[data-leader-element] body .sanctuary-shell .ref-white, html[data-leader-element] body .sanctuary-shell :is(.sanctuary-dock, .sanctuary-team-tabs, .section-navigation, .character-sections, .summon-banner-navigation, .archive-navigation, .ref-segment, .ref-market-tabs, .online-store-tabs, .ref-rarity-filter) button:is([aria-current], [aria-pressed="true"]), html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current], html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"], html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
+html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .settings-drawer, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button),
+html[data-leader-element] body .sanctuary-shell :is(.sanctuary-dock, .sanctuary-team-tabs, .section-navigation, .character-sections, .summon-banner-navigation, .archive-navigation, .ref-segment, .ref-market-tabs, .online-store-tabs, .ref-rarity-filter) button:is([aria-current], [aria-pressed="true"]),
+html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current],
+html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"],
+html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: #0b0b0c;

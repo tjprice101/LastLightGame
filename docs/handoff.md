@@ -1,5 +1,84 @@
 # Current state and handoff
 
+## UI rework step N6b: Team panels, Conduits, Elemental-Devourers and Loadouts on the kit (D-498, D-499, 2026-11-25)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Team now has no legacy
+embed anywhere. Spec: `docs/menus-and-inventory.md` (N6b section).
+
+**What changed:**
+- Element-Bearer tabs on the kit (`src/presentation/team-panels.ts`), never
+  repeating the plate: **Kit** (Skill 1, Skill 2, Convergent Light at its
+  tier and rank with the three tiers behind information, Leader Skill,
+  Passive Skill, Attunement; exact effects and costs; Full character
+  information dialog), **Level** (`Lv. n → n+1`, stat changes, Owned /
+  Required cost, Level up, Max Level, then the Convergent Light rank with
+  tier bars, next-rank cost, Raise and Max Level) and **Evolve** (next form's
+  silhouette and cap, stat changes, cost, First Fracture reward, fodder
+  picker, Evolve, Calamitic Ascension).
+- **Conduit page** (`conduit-loadout.ts`, `ui-kit/screens/team-gear.css`):
+  crumbs, squad tabs, slot count, Configurations dialog; Loadout panel
+  (Master row, eight slot cards, slot actions, Effects & rules, Unequip
+  All) beside Your Conduits (search, sort, filters, target cue, rows with
+  Details and Equip, fitted pages). Drag, swap, replace targets and the
+  in-place refresh are unchanged.
+- **Elemental-Devourers** (`team-devourers.ts`): collection with filter,
+  search, sort, count, Multi-select sell, Lock and Sell per card; a copy
+  opens with figure, plate and tabs Archived, Level, Sale, Conduits.
+- **Loadouts** (`saved-loadouts.ts`): choice list beside the open loadout
+  (name, Save / Equip / Update / Rename / Delete, members with slot tiles
+  and Master).
+- Class hooks became data hooks (`data-conduit-loadout`, `data-loadout-owned`,
+  `data-loadout-list`, `data-equipped`, `data-target`, `data-drop-target`,
+  `data-evolution-fodder-set`, `data-fodder-copy`, `data-bulk-sale`,
+  `data-sale-selected`, `data-capture-panel`, `data-config-equipment`);
+  `main.ts`, `unit-luster.ts` and `creature-bulk-sale.ts` read them. Every
+  existing `data-*` hook and status id is kept.
+- Fixed while testing: saved loadout names were escaped twice in the open
+  loadout's title.
+- Removed: the legacy embed, `captureView`/`loadoutsView`/`conduitView`, the
+  `organized` branches of `characterDetail`, `radiantCompactOverview`,
+  `conduitSummary`, `saved-loadouts.css`, Elemental-Devourer pagination,
+  and 1,232 dead Team rules across 13 shared stylesheets (only class
+  families this step retired, checked against all non-test source). Budget
+  ceilings 81 / 3,386 / 473.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,317 of 11,320. The 3 failures are load
+  timeouts in files unrelated to Team (`acquisition-surfaces`, known;
+  `archives-controls`, `creature-loot-dialog`); run alone: 16 of 16. Team,
+  loadout, saved-loadout, bulk-sale, luster, kit and reference tests were
+  rewritten for the new markup with the same checks (hooks, exact costs and
+  stats, no writes, in-place switching).
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1440x900,
+  1280x720 and 390x844 (Reduce motion at 390): hub, Kit, Level, Evolve
+  (mid and final form), Conduit page, Loadouts, Elemental-Devourers, a copy's
+  Archived, Level and Sale tabs and its Conduit page: one `<h1>`, no
+  sideways overflow or page scroll, no control under 44px, no console
+  errors. Looked at the pixels; fixed stacked tier pills, crushed cost rows,
+  an oversized panel glyph, the Master select width, truncated slot
+  selects, tall Conduit rows and uncentred Artwork pending tiles.
+- Click-through with saves: Level up (15 to 16 with confirmation; plate,
+  panel and result updated; celebration and ring on the figure), Equip a
+  Conduit (slot filled, status line), select slot and Remove, crumb back,
+  save a named Loadout (listed and opened), lock a captured copy, search,
+  toggle Multi-select sell, switch a copy's tabs.
+
+**Not done / known:**
+- The Evolve fodder picker and Calamitic Ascension were not seen on screen
+  (the test workspace has no Element-Bearer that needs fodder); unit tests
+  cover their markup, selection and hooks.
+- The Configurations, Effects & rules, Quick sell, Lore and Full character
+  information dialogs still use the shared dialog (`information.ts`); their
+  look moves with the dialogs in N8.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** N7 Summon hub and reveal, Inventory, Stores, Conduit Store and
+Upgrade, Collections (Opus, fresh session).
+
 ## UI rework step N6a: Team on the kit (D-498, D-499, 2026-11-25)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

@@ -78,8 +78,8 @@ describe('shared interaction feedback lifecycle', () => {
       view: 'detail', selected: 'ember', element: '', sort: 'level',
     });
     await Promise.resolve();
-    const detail = app.querySelector<HTMLElement>('.ref-bearer-detail');
-    const panels = detail?.querySelector<HTMLElement>('.ref-character-panels');
+    const detail = app.querySelector<HTMLElement>('[data-team-detail-view]');
+    const panels = detail?.querySelector<HTMLElement>('[data-character-panel]');
     expect(detail?.hasAttribute('data-orbit')).toBe(false);
     expect(detail?.hasAttribute('data-zoom')).toBe(false);
     expect(detail?.querySelector('.bubble-zoom-back')).toBeNull();
@@ -95,7 +95,7 @@ describe('shared interaction feedback lifecycle', () => {
     const items = host.querySelectorAll<HTMLElement>('[data-collection-item]');
     expect(items[0].hidden).toBe(true);
     expect(items[1].hidden).toBe(false);
-    expect(host.querySelector('[data-collection-count]')?.textContent).toBe('1 shown · 2 match current filters');
+    expect(host.querySelector('[data-collection-count]')?.textContent).toBe('1 shown');
     expect(host.querySelector<HTMLElement>('[data-collection-empty]')?.hidden).toBe(true);
     filterTeamCollection(host, 'no match');
     expect(items[0].hidden).toBe(true);

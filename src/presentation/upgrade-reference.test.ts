@@ -6,12 +6,12 @@ import { getStarter, starters } from '../content/starters';
 import { characterReleased } from '../content/release-visibility';
 import { characterEvolutionCost, characterLevelCost, characterLevelCap } from '../content/progression';
 import { materialName } from '../content/dungeon-art';
-import { bindCaptureTabs } from './reference-team';
+import { bindCaptureTabs } from './team-devourers';
 import { teamScreen as referenceTeam } from './team-screen';
 import { createCreatureCopy, capturedProgress, capturedLevelCost, resolveCapturedFighter } from '../game/character-instances';
 import { getCreature } from '../content/creatures';
 import { statChange } from './stat-change';
-import { saleControls } from './creature-sale';
+import { saleLabel } from './creature-sale';
 import { updateCharacterTab, updateEvolutionSelection } from './hub';
 import { celebrateUpgrade } from './upgrade-celebration';
 import { presentUpgrade } from './upgrade-result';
@@ -21,7 +21,6 @@ import { bindInformation } from './information';
 import { archives } from './archives';
 import { characterName } from '../content/character-art';
 import { phaseZeroStatKeys, statDisplayUnit } from '../content/phase-zero-stats';
-import { bindMenuPagination } from './menu-pagination';
 
 vi.mock('./reward-screen', () => ({ presentReward: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./settings', () => ({ reducedMotion: vi.fn(() => false) }));
@@ -56,8 +55,9 @@ describe('reference Team upgrade presentation', () => {
       account.squad = [copy.instanceId];
       const host = document.createElement('main');
       host.innerHTML = referenceTeam(account, { view: 'capture', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
-      expect(host.querySelector('.ref-character-identity .element-label')?.getAttribute('data-element')).toBe(getCreature(id).element);
-      expect(host.querySelector('.ref-character-identity .element-emblem')).not.toBeNull();
+      const medal = host.querySelector('.lk-team-tags .lk-chip[data-accent]');
+      expect(medal?.getAttribute('data-accent')).toBe(getCreature(id).element);
+      expect(host.querySelector('.lk-screen')?.getAttribute('data-accent')).toBe(getCreature(id).element);
     }
   });
   it('groups evolution copies with required resources and actions while preserving live selection progress', () => {
@@ -73,18 +73,18 @@ describe('reference Team upgrade presentation', () => {
     const before = structuredClone(account);
     const host = document.createElement('main');
     host.innerHTML = referenceTeam(account, { view: 'detail', selected: 'rosetta', tab: 'upgrade-0', element: '', sort: 'level' });
-    const picker = host.querySelector<HTMLElement>('.evolution-fodder')!;
-    expect(picker.parentElement?.classList.contains('character-upgrade-grid')).toBe(true);
-    expect(picker.parentElement?.querySelector('.upgrade-payment .upgrade-resources')).not.toBeNull();
-    expect(picker.parentElement?.querySelector('.upgrade-payment [data-upgrade="evolve"]')).not.toBeNull();
-    expect(picker.querySelector('[data-information]')?.textContent).toBe('View form values');
+    const picker = host.querySelector<HTMLElement>('[data-evolution-fodder-set]')!;
+    const evolvePanel = picker.closest('[data-team-growth="evolve"]')!;
+    expect(evolvePanel.querySelector('.lk-team-costs')).not.toBeNull();
+    expect(evolvePanel.querySelector('[data-upgrade="evolve"]')).not.toBeNull();
+    expect(picker.querySelector('.lk-info')?.getAttribute('aria-label')).toBe('About Evolution Values');
     expect(host.querySelectorAll('[data-evolution-fodder]')).toHaveLength(3);
     const checkboxes = Array.from(host.querySelectorAll<HTMLInputElement>('[data-evolution-fodder]'));
     expect(checkboxes.map(input => input.dataset.evolutionFodder)).toEqual([
       first.instanceId, second.instanceId, locked.instanceId,
     ]);
     expect(checkboxes.map(input => input.disabled)).toEqual([false, false, true]);
-    expect(picker.querySelector('.evolution-fodder-list')?.textContent).not.toMatch(/Copy \d|Form \d/);
+    expect(picker.querySelector('.lk-team-fodder-list')?.textContent).not.toMatch(/Copy \d|Form \d/);
     expect(picker.querySelector('legend')?.textContent).toBe('Elemental-Devourers to consume \u00b7 3 Evolution Value');
     expect(picker.querySelector('p')?.textContent).toContain('Choose copies from [Passion of Crimson Roses]');
     expect(picker.textContent).toContain('Locked');
@@ -122,7 +122,7 @@ describe('reference Team upgrade presentation', () => {
     expect(() => updateEvolutionSelection(document.createElement('div'))).toThrow('controls are missing');
   });
 
-  it('pages copies in a named region while retaining selection and protection', () => {
+  it('lists every copy in one named group while retaining selection and protection', () => {
     const account = emptyAccount();
     account.characters.rosetta = { level: 60, evolution: 3 };
     account.fractalis = 100000;
@@ -136,32 +136,21 @@ describe('reference Team upgrade presentation', () => {
     const host = document.createElement('main');
     host.innerHTML = referenceTeam(account, { view: 'detail', selected: 'rosetta', tab: 'upgrade-0', element: '', sort: 'level' });
     document.body.append(host);
-    bindMenuPagination(host);
-    const cards = Array.from(host.querySelectorAll<HTMLElement>('.evolution-fodder-copy'));
+    const cards = Array.from(host.querySelectorAll<HTMLElement>('[data-fodder-copy]'));
     const inputs = Array.from(host.querySelectorAll<HTMLInputElement>('[data-evolution-fodder]'));
-    const grid = host.querySelector<HTMLElement>('.evolution-fodder-list')!;
-    expect(grid.getAttribute('role')).toBe('region');
-    expect(grid.getAttribute('aria-label')).toBe('Evolution Devourer copies');
-    expect(grid.tabIndex).toBe(0);
-    expect(host.querySelector('.ref-team-sidebar')).toBeNull();
-    expect(host.querySelector('[data-menu-page-size="2"]')).not.toBeNull();
-    expect(host.querySelector('[data-fodder-page]')).toBeNull();
-    expect(cards.map(card => card.hidden)).toEqual([false, false, true]);
+    const group = host.querySelector<HTMLElement>('.lk-team-fodder-list')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Evolution Devourer copies');
+    expect(host.querySelector('[data-menu-page-size]')).toBeNull();
+    expect(cards.map(card => card.hidden)).toEqual([false, false, false]);
     expect(cards.map(card => card.dataset.rarity)).toEqual(['Common', 'Uncommon', 'Rare']);
+    expect(cards.map(card => card.hasAttribute('data-locked'))).toEqual([false, false, true]);
     inputs[0].checked = true;
-    grid.scrollTop = 500;
     inputs[1].checked = true;
     updateEvolutionSelection(host);
     expect(host.querySelector<HTMLButtonElement>('[data-upgrade="evolve"]')!.disabled).toBe(false);
     expect(host.querySelector('[data-fodder-status]')?.textContent).toContain('3 / 3 value chosen');
     expect(inputs[2].disabled).toBe(true);
-    host.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.click();
-    expect(cards.map(card => card.hidden)).toEqual([true, true, false]);
-    host.querySelector<HTMLButtonElement>('[data-menu-page="-1"]')!.click();
-    expect(cards.map(card => card.hidden)).toEqual([false, false, true]);
-    grid.focus();
-    expect(document.activeElement).toBe(grid);
-    grid.scrollTop = 0;
     expect(inputs.map(input => input.checked)).toEqual([true, true, false]);
     expect(account).toEqual(before);
   });
@@ -172,9 +161,9 @@ describe('reference Team upgrade presentation', () => {
     account.capturedCharacters = [{ ...createCreatureCopy('infusion:roses:3'), locked: true }];
     const host = document.createElement('main');
     host.innerHTML = referenceTeam(account, { view: 'detail', selected: 'rosetta', tab: 'upgrade-0', element: '', sort: 'level' });
-    expect(host.querySelector('.evolution-fodder-empty')?.textContent).toContain('Need 8 more Evolution Value from [Passion of Crimson Roses].');
+    expect(host.querySelector('[data-fodder-need]')?.textContent).toContain('Need 8 more Evolution Value from [Passion of Crimson Roses].');
     expect(host.querySelectorAll('[data-evolution-fodder]:disabled')).toHaveLength(1);
-    expect(host.querySelector('.evolution-fodder-list')?.textContent).toContain('Locked');
+    expect(host.querySelector('.lk-team-fodder-list')?.textContent).toContain('Locked');
     expect(host.querySelector('[data-fodder-status]')?.textContent).toBe('0 / 8 value chosen \u00b7 0 available');
   });
   it.each(['infusion:heavens:0', 'infusion:abyss:3', 'infusion:treasury:2', 'infusion:sanctuary:0', 'infusion:roses:2'])('opens exact per-copy Quick Sell choices for %s without changing ownership', creatureId => {
@@ -192,10 +181,12 @@ describe('reference Team upgrade presentation', () => {
     for (const copy of [first, locked]) {
       const trigger = host.querySelector<HTMLButtonElement>(`[data-information="quick-sale-${copy.instanceId}"]`)!;
       const dialog = document.getElementById(`quick-sale-${copy.instanceId}`) as HTMLDialogElement;
-      expect(trigger.textContent).toBe('Quick Sell');
-      const expected = document.createElement('div');
-      expected.innerHTML = saleControls(creatureSaleOffer(account, copy.instanceId), copy.instanceId, 'Sell');
-      expect(dialog.querySelector('.information-content')?.innerHTML).toContain(expected.innerHTML);
+      expect(trigger.textContent).toBe('Sell');
+      const offer = creatureSaleOffer(account, copy.instanceId);
+      const content = dialog.querySelector('.information-content')!;
+      expect(content.textContent).toContain('Sales are permanent.');
+      if (offer.options.length < 2) expect(content.querySelectorAll('[data-showcase-item]').length).toBeGreaterThan(0);
+      else expect(Array.from(content.querySelectorAll('[data-sale-option]'), button => button.getAttribute('aria-label'))).toEqual(offer.options.map(option => `Sell for ${saleLabel(option)}`));
       dialog.showModal = vi.fn(() => dialog.setAttribute('open', ''));
       dialog.close = vi.fn(() => dialog.removeAttribute('open'));
       trigger.click();
@@ -222,7 +213,7 @@ describe('reference Team upgrade presentation', () => {
     host.innerHTML = referenceTeam(account, { view: 'capture', selected: 'ember', capture: copy.instanceId, element: '', sort: 'level' });
     const changed = vi.fn();
     bindCaptureTabs(host, changed);
-    const image = host.querySelector('.ref-character-portrait img');
+    const image = host.querySelector('[data-team-portrait] img');
     const levelButton = host.querySelector('[data-level-capture]');
     const overview = host.querySelector<HTMLElement>('#capture-panel-overview')!;
     const level = host.querySelector<HTMLElement>('#capture-panel-upgrade-1')!;
@@ -232,20 +223,19 @@ describe('reference Team upgrade presentation', () => {
     expect(changed).toHaveBeenLastCalledWith('upgrade-1');
     expect(overview.hidden).toBe(true);
     expect(level.hidden).toBe(false);
-    expect(host.querySelector('.ref-growth-detail')).not.toBeNull();
     if (capturedProgress(copy).level < 60) {
-      expect(level.querySelectorAll('.upgrade-stat-preview > span')).toHaveLength(10);
+      expect(level.querySelectorAll('.lk-team-changes > div')).toHaveLength(10);
       expect(level.textContent).toContain(`0 / ${capturedLevelCost(copy).fractalis}`);
       const beforeStats = resolveCapturedFighter(copy).stats;
       const afterStats = resolveCapturedFighter({ ...copy, level: 60 }).stats;
       for (const [index, key] of phaseZeroStatKeys.entries()) {
         const expected = document.createElement('div');
         expected.innerHTML = statChange(beforeStats[key]!, afterStats[key]!, statDisplayUnit(key));
-        expect(level.querySelectorAll('.upgrade-stat-preview > span')[index].textContent).toContain(expected.textContent);
+        expect(level.querySelectorAll('.lk-team-changes > div dd')[index].textContent!.replace(/\s/g, '')).toBe(expected.textContent!.replace(/\s/g, ''));
       }
       for (const [id, amount] of Object.entries(capturedLevelCost(copy).materials)) {
-        const row = Array.from(level.querySelectorAll('.upgrade-resources li')).find(row => row.querySelector('strong')?.textContent === materialName(id));
-        expect(row?.querySelector('span')?.textContent).toBe(`0 / ${amount}`);
+        const row = Array.from(level.querySelectorAll('.lk-team-costs li')).find(row => row.querySelector('.lk-team-cost-name')?.textContent === materialName(id));
+        expect(row?.querySelector('.lk-team-cost-value')?.textContent).toBe(`0 / ${amount}`);
       }
     } else {
       expect(level.textContent).toContain('Maximum level 60');
@@ -253,8 +243,8 @@ describe('reference Team upgrade presentation', () => {
     }
     host.querySelector<HTMLButtonElement>('[data-capture-tab="sale"]')!.click();
     expect(host.querySelector<HTMLElement>('#capture-panel-sale')!.hidden).toBe(false);
-    expect(host.querySelector('.ref-growth-detail')).toBeNull();
-    expect(host.querySelector('.ref-character-portrait img')).toBe(image);
+    expect(level.hidden).toBe(true);
+    expect(host.querySelector('[data-team-portrait] img')).toBe(image);
     expect(host.querySelector('[data-level-capture]')).toBe(levelButton);
     expect(host.querySelector('[data-character-tab="upgrade-0"]')).toBeNull();
     expect(host.querySelector('[data-open-loadout]')).not.toBeNull();
@@ -268,34 +258,36 @@ describe('reference Team upgrade presentation', () => {
     host.innerHTML = referenceTeam(account, { view: 'detail', selected: 'tide', element: '', sort: 'level' });
     document.body.append(host);
     bindInformation(host);
-    const header = host.querySelector('.ref-character-header');
-    const portrait = header?.querySelector('img');
-    const navigation = host.querySelector('.ref-character-submenus');
-    const sparkling = host.querySelector<HTMLElement>('[data-radiant-flare="sparkling"]')!;
-    expect(sparkling.textContent).toContain(`Costs ${radiantBearerKits.tide.baseCost} Luminosity.`);
-    expect(host.querySelector('[data-radiant-flare="glimmering"]')?.classList.contains('is-locked')).toBe(true);
-    expect(host.querySelector('.radiant-passive')?.textContent).toContain(radiantBearerKits.tide.passive.name);
-    expect(host.querySelector('.radiant-leader')?.textContent).toContain(radiantBearerKits.tide.leader);
+    const plate = host.querySelector('.lk-team-plate');
+    const portrait = host.querySelector('[data-team-portrait] img');
+    const navigation = host.querySelector('[data-character-tabs]');
+    expect(host.querySelector('[data-radiant-flare-active="sparkling"]')?.textContent).toContain(`Costs ${radiantBearerKits.tide.baseCost} Luminosity.`);
+    expect(host.querySelector('[data-radiant-flare="sparkling"]')).not.toBeNull();
+    expect(host.querySelectorAll('.lk-team-tier[data-locked]')).toHaveLength(2);
+    expect(host.querySelector('[data-radiant-passive]')?.textContent).toContain(radiantBearerKits.tide.passive.name);
+    expect(host.querySelector('[data-radiant-leader]')?.textContent).toContain(radiantBearerKits.tide.leader);
+    expect(host.querySelector('[data-radiant-skill-slot="1"] [data-radiant-kit-text="skill1"]')).not.toBeNull();
     expect(host.textContent).not.toContain('Elemental Gauge');
-    expect(host.querySelector('[data-information="character-tide-skill1"]')).toBeNull();
+    expect(host.querySelector('[data-information="bearer-sheet-tide"]')).not.toBeNull();
     updateCharacterTab(host, getStarter('tide'), 'upgrade-1', account);
-    expect(host.querySelector('.ref-growth-detail')).not.toBeNull();
-    expect(host.querySelector('.ref-growth-action [data-max-level]')).not.toBeNull();
-    expect(header?.querySelector('img')).toBe(portrait);
+    expect(host.querySelector('[data-team-growth="level"] [data-max-level]')).not.toBeNull();
+    expect(host.querySelector('[data-team-convergence] [data-upgrade="convergence"]')).not.toBeNull();
+    expect(host.querySelector('[data-team-kit]')).toBeNull();
+    expect(host.querySelector('[data-team-portrait] img')).toBe(portrait);
     updateCharacterTab(host, getStarter('tide'), 'upgrade-0', account);
-    expect(host.querySelector('.ref-evolution-detail')).not.toBeNull();
-    expect(header?.querySelector('img')).toBe(portrait);
+    expect(host.querySelector('[data-team-growth="evolve"]')).not.toBeNull();
+    expect(host.querySelector('.lk-team-plate')).toBe(plate);
     updateCharacterTab(host, getStarter('tide'), 'overview', account);
-    expect(host.querySelector('.ref-growth-detail')).toBeNull();
-    expect(host.querySelector('.ref-evolution-detail')).toBeNull();
-    expect(host.querySelector('.ref-character-header')).toBe(header);
-    updateCharacterTab(host, getStarter('tide'), 'equipment', account);
-    expect(host.querySelector('.ref-character-header')).toBe(header);
-    expect(header?.querySelector('img')).toBe(portrait);
-    expect(host.querySelector('.ref-character-submenus')).toBe(navigation);
-    expect(host.querySelectorAll('[data-conduit-slot]')).toHaveLength(8);
-    expect(host.querySelector('[data-master-equipment]')).not.toBeNull();
-    expect(host.querySelector('[data-character-tab="equipment"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-team-growth]')).toBeNull();
+    expect(host.querySelector('[data-team-kit]')).not.toBeNull();
+    expect(host.querySelector('.lk-team-plate')).toBe(plate);
+    expect(host.querySelector('[data-character-tabs]')).toBe(navigation);
+    expect(host.querySelector('[data-character-tab="overview"]')?.getAttribute('aria-pressed')).toBe('true');
+    const conduits = document.createElement('main');
+    conduits.innerHTML = referenceTeam(account, { view: 'conduits', selected: 'tide', element: '', sort: 'level' });
+    expect(conduits.querySelectorAll('[data-conduit-slot]')).toHaveLength(8);
+    expect(conduits.querySelector('[data-master-equipment]')).not.toBeNull();
+    expect(conduits.querySelector('.lk-crumb[data-team-view="detail"]')?.textContent).toBe(getStarter('tide').name);
   });
 
   it.each(starters)('$name shows exact level and evolution costs for every nonfinal form without changing the account', starter => {
@@ -312,29 +304,20 @@ describe('reference Team upgrade presentation', () => {
       ] as const) {
         const host = document.createElement('div');
         host.innerHTML = referenceTeam(account, { view: 'detail', selected: starter.id, element: '', sort: 'level', tab });
-        const resources = host.querySelector('.upgrade-payment .upgrade-resources')!;
+        const growth = host.querySelector(`[data-team-growth="${tab === 'upgrade-0' ? 'evolve' : 'level'}"]`)!;
+        const resources = growth.querySelector('.lk-team-costs')!;
         expect(resources.textContent).toContain(`${Number.MAX_SAFE_INTEGER} / ${cost.fractalis}`);
         for (const [id, amount] of Object.entries(cost.materials)) {
-          const row = Array.from(resources.querySelectorAll('li')).find(row => row.querySelector('strong')?.textContent === materialName(id));
-          expect(row?.querySelector('span')?.textContent).toBe(`0 / ${amount}`);
+          const row = Array.from(resources.querySelectorAll('li')).find(row => row.querySelector('.lk-team-cost-name')?.textContent === materialName(id));
+          expect(row?.querySelector('.lk-team-cost-value')?.textContent).toBe(`0 / ${amount}`);
+          expect(row?.getAttribute('data-tone')).toBe('loss');
         }
         const statRows = characterReleased(starter.id) ? 4 : 0;
-        expect(host.querySelectorAll('.upgrade-stat-preview > span')).toHaveLength(statRows);
-        const preview = host.querySelector('.upgrade-benefits > .ref-growth-preview');
-        expect(preview).not.toBeNull();
-        expect(preview?.querySelector('.ref-growth-preview-heading')?.textContent).toBe(tab === 'upgrade-0' ? 'Stat & form preview' : 'Level & stat preview');
-        expect(preview?.querySelectorAll('.upgrade-stat-preview > span')).toHaveLength(statRows);
-        expect(host.querySelector('.upgrade-benefits details')).toBeNull();
-        expect(host.querySelector('.ref-growth-detail')).not.toBeNull();
-        expect(host.querySelectorAll('.upgrade-benefits h3')).toHaveLength(1);
+        expect(growth.querySelectorAll('.lk-team-changes > div')).toHaveLength(statRows);
+        expect(growth.querySelector('.lk-team-step')).not.toBeNull();
+        expect(host.querySelectorAll('[data-portrait-stats] .lk-stat').length).toBe(statRows);
         expect(host.querySelector('.upgrade-progress')).toBeNull();
-        expect(host.querySelector(`.ref-growth-action [data-upgrade="${tab === 'upgrade-0' ? 'evolve' : 'level'}"]`)).not.toBeNull();
-        if (tab === 'upgrade-0') {
-          expect(host.querySelector('.ref-evolution-detail')).not.toBeNull();
-          expect(host.querySelectorAll('.upgrade-benefits h3')).toHaveLength(1);
-          expect(host.querySelector('.upgrade-progress')).toBeNull();
-          expect(host.querySelector('.ref-evolution-action [data-upgrade="evolve"]')).not.toBeNull();
-        }
+        expect(growth.querySelector(`.lk-team-actions [data-upgrade="${tab === 'upgrade-0' ? 'evolve' : 'level'}"]`)).not.toBeNull();
       }
       expect(account).toEqual(before);
     }
@@ -349,12 +332,12 @@ describe('reference Team upgrade presentation', () => {
       account.characters[starter.id] = { level: characterLevelCap(evolution), evolution };
       const host = document.createElement('div');
       host.innerHTML = referenceTeam(account, { view: 'detail', selected: starter.id, element: '', sort: 'level', tab: 'upgrade-0' });
-      const silhouette = host.querySelector('.evolution-silhouette.unreached-character-art img');
+      const silhouette = host.querySelector('.lk-team-next img');
       const archived = collection.querySelector(`[data-archive-character="${starter.id}"][data-form="${evolution + 1}"] .unreached-character-art img`);
       expect(archived).not.toBeNull();
       expect(silhouette?.getAttribute('src')).toBe(archived?.getAttribute('src'));
       expect(silhouette?.getAttribute('data-mirrored')).toBe(archived?.getAttribute('data-mirrored'));
-      expect(silhouette?.getAttribute('alt')).toContain(characterName(starter.id, evolution + 1));
+      expect(host.querySelector('[data-team-growth="evolve"]')?.textContent).toContain(characterName(starter.id, evolution + 1));
     }
   });
   it.each(['level', 'evolve'] as const)('plays %s celebration and then the saved stat reveal on the real Team markup', async kind => {

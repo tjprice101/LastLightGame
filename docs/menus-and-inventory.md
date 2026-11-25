@@ -737,6 +737,83 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Team panels, Conduits, Elemental-Devourers and Loadouts on the kit (D-498 step N6b, 2026-11-25)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Completes Team on the
+kit: nothing in Team renders in the legacy embed any more.
+
+- **Files:** `src/presentation/team-panels.ts` (Kit, Level and Evolve panels,
+  shared `costLines`/`costList`), `team-devourers.ts` (captured collection,
+  copy detail, `bindCaptureTabs`), `conduit-loadout.ts` (Conduit page),
+  `saved-loadouts.ts` (Loadouts and Conduit configurations),
+  `creature-bulk-sale.ts`; styles in `src/ui-kit/screens/team.css` and
+  `team-gear.css`. `reference-team.ts` keeps only the view state and
+  `filterTeamCollection`. `hub.ts` `updateCharacterTab` redraws the kit panel
+  in place on the Team screen (the legacy character hub keeps its own path).
+- **Element-Bearer tabs:** the plate already shows level, evolution and the
+  four combat stats, so the panels never repeat them.
+  - *Kit:* one card per ability with its exact effect: Skill 1 and Skill 2
+    (cost in Luminosity), Convergent Light at its current tier and rank (exact
+    cost; Sparkling, Glimmering and Ultimate each behind information with
+    unlock rank, form, effect and cost), Leader Skill, Passive Skill (with the
+    role trait) and Attunement (profile and Master). Full character
+    information (skill stats, every tier, Conduit effects, shared combat
+    rules) opens in its dialog.
+  - *Level:* `Lv. n → n+1`, the four stat changes, the cost as Owned /
+    Required rows (green enough, red short), Level up and Max Level, then the
+    Convergent Light rank: `Rank n / 20 · +n% effect`, three tier bars,
+    the next rank's cost, Raise to Rank n+1 and Max Level (its total cost
+    behind information).
+  - *Evolve:* `Evo. n → n+1`, the next form's silhouette, name and level cap,
+    stat changes, cost, the First Fracture reward, the fodder picker (every
+    eligible and protected copy in one group, chosen value meter, exact
+    status line) and Evolve; Calamitic Ascension (`n / 4`) when available.
+    Final forms say so with the action disabled.
+- **Conduit page** (Conduits tab, Equip Conduits tile, squad tabs): crumbs
+  Team › Element-Bearers › name; squad member tabs, `n of 8 slots filled`,
+  Configurations (`n / 3`, dialog). Left, the Loadout panel: Master row
+  (select and Details), eight slot cards (number, art, name, element,
+  rarity and `+level`; empty slots have a Choose select), the selected
+  slot's Details, Move / swap, Upgrade and Remove; Effects & rules and
+  Unequip All in its header. Right, Your Conduits: search, sort, rarity and
+  equipment filters, the target cue, exact count, rows with Details and
+  Equip (or Equipped), and pages sized to the rows that fit. Drag and drop,
+  swap, replace targets and in-place refresh behave as before. Captured
+  copies get the same page with their crumbs and an archived-only note.
+- **Elemental-Devourers:** the collection matches the Element-Bearer one
+  (filter, search, sort, exact shown count) plus Multi-select sell; each
+  card shows art (or an honest Artwork pending tile), name, form stars,
+  level and copy number, with Lock and Sell (the sale dialog) under it. A
+  copy opens like an Element-Bearer: figure, plate (element, stars, rarity,
+  Fixed form, Level bar out of 60, the archived-only note, squad standing,
+  Lock and Lore), tabs Archived (exact archived stats and three archived
+  skills), Level (stat changes, cost, Level up, Max Level), Sale (payout
+  and Sell, or the protection reason) and Conduits.
+- **Loadouts:** a list of choices (Current squad, then each saved loadout
+  with faces and counts, Equipped marked) beside the open one: name field,
+  Save / Equip / Update / Rename / Delete, each member's face, level,
+  Conduit count, eight slot tiles and Master. Saved pre-D-471 six-member
+  loadouts still show and equip their first three.
+- **Hooks kept:** every `data-*` hook the handlers use (`data-upgrade`,
+  `data-max-level`, `data-evolution-fodder`, `data-fodder-*`,
+  `data-calamitic-ascension`, `data-loadout-*`, `data-conduit-slot`,
+  `data-capture-*`, `data-master-equipment`, `data-character-lock`,
+  `data-sell-creature`, `data-bulk-sale-*`, `data-saved-*`, `data-config-*`,
+  `#upgrade-result`, `#upgrade-heading`, `#conduit-equipment-result`,
+  `#character-lock-result`). Class hooks became data hooks:
+  `data-conduit-loadout`, `data-loadout-owned`, `data-loadout-list`,
+  `data-equipped`, `data-target`, `data-dragging`, `data-drop-target`,
+  `data-config-equipment`, `data-evolution-fodder-set`, `data-fodder-copy`,
+  `data-bulk-sale`, `data-sale-selected`, `data-capture-panel`.
+- **Motion:** ability cards and growth panels cascade once per tab arrival;
+  Conduit slots and rows once per loadout; loadout choices rise with the
+  kit stagger. Static under Reduce motion.
+- **Removed:** the legacy embed, `captureView`, `loadoutsView`,
+  `conduitView`, the `organized` branches of `characterDetail`,
+  `radiantCompactOverview`, `conduitSummary`, `saved-loadouts.css`, the
+  Elemental-Devourer pagination, and 1,232 dead Team rules across 13 shared
+  stylesheets. Budget ceilings 81 / 3,386 / 473.
+
 ## Team on the kit (D-498 step N6a, D-499 frames, 2026-11-25)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the

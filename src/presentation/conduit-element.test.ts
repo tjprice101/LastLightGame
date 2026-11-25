@@ -10,7 +10,7 @@ import { conduitDetails, conduitIcon, conduitRarity } from './conduit-store';
 import { conduitElement, createConduitElement, omnicTheme } from './conduit-element';
 import { inventoryView } from './inventory';
 import { archives } from './archives';
-import { conduitLoadout, conduitSummary } from './conduit-loadout';
+import { conduitLoadout } from './conduit-loadout';
 import { conduitUpgradeMenu } from './conduit-upgrade';
 import { machineLootFocus } from './machine-loot-focus';
 import { stageLootContent } from './stage-loot';
@@ -131,7 +131,6 @@ describe('Omnic element presentation (D-403)', () => {
       const host = parse(conduitLoadout(owner.id, owner.name, owner.elementId, account));
       expect(host.querySelector('[data-loadout-slot="0"] .conduit-element-label')?.textContent).toBe(getElement(entry.element!).name);
       expect(host.querySelector(`[data-loadout-conduit="${entry.id}"] .conduit-element-label`)?.textContent).toBe(getElement(entry.element!).name);
-      expect(conduitSummary(owner.id, account)).toContain(conduitElement(entry.id));
     }
   });
 

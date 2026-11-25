@@ -245,7 +245,7 @@ describe('all Master rules and frozen sessions', () => {
   });
   it('wires exact ownership/effects and versioned delivered art through equipment, Inventory, Archives and field reserve', () => {
     const account = loadAccount(storage({ masterConduits: { 'master-ember-2': 1 }, masterEquipment: { ember: 'master-ember-2' } }));
-    const team = referenceTeam(account, { view: 'detail', selected: 'ember', element: '', sort: 'level', tab: 'equipment' });
+    const team = referenceTeam(account, { view: 'conduits', selected: 'ember', element: '', sort: 'level' });
     expect(team).toContain('data-master-equipment="ember"');
     expect(team).toContain('Cinderstar Genesis Engine');
     expect(team).toContain('Always active · Omnic Master');

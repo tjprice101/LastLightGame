@@ -248,9 +248,7 @@ html body #app .info-surface :is(.ref-store-catalog, .ref-store-detail) { height
 html body #app .info-surface .ref-store-catalog > .ref-scroll { overflow: visible; max-height: none; }
 html body #app .sanctuary-shell .info-surface .ref-store-detail > .ref-store-hero { display: none !important; }
 html body #app .info-surface .ref-store-detail { display: grid; align-content: start; gap: var(--space-4); }
-html body #app .info-surface .ref-character-submenus button { border-radius: var(--panel-radius) !important; }
-html body #app .info-surface .ref-character-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-html body #app .info-surface .ref-team { height: auto !important; min-height: 0 !important; }
+
 html body #app .info-surface .info-ability.is-locked { opacity: 1; }
 html body #app .info-surface .archive-card h3 { overflow: visible !important; white-space: normal !important; -webkit-line-clamp: unset !important; text-overflow: clip; max-height: none; }
 html body #app .info-surface :is(.loadout-slot-target, .loadout-owned-text small, .loadout-owned-text b, .selection-trigger-label) { overflow: visible; white-space: normal; text-overflow: clip; }
