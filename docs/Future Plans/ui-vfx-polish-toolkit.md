@@ -452,6 +452,46 @@ inventory lists (Back snapshot in `menuSnapshot`/`backMenu`, `data-page`,
 markup classes and layout only. Add each page to `migratedPages`; delete that
 screen's legacy rules in the same commit and lower `legacy-budget.test.ts`.
 
+### N7d: Conduit screen redesign (owner direction 2026-11-26; build next, before N8)
+
+Status: direction and two choices confirmed by the owner 2026-11-26; layout
+details below are the proposal the owner was shown, not yet built. Build in a
+fresh session (Opus, Plan mode). Branch `ui-vfx-shader-kit`, unreleased.
+
+- **Owner direction (confirmed):** "All conduit descriptions need to be
+  formatted more simplistically, and the equipping of conduits needs a little
+  sparkle animation. ... you're trying to add too much information on the
+  screen at once. Warframe has a little bar below the mod config that displays
+  all of the mods in a carousel, maybe try something like that. Use all space
+  provided to you on the screen without going off but feel free to layer
+  things into sub-menus."
+- **Descriptions (owner chose "Reformat, same rules"):** keep the exact rules
+  text and present it as short labelled lines (one line per effect; condition
+  as a small heading, e.g. "Always", "While Cover is active on an ally";
+  numbers emphasised; Lore behind its disclosure). No rewording of
+  mechanics. Applies everywhere Conduit and Master effects show (Conduit page,
+  Details dialogs, Collections, Conduit Store, Upgrade). Prefer one shared
+  formatter over per-Conduit edits; if a description cannot be split safely,
+  show it unsplit rather than guess.
+- **Layout (proposal shown to the owner):**
+  - Top, full width: the Loadout. The Master card, all eight slots in one row
+    with larger art, and a selection panel (chosen slot or Conduit: name,
+    formatted effect, Equip / Upgrade / Remove / Move).
+  - Bottom: a horizontal carousel strip of owned Conduits (art, name, level
+    only; arrows plus scroll/drag; keyboard reachable). Selecting a card fills
+    the selection panel; Equip there or drag to a slot.
+  - Search beside the strip; Rarity, Status and Sort behind one "Filter &
+    sort" sub-menu; Effects & rules and Configurations stay in the top bar.
+  - Both bands sized to the stage: no page scroll at 1672x857 and 1280x720;
+    portrait stacks naturally.
+- **Equip sparkle:** a finite light burst on the receiving slot after the
+  save succeeds, built on the shared foundations (`luster.ts`,
+  `conduit-presentation.ts`); pointer-transparent, disposable, static glow
+  under Reduce motion; never on failed or cancelled equips.
+- **Keep:** every `data-loadout-*`, `data-conduit-slot`, `data-master-equipment`,
+  drag/drop and Back-snapshot hook (or update tests deliberately); 44px
+  targets; exact numbers; D-500 card anatomy for the strip cards.
+
 ### Rules to amend in N0 (owner direction overrides them)
 
 - AGENTS.md "UI text neutral white/gray on jewel surfaces; gold is the frame/luster

@@ -69,13 +69,19 @@ Collections recipe, and list + detail pages fit the screen.
   scroll (the column scrolls inside itself).
 - The Combat kit and other dialogs keep the shared dialog frame until N8.
 - Conduit Upgrade keeps its paged owned list (not rebuilt in this step).
+- Follow-up commit `d6700fa1` (2026-11-25): Conduit page polish (Master art
+  contained, Loadout fits whole with no inner scroll, card actions fit).
 - `characterCopyManagement` (`roster.ts`) is dead code still using retired
   `archive-*` classes; left for N10.
 - Owner decision still open from N5b: keep the scene dissolve under Reduce
   motion, or return it to an instant swap.
 
-**Next:** N8 dialogs and the remaining screens (Opus, fresh session); apply
-the D-500 recipe to Conduit Upgrade's list while there.
+**Next:** N7d, the Conduit screen redesign (owner direction 2026-11-26:
+Loadout on top, carousel strip of Conduits below, filters in a sub-menu,
+equip sparkle, descriptions reformatted as labelled lines with the same
+rules); plan in Future Plans `ui-vfx-polish-toolkit.md` section 12, "N7d".
+Opus, fresh session, Plan mode. Then N8 dialogs and the remaining screens;
+apply the D-500 recipe to Conduit Upgrade's list there.
 
 ## UI rework step N7b: Inventory, Shop, Conduit Store and Upgrade on the kit (D-498, D-499, 2026-11-25)
 
