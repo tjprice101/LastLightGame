@@ -8,7 +8,7 @@
 /* ---------- Conduit page (D-501, N7d) ---------- */
 /* Three bands sized to the stage: the bar, the Loadout (Master, eight slots in one row, the selection panel) and the
    sideways strip of owned Conduits. Short windows and portrait let the screen body scroll instead. */
-.lk-gear { display: grid; grid-template-rows: auto auto auto; align-content: start; gap: var(--space-3); min-width: 0; }
+.lk-gear { display: grid; grid-template-rows: auto auto auto; align-content: start; gap: var(--space-2); min-width: 0; }
 /* The Loadout row has a fixed height for the window, so a long effect scrolls inside the panel instead of growing the
    slots or pushing the strip off screen. */
 
@@ -20,16 +20,15 @@
 .lk-gear > [data-loadout-slots].lk-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
-  grid-template-rows: auto 13rem;
+  grid-template-rows: auto 14.5rem;
   grid-template-areas: "head head" "row pick";
   align-items: stretch;
   gap: var(--space-2) var(--space-4);
 }
-@media (min-height: 820px) { .lk-gear > [data-loadout-slots].lk-panel { grid-template-rows: auto 14.5rem; } }
-@media (min-height: 920px) { .lk-gear > [data-loadout-slots].lk-panel { grid-template-rows: auto 16rem; } }
+@media (min-height: 920px) { .lk-gear > [data-loadout-slots].lk-panel { grid-template-rows: auto 18rem; } }
 @media (max-height: 780px) {
   .lk-gear { gap: var(--space-2); }
-  .lk-gear > [data-loadout-slots].lk-panel { grid-template-rows: auto 11.5rem; }
+  .lk-gear > [data-loadout-slots].lk-panel { grid-template-rows: auto 13rem; }
 }
 .lk-gear > [data-loadout-slots] > .lk-panel-head { grid-area: head; }
 .lk-gear-row { grid-area: row; display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); align-items: stretch; gap: var(--space-2); min-width: 0; min-height: 0; }
@@ -62,22 +61,24 @@
 .lk-gear-master-pick .lk-select { width: 100%; min-width: 0; font-size: var(--ui-caption); }
 
 /* Eight slots in one row; the whole card targets its slot. */
-.lk-gear-slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+/* A 4 x 2 grid that fills the row; each slot leads with its art (D-501 owner direction: images first). */
+.lk-gear-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-2); min-height: 0; margin: 0; padding: 0; list-style: none; }
 .lk-gear-slot {
   --lk-notch: var(--frame-notch-sm);
   --lk-fill: color-mix(in srgb, var(--glass-strong) 88%, transparent);
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  align-content: center;
   gap: 2px;
   min-width: 0;
   min-height: 0;
-  padding: var(--space-4) var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-1);
   text-align: center;
   transition: box-shadow var(--motion-nav) ease, transform var(--motion-press) var(--ease-out-back);
 }
-.lk-gear-slot[data-empty] .lk-gear-slot-art { width: 56px; height: 56px; margin-top: var(--space-1); font-size: 1.4rem; border: 1px dashed var(--glass-edge); border-radius: var(--radius-md); }
+.lk-gear-slot[data-empty] .lk-gear-slot-art { font-size: 1.6rem; border: 1px dashed var(--glass-edge); border-radius: var(--radius-md); }
 .lk-gear-slot[data-target] { --lk-edge-size: 100% 100%; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent); }
 .lk-gear-slot[data-drop-target] { transform: scale(1.03); box-shadow: 0 0 0 2px var(--accent), 0 0 26px var(--accent-glow); }
 .lk-gear-slot[data-dragging], .lk-gear-card[data-dragging] { opacity: .5; }
@@ -86,12 +87,20 @@
 .lk-gear-slot-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lk-gear-slot-number { position: absolute; top: var(--space-1); left: var(--space-2); font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; color: var(--text-muted); }
 .lk-gear-slot-target[aria-pressed="true"] .lk-gear-slot-number { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
-.lk-gear-slot-art { display: grid; place-items: center; width: 64px; height: 64px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); pointer-events: none; }
-.lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { display: block; width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 10px var(--surface-inset)); }
-.lk-gear-slot-copy { position: relative; z-index: 1; display: grid; align-content: start; gap: 2px; width: 100%; min-width: 0; pointer-events: none; }
-.lk-gear-slot-name { display: -webkit-box; overflow: hidden; font-size: var(--ui-caption); line-height: 1.2; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.lk-gear-slot-copy .conduit-element-label, .lk-gear-pick .conduit-element-label { justify-self: center; max-width: 100%; padding: 0 var(--space-1); font-size: var(--ui-caption); line-height: 1.3; letter-spacing: 0; white-space: nowrap; }
-.lk-gear-level { white-space: nowrap; font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-gear-slot-art { display: grid; place-items: center; width: 76px; height: 76px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); pointer-events: none; }
+.lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { display: block; width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 6px 12px var(--surface-inset)); }
+@media (min-height: 920px) { .lk-gear-slot-art, .lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { width: 96px; height: 96px; } }
+@media (max-height: 780px) { .lk-gear-slot-art, .lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { width: 56px; height: 56px; } }
+/* Not positioned, so the level badge sits in the slot's corner; the copy ignores the pointer either way. */
+.lk-gear-slot-copy { position: static; display: grid; align-content: start; gap: 2px; width: 100%; min-width: 0; pointer-events: none; }
+.lk-gear-slot-name { display: block; overflow: hidden; font-family: var(--display-font); font-size: var(--ui-caption); letter-spacing: .03em; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+/* The level is a corner badge; the rarity shows in the art's frame and in the panel. */
+.lk-gear-slot:not([data-empty]) .lk-gear-level { position: absolute; top: var(--space-1); right: var(--space-2); font-weight: 700; color: var(--text-primary); }
+.lk-gear-slot .lk-gear-level-rarity { display: none; }
+/* The Omnic element stays in the markup for assistive tech; the frame carries its colour and the panel names it. */
+.lk-gear-slot-copy .conduit-element-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lk-gear-pick .conduit-element-label { justify-self: center; max-width: 100%; padding: 0 var(--space-1); font-size: var(--ui-caption); line-height: 1.3; letter-spacing: 0; white-space: nowrap; }
+.lk-gear-level { white-space: normal; font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
 
 /* Selection panel: the chosen slot, strip card or Master, its labelled effect and its actions. */
 .lk-gear-selection {
@@ -143,7 +152,7 @@
   gap: var(--space-2);
   min-width: 0;
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -156,7 +165,7 @@
   mask-image: linear-gradient(to right, transparent, black var(--space-3), black calc(100% - var(--space-3)), transparent);
 }
 :root[data-motion-effective="full"] .lk-gear-strip { scroll-behavior: smooth; }
-.lk-gear-card { position: relative; flex: none; width: 136px; scroll-snap-align: start; }
+.lk-gear-card { position: relative; flex: none; width: 156px; scroll-snap-align: start; }
 .lk-gear-card[hidden] { display: none; }
 .lk-gear-pick {
   --lk-notch: var(--frame-notch-sm);
@@ -186,18 +195,22 @@
 .lk-gear-card[data-equipped] .lk-gear-pick { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 28%, transparent); }
 .lk-gear-card[data-equipped] .lk-gear-pick[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 24px var(--accent-glow); }
 .lk-gear-card[data-blocked] .lk-gear-pick-card-art { opacity: .55; filter: saturate(.55); }
-.lk-gear-pick-card-art { display: grid; place-items: center; width: 80px; height: 80px; pointer-events: none; }
-.lk-gear-pick-card-art .conduit-icon-frame, .lk-gear-pick-card-art img { display: block; width: 80px; height: 80px; object-fit: contain; filter: drop-shadow(0 6px 10px var(--surface-inset)); }
+.lk-gear-pick-card-art { display: grid; place-items: center; width: 100px; height: 100px; pointer-events: none; }
+.lk-gear-pick-card-art .conduit-icon-frame, .lk-gear-pick-card-art img { display: block; width: 100px; height: 100px; object-fit: contain; filter: drop-shadow(0 6px 10px var(--surface-inset)); }
+@media (min-height: 920px) {
+  .lk-gear-card { width: 172px; }
+  .lk-gear-pick-card-art, .lk-gear-pick-card-art .conduit-icon-frame, .lk-gear-pick-card-art img { width: 128px; height: 128px; }
+}
 .lk-gear-pick-name { display: -webkit-box; overflow: hidden; width: 100%; min-height: 2.5em; font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .03em; line-height: 1.25; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .lk-gear-pick-level { font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
 .lk-gear-card .lk-col-badge { top: var(--space-1); right: var(--space-1); }
 .lk-gear-empty { flex: 1 0 100%; align-self: center; font-size: var(--ui-label); color: var(--text-secondary); }
 /* Short windows: compact sideways cards (art beside name and level) so the strip stays on screen. */
 @media (max-height: 780px) {
-  .lk-gear-card { width: 196px; }
-  .lk-gear-pick { grid-template-columns: 52px minmax(0, 1fr); align-content: center; align-items: center; justify-items: start; column-gap: var(--space-2); row-gap: 0; padding: var(--space-1) var(--space-2); text-align: left; }
+  .lk-gear-card { width: 220px; }
+  .lk-gear-pick { grid-template-columns: 72px minmax(0, 1fr); align-content: center; align-items: center; justify-items: start; column-gap: var(--space-2); row-gap: 0; padding: var(--space-1) var(--space-2); text-align: left; }
   .lk-gear-pick-card-art { grid-row: 1 / span 3; }
-  .lk-gear-pick-card-art, .lk-gear-pick-card-art .conduit-icon-frame, .lk-gear-pick-card-art img { width: 52px; height: 52px; }
+  .lk-gear-pick-card-art, .lk-gear-pick-card-art .conduit-icon-frame, .lk-gear-pick-card-art img { width: 72px; height: 72px; }
   .lk-gear-pick-name, .lk-gear-pick-level, .lk-gear-pick .conduit-element-label { grid-column: 2; justify-self: start; }
   .lk-gear-pick-name { min-height: 0; }
   .lk-gear-card .lk-col-badge { top: auto; bottom: var(--space-1); }
@@ -212,7 +225,33 @@
   35% { box-shadow: 0 0 0 3px var(--accent), 0 0 34px 6px var(--accent-glow); }
   100% { box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent); }
 }
-:root[data-motion-effective="full"] .lk-gear-slot[data-lk-equipped] { animation: lk-gear-equipped 900ms var(--ease-out) 1; }
+@keyframes lk-gear-art-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  30% { transform: scale(1.22); filter: brightness(1.9) saturate(1.3); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes lk-gear-glint {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(45deg); }
+  70% { opacity: .9; transform: translate(-50%, -50%) scale(.8) rotate(80deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(110deg); }
+}
+:root[data-motion-effective="full"] .lk-gear-slot[data-lk-equipped] { animation: lk-gear-equipped 1100ms var(--ease-out) 1; }
+:root[data-motion-effective="full"] .lk-gear-slot[data-lk-equipped] .lk-gear-slot-art { animation: lk-gear-art-pop 700ms var(--ease-out-back) 1; }
+.lk-gear-sparkle { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lk-gear-glint {
+  position: absolute;
+  left: var(--lk-x);
+  top: var(--lk-y);
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  background: radial-gradient(circle, var(--text-primary) 0 18%, color-mix(in srgb, var(--accent) 85%, var(--text-primary)) 40%, transparent 72%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+:root[data-motion-effective="reduced"] .lk-gear-glint { opacity: 1; transform: translate(-50%, -50%); }
+:root[data-motion-effective="full"] .lk-gear-glint { animation: lk-gear-glint 760ms var(--ease-out) calc(var(--lk-i) * 55ms) 1 both; }
 
 /* ---------- Saved squad Loadouts ---------- */
 .lk-loadouts { display: grid; grid-template-columns: minmax(220px, 3fr) minmax(0, 8fr); align-items: start; gap: var(--space-4); }
@@ -295,9 +334,9 @@
   .lk-gear-bar-actions .lk-button { padding-inline: var(--space-2); letter-spacing: .04em; }
   .lk-gear-result:not(:empty) + .lk-gear-cue { display: none; }
   .lk-gear-slots { gap: var(--space-1); }
-  .lk-gear-slot-art, .lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { width: 48px; height: 48px; }
-  .lk-gear-slot[data-empty] .lk-gear-slot-art { width: 44px; height: 44px; }
-  .lk-gear-slot-copy .lk-gear-slot-name, .lk-gear-slot-copy .conduit-element-label { display: none; }
+  .lk-gear-slot { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 2px; padding: var(--space-3) var(--space-1) var(--space-1); text-align: center; }
+  .lk-gear-slot-art, .lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { width: 64px; height: 64px; }
+  .lk-gear-slot-copy .lk-gear-slot-name { display: none; }
   .lk-gear-master-art, .lk-gear-master .lk-gear-master-art img { width: 48px; height: 48px; }
   .lk-gear-master-copy small { display: none; }
   .lk-gear-selection { padding-left: var(--space-3); }
@@ -309,9 +348,9 @@
   .lk-gear-row { grid-template-columns: minmax(0, 1fr); }
   .lk-gear-master { grid-template-columns: 48px minmax(0, 1fr) minmax(10rem, 14rem); grid-template-rows: auto; align-items: center; justify-items: start; text-align: left; }
   .lk-gear-master-pick { align-self: center; }
-  .lk-gear-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
-  .lk-gear-slot { min-height: 120px; }
-  .lk-gear-slot-copy .lk-gear-slot-name { display: -webkit-box; }
+  .lk-gear-slots { grid-template-rows: none; gap: var(--space-2); }
+  .lk-gear-slot { min-height: 128px; }
+  .lk-gear-slot-copy .lk-gear-slot-name { display: -webkit-box; font-size: var(--ui-caption); }
   .lk-gear-selection { overflow: visible; padding: var(--space-2) 0 0; border-left: 0; border-top: 1px solid var(--glass-edge); }
   .lk-gear-pick-effect { max-height: 12rem; }
 }

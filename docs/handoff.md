@@ -65,6 +65,16 @@ direction 2026-11-26).
 - Owner decision still open from N5b: keep the scene dissolve under Reduce
   motion, or return it to an instant swap.
 
+**Follow-up (owner review, same day):** slots became a 4 × 2 grid led by
+large art, strip art enlarged (100px; 128px on tall windows; 72px compact),
+and the equip sparkle was made unmistakable (accent burst, star glints, art
+pop). The first sparkle was a small ring in the rarity colour, near-invisible
+for Common Conduits (tan). Windows animation effects are on; if the owner
+still sees nothing, the in-game Reduce motion setting is on, which by rule
+allows only the still highlight (now with still glints). Verified: 0 page
+scroll at 1672x857 and 1280x720 (game layout), sparkle frames reviewed,
+presentation/kit/Conduit suites pass (`acquisition-surfaces` passes alone).
+
 **Next:** owner check in the local game (equip a Conduit for the sparkle,
 scroll the strip, open Filter & sort, read descriptions including Living
 Worldwall Atlas). Then N8 dialogs and the remaining screens, with the D-500

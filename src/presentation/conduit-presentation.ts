@@ -32,22 +32,33 @@ export function conduitReward(id: ConduitId, account: Account, title: string, re
   };
 }
 
-const equipGlowMs = 900;
+const equipGlowMs = 1100;
+/** Fixed glint positions around the slot (percent of its box) so the sparkle is the same every time (no RNG). */
+const glints: readonly [number, number][] = [[8, 12], [88, 6], [96, 58], [74, 96], [22, 92], [-4, 50], [50, -6], [58, 46]];
 
 /**
- * The equip sparkle (D-501): after a Conduit or Master equip has been saved, the receiving slot gets one light sweep,
- * a ring of sparks in the item's rarity colour on the shared effects canvas, and a short glow. Finite,
- * pointer-transparent and self-removing; under Reduce motion only the static confirmed highlight shows. Never call it
- * for a failed, cancelled or removing change. Returns a function that removes it at once.
+ * The equip sparkle (D-501): after a Conduit or Master equip has been saved, the receiving slot gets a burst of light
+ * on the shared effects canvas (the screen's accent, with the item's rarity colour mixed in), twinkling star glints
+ * around the slot, a light sweep, the art popping and a short glow. Finite, pointer-transparent and self-removing;
+ * under Reduce motion only the static confirmed highlight shows. Never call it for a failed, cancelled or removing
+ * change. Returns a function that removes it at once.
  */
 export function equipSparkle(slot: HTMLElement, rarity: Rarity): () => void {
   if (!slot.isConnected) return () => {};
-  const stopFx = actionFx(slot, { accent: rarityColors[rarity], kick: .55 });
-  if (!motionAllowed()) return stopFx;
-  const stopSheen = lusterSheen(slot, equipGlowMs);
+  const stopFx = actionFx(slot, { kick: .9 });
+  const moving = motionAllowed();
+  // Under Reduce motion the glints still appear, standing still beside the confirmed highlight, then go.
+  const stopTint = moving ? actionFx(slot, { accent: rarityColors[rarity], kick: .45 }) : () => {};
+  const stopSheen = moving ? lusterSheen(slot, equipGlowMs) : () => {};
+  slot.querySelector(':scope > .lk-gear-sparkle')?.remove();
+  const sparkle = document.createElement('span');
+  sparkle.className = 'lk-gear-sparkle';
+  sparkle.setAttribute('aria-hidden', 'true');
+  sparkle.innerHTML = glints.map(([x, y], index) => `<i class="lk-gear-glint" style="--lk-x:${x}%;--lk-y:${y}%;--lk-i:${index}"></i>`).join('');
+  slot.append(sparkle);
   slot.removeAttribute('data-lk-equipped');
-  void slot.offsetWidth;
-  slot.setAttribute('data-lk-equipped', '');
-  const timer = setTimeout(() => slot.removeAttribute('data-lk-equipped'), equipGlowMs + 50);
-  return () => { clearTimeout(timer); slot.removeAttribute('data-lk-equipped'); stopSheen(); stopFx(); };
+  if (moving) { void slot.offsetWidth; slot.setAttribute('data-lk-equipped', ''); }
+  const cleanup = (): void => { clearTimeout(timer); slot.removeAttribute('data-lk-equipped'); sparkle.remove(); };
+  const timer = setTimeout(cleanup, moving ? equipGlowMs + 150 : 1400);
+  return () => { cleanup(); stopSheen(); stopTint(); stopFx(); };
 }

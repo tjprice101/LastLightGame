@@ -753,13 +753,14 @@ other list screens). Rendering and selecting never write the account.
 - **Loadout band (full width):** the panel header holds the save status
   (`#conduit-equipment-result`), the equip target cue
   (`data-loadout-target-cue`) and the page actions (Effects & rules, Unequip
-  All, Configurations). Below it, the Master card, all eight slots in one row,
-  and the **selection panel** (`data-loadout-selection`). The row has a fixed
-  height for the window (11.5rem under 780px of height, 13rem, 14.5rem from
-  820px, 16rem from 920px), so a long effect scrolls inside the panel and never
-  grows the slots. Stages up to 1240px keep the panel beside smaller, art-only
-  slots (name in the panel and the slot tooltip); 860px and below stack the
-  panel under the slots and the slots wrap 4 × 2.
+  All, Configurations). Below it, the Master card, the eight slots as a 4 × 2
+  grid led by large art (owner follow-up 2026-11-26: images first; name on one
+  line, "+5" level badge in the corner, the Omnic element kept for assistive
+  tech), and the **selection panel** (`data-loadout-selection`). The row has a
+  fixed height for the window (13rem up to 780px of height, 14.5rem, 18rem from
+  920px), so a long effect scrolls inside the panel and never grows the slots.
+  Stages up to 1240px keep the panel beside the grid with names hidden (in the
+  panel and the slot tooltip); 860px and below stack the panel under the slots.
 - **Selection panel:** shows the chosen slot, the Conduit picked in the strip,
   or the Master, with its labelled effect. An unequipped Conduit offers Equip
   / Replace (into the target slot; the refusal reason in loss colour when
@@ -778,10 +779,12 @@ other list screens). Rendering and selecting never write the account.
   "Filter & sort" pop-up (native `popover`, light dismiss and Escape; the
   button shows how many filters are on); results line and Conduit Store link.
 - **Equip sparkle:** after a saved equip (button, drag, move, the slot selects,
-  captured copies, Master), the receiving slot gets one light sweep
-  (`lusterSheen`), a ring of sparks in the rarity colour on the effects canvas
-  (`actionFx`) and a 900 ms glow (`data-lk-equipped`). Static confirmed
-  highlight under Reduce motion; nothing on Remove, Unequip All, failure or
+  captured copies, Master), the receiving slot gets a large burst on the
+  effects canvas in the screen accent plus a smaller one in the rarity colour
+  (`actionFx`), eight twinkling star glints (`.lk-gear-sparkle`), the art
+  popping, one light sweep (`lusterSheen`) and a 1.1 s glow
+  (`data-lk-equipped`). Under Reduce motion: the confirmed highlight and the
+  glints standing still for 1.4 s. Nothing on Remove, Unequip All, failure or
   cancel. The status line announces the change.
 - **Labelled effect lines (`effect-lines.ts`):** one line per effect; its
   condition is a small heading ("Always", a leading "When / While / After /
