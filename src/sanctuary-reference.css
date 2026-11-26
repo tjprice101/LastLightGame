@@ -158,14 +158,8 @@
 .sanctuary-shell meter::-webkit-meter-optimum-value { background: #f1f0e9; }
 .sanctuary-shell meter::-moz-meter-bar { background: #f1f0e9; }
 
-#sanctuary-menu.sanctuary-menu-drawer,
-#sanctuary-help.sanctuary-help-drawer { width: min(380px, 100%); }
-#sanctuary-help.sanctuary-help-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: 100dvh; max-width: 100%; box-sizing: border-box; padding: 26px; border: 0; border-left: 1px solid #ffffff26; border-radius: 0; background: #111; color: #f1f0e9; overflow-y: auto; }
-#sanctuary-help .drawer-heading { display: flex; justify-content: space-between; align-items: center; }
-#sanctuary-help .drawer-close { min-width: 44px; min-height: 44px; border-radius: 50%; }
-#sanctuary-help .information-content { padding: 0; line-height: 1.7; }
+#sanctuary-menu.sanctuary-menu-drawer { width: min(380px, 100%); }
 #sanctuary-menu .sanctuary-menu-utilities h3 { margin: 24px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #aaa; }
-body:has(#sanctuary-help[open]) { overflow: hidden; }
 @media (max-width: 1100px) {
   .sanctuary-shell .sanctuary-header { grid-template-columns: minmax(160px, 1fr) auto minmax(320px, 1fr); gap: var(--space-3); padding: var(--space-4); }
   .sanctuary-shell .home-hub { grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 16px; }

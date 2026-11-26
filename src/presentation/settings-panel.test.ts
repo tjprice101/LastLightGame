@@ -29,7 +29,7 @@ describe('shared settings drawer', () => {
     expect(html).toContain('Choose Reduce motion to disable animated effects');
     expect(html).not.toContain('Follow device preferences');
     for (const [command] of commands) {
-      expect(html).toContain(`label for="key-${command}"`);
+      expect(html).toContain(`for="key-${command}"`);
       expect(html).toContain(`id="key-${command}" name="${command}"`);
     }
   });

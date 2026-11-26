@@ -15,7 +15,7 @@
   --button-marker: linear-gradient(var(--ui-accent, #f4f4f5), var(--ui-accent, #f4f4f5));
 }
 
-html body :is(.shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .online-account, .reward-screen) [data-button-surface]:not([data-button-surface="art"]):not(#battle-root *) {
+html body :is(.shell, .game-dialog, .information-modal, .selection-modal, .online-account, .reward-screen) [data-button-surface]:not([data-button-surface="art"]):not(#battle-root *) {
   min-height: var(--control-target);
   min-width: var(--control-target);
   font-weight: 700;

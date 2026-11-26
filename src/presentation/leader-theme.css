@@ -1,9 +1,9 @@
 :root { --ui-accent: #f4f4f5; --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 14%, transparent); }
 
-html[data-leader-element] body :is(.shell, .battle-screen, .online-account, .settings-drawer) :is(button, a, input, select, textarea, summary):focus-visible {
+html[data-leader-element] body :is(.shell, .battle-screen, .online-account) :is(button, a, input, select, textarea, summary):focus-visible {
   outline-color: var(--ui-accent);
 }
-html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .settings-drawer, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button), html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current], html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"], html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
+html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button), html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current], html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"], html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: #0b0b0c;
@@ -20,11 +20,8 @@ html[data-leader-element] body .battle-screen #battle-root .battle-menu .battle-
   background: var(--ui-accent); border-color: var(--ui-accent); color: #0b0b0c;
 }
 html[data-leader-element] body :is(input, progress) { accent-color: var(--ui-accent); }
-html[data-leader-element] body .settings-drawer {
-  background-image: radial-gradient(ellipse at top right, var(--ui-accent-soft), transparent 65%);
-}
 @media (hover: hover) {
-  html[data-leader-element] body :is(.sanctuary-shell, .online-account, .settings-drawer) :is(button, a):hover:not(:disabled) {
+  html[data-leader-element] body :is(.sanctuary-shell, .online-account) :is(button, a):hover:not(:disabled) {
     border-color: var(--ui-accent);
   }
 }

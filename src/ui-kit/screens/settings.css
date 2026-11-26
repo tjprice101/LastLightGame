@@ -1,0 +1,43 @@
+/*
+ * Settings drawer content (D-498 step N8b). Kit rules apply: tokens only, no `!important`, no guards. The drawer frame
+ * is `.lk-drawer` in `dialog.css`; this lays out its groups: a short heading over controls, exact values, kit pills.
+ * The same markup renders in the menu and inside a battle (`.battle-screen`), so nothing here depends on the shell.
+ */
+.lk-set { display: grid; gap: var(--space-3); min-width: 0; }
+.lk-set-info { display: flex; justify-content: flex-end; margin-top: calc(var(--space-2) * -1); }
+.lk-set-group {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 7%, var(--tile-tint));
+}
+.lk-set-title { margin: 0; font-family: var(--display-font); font-size: var(--ui-section); font-weight: 700; letter-spacing: .05em; color: var(--text-primary); }
+.lk-set-label { margin: 0; }
+.lk-set-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.lk-set-row .lk-eyebrow { margin: 0; }
+.lk-set-value { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+/* Attribute selectors keep the legacy host's generic input rule (`.sanctuary-shell input`, until N10) from restyling these. */
+.lk-set-range[type="range"] { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--accent); }
+.lk-set-check { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; color: var(--text-primary); }
+.lk-set-check { justify-content: flex-start; width: fit-content; }
+.lk-set-check input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
+.lk-set-range:focus-visible, .lk-set-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-set-group .lk-select { width: 100%; box-sizing: border-box; }
+.lk-set-group .lk-pick-trigger { width: 100%; }
+.lk-set-note { margin: 0; font-size: var(--ui-label); line-height: 1.5; color: var(--text-secondary); }
+.lk-set-group > .lk-button { justify-self: start; }
+.lk-set-status { margin: 0; font-size: var(--ui-label); color: var(--tone-gain); }
+.lk-set-status:empty, .lk-set-error:empty { display: none; }
+.lk-set-error { margin: var(--space-3) 0 0; font-size: var(--ui-label); color: var(--tone-loss); }
+.lk-set-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
+.lk-set-key { display: grid; gap: 2px; min-width: 0; }
+.lk-set-balance { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-set-balance strong { color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-set-balance .currency-icon { width: 28px; height: 28px; }
+@media (max-width: 420px) {
+  .lk-set-keys { grid-template-columns: minmax(0, 1fr); }
+}

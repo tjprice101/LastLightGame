@@ -113,15 +113,6 @@ body:has(.sanctuary-shell) { min-width: 0; }
 .sanctuary-shell .activity-card h3 { font-size: 28px; }
 .sanctuary-shell .activity-card p { color: #dce3ef; }
 
-
-
-
-
-
-
-
-
-
 .sanctuary-shell #gameplay-infusion .activity-card:first-child { background: linear-gradient(140deg, #766231, #253858); }
 .sanctuary-shell #gameplay-infusion .activity-card:last-child { background: linear-gradient(140deg, #693056, #17122b); }
 .sanctuary-placeholder { width: min(100%, 780px); margin: 20px auto; padding: 30px; border: 1px solid var(--line); border-radius: 18px; background: #111a33ed; text-align: center; }
@@ -130,7 +121,6 @@ body:has(.sanctuary-shell) { min-width: 0; }
 .owned-companion img { display: block; width: min(220px, 100%); height: auto; margin: auto; }
 .owned-companion strong { display: block; font: 26px var(--ui-font); }
 .sealed-portal { display: grid; place-items: center; width: min(220px, 100%); aspect-ratio: 1; border: 1px solid #aa5eaf; border-radius: 50%; background: radial-gradient(#73348255, #0a0f1f); box-shadow: 0 0 45px #c44ad833; color: #ce95d1; font-size: 70px; margin: auto; }
-.sanctuary-shell .settings-drawer { color: #f4ecd9; border-radius: 18px 0 0 18px; background: #0e1630; border-color: var(--gold); }
 .sanctuary-shell > .status { position: sticky; bottom: 92px; background: #111a33; border-radius: 12px; padding: 8px 16px; z-index: 6; }
 .sanctuary-shell > .status:empty { padding: 0; margin: 0; }
 @media (min-width: 1101px) {

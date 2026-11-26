@@ -254,9 +254,6 @@
 .shell:not(.sanctuary-shell) .starter-card { border-radius: 18px; box-shadow: inset 0 1px #ffffff15, 0 18px 48px #0003; }
 .shell:not(.sanctuary-shell) .selection-detail { padding: 24px; border: 1px solid #ffffff25; border-radius: 16px; background: #1c1c1cb8; }
 .shell:not(.sanctuary-shell) .selection-detail .primary-button { min-height: 56px; padding: 16px 28px; border-radius: 12px; font-size: 16px; }
-.sanctuary-shell .settings-drawer { width: min(560px, 100%); }
-.sanctuary-shell .settings-drawer .settings-panel { padding: 22px; }
-.sanctuary-shell .settings-drawer .settings-panel p { font-size: 14px; }
 @media (hover: hover) {
   .sanctuary-shell :is(.destination-card, .section-navigation > *, .activity-categories a, .sanctuary-nav button):hover { border-color: #ffffff80; box-shadow: inset 0 1px #fff2, 0 8px 24px #0003; translate: 0 -2px; }
 }

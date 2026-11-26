@@ -23,7 +23,7 @@ body.bubble-battle .unit-nameplate { border-radius: 18px !important; border: 1px
   background: linear-gradient(180deg, #ffffff16, #0000 40%), #0b0e16d9 !important; box-shadow: 0 8px 22px #0008, inset 0 1px 0 #ffffff2a; backdrop-filter: blur(10px); }
 body.bubble-battle .health-track { border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 3px #000a; }
 body.bubble-battle .health-track > span { border-radius: inherit; background-image: linear-gradient(180deg, #ffffff60, transparent 55%) !important; }
-body.bubble-battle :is(.battle-menu, .settings-drawer) { border-radius: 28px !important; border: 1px solid var(--gel-edge) !important; background: radial-gradient(90% 60% at 20% 0%, color-mix(in srgb, var(--ui-accent) 18%, transparent), transparent 60%), #0b0e16f2 !important; box-shadow: 0 30px 80px #000c, inset 0 1px 0 #ffffff30; }
+body.bubble-battle :is(.battle-menu) { border-radius: 28px !important; border: 1px solid var(--gel-edge) !important; background: radial-gradient(90% 60% at 20% 0%, color-mix(in srgb, var(--ui-accent) 18%, transparent), transparent 60%), #0b0e16f2 !important; box-shadow: 0 30px 80px #000c, inset 0 1px 0 #ffffff30; }
 body.bubble-battle .battle-footer-summary { border-radius: 999px; border: 1px solid #ffffff22; background: #0b0e16b8; backdrop-filter: blur(10px); }
 
 /* Live results sheet, polished: cinematic title, glory rays, reward cards that pop and count up. */

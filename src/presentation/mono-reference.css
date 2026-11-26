@@ -5,7 +5,7 @@ html body .sanctuary-shell {
   color: var(--mono-text); background: var(--mono-bg); font-family: var(--ui-font);
   width: 100%; max-width: none; min-height: 100svh; padding: 0 0 1.25rem; font-size: 1rem;
 }
-html body :is(.sanctuary-shell,.information-modal,.settings-panel,.game-dialog,.reward-screen) :is(button,input,select,textarea) { font-family: var(--ui-font); }
+html body :is(.sanctuary-shell,.information-modal,.game-dialog,.reward-screen) :is(button,input,select,textarea) { font-family: var(--ui-font); }
 html body .sanctuary-shell :is(h1,h2,h3,h4,p) { letter-spacing: normal; }
 html body .sanctuary-shell :is(button,a,summary,select,input) { min-height: 44px; }
 html body .sanctuary-shell :is(button,a,summary,select,input):focus-visible { outline: 2px solid white; outline-offset: 3px; }

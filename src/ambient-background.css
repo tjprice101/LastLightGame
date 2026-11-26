@@ -92,9 +92,6 @@
 html .battle-screen .battle-menu, html .battle-screen .battle-results {
   background-image: repeating-linear-gradient(135deg, transparent 0 79px, #ffffff05 80px 81px, transparent 82px 160px), radial-gradient(ellipse at top right, #ffffff0a, transparent 70%);
 }
-html .sanctuary-shell .settings-drawer, html .battle-screen .settings-drawer {
-  background-image: repeating-linear-gradient(90deg, transparent 0 79px, #ffffff05 80px 81px, transparent 82px 160px), radial-gradient(ellipse at top right, #ffffff0a, transparent 70%);
-}
 @keyframes ambient-orbit-turn { to { transform: rotate(360deg); } }
 @keyframes ambient-drift { from { transform: translate3d(-1%, 1%, 0); } to { transform: translate3d(2%, -3%, 0); } }
 @media (max-width: 540px) {

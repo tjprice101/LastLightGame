@@ -48,9 +48,6 @@
 .sanctuary-shell #gameplay-infusion .activity-card { border-top: 3px solid #eee2af; }
 .sanctuary-shell #gameplay-infusion .activity-card:last-child { border-top-color: #ed8bbe; }
 
-
-
-
 .sanctuary-shell #gameplay-dungeons .activity-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 20px; }
 .dungeon-banner { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 .banner-pending { display: grid; place-items: center; min-height: 120px; color: #bbb; background: linear-gradient(115deg, #303030, #111); border-bottom: 1px dashed #777; letter-spacing: .14em; font-size: 11px; }
@@ -65,10 +62,9 @@
 .dungeon-art-preview figcaption, .dungeon-material-gallery figcaption { color: #ddd; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; padding: 5px 0; }
 .dungeon-material-gallery small { display: block; color: var(--dungeon, #ccc); }
 .sanctuary-shell .evolution-materials .dungeon-material-gallery { margin: 16px 0; }
-.sanctuary-shell .sanctuary-placeholder, .sanctuary-shell .settings-drawer { background: #161616; border-color: #777; color: #f5f5f5; }
+.sanctuary-shell .sanctuary-placeholder { background: #161616; border-color: #777; color: #f5f5f5; }
 .sanctuary-shell .sanctuary-placeholder p { color: #ccc; }
 .sealed-portal { border-color: #aaa; background: radial-gradient(#ffffff18, #111); box-shadow: 0 0 45px #ffffff12; color: #eee; }
-.sanctuary-shell .settings-panel select { background: #222; border-color: #777; color: #fff; }
 .sanctuary-shell > .status { background: #222; }
 .sanctuary-shell a:focus-visible, .sanctuary-shell .hub-rail-button:focus-visible { outline-color: #fff; }
 .battle-screen .battle-toolbar, .battle-screen .battle-top, .battle-screen .battle-hud,

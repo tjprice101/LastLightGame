@@ -4,6 +4,7 @@ import { currencyIcon } from './currency-icon';
 import { informationTopics } from './information';
 import { worldLore } from './world-lore';
 import { storyRules } from '../content/story';
+import { dialogHead } from '../ui-kit/html';
 
 export const sanctuaryPages = ['home', 'team', 'character', 'gameplay', 'events', 'inventory', 'stores', 'collections', 'squad', 'summon', 'special-banner-archive', 'story', 'battle', 'glossary', 'archives', 'conduit-store', 'conduit-upgrade', 'profile'] as const;
 export type MenuPage = (typeof sanctuaryPages)[number];
@@ -55,10 +56,10 @@ export function sanctuaryHeader(page: MenuPage, fractalis: number | null, lycali
   </header>`;
 }
 
-/** The Help dialog the top bar opens. It is legacy dialog markup, so it renders with the legacy screen. */
+/** The Help drawer the top bar opens (kit drawer, D-498 step N8b). */
 export function sanctuaryHelpDialog(page: MenuPage): string {
   const [, title] = headings[sanctuaryDestination(page)];
-  return `<dialog class="information-modal lk-dialog lk-drawer sanctuary-help-drawer" id="sanctuary-help" aria-labelledby="sanctuary-help-heading"><header class="drawer-heading"><h2 id="sanctuary-help-heading">${title}</h2><button type="button" class="drawer-close" data-close-information aria-label="Close Help">&times;</button></header><div class="information-content">${informationTopics('sanctuary-help', [
+  return `<dialog class="information-modal lk-dialog lk-drawer" id="sanctuary-help" aria-labelledby="sanctuary-help-heading">${dialogHead({ titleHtml: title, id: 'sanctuary-help-heading', closeLabel: 'Help', closeAttrs: 'data-close-information' })}<div class="information-content lk-dialog-body">${informationTopics('sanctuary-help', [
     { id: 'screen', title: `${title} help`, summary: 'Controls and game rules', content: sanctuaryHelp(page) },
     { id: 'origins', title: 'Let and Rise', summary: 'Origins of the world and the creators\' souls', content: worldLore() },
   ])}</div></dialog>`;

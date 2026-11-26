@@ -64,13 +64,8 @@
   /* Story: restored beacons and the selected stage are gold; locked and open beacons keep their states. */
   /* Stage medallions cut "Cleared" to "Clear…"; give the status word the full medallion width. */
 
-
   /* Training: the hero's children are all absolutely positioned, so the header collapsed to 0px and the
      Grassy Field art never showed. It now fills the left column as a poster. */
-  
-  
-  
-  
 
   .sanctuary-shell .gameplay-hub.ref-play .war-recruit-note:not(#_):not(#_):not(#_):not(#_) {
     margin: 0 !important;
@@ -83,7 +78,5 @@
     line-height: 1.5 !important;
   }
 
-
   /* Text buttons in the Settings drawer (for example Settings > Information in battle) are pills, never links. */
-  html body .settings-drawer .text-button:not(#_):not(#_):not(#_):not(#_) { text-decoration: none !important; }
 }

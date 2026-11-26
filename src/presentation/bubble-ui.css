@@ -52,7 +52,7 @@ html body .sanctuary-shell .currency-strip > button img { width: 34px; height: 3
 html body .sanctuary-shell .sanctuary-wallet > .text-button { width: 48px; height: 48px; min-width: 48px; padding: 0 !important; border-radius: 50% !important; display: inline-grid; place-items: center; }
 
 /* ---------- Typography ---------- */
-html body :is(.shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) { font-family: var(--ui-font); }
+html body :is(.shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) { font-family: var(--ui-font); }
 html body .sanctuary-shell :is(h1, h2):not(.ref-sr-only) { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--accent) 38%, #d9d4cc)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 14px color-mix(in srgb, var(--accent) 26%, transparent)); }
 html body .sanctuary-shell h3 { text-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 18%, transparent); }
 html body .sanctuary-shell :is(.ref-panel-heading, .eyebrow, .calamity-loot-eyebrow) { font-variant: small-caps; letter-spacing: .12em; font-weight: 700; color: var(--menu-text, #f4f1e9); }
@@ -64,25 +64,25 @@ html body .sanctuary-shell :is(.ref-bar, meter) { border-radius: 99px; overflow:
 
 /* ---------- Gel buttons ---------- */
 /* Zero specificity so authored absolute/fixed button positioning (map beacons, orbit bubbles) still wins. */
-:where(:is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button, .game-confirm-button, .enter-button)) { position: relative; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="filled"], .text-button, .secondary-button):not([data-button-surface="art"]):not(.ref-member-row):not(.archive-card):not(:disabled, [aria-disabled="true"]):not(.primary-button, .game-confirm-button, [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+:where(:is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button, .game-confirm-button, .enter-button)) { position: relative; }
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="filled"], .text-button, .secondary-button):not([data-button-surface="art"]):not(.ref-member-row):not(.archive-card):not(:disabled, [aria-disabled="true"]):not(.primary-button, .game-confirm-button, [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
   overflow: hidden; border-radius: 99px !important; justify-content: flex-start !important; justify-items: start !important; text-align: left !important; padding-left: var(--space-4) !important; padding-right: var(--space-4) !important;
   border: 1px solid var(--control-border) !important; text-shadow: 0 1px 1px #0008; letter-spacing: .03em;
   background: linear-gradient(180deg, #ffffff16, #ffffff05 55%, #00000026), radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), #151820cc !important;
   box-shadow: inset 0 1px 0 #ffffff30, inset 0 -6px 12px #0000003a, 0 4px 14px #0000004d !important;
   transition: transform var(--control-duration), box-shadow var(--control-duration), border-color var(--control-duration) !important; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .primary-button, .secondary-button):not([data-button-surface="art"])::before {
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .primary-button, .secondary-button):not([data-button-surface="art"])::before {
   content: ''; pointer-events: none; position: absolute; left: 12%; right: 12%; top: 2px; height: 44%; border-radius: 99px; background: linear-gradient(180deg, #ffffff40, #ffffff00); opacity: .55; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .primary-button, .secondary-button):not([data-button-surface="art"])::after {
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .primary-button, .secondary-button):not([data-button-surface="art"])::after {
   content: ''; pointer-events: none; position: absolute; inset: -50% -80%; background: linear-gradient(110deg, transparent 40%, #ffffff38 50%, transparent 60%); transform: translateX(-55%); }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button):is(:hover, :focus-visible):not([data-button-surface="art"]):not(:disabled, [aria-disabled="true"])::after { animation: bubble-shimmer .75s both; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .secondary-button):hover:not(:disabled) {
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button):is(:hover, :focus-visible):not([data-button-surface="art"]):not(:disabled, [aria-disabled="true"])::after { animation: bubble-shimmer .75s both; }
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface="text"], [data-button-surface="icon"], [data-button-surface="filled"], .text-button, .secondary-button):hover:not(:disabled) {
   border-color: var(--control-selected-border) !important; box-shadow: inset 0 1px 0 #ffffff3a, inset 0 -6px 12px #00000030, 0 6px 22px color-mix(in srgb, var(--accent) 16%, transparent) !important; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button):active:not([data-button-surface="art"]):not(:disabled, [aria-disabled="true"]) { transform: scale(.98); }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) [data-button-surface="icon"] {
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is([data-button-surface], .text-button, .primary-button, .secondary-button):active:not([data-button-surface="art"]):not(:disabled, [aria-disabled="true"]) { transform: scale(.98); }
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) [data-button-surface="icon"] {
   overflow: hidden; border-radius: 50% !important; border: 1px solid #ffffff24 !important;
   background: radial-gradient(circle at 35% 25%, #4a4e5a, #171a22 70%) !important; box-shadow: inset 0 1px 1px #ffffff40, inset 0 -6px 10px #0006, 0 4px 14px #0007 !important; transition: transform var(--control-duration), box-shadow var(--control-duration) !important; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) [data-button-surface="icon"]:hover:not(:disabled, [aria-disabled="true"]) { box-shadow: inset 0 1px 1px #ffffff50, 0 6px 22px color-mix(in srgb, var(--accent) 20%, transparent) !important; }
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) [data-button-surface="icon"]:hover:not(:disabled, [aria-disabled="true"]) { box-shadow: inset 0 1px 1px #ffffff50, 0 6px 22px color-mix(in srgb, var(--accent) 20%, transparent) !important; }
 /* Tiles stay cards (rounded glass with a sweep), not pills. */
 html body .sanctuary-shell [data-button-surface="tile"] { overflow: hidden; border-radius: 24px !important; border: 1px solid color-mix(in srgb, var(--accent) 14%, #ffffff16) !important; box-shadow: inset 0 1px #ffffff14, 0 12px 30px #0003 !important; transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .3s, border-color .3s !important; }
 html body .sanctuary-shell [data-button-surface="tile"]::after { content: ''; position: absolute; inset: -40% -90%; z-index: 3; pointer-events: none; background: linear-gradient(110deg, transparent 42%, #ffffff2e 50%, color-mix(in srgb, var(--accent) 22%, transparent) 53%, transparent 60%); transform: translateX(-60%); }
@@ -91,15 +91,15 @@ html body .sanctuary-shell [data-button-surface="tile"]:is(:hover, :focus-visibl
 /* Artwork-backed cards keep their art; they only get rounding and the sweep. */
 html body .sanctuary-shell :is(.archive-card, .ref-member-row, .glossary-card) { border-radius: 22px !important; overflow: hidden; }
 /* Primary and selected states: accent gel. */
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is(.primary-button, .game-confirm-button, .enter-button, [data-button-surface]:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]))):not(:disabled, [aria-disabled="true"]):not([data-button-surface="art"]):not(.game-destructive):not(.archive-card):not(.ref-member-row) {
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is(.primary-button, .game-confirm-button, .enter-button, [data-button-surface]:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]))):not(:disabled, [aria-disabled="true"]):not([data-button-surface="art"]):not(.game-destructive):not(.archive-card):not(.ref-member-row) {
   overflow: hidden; border-radius: 99px !important; color: #1a120c !important; text-shadow: 0 1px 0 #ffffff55; border: 1px solid var(--control-selected-border) !important;
   background: radial-gradient(120% 140% at 30% 0%, color-mix(in srgb, var(--accent) 45%, white), var(--accent) 52%, color-mix(in srgb, var(--accent) 70%, black)) !important;
   box-shadow: inset 0 1px 1px #ffffffaa, inset 0 -8px 14px color-mix(in srgb, var(--accent) 55%, black), 0 8px 26px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
 html body :is(.sanctuary-shell, .shell, .game-dialog, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button):not(:disabled, [aria-disabled="true"]):not(.game-destructive):not([data-button-surface="art"])::after { animation: bubble-idle-sheen 4.6s ease-in-out infinite; }
-html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is(.primary-button, .game-confirm-button, .enter-button) :is(.ui-icon, svg) { color: inherit; }
+html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .reward-screen, .online-account) :is(.primary-button, .game-confirm-button, .enter-button) :is(.ui-icon, svg) { color: inherit; }
 
 /* ---------- Dialogs and drawers: floating glass bubbles ---------- */
-html body :is(.information-modal, .settings-drawer, .selection-modal) .drawer-close { width: 44px; height: 44px; border-radius: 50% !important; }
+html body :is(.information-modal, .selection-modal) .drawer-close { width: 44px; height: 44px; border-radius: 50% !important; }
 
 /* ---------- Interaction effects ---------- */
 .bubble-effects { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 900; }
@@ -159,7 +159,7 @@ dialog > .click-burst { position: absolute; }
 /* ---------- Reduced motion: static interface ---------- */
 html[data-motion="reduced"] :is(.bubble-backdrop, .sanctuary-shell, .shell) *, html[data-motion="reduced"] .bubble-backdrop *::before { animation: none !important; transition: none !important; }
 html[data-motion="reduced"] .bubble-effects { display: none; }
-html[data-motion="reduced"] :is(.game-dialog, .information-modal, .selection-modal, .settings-drawer, .online-account, .reward-screen) *,
+html[data-motion="reduced"] :is(.game-dialog, .information-modal, .selection-modal, .online-account, .reward-screen) *,
 html[data-motion="reduced"] [data-button-surface]::before,
 html[data-motion="reduced"] [data-button-surface]::after { animation: none !important; transition: none !important; }
 html body [data-button-surface]:is(:disabled, [aria-disabled="true"])::before,
@@ -338,10 +338,10 @@ html body #app .sanctuary-shell .archive-card > button.text-button:not(#_) { min
 @keyframes bubble-lock-breathe { 50% { filter: drop-shadow(0 0 32px #e0405aaa); transform: scale(1.04); } }
 
 /* Text inputs as glass pills */
-html body :is(#app, .game-dialog, .settings-drawer, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])) { min-height: 44px; border-radius: 99px !important; padding: 0 var(--space-4) !important; border: 1px solid color-mix(in srgb, var(--accent, #aaa) 22%, #ffffff1a) !important; background: linear-gradient(180deg, #00000040, #ffffff06) , #0d0f15 !important; box-shadow: inset 0 2px 8px #0007, 0 1px #ffffff0d !important; color: #f3f1ea !important; transition: border-color .3s, box-shadow .3s; }
-html body :is(#app, .game-dialog, .settings-drawer, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])):focus { outline: none !important; border-color: var(--accent, #ddd) !important; box-shadow: inset 0 2px 8px #0007, 0 0 0 3px color-mix(in srgb, var(--accent, #ddd) 30%, transparent), 0 0 22px var(--bubble-faint, #fff2) !important; }
+html body :is(#app, .game-dialog, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])) { min-height: 44px; border-radius: 99px !important; padding: 0 var(--space-4) !important; border: 1px solid color-mix(in srgb, var(--accent, #aaa) 22%, #ffffff1a) !important; background: linear-gradient(180deg, #00000040, #ffffff06) , #0d0f15 !important; box-shadow: inset 0 2px 8px #0007, 0 1px #ffffff0d !important; color: #f3f1ea !important; transition: border-color .3s, box-shadow .3s; }
+html body :is(#app, .game-dialog, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])):focus { outline: none !important; border-color: var(--accent, #ddd) !important; box-shadow: inset 0 2px 8px #0007, 0 0 0 3px color-mix(in srgb, var(--accent, #ddd) 30%, transparent), 0 0 22px var(--bubble-faint, #fff2) !important; }
 /* Help / Information drawers: transparent heading, uniform topic rows */
-html body :is(.information-modal, .settings-drawer) .drawer-heading { background: transparent !important; box-shadow: none !important; }
+html body :is(.information-modal) .drawer-heading { background: transparent !important; box-shadow: none !important; }
 /* Primary buttons: Jewel & Gold (D-463) */
 html body .shell .ll-button--primary:not(#_) { background: var(--gild-fill) !important; color: var(--gild-ink) !important; border: 1px solid var(--gild-light) !important; box-shadow: var(--gild-inner), inset 0 -6px 12px #5a3a0f40, var(--glow-gild), 0 10px 26px #0007 !important; animation: bubble-pearl-breathe 3.6s ease-in-out infinite; }
 html body .shell .ll-button--primary:not(#_)::before { background: linear-gradient(180deg, #ffffffd9, #ffffff00) !important; opacity: .7 !important; }
@@ -386,23 +386,9 @@ html body .ll-starter-selection .ll-starter-card[aria-pressed="true"]:not(#_)::b
 html body #app .archive-conduit-filters .selection-trigger { white-space: nowrap !important; }
 html body #app .archive-card .rarity-badge.conduit-rarity { justify-self: start !important; align-self: start !important; width: max-content !important; max-width: 100%; padding: var(--space-1) var(--space-3) !important; border-radius: 99px !important; font-size: var(--ui-caption) !important; line-height: 1.4 !important; letter-spacing: .04em; background: color-mix(in srgb, currentColor 12%, transparent) !important; }
 /* Settings drawer: floating glass sheet with bubble sections */
-@media (min-width: 721px) {
-  html body dialog.settings-drawer[open]:not(#_) { inset: 14px 14px 14px auto !important; height: calc(100dvh - 28px) !important; max-height: none !important; border-radius: 34px !important; }
-}
-html body .settings-drawer .settings-panel:not(#_) { margin: 0 0 12px !important; padding: 16px 18px !important; border-radius: 26px !important; border: 1px solid var(--gild-line) !important; background: radial-gradient(90% 70% at 0% 0%, #e0b45a14, transparent 60%), var(--glass-panel) !important; box-shadow: var(--shadow-panel) !important; animation: bubble-settings-rise .55s cubic-bezier(.2,1.3,.4,1) both; }
-html body .settings-drawer .settings-panel:nth-of-type(2) { animation-delay: .05s; }
-html body .settings-drawer .settings-panel:nth-of-type(3) { animation-delay: .1s; }
-html body .settings-drawer .settings-panel:nth-of-type(4) { animation-delay: .15s; }
-html body .settings-drawer .settings-panel:nth-of-type(5) { animation-delay: .2s; }
+
 @keyframes bubble-settings-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } }
-html body .settings-drawer .settings-panel h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px !important; }
-html body .settings-drawer .settings-panel h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--gild-light), var(--gild-core) 60%, var(--gild-deep)); box-shadow: 0 0 10px #f7e3a159; flex: none; }
-html body .settings-drawer .settings-panel p { margin: 8px 0 0 !important; }
-html body .settings-drawer :is(input[type="range"], input[type="checkbox"]) { accent-color: var(--gild-mid); }
-html body .settings-drawer .settings-panel h3 { color: var(--text-primary); font-family: var(--ui-font); font-weight: 700; }
-html body .settings-drawer .settings-panel input[type="checkbox"] { width: 22px; height: 22px; }
-html[data-motion="reduced"] .settings-drawer .settings-panel { animation: none !important; }
-html body :is(.settings-drawer, .information-modal, .selection-modal, .game-dialog) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 45%, #ffffff30) transparent; }
+html body :is(.information-modal, .selection-modal, .game-dialog) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 45%, #ffffff30) transparent; }
 /* Game confirmations */
 
 /* Narrow headers: balances keep a full row and never break digits; utility circles follow (D-433). */
@@ -489,12 +475,12 @@ html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-infor
 
 /* ---------- Close buttons: fixed hit box (polish) ---------- */
 /* Hover never moves or scales a close X, so its target always sits exactly under the visible circle. */
-html body :is(.information-modal, .settings-drawer, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_), html body .ll-ui .ll-close:not(#_) {
+html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_), html body .ll-ui .ll-close:not(#_) {
   position: relative; z-index: 2; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
   padding: 0 !important; margin-block: 0 !important; display: grid !important; place-items: center !important; border-radius: 50% !important;
   font: 700 24px/1 var(--ui-font) !important; letter-spacing: 0 !important; text-indent: 0 !important; transform: none !important; translate: none !important; scale: none !important; }
-html body :is(.information-modal, .settings-drawer, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_):is(:hover, :active), html body .ll-ui .ll-close:not(#_):is(:hover, :active) { transform: none !important; filter: brightness(1.18); }
-html body :is(.information-modal, .settings-drawer, .selection-modal, .game-dialog) .drawer-heading > :not(.drawer-close) { min-width: 0; }
+html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_):is(:hover, :active), html body .ll-ui .ll-close:not(#_):is(:hover, :active) { transform: none !important; filter: brightness(1.18); }
+html body :is(.information-modal, .selection-modal, .game-dialog) .drawer-heading > :not(.drawer-close) { min-width: 0; }
 
 /* Squad member picker: art panel with the caption below it, never over the art (D-433 polish). */
 

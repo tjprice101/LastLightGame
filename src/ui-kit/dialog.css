@@ -27,6 +27,28 @@
   :where(.lk-dialog:not(.lk-drawer)[open]) { --lk-dialog-pad: var(--space-4); width: calc(100vw - var(--space-4)); max-height: calc(100dvh - var(--space-4)); }
 }
 
+/* A drawer (N8b): the same glass panel docked to the right edge, full height, one scroll body under the lit head.
+   Settings and Help use it, in the menu and inside a battle alike. */
+:where(.lk-drawer[open]) {
+  --lk-dialog-pad: var(--space-6);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(480px, calc(100vw - var(--space-4)));
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: var(--lk-dialog-pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--ui-body);
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  :where(.lk-drawer[open]) { --lk-dialog-pad: var(--space-4); width: 100vw; }
+}
+
 /* The lit head: an accent band across the top with the title and the close button, pinned while the body scrolls. */
 .lk-dialog-head {
   position: sticky;

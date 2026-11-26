@@ -405,6 +405,6 @@ describe('direct sanctuary utilities', () => {
     for (const id of ['open-settings', 'fractalis-balance', 'lycalis-balance']) {
       expect(html.match(new RegExp(`id="${id}"`, 'g'))).toHaveLength(1);
     }
-    expect(html).toContain('data-close-information aria-label="Close Help"');
+    expect(html).toMatch(/aria-label="Close Help" data-close-information/);
   });
 });

@@ -176,6 +176,7 @@ import './ui-kit/screens/sheet.css';
 import './ui-kit/screens/loot.css';
 import './ui-kit/screens/reward.css';
 import './ui-kit/screens/social.css';
+import './ui-kit/screens/settings.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -998,10 +999,10 @@ function renderMenu(): void {
   const arrivalKey = menuPage === 'stores' ? `stores:${storeTab}` : menuPage === 'conduit-store' ? `conduit-store:${storeRarity === 'Calamitic'}` : menuPage;
   const arrive = arrivalKey !== lastRenderedPage;
   lastRenderedPage = arrivalKey;
-  const dialogs = `<dialog id="settings-drawer" class="settings-drawer lk-dialog lk-drawer" aria-labelledby="settings-heading">
+  const dialogs = `<dialog id="settings-drawer" class="lk-dialog lk-drawer lk-settings" aria-labelledby="settings-heading">
     ${settingsPanel(motionPreference, bindings, speed, musicPreferences)}
-    ${menuPage === 'battle' ? `<p class="currency-reward">${currencyIcon('fractalis')}<span>Prismatica <strong id="fractalis-balance">${fractalis ?? 'Unavailable'}</strong></span></p>` : ''}
-    <p id="settings-error" class="status" role="alert"></p>
+    ${menuPage === 'battle' ? `<p class="lk-set-balance">${currencyIcon('fractalis')}<span>Prismatica <strong id="fractalis-balance">${fractalis ?? 'Unavailable'}</strong></span></p>` : ''}
+    <p id="settings-error" class="lk-set-error" role="alert"></p>
   </dialog>
   ${menuPage === 'battle' ? '' : `<dialog id="max-level-dialog" class="information-modal lk-dialog lk-dialog-lg" aria-labelledby="max-level-heading">${dialogHead({ title: 'Max Level', id: 'max-level-heading', closeLabel: 'Max Level', closeAttrs: 'data-close-information' })}<div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>`}`;
   const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), rail: sanctuaryRail(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };

@@ -79,7 +79,7 @@
 .battle-screen #battle-root .battle-context-actions .battle-action:disabled { background: #1b1b1e; border-color: #ffffff18; }
 .battle-screen #battle-root[aria-busy="true"] .battle-context-actions::before { content: "Action in progress"; padding: 8px 10px; border: 1px solid #ffffff30; border-radius: 8px; color: var(--battle-muted); font-size: 12px; }
 .battle-screen .battle-help .text-button, .battle-screen .battle-results .text-button { min-height: 44px; padding: 10px 12px; border: 1px solid #ffffff35; border-radius: 10px; background: #ffffff06; color: #fff; text-decoration: none; font-size: 12px; }
-.battle-screen .battle-results .primary-button, .battle-screen .settings-drawer .primary-button { min-height: 44px; border-radius: 10px; border-color: #ffffff70; background: #f2f2f4; color: #151518; text-shadow: none; }
+.battle-screen .battle-results .primary-button { min-height: 44px; border-radius: 10px; border-color: #ffffff70; background: #f2f2f4; color: #151518; text-shadow: none; }
 .battle-screen .battle-results { background: var(--battle-surface); border-color: #ffffff50; border-top: 3px solid #e5e5e5; box-shadow: 0 12px 40px #0006, inset 0 1px #ffffff12; }
 .battle-screen .battle-result-title h2 { color: #f5f5f5; }
 .battle-screen .result-defeat .battle-result-title h2 { color: #efadbb; }
@@ -95,8 +95,6 @@
 .battle-screen .gesture-direction[data-selected="true"][data-available="false"] { border-color: #efadbb; color: #efadbb; filter: none; }
 .battle-screen .gesture-status { padding: 7px 10px; border-radius: 8px; background: #17171cf2; border: 1px solid #ffffff30; text-shadow: none; }
 .battle-screen .battle-turn-cue { background: var(--battle-surface); border-color: var(--battle-border); border-radius: 12px; font: 600 16px/1.4 var(--ui-font); box-shadow: 0 5px 20px #0005, inset 0 1px #ffffff12; }
-.battle-screen .settings-drawer { width: min(480px, 100%); padding: 24px; border-left: 1px solid #ffffff35; border-radius: 18px 0 0 18px; background: #151518; color: #f5f5f5; box-shadow: -12px 0 48px #0006; text-shadow: none; }
-.battle-screen .settings-drawer::backdrop { background: #08080cbf; }
 .settings-close { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .battle-screen #battle-root .battle-debuffs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; grid-column: 1 / -1; }
 .battle-screen #battle-root .battle-debuffs:empty { display: none; }
@@ -106,16 +104,6 @@
 .status-icon { display: inline-block; width: 24px; height: 24px; margin-right: 4px; object-fit: contain; vertical-align: middle; flex: 0 0 auto; }
 .battle-screen #battle-root .battle-status-badge .status-icon { width: 20px; height: 20px; }
 .battle-screen .settings-close { min-height: 44px; padding: 10px 14px; border: 1px solid #ffffff35; border-radius: 10px; text-decoration: none; background: #222226; color: #fff; margin-bottom: 12px; }
-.battle-screen .settings-drawer h2 { margin: 16px 0 8px; font-size: 26px; color: #f5f5f5; }
-.battle-screen .settings-drawer .subtitle { color: #bbbcc6; font-size: 13px; }
-.battle-screen .settings-panel { margin-top: 16px; padding: 18px; background: #202024; border: 1px solid #ffffff25; border-radius: 14px; }
-.battle-screen .settings-panel h2 { margin: 0 0 12px; font-size: 20px; }
-.battle-screen .settings-panel label { color: #ededf0; font-size: 13px; font-weight: 600; margin-block: 12px 8px; }
-.battle-screen .settings-panel select { min-height: 44px; border: 1px solid #ffffff40; border-radius: 8px; padding: 10px 12px; background: #131316; color: #f5f5f5; font-size: 13px; }
-.battle-screen .settings-panel p { color: #bfc0c9; font-size: 12px; line-height: 1.7; letter-spacing: 0; }
-.battle-screen .settings-panel .primary-button { width: 100%; padding: 12px; margin-top: 8px; }
-.battle-screen .settings-panel [role="status"]:empty { display: none; }
-.battle-screen .settings-panel [role="status"]:not(:empty) { color: #c4e5ce; padding: 10px 0 0; }
 @media (hover: hover) {
   .battle-screen .battle-chrome-button:hover, .battle-screen .battle-turn-button:hover, .battle-screen .battle-utilities > details > summary:hover, .battle-screen .settings-close:hover { border-color: #ffffff80; background: #2c2c32; }
   .battle-screen .battle-context-actions .battle-action:not(:disabled):hover { border-color: #ffffff80; background: #303036; }
@@ -139,7 +127,6 @@
   .battle-screen #battle-root .unit-readout { padding: 7px; gap: 4px; grid-template-columns: minmax(0, 1fr); }
   .battle-screen #battle-root .unit-stats { text-align: left; }
   .battle-screen .unit-health, .battle-screen .unit-stats, .battle-screen .unit-gauge { font-size: 10px; }
-  .battle-screen .settings-drawer { padding: 18px; border-radius: 0; }
   .battle-screen .battle-utilities { justify-content: center; }
   .battle-screen .battle-utilities > details > summary { font-size: 11px; padding-inline: 10px; }
 }
