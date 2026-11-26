@@ -322,7 +322,7 @@ function masterRow(owner: string, account: Account | null): string {
       <small data-master-attunement>${escapeDialogText(attunement)}</small>
       <small class="lk-muted">${entry ? 'Always active · Omnic Master' : choices.length ? `${choices.length} owned for ${getStarter(owner).name}` : "Found in Machine's Master Chests"}</small></span>
     <span class="lk-gear-master-pick"><label for="master-${owner}" class="lk-team-sr">Master Conduit · ${getStarter(owner).name}</label><select class="lk-select" id="master-${owner}" data-master-equipment="${owner}" data-native-select ${!account ? 'disabled' : ''}>
-      <option value="">No Master equipped</option>${choices.map(master => `<option value="${master.id}" ${master.id === current ? 'selected' : ''}${isRadiantMaster(master.id) ? '' : ' disabled'}>${master.name} · Omnic Master${isRadiantMaster(master.id) ? '' : ` · ${radiantMasterUnavailable}`}</option>`).join('')}</select>
+      <option value="">No Master equipped</option>${choices.map(master => `<option value="${master.id}" ${master.id === current ? 'selected' : ''}${isRadiantMaster(master.id) ? '' : ' disabled'}>${master.name}${isRadiantMaster(master.id) ? '' : ` · ${radiantMasterUnavailable}`}</option>`).join('')}</select>
     ${entry ? button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-master-rule="${entry.id}" aria-label="${escapeDialogText(entry.name)} rule details"` }) : ''}</span></div>`;
 }
 

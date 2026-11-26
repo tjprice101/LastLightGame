@@ -10,28 +10,32 @@
 .lk-gear { display: grid; gap: var(--space-3); min-width: 0; }
 .lk-gear-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .lk-gear-bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-left: auto; }
-.lk-gear-layout { display: grid; grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
-/* The Loadout stays in view while the cards scroll, so a Conduit can be dragged to any slot. */
-.lk-gear-layout > [data-loadout-slots] { position: sticky; top: 0; z-index: 2; max-height: max(22rem, calc(100dvh - 17rem)); overflow-y: auto; scrollbar-width: thin; }
+.lk-gear-layout { display: grid; grid-template-columns: minmax(22rem, 30rem) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+/* The Loadout stays in view while the cards scroll, so a Conduit can be dragged to any slot. It is sized to fit the
+   stage whole (no inner scroll, which would cut its frame); short windows let it scroll with the page instead. */
+.lk-gear-layout > [data-loadout-slots] { position: sticky; top: 0; z-index: 2; }
+@media (max-height: 760px) { .lk-gear-layout > [data-loadout-slots] { position: static; } }
 
 .lk-gear-master {
   --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--glass-strong) 84%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-1) var(--space-2);
   padding: var(--space-2);
 }
-.lk-gear-master-art { display: grid; place-items: center; width: 44px; height: 44px; font-family: var(--display-font); font-size: 1.3rem; color: var(--text-muted); }
-.lk-gear-master-art img { display: block; width: 44px; height: 44px; object-fit: contain; }
+.lk-gear-master-art { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; font-family: var(--display-font); font-size: 1.3rem; color: var(--text-muted); }
+/* Beats the legacy 96px `.master-art` size so the Master's art stays inside its box. */
+.lk-gear-master .lk-gear-master-art img { display: block; width: 56px; height: 56px; margin: 0; object-fit: contain; }
 .lk-gear-master-copy { display: grid; gap: 2px; min-width: 0; }
 .lk-gear-master-copy .lk-eyebrow { margin: 0; }
 .lk-gear-master-copy strong { font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .04em; }
 .lk-gear-master-copy small { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); }
 .lk-gear-master-pick { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
-.lk-gear-master-pick .lk-select { flex: 1 1 auto; min-width: 0; }
+.lk-gear-master-pick .lk-select { flex: 1 1 auto; min-width: 0; font-size: var(--ui-label); }
+.lk-gear-master-pick .lk-button { flex: none; padding-inline: var(--space-3); }
 
-.lk-gear-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.lk-gear-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .lk-gear-slot {
   --lk-notch: var(--frame-notch-sm);
   --lk-fill: color-mix(in srgb, var(--glass-strong) 88%, transparent);
@@ -41,7 +45,7 @@
   align-content: start;
   gap: 2px;
   min-width: 0;
-  min-height: 104px;
+  min-height: 96px;
   padding: var(--space-2) var(--space-1) var(--space-1);
   text-align: center;
   transition: box-shadow var(--motion-nav) ease, transform var(--motion-press) var(--ease-out-back);
@@ -56,15 +60,17 @@
 .lk-gear-slot-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lk-gear-slot-number { position: absolute; top: var(--space-1); left: var(--space-2); font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; color: var(--text-muted); }
 .lk-gear-slot-target[aria-pressed="true"] .lk-gear-slot-number { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
-.lk-gear-slot-art { display: grid; place-items: center; width: 52px; height: 52px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); pointer-events: none; }
-.lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { display: block; width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px var(--surface-inset)); }
+.lk-gear-slot-art { display: grid; place-items: center; width: 44px; height: 44px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); pointer-events: none; }
+.lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { display: block; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 10px var(--surface-inset)); }
 .lk-gear-slot-copy { position: relative; z-index: 1; display: grid; gap: 2px; width: 100%; min-width: 0; pointer-events: none; }
-.lk-gear-slot-copy .conduit-element-label { justify-self: center; font-size: var(--ui-caption); }
+.lk-gear-slot-copy .conduit-element-label { justify-self: center; max-width: 100%; padding: 0 var(--space-1); font-size: var(--ui-caption); line-height: 1.3; letter-spacing: 0; white-space: nowrap; }
 .lk-gear-slot-name { display: -webkit-box; overflow: hidden; font-size: var(--ui-caption); line-height: 1.2; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.lk-gear-level { font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
-.lk-gear-selection { display: grid; gap: var(--space-1); min-height: 44px; margin-top: var(--space-2); }
+.lk-gear-level { white-space: nowrap; font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-gear-selection { display: grid; gap: var(--space-1); min-height: 44px; margin-top: var(--space-1); }
 .lk-gear-selection .lk-eyebrow { margin: 0; }
-.lk-gear-slot-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+/* The chosen slot's four actions in one row of compact pills. */
+.lk-gear-slot-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.lk-gear-slot-actions .lk-button { min-width: 0; padding-inline: var(--space-1); font-size: var(--ui-caption); letter-spacing: .04em; white-space: nowrap; }
 .lk-gear-slot-actions[hidden] { display: none; }
 
 /* Your Conduits: the Collections tools and cards, with the equip target beside the results. */
@@ -76,8 +82,10 @@
 .lk-gear-tools .lk-col-search { grid-column: auto; }
 .lk-gear-cue { margin: 0; font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); }
 .lk-gear-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-.lk-gear-card .lk-col-actions { flex-wrap: nowrap; }
-.lk-gear-card .lk-col-actions .lk-button { flex: 1 1 0; min-width: 0; padding-inline: var(--space-2); }
+/* Details and Equip / Replace as two equal compact pills that always fit the card. */
+.lk-gear-card .lk-col-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+.lk-gear-card .lk-col-actions .lk-button { min-width: 0; padding-inline: var(--space-1); font-size: var(--ui-caption); letter-spacing: .05em; white-space: nowrap; }
+.lk-gear-card .lk-col-actions .lk-button:only-child { grid-column: 1 / -1; }
 .lk-gear-card[data-equipped] { --lk-edge-size: 100% 100%; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
 .lk-gear-card .lk-gear-reason { color: var(--tone-loss); }
 .lk-gear-empty { grid-column: 1 / -1; font-size: var(--ui-label); color: var(--text-secondary); }
