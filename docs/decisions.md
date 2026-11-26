@@ -11,8 +11,9 @@
 - **Mailbox:** when rebuilt in N8b, the Attendance & mail letters show as one
   list that scrolls inside the dialog with an exact count line, not four per
   page (D-500's "no pages").
-- **Status:** accepted 2026-11-26; N8a implemented (see the handoff and
-  `docs/menus-and-inventory.md`, N8a section). N8b and N8c not started.
+- **Status:** accepted 2026-11-26; N8a and N8b implemented (see the handoff
+  and `docs/menus-and-inventory.md`, N8a and N8b sections; the Mailbox is one
+  scrolling list with an exact count line). N8c not started.
   Unchanged: everything D-498 to D-501 keep.
 
 ## Conduit screen: Loadout on top, a strip of Conduits, labelled effect lines, equip sparkle (D-501, 2026-11-26)

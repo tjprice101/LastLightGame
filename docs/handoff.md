@@ -1,5 +1,64 @@
 # Current state and handoff
 
+## UI rework step N8b: Social, Attendance & mail, drawers and the Conduit Upgrade list on the kit (D-498, D-500, D-502, 2026-11-26)
+
+**Implemented on branch `ui-vfx-shader-kit` in three local commits; not
+pushed or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N8b section).
+
+**What changed:**
+- **Social** is a migrated kit screen. Tabs (Player info / Chats / Friends)
+  and Attendance / Mailbox / Free gift sit in the action group; the profile
+  card stays in view beside Player info and Friends; Chats is three panels
+  sized to the stage (messages scroll inside). Friend profiles use the same
+  layout, read only.
+- **Attendance & mail:** kit dialog; the Mailbox is one scrolling list with
+  an exact count line and no pages (D-502); attendance is a grid of day tiles.
+- **Profile picture browser** on the Collections recipe; chat dialogs on the
+  kit dialog anatomy; the shared avatar is `.lk-avatar`.
+- **Settings and Help drawers:** new kit drawer frame (`.lk-drawer`), kit
+  groups and pills; the same drawer renders in battle.
+- **Conduit Upgrade:** owned list as one Collections grid with a tools row
+  (Search, Rarity, Status, Sort, Reset) and "N / M Conduits shown"; no
+  pages; the chosen Conduit's panel stays in view and never outgrows the
+  stage.
+- Removed five Social stylesheets and every legacy Settings/Help drawer rule
+  (15 sheets). `settings-panel.css` keeps only the legacy battle menu head
+  until N9. Budget ceilings 64 / 1,001 / 120 (were 69 / 1,462 / 133).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,359 of 11,364. Failures: `calamitic-conduits`
+  pinned the removed rarity chip (fixed after the run; passes) and four known
+  load timeouts (`acquisition-surfaces`, `archives-controls` ×2,
+  `creature-loot-dialog`), which pass when run alone. Tests rewritten for the
+  new markup: Mailbox list and count, Conduit Upgrade grid / results / Reset,
+  profile, picture browser, Social motion, Settings labels.
+- Playwright against the dev server (`?workspace=menu`) at 1672x857,
+  1280x720 and 390x844 (Reduce motion at 390): one `<h1>`, no sideways
+  overflow, no control under 44px, no console errors, pixels reviewed.
+  Social views were rendered with sample data in the real shell by a scratch
+  harness (the workspace has no online account, never saved). Settings: changed
+  animation speed through the picker, saved Reduce motion, closed back to the
+  opener; opened Settings inside a Story battle (docked kit drawer, balance
+  shown, focus returns to the battle's Settings button). Help topics opened.
+  Conduit Upgrade: 99 cards, Omnic filter "45 / 99 Conduits shown", selection
+  updates the panel, which fits the stage at both desktop sizes.
+
+**Not done / known:**
+- Real online chat, friend actions, mail claims and gifts need a signed-in
+  account; covered by unit tests only, not played end to end.
+- No real Conduit upgrade was played through in the browser (unit tests cover
+  the save and reward path; the detail panel markup is unchanged).
+- On short windows the Social profile card scrolls on its own.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** owner check in the local game (Settings and Help drawers, Conduit
+Upgrade filters, and Social on a signed-in local run). Then N8c (Opus, fresh
+session, Plan mode): Title, sign-in, starter selection.
+
 ## UI rework step N8a: every dialog and the toast on the kit (D-498, D-502, 2026-11-26)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

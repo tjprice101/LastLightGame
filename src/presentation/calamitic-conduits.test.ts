@@ -88,7 +88,7 @@ describe('Calamitic market and shared surfaces', () => {
     expect(Array.from(inventory.querySelectorAll('[data-inventory-wallet] .lk-stat')).find(entry => entry.textContent?.includes('Calamitic Tokens'))!.textContent).toContain('100');
     expect(inventory.querySelector('option[value="Calamitic"]')).not.toBeNull();
     const upgrade = render(conduitUpgradeMenu(account, first));
-    expect(upgrade.querySelector('[data-upgrade-rarity-chip="Calamitic"]')).not.toBeNull();
+    expect(upgrade.querySelector('[data-upgrade-rarity] option:last-child')?.textContent).toBe('Calamitic');
     expect(upgrade.textContent).toContain('10000 / 20000 / 40000 / 70000 / 100000');
     expect(render(conduitDetails(first)).textContent).toContain("Rise's Conduit Store");
     expect(conduitDetails(first)).not.toContain('Awaken the Machines drop');

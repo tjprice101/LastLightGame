@@ -4,7 +4,7 @@ import { type ProfileStorage } from '../game/profile';
 import { conduitIcon, conduitRarity } from './conduit-store';
 import { conduitElement, omnicTheme } from './conduit-element';
 import { mechanicalComponentIcon } from './mechanical-component-icon';
-import { bar, button, info, panel, screen, segmented } from '../ui-kit/html';
+import { bar, button, info, panel, screen } from '../ui-kit/html';
 import { uiIcon } from './ui-icon';
 import { machineComponentRulesText } from '../content/mechanical-components';
 import { gameConfirm } from './game-dialog';
@@ -14,14 +14,13 @@ import { readableEffect } from './effect-copy';
 import { conduitEffectHtml } from './effect-lines';
 import { setShopHostLine, shopHost } from './shop-host';
 
-const pageSize = 6;
-interface CatalogState { query: string; rarity: string; status: string; sort: string; page: number }
+interface CatalogState { query: string; rarity: string; status: string; sort: string }
 type OwnedEntry = { id: ConduitId; copies: number; level: number };
 const catalogStates = new WeakMap<HTMLElement, CatalogState>();
 const boundCatalogs = new WeakSet<HTMLElement>();
 const boundUpgrades = new WeakSet<HTMLButtonElement>();
 const pendingUpgrades = new WeakSet<HTMLElement>();
-const initialState = (): CatalogState => ({ query: '', rarity: '', status: '', sort: 'name', page: 0 });
+const initialState = (): CatalogState => ({ query: '', rarity: '', status: '', sort: 'name' });
 const escapeAttribute = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function catalogPage(entries: OwnedEntry[], components: number, selected: string | undefined, state: CatalogState): string {
@@ -39,14 +38,12 @@ function catalogPage(entries: OwnedEntry[], components: number, selected: string
       : state.sort === 'level' ? b.level - a.level : 0;
     return delta || first.name.localeCompare(second.name) || a.id.localeCompare(b.id);
   });
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  state.page = Math.max(0, Math.min(state.page, pages - 1));
-  const start = state.page * pageSize;
-  return `<div class="lk-upgrade-rows" data-upgrade-rows aria-label="Owned Conduits to upgrade">${filtered.slice(start, start + pageSize).map(entry => {
+  // One grid of vertical cards and an exact results line (D-500 Collections recipe): no pages.
+  return `<div class="lk-col-bar"><p class="lk-col-results" data-upgrade-results role="status">${filtered.length ? `${filtered.length} / ${entries.length} Conduits shown` : 'No owned Conduits match these filters.'}</p></div>
+    <div class="lk-col-grid lk-col-grid-conduits lk-upgrade-grid" data-upgrade-rows role="list" aria-label="Owned Conduits to upgrade">${filtered.map((entry, index) => {
     const conduit = getConduit(entry.id);
-    return `<button type="button" class="lk-upgrade-row lk-frame" ${omnicTheme(entry.id)} aria-pressed="${entry.id === selected}" data-select-upgrade-conduit="${entry.id}"><span class="lk-upgrade-thumb" data-upgrade-thumb>${conduitIcon(entry.id, entry.level)}</span><span class="lk-upgrade-row-copy"><b>${conduit.name}</b><small>${conduit.rarity} · +${entry.level} / ${conduitUpgradeCap}</small>${conduitElement(entry.id)}<small>Owned ${entry.copies}</small></span></button>`;
-  }).join('') || '<p class="lk-muted lk-upgrade-none">No matching owned Conduits. Adjust your filters.</p>'}</div>
-    <nav class="lk-upgrade-pages" data-upgrade-pages aria-label="Owned Conduit pages">${button({ label: 'Previous', attrs: `data-upgrade-page="-1" aria-label="Previous owned Conduit page"`, disabled: state.page === 0 })}<span data-upgrade-page-status role="status">${filtered.length ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}` : '0 of 0'} · Page ${state.page + 1} / ${pages}</span>${button({ label: 'Next', attrs: `data-upgrade-page="1" aria-label="Next owned Conduit page"`, disabled: state.page + 1 === pages })}</nav>`;
+    return `<button type="button" role="listitem" class="lk-col-card lk-frame lk-upgrade-card" ${omnicTheme(entry.id)} style="--lk-i:${Math.min(index, 12)}" aria-pressed="${entry.id === selected}" data-select-upgrade-conduit="${entry.id}"><span class="lk-col-art" data-upgrade-thumb>${conduitIcon(entry.id, entry.level)}</span><span class="lk-col-copy"><b class="lk-col-name">${conduit.name}</b><small class="lk-col-line">${conduit.rarity} · +${entry.level} / ${conduitUpgradeCap}</small>${conduitElement(entry.id)}<small class="lk-col-own">Owned ${entry.copies}</small></span></button>`;
+  }).join('')}</div>`;
 }
 
 function ownedEntries(account: Account | null): OwnedEntry[] {
@@ -98,13 +95,13 @@ function renderConduitUpgradeMenu(account: Account | null, selected: string | un
   const costInformation = Object.entries(conduitUpgradeRarityMultipliers).map(([rarity, multiplier]) =>
     `<p>${rarity}: ${conduitUpgradeCosts.map((cost) => cost * multiplier).join(' / ')} components for +1 through +5.</p>`).join('')
     + '<p>Max Level previews the highest affordable upgrade and its total cost.</p>';
-  const list = panel(`<div class="lk-upgrade-tools"><label class="lk-upgrade-field"><span class="lk-eyebrow">Search</span><input class="lk-input" type="search" data-upgrade-search placeholder="Conduit name" aria-label="Search owned Conduits" value="${escapeAttribute(state.query)}"></label>
-      <label class="lk-upgrade-field"><span class="lk-eyebrow">Sort</span><select class="lk-select" data-upgrade-sort data-native-select aria-label="Sort owned Conduits">${[['name', 'Name A–Z'], ['rarity', 'Rarity highest'], ['level', 'Upgrade highest']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
-    <div class="lk-upgrade-filters">
-      ${segmented({ label: 'Filter owned Conduits by rarity', options: [['', 'All'], ...rarityOptions.map(rarity => [rarity, rarity])].map(([value, label]) => ({ label, attrs: `data-upgrade-rarity-chip="${value}"`, selected: state.rarity === value })) })}
-      <select hidden data-native-select data-upgrade-rarity aria-label="Rarity"><option value="">All rarities</option>${rarityOptions.map(rarity => `<option ${state.rarity === rarity ? 'selected' : ''}>${rarity}</option>`).join('')}</select>
-      ${segmented({ label: 'Filter owned Conduits by upgrade status', options: statusOptions.map(([value, label]) => ({ label, attrs: `data-upgrade-status-chip="${value}"`, selected: state.status === value })) })}
-      <select hidden data-native-select data-upgrade-status aria-label="Status">${statusOptions.map(([value, label]) => `<option value="${value}" ${state.status === value ? 'selected' : ''}>${value ? label : 'All statuses'}</option>`).join('')}</select></div>
+  const field = (label: string, control: string, search = false) => `<label class="lk-col-field${search ? ' lk-col-search' : ''}"><span class="lk-eyebrow">${label}</span>${control}</label>`;
+  const list = panel(`<div class="lk-col-tools" role="search" aria-label="Find owned Conduits">
+      ${field('Search', `<input class="lk-input" type="search" data-upgrade-search placeholder="Conduit name" aria-label="Search owned Conduits" value="${escapeAttribute(state.query)}">`, true)}
+      ${field('Rarity', `<select class="lk-select" data-native-select data-upgrade-rarity aria-label="Rarity"><option value="">All rarities</option>${rarityOptions.map(rarity => `<option ${state.rarity === rarity ? 'selected' : ''}>${rarity}</option>`).join('')}</select>`)}
+      ${field('Status', `<select class="lk-select" data-native-select data-upgrade-status aria-label="Status">${statusOptions.map(([value, label]) => `<option value="${value}" ${state.status === value ? 'selected' : ''}>${value ? label : 'All statuses'}</option>`).join('')}</select>`)}
+      ${field('Sort', `<select class="lk-select" data-upgrade-sort data-native-select aria-label="Sort owned Conduits">${[['name', 'Name A–Z'], ['rarity', 'Rarity highest'], ['level', 'Upgrade highest']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}</select>`)}
+      ${button({ label: 'Reset', variant: 'quiet', attrs: 'data-upgrade-reset' })}</div>
     <div class="lk-upgrade-catalog" data-upgrade-catalog>${catalogPage(entries, account?.mechanicalComponents ?? 0, choice?.id, state)}</div>`,
   { title: 'Owned', aside: `<span data-upgrade-owned-count>${owned.length}</span>`, glyph: uiIcon('weapon'), attrs: 'data-upgrade-list' });
   const detail = account && choice ? upgradeDetail(account, choice)
@@ -235,12 +232,7 @@ function updateCatalog(screen: HTMLElement, selected: string | undefined, state:
   else if (active instanceof HTMLElement && [...existing.values()].includes(active)) {
     screen.querySelector<HTMLElement>('[data-upgrade-search]')?.focus({ preventScroll: true });
   }
-  const pagination = catalog.querySelector('[data-upgrade-pages]')!;
-  const nextPagination = template.content.querySelector('[data-upgrade-pages]')!;
-  pagination.querySelector('[data-upgrade-page-status]')!.textContent = nextPagination.querySelector('[data-upgrade-page-status]')!.textContent;
-  pagination.querySelectorAll<HTMLButtonElement>('button').forEach((button, index) => {
-    button.disabled = nextPagination.querySelectorAll<HTMLButtonElement>('button')[index].disabled;
-  });
+  catalog.querySelector('[data-upgrade-results]')!.textContent = template.content.querySelector('[data-upgrade-results]')!.textContent;
 }
 
 function bindUpgradeCatalog(host: HTMLElement): void {
@@ -249,34 +241,26 @@ function bindUpgradeCatalog(host: HTMLElement): void {
   boundCatalogs.add(screen);
   const state = catalogStates.get(screen) ?? initialState();
   catalogStates.set(screen, state);
-  const refreshCatalog = () => {
-    screen.querySelectorAll<HTMLButtonElement>('[data-upgrade-rarity-chip], [data-upgrade-status-chip]').forEach(button => {
-      const rarity = button.dataset.upgradeRarityChip;
-      button.setAttribute('aria-pressed', String(rarity !== undefined ? state.rarity === rarity : state.status === button.dataset.upgradeStatusChip));
-    });
-    updateCatalog(screen, screen.querySelector<HTMLElement>('[data-upgrade-card]')?.dataset.upgradeCard, state);
-  };
-  screen.querySelector<HTMLInputElement>('[data-upgrade-search]')?.addEventListener('input', event => {
-    state.query = (event.currentTarget as HTMLInputElement).value;
-    state.page = 0;
+  const refreshCatalog = () => updateCatalog(screen, screen.querySelector<HTMLElement>('[data-upgrade-card]')?.dataset.upgradeCard, state);
+  const search = screen.querySelector<HTMLInputElement>('[data-upgrade-search]');
+  search?.addEventListener('input', () => {
+    state.query = search.value;
     refreshCatalog();
   });
-  for (const [selector, key] of [['[data-upgrade-rarity]', 'rarity'], ['[data-upgrade-status]', 'status'], ['[data-upgrade-sort]', 'sort']] as const) {
+  const selects = [['[data-upgrade-rarity]', 'rarity'], ['[data-upgrade-status]', 'status'], ['[data-upgrade-sort]', 'sort']] as const;
+  for (const [selector, key] of selects) {
     screen.querySelector<HTMLSelectElement>(selector)?.addEventListener('change', event => {
       state[key] = (event.currentTarget as HTMLSelectElement).value;
-      state.page = 0;
       refreshCatalog();
     });
   }
-  screen.querySelectorAll<HTMLButtonElement>('[data-upgrade-rarity-chip], [data-upgrade-status-chip]').forEach(button => button.addEventListener('click', () => {
-    const rarity = button.dataset.upgradeRarityChip;
-    const control = screen.querySelector<HTMLSelectElement>(rarity !== undefined ? '[data-upgrade-rarity]' : '[data-upgrade-status]')!;
-    control.value = rarity ?? button.dataset.upgradeStatusChip ?? '';
-    control.dispatchEvent(new Event('change', { bubbles: true }));
-  }));
-  screen.querySelectorAll<HTMLButtonElement>('[data-upgrade-page]').forEach(button => button.addEventListener('click', () => {
-    if (button.disabled) return;
-    state.page += Number(button.dataset.upgradePage);
+  screen.querySelector<HTMLButtonElement>('[data-upgrade-reset]')?.addEventListener('click', () => {
+    Object.assign(state, initialState());
+    if (search) search.value = '';
+    for (const [selector, key] of selects) {
+      const control = screen.querySelector<HTMLSelectElement>(selector);
+      if (control) control.value = state[key];
+    }
     refreshCatalog();
-  }));
+  });
 }

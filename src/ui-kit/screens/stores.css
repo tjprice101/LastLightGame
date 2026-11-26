@@ -46,6 +46,8 @@
 .lk-store-side > .lk-panel, .lk-upgrade-side > .lk-panel { display: grid; gap: var(--space-2); }
 /* The chosen offer and its purchase actions stay in view beside the catalog, never taller than the stage. */
 .lk-store-side > .lk-panel { max-height: max(24rem, calc(100dvh - 15rem)); overflow-y: auto; scrollbar-width: thin; }
+/* The chosen Conduit stays in view beside the scrolling list, never taller than the stage (D-500). */
+.lk-upgrade-side { max-height: max(24rem, calc(100dvh - 15rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .lk-store-layout .lk-panel-head .lk-seg button small { margin-left: var(--space-1); font-family: var(--ui-font); letter-spacing: 0; opacity: .8; }
 .lk-store-aside-note { font-size: var(--ui-label); color: var(--text-secondary); }
 .lk-store-note, .lk-store-status, .lk-store-unlock { margin: 0 0 var(--space-3); font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
@@ -192,44 +194,19 @@
 .lk-store-lock-mark::before { content: ""; position: absolute; left: 8px; top: -30px; width: 32px; height: 32px; border: 2px solid var(--text-secondary); border-bottom: 0; border-radius: 18px 18px 0 0; }
 
 /* ---------- Conduit Upgrade ---------- */
-.lk-upgrade-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); gap: var(--space-2); }
-.lk-upgrade-field { display: grid; gap: 2px; min-width: 0; }
-.lk-upgrade-field .lk-eyebrow { margin: 0; }
-.lk-upgrade-field :is(.lk-input, .lk-select) { width: 100%; }
-.lk-upgrade-filters { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+/* Owned list on the Collections recipe (D-500, N8b): tools row, results line, card grid; no pages. The cards are
+   Collections cards (`collections.css`); here only the selected state and the upgrade badge sizes. */
 .lk-upgrade-catalog { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
-.lk-upgrade-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-2); }
-.lk-upgrade-row {
-  --lk-notch: var(--frame-notch-sm);
-  --lk-fill: color-mix(in srgb, var(--glass-strong) 88%, transparent);
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 76px;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  text-align: left;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease;
-}
-.lk-upgrade-row:hover { transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 24%, transparent); }
-.lk-upgrade-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.lk-upgrade-row[aria-pressed="true"] {
+.lk-upgrade .lk-upgrade-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.lk-upgrade .lk-col-tools { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.lk-upgrade-card { margin: 0; font: inherit; color: var(--text-primary); cursor: pointer; }
+.lk-upgrade-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-upgrade-card[aria-pressed="true"] {
   --lk-edge-size: 100% 100%;
   --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 32%, var(--glass-strong)), color-mix(in srgb, var(--accent) 10%, var(--glass-strong)));
   box-shadow: 0 0 22px var(--accent-glow);
 }
-.lk-upgrade-thumb { display: grid; place-items: center; width: 56px; height: 56px; }
-.lk-upgrade-thumb .conduit-icon-frame { width: 56px; height: 56px; flex: none; }
-.lk-upgrade-row-copy { display: grid; gap: 1px; min-width: 0; }
-.lk-upgrade-row-copy b { font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; }
-.lk-upgrade-row-copy small { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
-.lk-upgrade-none { grid-column: 1 / -1; margin: 0; padding: var(--space-4) 0; }
-.lk-upgrade-pages { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.lk-upgrade-pages > span { font-size: var(--ui-label); color: var(--text-secondary); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.lk-upgrade-card .lk-col-copy { display: grid; justify-items: center; gap: 1px; }
 
 .lk-upgrade-identity { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
 .lk-upgrade-hero { width: 112px; height: 112px; }
@@ -264,6 +241,10 @@
 @container stage (max-width: 980px) {
   .lk-store-layout, .lk-upgrade-layout { grid-template-columns: minmax(0, 1fr); }
   .lk-store-side, .lk-upgrade-side { position: static; }
+  .lk-upgrade-side { max-height: none; overflow: visible; }
+}
+@container stage (max-width: 620px) {
+  .lk-upgrade .lk-upgrade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container stage (max-width: 520px) {
   .lk-store-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -274,7 +255,6 @@
   .lk-host { grid-template-columns: 44px minmax(0, 1fr); }
   .lk-host-mark { width: 44px; height: 44px; }
   .lk-host-talk { grid-column: 1 / -1; }
-  .lk-upgrade-tools { grid-template-columns: minmax(0, 1fr); }
   .lk-upgrade-values { grid-template-columns: minmax(0, 1fr); }
   .lk-upgrade-arrow { display: none; }
   .lk-upgrade-identity { grid-template-columns: 80px minmax(0, 1fr); }

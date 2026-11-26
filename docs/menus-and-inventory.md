@@ -737,6 +737,78 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Social, drawers and the Conduit Upgrade list on the kit (D-498 step N8b, D-500, D-502, 2026-11-26)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only; no
+authority, economy or save change. Rendering, filtering and opening never
+write the account; claims, friend actions and upgrades keep their existing
+operations and save before any reward.
+
+- **Social** (`online-store-profile.ts`, `ui-kit/screens/social.css`): a
+  migrated kit screen (`profile` is in `migratedPages`). The action group
+  holds the Player info / Chats / Friends tabs (`data-profile-tab`, unread
+  and new-request badges), Attendance, Mailbox and Free gift
+  (`data-social-calendar`) and the Social information (rules, friend privacy,
+  chat limits). Player info and Friends keep the profile card in view on the
+  left (avatar, display name, handle, pictures with Change, friend code and
+  Player ID with Copy, bio with its count, Frame and Sign out; it scrolls on
+  its own on short windows). Player info: exact values (stages, beacons,
+  Element-Bearers, friends), Story progress, Collection, Account & summons
+  (facts and the pity table), Squad and Recent activity as panels, then the
+  save-data controls. Friends: the list with search and refresh beside Add a
+  friend and Requests (Received / Sent). Chats: conversations, thread and
+  details as three panels sized to the stage (list and messages scroll inside;
+  stacked on phones). A friend's profile is the same layout, read only, with
+  Back to friends; its name is the screen `<h1>`. The workspace and debug
+  profiles show an "Online account required" kit panel.
+- **Chat dialogs** (`friend-chat.ts`): New message, New group, Invite friend
+  and Blocked players use `dialogHead()` and kit action rows.
+- **Attendance & mail** (`social-calendar.ts`): a large kit dialog with the
+  lit head (close is `data-calendar-close`), a segmented tab control and
+  Refresh. Attendance: exact metrics, Save today's attendance, the month as a
+  grid of day tiles (saved, today, upcoming). **Mailbox (D-502):** every
+  letter in one list that scrolls inside the dialog, an exact count line
+  ("2 unread · 5 letters", `data-calendar-mail-count`) and Claim all; no
+  mailbox pages. Long message bodies still page inside the reader. Free gift:
+  overview beside the attachment tiles, then a confirmation step.
+- **Profile picture browser** (`profile-picture-browser.ts`): the
+  Collections recipe (Search, Status and Category in one tools row, the exact
+  "Showing N of M pictures" line, a grid of framed tiles with locked pictures
+  silhouetted) beside the preview (art with previous / next, tags,
+  requirement, Use this picture).
+- **Player pictures:** the shared avatar is `.lk-avatar` (with
+  `.profile-frame-preview` kept as a hook) on the top bar, Cosmetic Store,
+  Social and chat; frame styles (thin, double, corner brackets) moved with it.
+- **Drawers:** `.lk-drawer` in `ui-kit/dialog.css` docks the glass panel to
+  the right edge at full height with the lit head; the same frame shows in a
+  battle. **Settings** (`settings-panel.ts`, `ui-kit/screens/settings.css`):
+  titled groups (Music volume with the exact percent and Mute, Battle
+  presentation, Motion & accessibility, Selection keys, Session) with kit
+  pills; Return to title is the danger pill. **Help** uses the same head; its
+  topics are unchanged.
+- **Conduit Upgrade list (D-500):** one tools row (Search, Rarity, Status,
+  Sort, Reset), the exact results line ("45 / 99 Conduits shown") and every
+  matching owned Conduit as a Collections card in one grid; no pages. The
+  chosen Conduit's panel stays in view beside the list and never grows taller
+  than the stage (it scrolls on its own). The rarity and status pills are
+  replaced by labelled selects.
+- **Hooks kept:** all `data-profile-*`, `data-social-*`, `data-friend-*`,
+  `data-chat-*`, `data-calendar-*` (except the removed
+  `data-calendar-mail-page`), `data-picture-*`, `#online-profile-form`,
+  `#online-friend-form`, `#settings-drawer`, `#close-settings`,
+  `#settings-form`, `#hotkey-form`, `#return-title`, `#music-*`,
+  `data-battle-speed`, `#sanctuary-help`, `data-close-information`,
+  `data-upgrade-*` (except the removed `data-upgrade-page*` and the rarity /
+  status chips; `data-upgrade-reset` and `data-upgrade-results` are new).
+- **Removed stylesheets:** `profile-layout.css`, `social-calendar.css`,
+  `profile-picture-browser.css`, `friend-chat.css`,
+  `online-store-profile.css`, the profile rules in `reference-layout.css`,
+  and every `.settings-drawer` / `.settings-panel` / Help drawer rule in the
+  legacy sheets. `settings-panel.css` keeps only the legacy battle menu's head
+  and close button until N9. Budget ceilings 64 / 1,001 / 120.
+- **Still legacy:** the sign-in dialog and opening screens (N8c), the battle
+  menu and battle toast (N9).
+
 ## Dialogs and the toast on the kit (D-498 step N8a, D-502, 2026-11-26)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only. Opening,
@@ -792,10 +864,10 @@ after their save succeeds.
   `data-update-refresh`, `#status`, and the `information-modal`,
   `selection-modal`, `game-dialog` and `reward-screen` classes as script and
   test hooks. Calamitic Ascension's close is now `[data-ascension-close]`.
-- **Still legacy (N8b):** the Settings and Help drawers' contents, chat and
-  group dialogs, Attendance & mail (becomes one scrolling list, D-502), the
-  profile picture browser. N8c: the sign-in dialog (React). N9: the battle
-  menu and battle toast. Their frames already use the kit glass.
+- **Rebuilt in N8b:** the Settings and Help drawers, chat and group dialogs,
+  Attendance & mail and the profile picture browser (see the N8b section
+  above). N8c: the sign-in dialog (React). N9: the battle menu and battle
+  toast.
 
 ## Conduit screen redesign and labelled effect lines (D-498 step N7d, D-501, 2026-11-26)
 
@@ -1009,7 +1081,8 @@ layouts in the older reference sections; their purchase rules still apply.
     selection or purchase refreshes in place (`updateConduitStore`).
 - **Conduit Upgrade:** title, flavour line, Conduit Store in the action group,
   the result line, then the Owned list (search, sort, rarity and status
-  filters, six rows per page with Previous / Next and the exact page status)
+  filters; since N8b one grid of Collections cards with an exact results line
+  and no pages, see the N8b section)
   beside the chosen Conduit: Edda, the Conduit with rarity, level and copies,
   Current → Next effect, "Effect at every upgrade" (all six levels, the current
   one marked) as a disclosure, the component balance, a bar towards the next

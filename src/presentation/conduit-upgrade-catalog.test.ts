@@ -25,27 +25,21 @@ function fixture(account: Account = { ...emptyAccount(), mechanicalComponents: 1
     control.dispatchEvent(new Event(event, { bubbles: true }));
     return control;
   };
-  const page = (direction = 1) => host.querySelector<HTMLButtonElement>(`[data-upgrade-page="${direction}"]`)!.click();
-  return { host, account, write, bind, ids, change, page };
+  const results = () => host.querySelector('[data-upgrade-results]')!.textContent;
+  return { host, account, write, bind, ids, change, results };
 }
 
 describe('owned Conduit upgrade catalog', () => {
-  it('paginates all 99 real names exactly once with six small cards and no list scrollers', () => {
+  it('shows all 99 real names exactly once in one grid with an exact results line and no pages (D-500)', () => {
     const f = fixture();
     const before = structuredClone(f.account);
     expect(conduits).toHaveLength(99);
-    expect(f.ids()).toHaveLength(6);
-    expect(f.host.querySelector('[data-upgrade-rows]')!.scrollHeight).toBe(f.host.querySelector('[data-upgrade-rows]')!.clientHeight);
-    expect(f.host.querySelector<HTMLButtonElement>('[data-upgrade-page="-1"]')!.disabled).toBe(true);
-    const seen = [...f.ids()];
-    for (let index = 1; index < 17; index++) { f.page(); seen.push(...f.ids()); }
-    expect(seen).toHaveLength(99);
-    expect(new Set(seen).size).toBe(99);
-    expect(seen).toEqual([...conduits].sort((a, b) => a.name.localeCompare(b.name)).map(conduit => conduit.id));
-    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('97–99 of 99 · Page 17 / 17');
-    expect(f.host.querySelector<HTMLButtonElement>('[data-upgrade-page="1"]')!.disabled).toBe(true);
-    f.page(-1);
-    expect(f.ids()).toHaveLength(6);
+    expect(f.ids()).toHaveLength(99);
+    expect(new Set(f.ids()).size).toBe(99);
+    expect(f.ids()).toEqual([...conduits].sort((a, b) => a.name.localeCompare(b.name)).map(conduit => conduit.id));
+    expect(f.results()).toBe('99 / 99 Conduits shown');
+    expect(f.host.querySelector('[data-upgrade-page], [data-upgrade-pages]')).toBeNull();
+    expect(f.host.querySelectorAll('[data-upgrade-rows] > .lk-col-card')).toHaveLength(99);
     expect(f.account).toEqual(before);
     expect(f.write).not.toHaveBeenCalled();
   });
@@ -60,8 +54,7 @@ describe('owned Conduit upgrade catalog', () => {
     expect(f.ids()).toEqual(['worldbreaker-drive']);
     f.change('[data-upgrade-status]', 'available');
     expect(f.ids()).toEqual([]);
-    expect(f.host.textContent).toContain('No matching owned Conduits');
-    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('0 of 0 · Page 1 / 1');
+    expect(f.results()).toBe('No owned Conduits match these filters.');
     expect(f.host.querySelector('[data-upgrade-card]')!.getAttribute('data-upgrade-card')).toBe('vigil-core');
     f.change('[data-upgrade-search]', '', 'input');
     f.change('[data-upgrade-rarity]', '');
@@ -78,23 +71,22 @@ describe('owned Conduit upgrade catalog', () => {
     expect(f.write).not.toHaveBeenCalled();
   });
 
-  it('retains filters, page, controls, selection, owned art and focus through account updates', () => {
+  it('retains filters, controls, selection, owned art and focus through account updates', () => {
     const f = fixture();
     f.change('[data-upgrade-rarity]', 'Common');
     f.change('[data-upgrade-sort]', 'level');
-    f.page();
     const beforeIds = f.ids();
     const id = beforeIds[0];
     const card = f.host.querySelector<HTMLButtonElement>(`[data-select-upgrade-conduit="${id}"]`)!;
     const art = card.querySelector('img');
     const search = f.host.querySelector<HTMLInputElement>('[data-upgrade-search]')!;
     const rarity = f.host.querySelector('[data-upgrade-rarity]');
-    const pager = f.host.querySelector('[data-upgrade-page="1"]');
+    const results = f.host.querySelector('[data-upgrade-results]');
     card.focus();
     updateConduitUpgradeMenu(f.host, { ...f.account, mechanicalComponents: 777 }, id);
     expect(f.ids()).toEqual(beforeIds);
     expect(f.host.querySelector('[data-upgrade-rarity]')).toBe(rarity);
-    expect(f.host.querySelector('[data-upgrade-page="1"]')).toBe(pager);
+    expect(f.host.querySelector('[data-upgrade-results]')).toBe(results);
     expect(f.host.querySelector(`[data-select-upgrade-conduit="${id}"]`)).toBe(card);
     expect(card.querySelector('img')).toBe(art);
     expect(card.getAttribute('aria-pressed')).toBe('true');
@@ -110,21 +102,18 @@ describe('owned Conduit upgrade catalog', () => {
     expect(f.write).not.toHaveBeenCalled();
   });
 
-  it('recalculates availability and clamps the page after changed holdings without duplicate binding', () => {
+  it('recalculates availability and the results line after changed holdings without duplicate binding', () => {
     const f = fixture();
     f.bind();
-    f.page();
-    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toContain('Page 2 / 17');
     f.change('[data-upgrade-status]', 'available');
     updateConduitUpgradeMenu(f.host, { ...f.account, mechanicalComponents: 0 });
     expect(f.ids()).toHaveLength(0);
     updateConduitUpgradeMenu(f.host, f.account);
     expect(f.ids().every(id => getConduit(id).rarity !== 'Omnic')).toBe(true);
     f.change('[data-upgrade-status]', '');
-    f.page();
     updateConduitUpgradeMenu(f.host, { ...f.account, conduits: { 'vigil-core': 1 } });
     expect(f.ids()).toEqual(['vigil-core']);
-    expect(f.host.querySelector('[data-upgrade-page-status]')!.textContent).toBe('1–1 of 1 · Page 1 / 1');
+    expect(f.results()).toBe('1 / 1 Conduits shown');
     updateConduitUpgradeMenu(f.host, emptyAccount());
     expect(f.host.textContent).toContain('No owned Conduits to upgrade');
     expect(f.ids()).toHaveLength(0);
@@ -180,35 +169,31 @@ describe('owned Conduit upgrade catalog', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(f.host.querySelector('[data-upgrade-sort]')).toBe(select);
       expect(select.value).toBe('rarity');
-      const visibleIds = [...f.ids()];
-      for (let index = 1; index < 17; index++) { f.page(); visibleIds.push(...f.ids()); }
+      const visibleIds = f.ids();
       expect(visibleIds.slice(0, 14).every(id => getConduit(id).rarity === 'Calamitic')).toBe(true);
       expect(getConduit(visibleIds[14]).rarity).toBe('Omnic');
       expect(f.host.querySelectorAll('.selection-trigger')).toHaveLength(0);
     } finally { dispose(); }
   });
 
-  it('uses accessible rarity/status pills, preserving chip focus and filters on refresh', () => {
+  it('uses labelled rarity, status and sort selects with a Reset, preserving filters and focus on refresh', () => {
     const f = fixture();
-    const chip = f.host.querySelector<HTMLButtonElement>('[data-upgrade-rarity-chip="Common"]')!;
-    const status = f.host.querySelector<HTMLButtonElement>('[data-upgrade-status-chip="available"]')!;
-    expect(f.host.querySelectorAll('[data-upgrade-rarity-chip]')).toHaveLength(6);
-    expect(f.host.querySelectorAll('[data-upgrade-status-chip]')).toHaveLength(4);
-    chip.focus();
-    chip.click();
-    status.click();
-    expect(chip.getAttribute('aria-pressed')).toBe('true');
-    expect(status.getAttribute('aria-pressed')).toBe('true');
-    expect(f.host.querySelector('[data-upgrade-rarity-chip=""]')!.getAttribute('aria-pressed')).toBe('false');
+    expect(f.host.querySelectorAll('.lk-col-tools .lk-col-field .lk-eyebrow')).toHaveLength(4);
+    expect(f.host.querySelector('[data-upgrade-rarity-chip], [data-upgrade-status-chip]')).toBeNull();
+    const rarity = f.change('[data-upgrade-rarity]', 'Common');
+    f.change('[data-upgrade-status]', 'available');
+    expect(f.ids().length).toBeGreaterThan(0);
     expect(f.ids().every(id => getConduit(id).rarity === 'Common')).toBe(true);
-    expect(f.host.querySelector<HTMLSelectElement>('[data-upgrade-rarity]')!.value).toBe('Common');
-    chip.focus();
+    rarity.focus();
     updateConduitUpgradeMenu(f.host, { ...f.account, mechanicalComponents: 0 });
-    expect(document.activeElement).toBe(chip);
-    expect(f.host.querySelector('[data-upgrade-rarity-chip="Common"]')).toBe(chip);
+    expect(document.activeElement).toBe(rarity);
+    expect(f.host.querySelector('[data-upgrade-rarity]')).toBe(rarity);
+    expect((rarity as HTMLSelectElement).value).toBe('Common');
     expect(f.ids()).toHaveLength(0);
-    expect(chip.getAttribute('aria-pressed')).toBe('true');
-    expect(status.getAttribute('aria-pressed')).toBe('true');
+    f.host.querySelector<HTMLButtonElement>('[data-upgrade-reset]')!.click();
+    expect((rarity as HTMLSelectElement).value).toBe('');
+    expect(f.host.querySelector<HTMLSelectElement>('[data-upgrade-status]')!.value).toBe('');
+    expect(f.ids()).toHaveLength(99);
     expect(f.write).not.toHaveBeenCalled();
   });
 });
