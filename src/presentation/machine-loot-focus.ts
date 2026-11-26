@@ -66,7 +66,7 @@ export function bindMachineLootFocus(host: HTMLElement,
     const status = dialog.querySelector<HTMLElement>('.machine-focus-status')!;
     const body = dialog.querySelector<HTMLElement>('.machine-focus-body')!;
     busy = true;
-    const scroll = dialog.querySelector('.information-content')?.scrollTop ?? 0;
+    const scroll = dialog.scrollTop;
     const controls = Array.from(body.querySelectorAll<HTMLButtonElement>('button'));
     const disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
@@ -76,8 +76,7 @@ export function bindMachineLootFocus(host: HTMLElement,
       const account = await save(rarity, id ?? null);
       body.innerHTML = focusChoices(account, rarity);
       status.textContent = `${rarity} focus ${id ? 'saved' : 'cleared'}. Drop rates are unchanged.`;
-      const content = dialog.querySelector('.information-content');
-      if (content) content.scrollTop = scroll;
+      dialog.scrollTop = scroll;
       body.querySelector<HTMLButtonElement>(`[data-focus-tier="${rarity}"]`)?.focus({ preventScroll: true });
     } catch (error) {
       controls.forEach((control, index) => { control.disabled = disabled[index]; });

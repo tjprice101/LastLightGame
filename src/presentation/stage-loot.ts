@@ -15,7 +15,7 @@ import { currencyIcon } from './currency-icon';
 import { mechanicalComponentIcon } from './mechanical-component-icon';
 import { masterChestIcon } from './master-conduits';
 import { escapeDialogText } from './game-dialog';
-import './stage-loot.css';
+import { button, dialogHead } from '../ui-kit/html';
 import { conduitIcon } from './conduit-store';
 import { conduitElement, omnicTheme } from './conduit-element';
 import { staggerIn } from './luster';
@@ -160,19 +160,19 @@ export function stageLoot(source: StageLootSource, stage: number, account: Accou
 }
 
 function entryCard(entry: LootEntry): string {
-  return `<li class="stage-loot-item" ${isConduitId(entry.id) ? omnicTheme(entry.id) : ''} data-stage-loot-item="${escapeDialogText(entry.id)}">
-    <span class="stage-loot-art">${entry.icon}</span><strong>${escapeDialogText(entry.name)}</strong>${isConduitId(entry.id) ? conduitElement(entry.id) : ''}</li>`;
+  return `<li class="stage-loot-item lk-loot-item" ${isConduitId(entry.id) ? omnicTheme(entry.id) : ''} data-stage-loot-item="${escapeDialogText(entry.id)}">
+    <span class="stage-loot-art lk-loot-art">${entry.icon}</span><strong>${escapeDialogText(entry.name)}</strong>${isConduitId(entry.id) ? conduitElement(entry.id) : ''}</li>`;
 }
 
 export function stageLootContent(source: StageLootSource, stage: number, account: Account | null): string {
   const loot = stageLoot(source, stage, account);
   const groups = (Object.keys(groupTitles) as LootGroup[]).filter((group) => loot.entries.some((entry) => entry.group === group));
-  return `<p class="stage-loot-meta">Enemy Lv.${loot.level}${loot.boss ? ' · Boss stage' : ''}</p>
-    ${groups.map((group) => `<section class="stage-loot-group" data-loot-group="${group}" aria-label="${groupTitles[group]}"><h3>${groupTitles[group]}</h3>
-      <ul class="stage-loot-grid">${loot.entries.filter((entry) => entry.group === group).map(entryCard).join('')}</ul></section>`).join('')}`;
+  return `<p class="stage-loot-meta lk-loot-meta">Enemy Lv.${loot.level}${loot.boss ? ' · Boss stage' : ''}</p>
+    ${groups.map((group) => `<section class="stage-loot-group lk-loot-group" data-loot-group="${group}" aria-label="${groupTitles[group]}"><h3 class="lk-loot-title">${groupTitles[group]}</h3>
+      <ul class="stage-loot-grid lk-loot-grid">${loot.entries.filter((entry) => entry.group === group).map(entryCard).join('')}</ul></section>`).join('')}`;
 }
 export function stageLootButton(source: string, stage?: number, label?: string): string {
-  return `<button type="button" class="text-button stage-loot-button" data-stage-loot="${source}" ${stage === undefined ? '' : `data-stage-loot-stage="${stage}"`} aria-haspopup="dialog"${label ? ` aria-label="${escapeDialogText(label)}"` : ''}>Detailed Loot</button>`;
+  return button({ label: 'Detailed Loot', attrs: `data-stage-loot="${source}"${stage === undefined ? '' : ` data-stage-loot-stage="${stage}"`} aria-haspopup="dialog"${label ? ` aria-label="${escapeDialogText(label)}"` : ''}` });
 }
 
 export function stageLootSourceOf(select: HTMLSelectElement): string | null {
@@ -185,7 +185,7 @@ export function stageLootSourceOf(select: HTMLSelectElement): string | null {
 /** Opens for Detailed Loot buttons inside `host` and inside the shared stage picker dialog. */
 export function bindStageLoot(host: HTMLElement, getAccount: () => Account | null): () => void {
   const dialog = document.createElement('dialog');
-  dialog.className = 'information-modal stage-loot-modal lk-dialog';
+  dialog.className = 'information-modal stage-loot-modal lk-dialog lk-dialog-lg';
   dialog.setAttribute('aria-labelledby', 'stage-loot-heading');
   document.body.append(dialog);
   let opener: HTMLElement | null = null;
@@ -195,20 +195,13 @@ export function bindStageLoot(host: HTMLElement, getAccount: () => Account | nul
     const stage = Number(button.dataset.stageLootStage ?? select?.value);
     if (!Number.isInteger(stage) || stage < 1 || (source.kind === 'story' && stage > storyRules.stages)) throw new Error('Choose a stage to preview its loot.');
     const account = getAccount();
-    const heading = document.createElement('h2');
-    heading.id = 'stage-loot-heading';
-    heading.textContent = `${stageLoot(source, stage, account).title} · Loot`;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'drawer-close';
-    close.setAttribute('aria-label', 'Close Detailed Loot');
-    close.textContent = '\u00d7';
+    const template = document.createElement('template');
+    template.innerHTML = dialogHead({ title: `${stageLoot(source, stage, account).title} · Loot`, id: 'stage-loot-heading', closeLabel: 'Detailed Loot', closeAttrs: 'data-stage-loot-close' });
+    const header = template.content.firstElementChild as HTMLElement;
+    const close = header.querySelector<HTMLButtonElement>('[data-stage-loot-close]')!;
     close.addEventListener('click', () => dialog.close());
-    const header = document.createElement('header');
-    header.className = 'drawer-heading';
-    header.append(heading, close);
     const content = document.createElement('div');
-    content.className = 'information-content stage-loot-content';
+    content.className = 'information-content stage-loot-content lk-dialog-body';
     content.innerHTML = stageLootContent(source, stage, account);
     dialog.replaceChildren(header, content);
     opener = button;

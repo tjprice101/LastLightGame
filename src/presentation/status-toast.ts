@@ -29,20 +29,21 @@ export function showStatusToast(status: HTMLElement, message: string, options: {
   status.setAttribute('aria-live', tone === 'error' ? 'assertive' : 'polite');
   status.setAttribute('aria-atomic', 'true');
   const icon = doc.createElement('span');
-  icon.className = 'status-toast-icon';
+  icon.className = 'status-toast-icon lk-toast-icon';
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = icons[tone];
   const body = doc.createElement('span');
-  body.className = 'status-toast-body';
+  body.className = 'status-toast-body lk-toast-body';
   const title = doc.createElement('strong');
+  title.className = 'lk-toast-title';
   title.textContent = titles[tone];
   const text = doc.createElement('span');
-  text.className = 'status-toast-message';
+  text.className = 'status-toast-message lk-toast-message';
   text.textContent = message;
   body.append(title, text);
   const close = doc.createElement('button');
   close.type = 'button';
-  close.className = 'status-toast-close';
+  close.className = 'status-toast-close lk-icon-button';
   close.setAttribute('aria-label', 'Dismiss message');
   close.textContent = '×';
   const clear = (): void => {

@@ -1,13 +1,17 @@
 import type { CleanseChoice } from '../game/native-kits';
 import { createGameDialog } from './game-dialog';
+import { button, dialogActions, dialogHead } from '../ui-kit/html';
 
 export function createCleanseChoicePicker(): {
   result: Promise<CleanseChoice | null>; cancel: () => void;
 } {
   const { dialog, dispose } = createGameDialog('Choose a status to remove');
-  dialog.innerHTML = `<h2>Choose a status to remove</h2><p>Remove one application from the selected ally. The other status remains.</p>
-    <form method="dialog" class="game-dialog-actions"><button value="cancel" autofocus>Cancel</button>
-    <button value="burn">Remove Burn</button><button value="weaken">Remove Weaken</button></form>`;
+  dialog.innerHTML = `${dialogHead({ title: 'Choose a status to remove' })}<div class="lk-dialog-body"><p class="lk-dialog-message">Remove one application from the selected ally. The other status remains.</p></div>
+    ${dialogActions([
+    button({ label: 'Cancel', submit: true, attrs: 'value="cancel" autofocus' }),
+    button({ label: 'Remove Burn', variant: 'primary', submit: true, attrs: 'value="burn"' }),
+    button({ label: 'Remove Weaken', variant: 'primary', submit: true, attrs: 'value="weaken"' }),
+  ], { form: true })}`;
   let finish: (choice: CleanseChoice | null) => void = () => {};
   const result = new Promise<CleanseChoice | null>(resolve => {
     let settled = false;

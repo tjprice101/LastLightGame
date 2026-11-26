@@ -1,0 +1,211 @@
+/*
+ * Reward receipts on the Radiance look (D-498, N8a): every `presentReward` dialog (Conduit, Master, chests, Calamity,
+ * level-up / evolution results, summons) keeps the kit's luminous dialog frame (`overlay.css`) and recolours it to
+ * the reward's own light: `--reward-accent` (rarity or banner colour, set by `reward-screen.ts`) feeds the accent,
+ * so the edge, glow and Continue pill follow it. A 5-star summon adds warm light behind the glass; a 6-star one the
+ * prism. Choreography is unchanged (portal, rays, ring, sparks and flash are finite or stop at reveal; all still
+ * under Reduce motion). Replaces `game-dialog.css` (reward part), `summon-reveal.css` and `upgrade-result.css`.
+ */
+.lk-dialog.lk-reward {
+  --accent: var(--reward-accent, var(--ui-accent));
+  --accent-2: color-mix(in srgb, var(--reward-accent, var(--ui-accent-2)) 75%, black);
+  --accent-glow: color-mix(in srgb, var(--reward-accent, var(--ui-accent)) 45%, transparent);
+  --reward-light: var(--accent);
+  --tier-a: var(--tier-gold);
+  --tier-b: var(--tier-gold-pale);
+  --tier-c: var(--tier-gold-deep);
+}
+.lk-dialog.lk-reward[data-reward-tier="five-star"] { --reward-light: var(--tier-gold); }
+.lk-dialog.lk-reward[data-reward-tier="six-star"] { --reward-light: color-mix(in srgb, var(--prism-rose) 50%, var(--prism-violet)); --tier-a: var(--prism-rose); --tier-b: var(--prism-sky); --tier-c: var(--prism-sun); }
+.lk-dialog.lk-reward[open] { display: flex; flex-direction: column; width: min(850px, calc(100vw - var(--space-6))); text-align: center; overflow: hidden; }
+.lk-reward [hidden] { display: none; }
+.lk-dialog.lk-reward::backdrop { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--reward-accent, var(--ui-accent)) 18%, var(--surface-inset)), var(--surface-inset)); opacity: .9; }
+
+/* A star-tier summon keeps the lit edge and adds its light behind the glass. */
+.lk-dialog.lk-reward[data-reward-tier][open] {
+  background:
+    linear-gradient(135deg, transparent calc(50% - var(--frame-edge)), var(--lk-dialog-hot) calc(50% - var(--frame-edge)) calc(50% + var(--frame-edge)), transparent calc(50% + var(--frame-edge))) 0 0 / var(--lk-notch) var(--lk-notch) no-repeat,
+    linear-gradient(135deg, transparent calc(50% - var(--frame-edge)), var(--lk-dialog-hot) calc(50% - var(--frame-edge)) calc(50% + var(--frame-edge)), transparent calc(50% + var(--frame-edge))) 100% 100% / var(--lk-notch) var(--lk-notch) no-repeat,
+    linear-gradient(90deg, var(--lk-dialog-hot), var(--lk-dialog-edge) 30%, var(--lk-dialog-edge)) var(--lk-notch) 0 / calc(100% - var(--lk-notch)) var(--frame-edge) no-repeat,
+    linear-gradient(180deg, var(--lk-dialog-edge), var(--lk-dialog-edge)) 100% 0 / var(--frame-edge) calc(100% - var(--lk-notch)) no-repeat,
+    linear-gradient(270deg, var(--lk-dialog-hot), var(--lk-dialog-edge) 30%, var(--lk-dialog-edge)) 0 100% / calc(100% - var(--lk-notch)) var(--frame-edge) no-repeat,
+    linear-gradient(180deg, var(--lk-dialog-edge), var(--lk-dialog-edge)) 0 var(--lk-notch) / var(--frame-edge) calc(100% - var(--lk-notch)) no-repeat,
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--reward-light) 30%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--surface-inset);
+  box-shadow: var(--shadow-glass), 0 0 0 1px color-mix(in srgb, var(--reward-light) 22%, transparent), 0 0 90px color-mix(in srgb, var(--reward-light) 40%, transparent);
+}
+.lk-dialog.lk-reward[data-reward-tier="six-star"][open] { box-shadow: var(--shadow-glass), 0 0 70px color-mix(in srgb, var(--prism-rose) 36%, transparent), 0 0 120px color-mix(in srgb, var(--prism-sky) 25%, transparent); }
+
+/* Anatomy: title, the stage (portal, then the art), the status line, the details, one action row. */
+.lk-reward .reward-content { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent; }
+.lk-reward .lk-reward-title { margin: 0 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-title); font-weight: 700; letter-spacing: .06em; overflow-wrap: anywhere; color: var(--text-primary); text-shadow: 0 0 20px var(--accent-glow); }
+.lk-reward[data-reward-tier] .lk-reward-title { color: var(--tier-b); text-shadow: 0 0 18px var(--tier-a); }
+.lk-reward .reward-stage { position: relative; display: grid; place-items: center; min-height: min(400px, 45dvh); isolation: isolate; }
+.lk-reward[data-reward-tier] .reward-stage { overflow: hidden; }
+.lk-reward .reward-art { position: relative; z-index: 1; width: min(100%, 430px); height: min(400px, 45dvh); }
+.lk-reward .reward-art img { width: 100%; height: 100%; object-fit: contain; }
+.lk-reward .reward-art .character-idle { display: block; width: 100%; height: 100%; animation: none; }
+.lk-reward .reward-art > .conduit-icon-frame { width: 100%; height: 100%; }
+.lk-reward .reward-animation-label {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: var(--space-3) auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--reward-light) 55%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--reward-light) 14%, var(--glass-strong));
+  font-size: var(--ui-body);
+  color: var(--text-primary);
+}
+.lk-reward[data-reward-tier] .reward-animation-label { color: var(--tier-b); border-color: var(--tier-a); }
+.lk-reward .reward-details { line-height: 1.6; overflow-wrap: anywhere; border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-radius: var(--radius-md); }
+/* The catalogue card inside the details is a soft tinted tile on the glass, not a solid panel. */
+.lk-reward .reward-details .info-catalog { border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-edge)); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--tile-tint)), var(--tile-shade)); }
+.lk-reward .reward-details .character-rating { justify-content: center; }
+.lk-reward .reward-details .conduit-icon-frame { display: inline-flex; width: 80px; height: 80px; vertical-align: middle; }
+.lk-reward .lk-dialog-actions { justify-content: center; flex-shrink: 0; margin-top: var(--space-4); padding-top: var(--space-3); }
+
+/* Portal and halo: the light that opens before the reward appears. */
+.lk-reward .reward-halo { position: absolute; width: min(360px, 65vw); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--accent); box-shadow: 0 0 60px var(--accent), inset 0 0 40px color-mix(in srgb, white 19%, transparent); opacity: .45; }
+.lk-reward .reward-portal { position: absolute; width: min(180px, 35vw); aspect-ratio: 1; border: 3px solid white; transform: rotate(45deg); box-shadow: 0 0 65px var(--accent), inset 0 0 45px var(--accent); }
+.lk-reward .reward-portal::before, .lk-reward .reward-portal::after { content: ''; position: absolute; inset: -24px; border: 1px solid var(--accent); }
+.lk-reward .reward-portal::after { inset: 20px; transform: rotate(45deg); background: white; box-shadow: 0 0 45px white; }
+.lk-reward[data-reward-tier] .reward-halo { border-color: var(--tier-a); box-shadow: 0 0 80px var(--tier-a), inset 0 0 50px var(--tier-c); opacity: .7; animation: lk-reward-halo 1.4s ease-in-out infinite; }
+.lk-reward[data-reward-tier] .reward-portal { border-color: var(--tier-b); box-shadow: 0 0 80px var(--tier-a), inset 0 0 55px var(--tier-c); }
+.lk-reward[data-reward-tier] .reward-portal::before { border-color: var(--tier-a); }
+.lk-reward[data-reward-tier] .reward-portal::after { background: var(--tier-b); box-shadow: 0 0 60px var(--tier-a); }
+.lk-reward[data-reward-tier="six-star"] .reward-portal { border-image: var(--prism-ring) 1; }
+
+/* Star-tier anticipation: rays, ring, sparks and the reveal flash (decorative, aria-hidden). */
+.lk-reward .reward-rays, .lk-reward .reward-ring, .lk-reward .reward-sparks, .lk-reward .reward-flash { position: absolute; pointer-events: none; }
+.lk-reward .reward-rays { z-index: -1; width: min(560px, 92vw); aspect-ratio: 1; border-radius: 50%; opacity: .55; background: repeating-conic-gradient(from 0deg, var(--tier-a) 0deg 4deg, transparent 4deg 18deg); -webkit-mask: radial-gradient(circle, black 10%, transparent 68%); mask: radial-gradient(circle, black 10%, transparent 68%); animation: lk-reward-spin 14s linear infinite; }
+.lk-reward[data-reward-tier="six-star"] .reward-rays { opacity: .8; animation-duration: 7s; background: repeating-conic-gradient(from 0deg, var(--prism-rose) 0deg 3deg, transparent 3deg 10deg, var(--prism-sun) 10deg 13deg, transparent 13deg 20deg, var(--prism-sky) 20deg 23deg, transparent 23deg 30deg, var(--prism-violet) 30deg 33deg, transparent 33deg 40deg); }
+.lk-reward .reward-ring { width: min(300px, 55vw); aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--tier-a); opacity: .65; animation: lk-reward-spin 6s linear infinite reverse; }
+.lk-reward[data-reward-tier="six-star"] .reward-ring { border: 4px solid transparent; background: var(--prism-ring) border-box; -webkit-mask: linear-gradient(black 0 0) padding-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) padding-box exclude, linear-gradient(black 0 0); animation-duration: 3s; }
+.lk-reward .reward-sparks { inset: 0; display: grid; place-items: center; }
+.lk-reward .reward-sparks i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--tier-b); box-shadow: 0 0 10px var(--tier-a); --angle: calc(360deg * var(--spark-index) / var(--spark-count)); transform: rotate(var(--angle)) translateY(0); opacity: 0; animation: lk-reward-spark 1.8s ease-out infinite; animation-delay: calc(-1.8s * var(--spark-index) / var(--spark-count)); }
+.lk-reward[data-reward-tier="six-star"] .reward-sparks i { width: 9px; height: 9px; animation-duration: 1.3s; animation-delay: calc(-1.3s * var(--spark-index) / var(--spark-count)); background: hsl(calc(360 * var(--spark-index) / var(--spark-count)) 100% 75%); box-shadow: 0 0 14px hsl(calc(360 * var(--spark-index) / var(--spark-count)) 100% 65%); }
+.lk-reward .reward-flash { z-index: 2; width: min(420px, 80vw); aspect-ratio: 1; border-radius: 50%; opacity: 0; background: radial-gradient(circle, white 0%, var(--tier-b) 30%, transparent 70%); }
+.lk-reward[data-reward-tier="six-star"] .reward-flash { background: radial-gradient(circle, white 0%, var(--prism-sun) 22%, var(--prism-rose) 42%, var(--prism-sky) 58%, transparent 72%); }
+.lk-reward[data-reward-revealed] .reward-halo, .lk-reward[data-reward-revealed] .reward-rays, .lk-reward[data-reward-revealed] .reward-ring, .lk-reward[data-reward-revealed] .reward-sparks { display: none; }
+.lk-reward[data-reward-revealed] .reward-art { filter: none; }
+@keyframes lk-reward-spin { to { rotate: 360deg; } }
+@keyframes lk-reward-halo { 50% { scale: 1.06; opacity: .95; } }
+@keyframes lk-reward-spark { 0% { opacity: 0; transform: rotate(var(--angle)) translateY(-40px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-240px) scale(1.2); } }
+:root[data-motion-effective="reduced"] .lk-reward .reward-halo { box-shadow: none; animation: none; }
+:root[data-motion-effective="reduced"] .lk-reward .reward-rays, :root[data-motion-effective="reduced"] .lk-reward .reward-ring { animation: none; }
+:root[data-motion-effective="reduced"] .lk-reward .reward-sparks { display: none; }
+
+/* Conduit reward: a small framed icon over its details. */
+.lk-reward:has(.conduit-reward-art) .reward-stage, .lk-reward:has(.conduit-reward-art) .reward-art { min-height: 0; height: min(120px, 16dvh); }
+.lk-reward:has(.conduit-reward-art) .reward-art { width: min(120px, 100%); }
+.lk-reward:has(.conduit-reward-art) .reward-content, .lk-reward:has(.conduit-reward-art) .reward-details { display: flow-root; }
+.lk-reward .conduit-reward-art, .lk-reward .conduit-reward-art > .conduit-icon-frame { display: block; width: 100%; height: 100%; }
+.lk-reward:has(.conduit-reward-art) .reward-halo { width: min(120px, 16dvh); }
+.lk-reward:has(.conduit-reward-art) .reward-animation-label { margin: var(--space-1) auto; font-size: var(--ui-label); }
+.lk-reward:has(.conduit-reward-art) .reward-details h3, .lk-reward:has(.conduit-reward-art) .reward-details p { margin: var(--space-1) 0; }
+
+/* Master reward and the bulk Master chest receipt. */
+.lk-dialog.lk-reward[open]:has(.master-reward-art) { width: min(640px, calc(100vw - var(--space-6))); }
+.lk-reward:has(.master-reward-art) .reward-stage, .lk-reward:has(.master-reward-art) .reward-art { min-height: 0; height: min(200px, 26dvh); }
+.lk-reward:has(.master-reward-art) .reward-art { width: min(200px, 100%); }
+.lk-reward .master-reward-art { display: grid; place-items: center; width: 100%; height: 100%; }
+.lk-reward:has(.master-reward-art) .reward-halo { width: min(200px, 26dvh); }
+.lk-reward:has(.master-reward-art) .reward-animation-label { margin: var(--space-2) auto; font-size: var(--ui-label); line-height: 1.5; }
+.lk-reward:has(.master-reward-art) .reward-details h3, .lk-reward:has(.master-reward-art) .reward-details p { margin: var(--space-2) 0; }
+.lk-dialog.lk-reward[open]:has(.master-bulk-rewards) { width: min(1100px, calc(100vw - var(--space-6))); max-height: calc(100dvh - var(--space-6)); }
+.lk-reward:has(.master-bulk-rewards) .reward-details { max-height: 58dvh; overflow: auto; }
+.lk-reward .master-bulk-reward { align-content: start; text-align: center; }
+.lk-reward .master-bulk-reward details { grid-column: 1 / -1; text-align: left; }
+.lk-reward .master-bulk-reward summary { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.lk-reward .master-bulk-reward details p { margin: var(--space-1) 0; line-height: 1.5; }
+
+/* 10-pull and chest grids: one card per result, its edge in the awarded rarity; compact so Continue stays in view. */
+.lk-reward .reward-art:has(.summon-ten-grid) { width: 100%; height: auto; }
+.lk-reward[data-reward-revealed]:has(.summon-ten-grid) .reward-stage { min-height: 0; }
+.lk-reward .summon-ten-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-reward .summon-ten-result {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--rarity-color, var(--reward-light)) 55%, transparent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity-color, var(--reward-light)) 16%, var(--glass-top)), var(--glass-bottom));
+}
+.lk-reward .summon-ten-art { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; box-sizing: border-box; height: clamp(52px, 10dvh, 104px); min-width: 0; min-height: 0; padding: 4px; overflow: hidden; }
+.lk-reward .summon-ten-art img, .lk-reward .summon-ten-art .character-idle { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; animation: none; }
+.lk-reward .summon-ten-result b { font-size: var(--ui-caption); line-height: 1.25; overflow-wrap: anywhere; color: var(--text-primary); }
+.lk-reward .summon-ten-result small { font-size: 11px; color: var(--text-secondary); }
+.lk-reward .summon-ten-result[data-rarity="Rare"] { box-shadow: var(--glow-rarity-rare); }
+.lk-reward .summon-ten-result[data-rarity="Epic"] { box-shadow: var(--glow-rarity-epic); }
+.lk-reward .summon-ten-result[data-rarity="Legendary"] { box-shadow: var(--glow-rarity-legendary); }
+.lk-reward .summon-ten-result.is-five-star, .lk-reward .summon-ten-result.has-bonus { border-color: var(--tier-gold); background: linear-gradient(160deg, color-mix(in srgb, var(--tier-gold) 20%, transparent), var(--glass-bottom)); box-shadow: 0 0 18px color-mix(in srgb, var(--tier-gold) 30%, transparent); }
+.lk-reward .summon-ten-result.is-six-star { border: 2px solid transparent; background: linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box, var(--prism-ring) border-box; box-shadow: 0 0 22px color-mix(in srgb, var(--prism-violet) 35%, transparent); }
+.lk-reward .calamity-reward-grid .summon-ten-result { grid-template-rows: auto auto; }
+.lk-reward .calamity-reward-grid .conduit-icon-frame { width: 100%; height: 100%; min-height: 0; }
+.lk-reward[data-reward-revealed]:has(.calamity-reward-grid) .reward-stage { min-height: 0; }
+@media (max-width: 640px) { .lk-reward .summon-ten-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Level-up and evolution result (D-231): the portrait beside its exact stat changes once revealed. */
+.lk-dialog.lk-reward[open]:has(.upgrade-result-portrait) { width: min(1120px, calc(100vw - var(--space-8))); }
+.lk-reward .upgrade-result-portrait { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+.lk-reward .upgrade-result-portrait > * { display: block; width: 100%; height: 100%; }
+.lk-reward .upgrade-result-portrait img { display: block; width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.lk-reward:has(.upgrade-result-portrait) .reward-stage, .lk-reward:has(.upgrade-result-portrait) .reward-art { min-height: 0; height: min(230px, 26dvh); }
+.lk-reward:has(.upgrade-result-portrait) .reward-art { width: min(260px, 100%); }
+.lk-reward:has(.upgrade-result-portrait) .reward-halo { width: min(230px, 26dvh); height: min(230px, 26dvh); }
+.lk-reward:has(.upgrade-result-portrait) .reward-stage { overflow: hidden; }
+.lk-reward:has(.upgrade-result-portrait) .reward-details h3, .lk-reward:has(.upgrade-result-portrait) .reward-details h4, .lk-reward:has(.upgrade-result-portrait) .reward-details p { margin: var(--space-1) 0; }
+.lk-reward:has(.upgrade-result-portrait) .reward-details h3 { font-size: var(--ui-section); line-height: 1.3; color: var(--text-primary); }
+.lk-reward:has(.upgrade-result-portrait) .reward-details h4 { margin-top: var(--space-3); font-size: var(--ui-caption); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.lk-reward .upgrade-result-identity { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); }
+.lk-reward .upgrade-result-identity .upgrade-result-progress, .lk-reward .upgrade-result-identity .character-rating { margin: 0; }
+.lk-reward .upgrade-result-level { display: inline-block; padding: var(--space-1) var(--space-4); border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--accent) 22%, var(--glass-strong)); box-shadow: 0 0 16px var(--accent-glow); font-size: var(--ui-section); font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-reward .upgrade-result-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); text-align: left; }
+.lk-reward .upgrade-result-stat { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label delta" "value value"; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--glass-edge); border-left: 3px solid var(--tone-gain); border-radius: var(--radius-sm); background: var(--tile-tint); overflow-wrap: anywhere; }
+.lk-reward .upgrade-result-stat:has(> .stat-change--decrease) { border-left-color: var(--tone-loss); }
+.lk-reward .upgrade-result-stat small { grid-area: label; font-size: var(--ui-caption); color: var(--text-secondary); }
+.lk-reward .upgrade-result-stat strong { grid-area: value; font-size: var(--ui-label); line-height: 1.35; font-variant-numeric: tabular-nums lining-nums; }
+.lk-reward .upgrade-result-stat > span { grid-area: delta; justify-self: end; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 14%, transparent); font-size: var(--ui-caption); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.lk-reward .upgrade-result-none { color: var(--text-muted); }
+.lk-reward .upgrade-result-unchanged { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); font-size: var(--ui-caption); color: var(--text-muted); }
+.lk-reward .upgrade-result-unchanged > .stat-change { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.lk-reward .upgrade-result-unchanged ul { display: contents; margin: 0; padding: 0; list-style: none; }
+.lk-reward .upgrade-result-unchanged li { white-space: nowrap; }
+.lk-reward .upgrade-result-unchanged li b { font-weight: 600; color: var(--text-secondary); }
+.lk-reward .upgrade-result-unchanged li:not(:last-child)::after { content: '\00b7' / ''; margin-left: var(--space-2); color: var(--text-disabled); }
+:root[data-motion-effective="full"] .lk-reward .reward-details:not([hidden]) .upgrade-result-stat { animation: lk-reward-stat 400ms ease-out both; animation-delay: var(--stat-delay); }
+@keyframes lk-reward-stat { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-content { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.5fr); align-items: center; gap: var(--space-3) var(--space-6); padding-bottom: var(--space-3); }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .lk-reward-title { grid-column: 1 / -1; }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-stage { grid-column: 1; grid-row: 2; height: min(290px, 36dvh); }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-art { height: 100%; }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-details { grid-column: 2; grid-row: 2 / 4; min-width: 0; }
+.lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-animation-label { grid-column: 1; grid-row: 3; justify-self: center; padding: 0; border: 0; background: none; font-size: var(--ui-caption); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 55%, var(--text-primary)); }
+@media (max-width: 600px) {
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-content { grid-template-columns: 90px minmax(0, 1fr); gap: 6px var(--space-3); padding-bottom: var(--space-1); }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-details { display: contents; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-details > h3 { grid-column: 1 / -1; grid-row: 2; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .upgrade-result-identity { grid-column: 2; grid-row: 3; gap: var(--space-1); }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-details > h4 { grid-column: 1 / -1; grid-row: 4; margin-top: 6px; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .upgrade-result-stats { grid-column: 1 / -1; grid-row: 5; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .upgrade-result-unchanged { grid-column: 1 / -1; grid-row: 6; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-animation-label { grid-column: 1 / -1; grid-row: 7; }
+  .lk-reward[data-reward-revealed]:has(.upgrade-result-portrait) .reward-stage { grid-row: 3; height: 110px; }
+  .lk-reward:has(.upgrade-result-portrait) .reward-stage, .lk-reward:has(.upgrade-result-portrait) .reward-art { height: min(170px, 21dvh); }
+  .lk-reward:has(.upgrade-result-portrait) .reward-halo { width: min(170px, 21dvh); height: min(170px, 21dvh); }
+  .lk-reward .upgrade-result-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+  .lk-reward .upgrade-result-stat { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "value delta"; gap: var(--space-1); padding: 6px var(--space-2); }
+  .lk-reward .upgrade-result-stat strong { font-size: var(--ui-caption); }
+  .lk-reward .upgrade-result-level { padding: 2px var(--space-2); font-size: var(--ui-label); }
+  .lk-reward .upgrade-result-unchanged { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); line-height: 1.35; }
+  .lk-reward .upgrade-result-unchanged li { white-space: normal; overflow-wrap: anywhere; }
+  .lk-reward .upgrade-result-unchanged li::after { content: none; }
+  .lk-reward .lk-dialog-actions { margin-top: var(--space-2); padding-top: var(--space-2); }
+}

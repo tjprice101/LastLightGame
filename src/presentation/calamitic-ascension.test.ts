@@ -33,7 +33,7 @@ beforeEach(() => {
   document.querySelector<HTMLButtonElement>('[data-calamitic-ascension]')!.focus();
 });
 afterEach(() => {
-  document.querySelector<HTMLButtonElement>('.ascension-close')?.click();
+  document.querySelector<HTMLButtonElement>('[data-ascension-close]')?.click();
   document.body.innerHTML = '';
 });
 function launch(transact = async (step: Parameters<typeof ascendCharacter>[2], expected: Parameters<typeof ascendCharacter>[3]) => {
@@ -132,7 +132,7 @@ describe('Calamitic Ascension presentation', () => {
   it('wraps Tab and Shift-Tab within visible enabled modal controls', () => {
     launch();
     const dialog = document.querySelector('dialog')!;
-    const first = document.querySelector<HTMLButtonElement>('.ascension-close')!;
+    const first = document.querySelector<HTMLButtonElement>('[data-ascension-close]')!;
     const last = document.querySelector<HTMLButtonElement>('[data-ascension-select]')!;
     last.focus();
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
@@ -157,7 +157,7 @@ describe('Calamitic Ascension presentation', () => {
     });
     click('[data-ascension-select="stats"]'); click('[data-ascension-confirm]'); await settle();
     const cleanup = vi.mocked(celebrateAscension).mock.results[0].value;
-    click('.ascension-close');
+    click('[data-ascension-close]');
     expect(cleanup).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(document.querySelector('[data-calamitic-ascension]'));
   });

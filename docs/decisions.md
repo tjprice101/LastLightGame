@@ -1,5 +1,20 @@
 # Decision log
 
+## N8 in three parts; dialogs first; the Mailbox scrolls (D-502, 2026-11-26)
+
+- **Owner direction (2026-11-26):** N8 (toolkit section 12) is split into
+  N8a (the dialog and toast foundation and every shared dialog), N8b (the
+  Social / Profile page with Chat, Attendance & mail, the Settings and Help
+  drawers, and Conduit Upgrade's list on the D-500 recipe) and N8c (Title,
+  sign-in, starter selection), each its own step and fresh session. N8a
+  first, because N8b and N8c reuse its frame.
+- **Mailbox:** when rebuilt in N8b, the Attendance & mail letters show as one
+  list that scrolls inside the dialog with an exact count line, not four per
+  page (D-500's "no pages").
+- **Status:** accepted 2026-11-26; N8a implemented (see the handoff and
+  `docs/menus-and-inventory.md`, N8a section). N8b and N8c not started.
+  Unchanged: everything D-498 to D-501 keep.
+
 ## Conduit screen: Loadout on top, a strip of Conduits, labelled effect lines, equip sparkle (D-501, 2026-11-26)
 
 - **Owner direction (2026-11-26):** "All conduit descriptions need to be

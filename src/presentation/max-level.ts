@@ -8,6 +8,7 @@ import { statPreview } from './stat-preview';
 import { phaseZeroStatsReady } from '../content/phase-zero-stats';
 import { isRadiantBearer, radiantCharacterLoadout, radiantStatPreview } from './character-combat';
 import { escapeDialogText } from './game-dialog';
+import { button } from '../ui-kit/html';
 import './growth-layout.css';
 
 export function maxLevelPreview(account: Account, id: string): { html: string; plan: MaxLevelPlan } {
@@ -27,7 +28,7 @@ export function maxLevelPreview(account: Account, id: string): { html: string; p
       crit: 'Critical rate', critMultiplier: 'Critical multiplier',
       shatterCapacity: 'Elemental Gauge capacity', elementalDamage: 'Elemental damage',
     });
-  return { plan, html: `<header class="max-level-summary"><h2 id="max-level-heading">Max Level</h2>
+  return { plan, html: `<header class="max-level-summary">
     <p>Level ${plan.currentLevel} &rarr; ${plan.targetLevel} · Cap ${plan.cap}</p>
     ${copy ? '<p>Captured Elemental-Devourers cannot join Radiant squads. These are archived stat changes; leveling does not change sale or evolution value.</p>'
       : resolvedBefore?.issue ? `<p role="alert">${escapeDialogText(resolvedBefore.issue)}</p>` : !radiantBefore ? '<p>These are archived stats; this Element-Bearer is not available in Radiant combat.</p>' : ''}</header>
@@ -35,5 +36,5 @@ export function maxLevelPreview(account: Account, id: string): { html: string; p
     ${itemShowcase([{ id: 'fractalis', amount: plan.cost.fractalis }, ...Object.entries(plan.cost.materials).map(([id, amount]) => ({ id, amount }))], 'Total cost')}
     </section><section class="max-level-stats" aria-label="Stat changes"><h3>Stat changes</h3><div class="upgrade-stat-preview">${changes}</div></section></div>
     <footer class="max-level-actions"><p>${plan.targetLevel === plan.currentLevel ? plan.currentLevel === plan.cap ? 'Level cap reached.' : 'Insufficient resources for the next level.' : `Level ${isStarterId(id) ? characterName(id, progress?.evolution) : 'this Elemental-Devourer'} to ${plan.targetLevel}?`}</p>
-    <button type="button" class="primary-button" data-confirm-max-level ${plan.targetLevel === plan.currentLevel ? 'disabled' : ''}>Confirm leveling</button></footer>` };
+    ${button({ label: 'Confirm leveling', variant: 'primary', attrs: 'data-confirm-max-level', disabled: plan.targetLevel === plan.currentLevel })}</footer>` };
 }

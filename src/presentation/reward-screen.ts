@@ -4,6 +4,7 @@ import { type Rarity, rarityColors, isRarity } from '../content/rarity';
 import { bubbleMotionAllowed, celebrate, cinematic, rarityPalette, type CinematicSpec } from './bubble-ui';
 import { catalogInformation, type CatalogInformation } from './information-layout';
 import { lusterSheen, staggerIn } from './luster';
+import { button, dialogActions } from '../ui-kit/html';
 
 export interface RewardPresentation {
   title: string;
@@ -52,21 +53,20 @@ function tierEffects(tier: SummonRevealTier | undefined): string {
 
 export function rewardScreenMarkup(reward: RewardPresentation): string {
   const label = reward.tier ? tierLabels[reward.tier] : reward.animationLabel;
-  return `<div class="reward-content"><h2>${escapeDialogText(reward.title)}</h2>
+  return `<div class="reward-content"><h2 class="lk-reward-title">${escapeDialogText(reward.title)}</h2>
     <div class="reward-stage">${tierEffects(reward.tier)}<span class="reward-halo" aria-hidden="true"></span><span class="reward-portal" aria-hidden="true"></span>
       <div class="reward-art" hidden>${reward.art}</div></div>
     <p class="reward-animation-label" role="status">${escapeDialogText(label)}</p>
     <section class="reward-details" hidden>${catalogInformation({ name: reward.name, art: '', ...(reward.information ?? { details: reward.details }) })}</section>
     <p class="reward-art-error" role="alert" hidden></p></div>
-    <div class="game-dialog-actions"><button class="text-button" data-skip-reward>Skip animation</button>
-      <button class="primary-button" data-close-reward hidden>Continue</button></div>`;
+    ${dialogActions([button({ label: 'Skip animation', variant: 'quiet', attrs: 'data-skip-reward' }), button({ label: 'Continue', variant: 'primary', attrs: 'data-close-reward hidden' })])}`;
 }
 
 export async function presentReward(reward: RewardPresentation): Promise<void> {
   const cinematicPlayed = Boolean(reward.cinematic) && bubbleMotionAllowed();
   if (reward.cinematic) await cinematic(reward.cinematic);
-  const { dialog, dispose } = createGameDialog(reward.title);
-  dialog.classList.add('reward-screen');
+  const { dialog, dispose } = createGameDialog(reward.title, 'md');
+  dialog.classList.add('reward-screen', 'lk-reward');
   dialog.style.setProperty('--reward-accent', reward.accent);
   if (reward.rarity) {
     dialog.setAttribute('data-rarity', reward.rarity);

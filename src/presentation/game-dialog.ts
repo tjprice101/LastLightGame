@@ -1,4 +1,4 @@
-import './game-dialog.css';
+import { button, dialogActions, dialogHead } from '../ui-kit/html';
 
 let active = false;
 
@@ -7,11 +7,13 @@ export function escapeDialogText(value: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function createGameDialog(title: string): { dialog: HTMLDialogElement; dispose: () => void } {
+/** A kit dialog (N8a) added to the page. `size` picks the default width: small for confirmations, medium (720px)
+ * for content, large for wide layouts; a dialog's own class may still set its width. */
+export function createGameDialog(title: string, size: 'sm' | 'md' | 'lg' = 'sm'): { dialog: HTMLDialogElement; dispose: () => void } {
   if (active) throw new Error('Another game dialog is already open.');
   const previousFocus = document.activeElement;
   const dialog = document.createElement('dialog');
-  dialog.className = 'game-dialog lk-dialog';
+  dialog.className = `game-dialog lk-dialog${size === 'md' ? '' : ` lk-dialog-${size}`}`;
   dialog.setAttribute('aria-label', title);
   document.body.append(dialog);
   active = true;
@@ -22,6 +24,11 @@ export function createGameDialog(title: string): { dialog: HTMLDialogElement; di
     if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
   };
   return { dialog, dispose };
+}
+
+/** The plain message paragraph of a kit dialog; line breaks in `message` are kept. */
+export function dialogMessage(message: string): string {
+  return `<p class="lk-dialog-message">${escapeDialogText(message)}</p>`;
 }
 
 export function gameDialogPending(): boolean {
@@ -35,8 +42,9 @@ export async function gameChoose<T extends string>(message: string, choices: rea
   if (active) return cancelValue;
   const title = options.title ?? 'Choose an action';
   const { dialog, dispose } = createGameDialog(title);
-  dialog.innerHTML = `<h2>${escapeDialogText(title)}</h2>${options.messageHtml ?? `<p class="game-confirm-message">${escapeDialogText(message)}</p>`}
-    <form method="dialog" class="game-dialog-actions">${choices.map(choice => `<button class="${choice.primary ? 'primary-button' : 'text-button'}" value="${escapeDialogText(choice.value)}"${choice.value === cancelValue ? ' autofocus' : ''}>${escapeDialogText(choice.label)}</button>`).join('')}</form>`;
+  dialog.innerHTML = `${dialogHead({ title })}<div class="lk-dialog-body">${options.messageHtml ?? dialogMessage(message)}</div>
+    ${dialogActions(choices.map(choice => button({ label: escapeDialogText(choice.label), variant: choice.primary ? 'primary' : 'secondary', submit: true,
+    attrs: `value="${escapeDialogText(choice.value)}"${choice.value === cancelValue ? ' autofocus' : ''}` })), { form: true })}`;
   try {
     return await new Promise<T>((resolve, reject) => {
       const finish = (value: T): void => { resolve(value); dialog.close(); };
@@ -63,9 +71,11 @@ export async function gameConfirm(message: string, options: { title?: string; co
   if (active) return false;
   const title = options.title ?? 'Confirm action';
   const { dialog, dispose } = createGameDialog(title);
-  dialog.innerHTML = `<h2>${escapeDialogText(title)}</h2><p class="game-confirm-message">${escapeDialogText(message)}</p>
-    <form method="dialog" class="game-dialog-actions"><button class="text-button" value="cancel" autofocus>Cancel</button>
-    <button class="primary-button${options.danger ? ' game-destructive' : ''}" value="confirm">${escapeDialogText(options.confirmLabel ?? 'Confirm')}</button></form>`;
+  dialog.innerHTML = `${dialogHead({ title })}<div class="lk-dialog-body">${dialogMessage(message)}</div>
+    ${dialogActions([
+    button({ label: 'Cancel', submit: true, attrs: 'value="cancel" autofocus' }),
+    button({ label: escapeDialogText(options.confirmLabel ?? 'Confirm'), variant: options.danger ? 'danger' : 'primary', submit: true, attrs: 'value="confirm"' }),
+  ], { form: true })}`;
   try {
     return await new Promise<boolean>((resolve, reject) => {
       dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });

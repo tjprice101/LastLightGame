@@ -3,9 +3,7 @@ html body #max-level-dialog {
   max-width: none;
   max-height: calc(100dvh - 32px);
   box-sizing: border-box;
-  padding: clamp(var(--space-4), 2.5vw, var(--space-6));
 }
-html body #max-level-dialog > .drawer-heading { float: right; margin: 0 0 var(--space-2) var(--space-4); }
 html body #max-level-dialog .max-level-summary { min-height: 48px; margin-bottom: var(--space-4); }
 html body #max-level-dialog .max-level-summary p { margin: var(--space-1) 0 0; }
 .max-level-workspace { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); gap: var(--space-4); clear: both; align-items: start; }

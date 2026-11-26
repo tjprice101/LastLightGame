@@ -1,0 +1,47 @@
+/*
+ * Interface kit toast, Radiance look (D-498, N8a): the shared `#status` live region on menu screens, drawn as a
+ * see-through glass card floating top-centre under the top bar. Its tone is a meaning colour only: green for a
+ * saved success, red for an action that did not complete, neutral for a notice (D-461). It arrives once (still under
+ * Reduce motion) and its round close button is a 44px kit control. Markup: `status-toast.ts`.
+ */
+@keyframes lk-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.lk-toast:not(:empty) {
+  --lk-toast-tone: var(--text-secondary);
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--space-3));
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - var(--space-8)));
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--lk-toast-tone) 45%, var(--glass-edge));
+  border-radius: var(--radius-lg);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lk-toast-tone) 16%, transparent), transparent 60%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  box-shadow: var(--shadow-glass), 0 0 28px color-mix(in srgb, var(--lk-toast-tone) 22%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text-primary);
+  font-size: var(--ui-label);
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+}
+.lk-toast[data-toast-tone="error"]:not(:empty) { --lk-toast-tone: var(--tone-loss); }
+.lk-toast[data-toast-tone="success"]:not(:empty) { --lk-toast-tone: var(--tone-gain); }
+:root[data-motion-effective="full"] .lk-toast:not(:empty) { animation: lk-toast-in var(--motion-arrive) var(--ease-out) both; }
+:root[data-scene-quality="low"] .lk-toast:not(:empty) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-strong); }
+.lk-toast .lk-toast-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 2px; border: 1px solid color-mix(in srgb, var(--lk-toast-tone) 55%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--lk-toast-tone) 18%, transparent); color: var(--lk-toast-tone); font-weight: 700; }
+.lk-toast .lk-toast-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 2px; }
+.lk-toast .lk-toast-title { font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lk-toast-tone); }
+.lk-toast .lk-toast-message { color: var(--text-secondary); }
+.lk-toast .lk-icon-button { flex: none; margin: -4px 0 0; font-size: 20px; line-height: 1; }
+.lk-toast .lk-toast-body .lk-button { align-self: flex-start; margin-top: var(--space-2); }
+@media (max-width: 600px) {
+  .lk-toast:not(:empty) { top: auto; bottom: var(--space-4); width: calc(100vw - var(--space-4)); }
+}

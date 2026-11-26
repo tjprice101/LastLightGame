@@ -133,6 +133,7 @@ import './presentation/button-style.css';
 import { installButtonStyle } from './presentation/button-style';
 import { applyLeaderTheme, leaderElement } from './presentation/leader-theme';
 import { applyAccent } from './ui-kit/accent';
+import { dialogHead } from './ui-kit/html';
 import { installMotion } from './ui-kit/motion';
 import { actionFx, sceneKick, setSceneKick } from './ui-kit/fx';
 import { mountTitle, mountPlayerInfo, mountStarterSelection, unmountTitle, type OnlineSaveRequest } from './ui/mount';
@@ -161,6 +162,8 @@ import './ui-kit/controls.css';
 import './ui-kit/shell.css';
 import './ui-kit/motion.css';
 import './ui-kit/overlay.css';
+import './ui-kit/dialog.css';
+import './ui-kit/toast.css';
 import './ui-kit/screens/home.css';
 import './ui-kit/screens/play.css';
 import './ui-kit/screens/team.css';
@@ -170,6 +173,8 @@ import './ui-kit/screens/stores.css';
 import './ui-kit/screens/inventory.css';
 import './ui-kit/screens/collections.css';
 import './ui-kit/screens/sheet.css';
+import './ui-kit/screens/loot.css';
+import './ui-kit/screens/reward.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -693,7 +698,9 @@ function showError(message: string, tone: ToastTone = 'error'): void {
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.dataset.retryOnline = '';
-    retry.textContent = 'Retry pending operation';
+    retry.className = 'lk-button';
+    retry.dataset.variant = 'secondary';
+    retry.innerHTML = '<span>Retry pending operation</span>';
     target.append(' ', retry);
   }
 }
@@ -729,7 +736,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
   app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome?.migrated ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
     ${chrome.rail}
-    <div class="lk-stage">${body}<p id="status" class="status" role="alert"></p></div>
+    <div class="lk-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
     <div class="shell sanctuary-shell lk-legacy lk-legacy-dialogs">${chrome.legacyDialogs ?? ''}</div>
   </div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
@@ -737,13 +744,13 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
     <div class="lk-stage"><div class="shell sanctuary-shell lk-legacy">
       ${ambientBackground(backgroundScreen)}
       ${body}
-      <p id="status" class="status" role="alert"></p>
+      <p id="status" class="status lk-toast" role="alert"></p>
     </div></div>
   </div>` : `<div class="shell ${sanctuary ? 'sanctuary-shell' : ''}">
     ${ambientBackground(backgroundScreen)}
     ${sanctuary ? '' : '<header class="masthead"><span class="brand-mark">L · L</span><span>LAST LIGHT</span><span class="build-label">PRELUDE &middot; 0.1</span></header>'}
     ${body}
-    <p id="status" class="status" role="alert"></p>
+    <p id="status" class="status lk-toast" role="alert"></p>
     ${sanctuary ? '' : '<footer><span>AN ORIGINAL GACHA RPG</span><span>A WORLD WAITING TO AWAKEN</span></footer>'}
   </div>`;
   if (gameStorage.active) app.insertAdjacentHTML('beforeend', `<aside class="debug-profile-banner" aria-label="Debug profile"><strong>${menuWorkspace ? 'LOCAL DESIGN WORKSPACE · Isolated test save · Online features unavailable' : 'DEBUG · Isolated test profile'}</strong><button type="button" class="text-button" data-exit-debug>${menuWorkspace ? 'Reset test save' : 'Exit debug'}</button></aside>`);
@@ -995,7 +1002,7 @@ function renderMenu(): void {
     ${menuPage === 'battle' ? `<p class="currency-reward">${currencyIcon('fractalis')}<span>Prismatica <strong id="fractalis-balance">${fractalis ?? 'Unavailable'}</strong></span></p>` : ''}
     <p id="settings-error" class="status" role="alert"></p>
   </dialog>
-  ${menuPage === 'battle' ? '' : '<dialog id="max-level-dialog" class="information-modal lk-dialog" aria-labelledby="max-level-heading"><header class="drawer-heading"><button class="drawer-close" type="button" data-close-information aria-label="Close Max Level">&times;</button></header><div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>'}`;
+  ${menuPage === 'battle' ? '' : `<dialog id="max-level-dialog" class="information-modal lk-dialog lk-dialog-lg" aria-labelledby="max-level-heading">${dialogHead({ title: 'Max Level', id: 'max-level-heading', closeLabel: 'Max Level', closeAttrs: 'data-close-information' })}<div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>`}`;
   const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), rail: sanctuaryRail(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
   const walletAlert = walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : '';
   const screenHtml = menuPage === 'home'

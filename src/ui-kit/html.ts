@@ -153,3 +153,31 @@ export function info(o: { label: string; body: Html }): Html {
   const id = `lk-tip-${++tipSequence}`;
   return `<button class="lk-icon-button lk-info" type="button" popovertarget="${id}" aria-label="About ${text(o.label)}">${infoGlyph}</button><div class="lk-frame lk-tip" id="${id}" popover><p class="lk-eyebrow">${text(o.label)}</p><div class="lk-copy">${o.body}</div></div>`;
 }
+
+const closeGlyph = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+export interface DialogHeadOptions {
+  /** Plain text; escaped. */
+  title?: string;
+  /** Trusted markup in place of `title`, for callers that already escaped or composed it. */
+  titleHtml?: Html;
+  /** The heading's id, for the dialog's `aria-labelledby`. */
+  id?: string;
+  /** Adds the round close button. Its accessible name is "Close <closeLabel>"; hooks go in `closeAttrs`. */
+  closeLabel?: string;
+  closeAttrs?: string;
+  /** Extra attributes on the `<h2>` (e.g. `tabindex="-1"` when focus moves to it). */
+  titleAttrs?: string;
+}
+
+/** The lit head of a kit dialog (N8a): title and, when the dialog can be dismissed, the round close button. */
+export function dialogHead(o: DialogHeadOptions): Html {
+  const close = o.closeLabel === undefined ? '' : iconButton({ icon: closeGlyph, label: `Close ${o.closeLabel}`, attrs: o.closeAttrs });
+  return `<header class="lk-dialog-head"><h2 class="lk-dialog-title"${attr('id', o.id)}${raw(o.titleAttrs)}>${o.titleHtml ?? text(o.title ?? '')}</h2>${close}</header>`;
+}
+
+/** The action row of a kit dialog. `form` makes it the `<form method="dialog">` whose submit buttons close it. */
+export function dialogActions(buttons: readonly Html[], o: { form?: boolean; align?: 'end' | 'center'; attrs?: string } = {}): Html {
+  const tag = o.form ? 'form' : 'div';
+  return `<${tag} class="lk-dialog-actions"${o.form ? ' method="dialog"' : ''}${o.align === 'center' ? ' data-align="center"' : ''}${raw(o.attrs)}>${buttons.join('')}</${tag}>`;
+}

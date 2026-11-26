@@ -10,8 +10,8 @@
 .calamitic-ascension-entry strong { font-size: clamp(16px, 2vw, 21px); }
 .calamitic-ascension-entry small { color: #efd1d8; }
 .ascension-crown { display: grid; place-items: center; flex: none; width: 48px; height: 48px; font-size: 34px; color: #fff; background: repeating-conic-gradient(from 0deg, #a5163c66 0 12deg, transparent 12deg 30deg); border-radius: 50%; text-shadow: 0 2px 6px #000; }
-.game-dialog.calamitic-ascension-modal { position: fixed; width: min(790px, calc(100vw - 24px)); padding: clamp(16px, 3vw, 28px); border-color: #ba607b88; background: radial-gradient(ellipse at 15% 0, #6d173340, transparent 65%), var(--surface-inset); overflow-x: hidden; }
-.calamitic-ascension-modal .ascension-close { position: absolute; top: 10px; right: 10px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--gild-line); border-radius: 50%; background: var(--surface-raised); color: #fff; font: 28px/1 var(--ui-font); cursor: pointer; }
+.game-dialog.calamitic-ascension-modal { position: fixed; width: min(790px, calc(100vw - 24px)); padding: clamp(16px, 3vw, 28px); overflow-x: hidden; }
+.calamitic-ascension-modal [data-ascension-close] { position: absolute; top: 10px; right: 10px; z-index: 3; font-size: 26px; line-height: 1; }
 .ascension-hero { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 36px; }
 .ascension-hero .hub-portrait { position: relative; width: 100%; height: auto; aspect-ratio: 1; min-height: 0; overflow: visible; }
 .ascension-hero .hub-portrait > .character-idle { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }

@@ -17,7 +17,6 @@ import { authoredBannerDuplicateMaterialAmount, bannerMaterialDefinition, banner
 import { rarities, type Rarity } from '../content/rarity';
 import { type CinematicTier } from './bubble-ui';
 import { isNewEventId } from '../content/moon-sunshade-events';
-import './summon-reveal.css';
 
 function summonTier(stars: number): CinematicTier {
   return stars >= 6 ? 'prismatic' : stars === 5 ? 'gold' : 'normal';

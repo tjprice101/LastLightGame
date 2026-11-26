@@ -44,7 +44,7 @@ function bannerRates(banner: { id: string; name: string }, pool: readonly Banner
   const tiers = [...new Set(pool.map((entry) => entry.stars))].sort((a, b) => b - a);
   const tierName = (stars: number): string => stars <= 3 ? `${bannerMaterialTiers[stars - 1].rarity} materials` : `${stars}-star`;
   return `<section class="summon-rates" aria-label="Banner drop rates" data-rate-banner="${banner.id}"><header><h3>Drop rates</h3><p class="quiet" id="banner-rate-note">Base rates exclude pity guarantees. Values are rounded to six decimal places.</p></header>
-    <nav class="banner-rate-filters" aria-label="Filter rates by reward tier"><button type="button" data-rate-stars="all" aria-pressed="true">All</button>${tiers.map((stars) => `<button type="button" data-rate-stars="${stars}" aria-pressed="false">${tierName(stars)}</button>`).join('')}</nav>
+    <nav class="banner-rate-filters lk-seg" aria-label="Filter rates by reward tier"><button type="button" data-rate-stars="all" aria-pressed="true">All</button>${tiers.map((stars) => `<button type="button" data-rate-stars="${stars}" aria-pressed="false">${tierName(stars)}</button>`).join('')}</nav>
     <div class="ref-rate-columns">${tiers.map(stars => `<section class="ref-rate-tier" data-rate-tier="${stars}"><h4>${tierName(stars)} · ${bannerPercent(pool.filter(entry => entry.stars === stars).reduce((sum, entry) => sum + entry.chance, 0))}</h4><div class="ref-scroll"><table class="summon-drop-table" aria-describedby="banner-rate-note"><caption>${banner.name} · ${tierName(stars)} outcomes</caption>
       <thead class="ref-sr-only"><tr><th scope="col">Name</th><th scope="col">Rarity · Stars</th><th scope="col">Rate</th></tr></thead>
       <tbody>${pool.filter(entry => entry.stars === stars).map((entry) => {

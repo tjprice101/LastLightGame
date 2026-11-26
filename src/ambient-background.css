@@ -89,8 +89,7 @@
   opacity: .4;
 }
 .battle-screen .battle-scenery { z-index: -2; }
-html .shell .information-modal, html .battle-screen .information-modal,
-html body > .selection-modal, html .battle-screen .battle-menu, html .battle-screen .battle-results {
+html .battle-screen .battle-menu, html .battle-screen .battle-results {
   background-image: repeating-linear-gradient(135deg, transparent 0 79px, #ffffff05 80px 81px, transparent 82px 160px), radial-gradient(ellipse at top right, #ffffff0a, transparent 70%);
 }
 html .sanctuary-shell .settings-drawer, html .battle-screen .settings-drawer {

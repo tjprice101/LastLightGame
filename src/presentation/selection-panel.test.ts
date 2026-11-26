@@ -11,12 +11,11 @@ afterEach(() => {
 
 describe('scrollable selection panels', () => {
   it('keeps Master details impact finite, pointer-transparent and disabled by game reduced motion', () => {
-    const css = readFileSync(join(process.cwd(), 'src', 'presentation', 'master-selection.css'), 'utf8');
-    expect(css).toContain('animation: master-selection-impact 520ms ease-out both;');
+    const css = readFileSync(join(process.cwd(), 'src', 'ui-kit', 'dialog.css'), 'utf8');
+    expect(css).toContain('animation: lk-pick-impact 520ms ease-out both;');
     expect(css).toContain('pointer-events: none;');
-    expect(css).toContain('html[data-motion="reduced"] body .selection-modal .master-selection-details::after');
-    expect(css).toContain('body.reduced-motion .selection-modal .master-selection-details::after { display: none; animation: none; }');
-    expect(css).not.toMatch(/master-selection-impact[^;]*infinite/);
+    expect(css).toContain(':root[data-motion-effective="reduced"] .lk-pick-details::after { display: none; animation: none; }');
+    expect(css).not.toMatch(/lk-pick-impact[^;]*infinite/);
   });
   function setup() {
     const host = document.createElement('main');

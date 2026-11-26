@@ -7,7 +7,7 @@ import { conduitIcon } from './conduit-store';
 import { conduitElement } from './conduit-element';
 import { materialArt, materialName } from '../content/dungeon-art';
 import { assetUrl } from './portrait';
-import { informationDialog, informationTopics } from './information';
+import { information, informationTopics } from './information';
 import { masterChest, masterConduits as allMasters } from '../content/master-conduits';
 import { characterReleased, materialReleased } from '../content/release-visibility';
 const masterConduits = allMasters.filter(master => characterReleased(master.character));
@@ -23,7 +23,7 @@ import { calamityChest, parseCalamityChestId } from '../content/calamity';
 import { calamityLoot, calamityChestIcon } from './calamity';
 import { conduitGlossary } from '../content/conduit-glossary';
 import { catalogInformation } from './information-layout';
-import { button, chip, screen, segmented, stat, statRow, text, type Html } from '../ui-kit/html';
+import { button, chip, dialogHead, iconButton, screen, segmented, stat, statRow, text, type Html } from '../ui-kit/html';
 
 export type InventoryTab = 'materials' | 'conduits';
 export type InventorySection = InventoryTab;
@@ -39,24 +39,24 @@ function itemMetadata(name: string, type: string, rarity = '', element = '', lev
 function inventoryInspectionTemplate(id: string, name: string, art: string, badge: string, rows: readonly [string, string][], description: string, extra = '', descriptionHtml = false): string {
   const safeName = escapeDialogText(name);
   return `<template data-inventory-inspection-template="${escapeDialogText(id)}" data-inspection-name="${safeName}">
-      <div class="inventory-inspection-art">${art}</div><div class="inventory-inspection-details">
-        ${badge ? `<span class="inventory-inspection-badge">${escapeDialogText(badge)}</span>` : ''}
-        ${rows.some(([label]) => label === 'Level') ? `<p class="inventory-inspection-level">${escapeDialogText(rows.find(([label]) => label === 'Level')?.[1] ?? '')}<span>level</span></p>` : ''}
-        <dl>${rows.map(([label, value]) => `<div><dt>${escapeDialogText(label)}</dt><dd>${escapeDialogText(value)}</dd></div>`).join('')}</dl>
-        ${descriptionHtml ? `<div class="inventory-inspection-description">${description}</div>` : `<p class="inventory-inspection-description">${escapeDialogText(description)}</p>`}
-        ${extra ? `<p class="inventory-inspection-extra">${escapeDialogText(extra)}</p>` : ''}
+      <div class="inventory-inspection-art lk-inspect-art">${art}</div><div class="inventory-inspection-details lk-inspect-details">
+        ${badge ? `<span class="inventory-inspection-badge lk-chip">${escapeDialogText(badge)}</span>` : ''}
+        ${rows.some(([label]) => label === 'Level') ? `<p class="inventory-inspection-level lk-inspect-level">${escapeDialogText(rows.find(([label]) => label === 'Level')?.[1] ?? '')}<span>level</span></p>` : ''}
+        <dl class="lk-inspect-rows">${rows.map(([label, value]) => `<div><dt>${escapeDialogText(label)}</dt><dd>${escapeDialogText(value)}</dd></div>`).join('')}</dl>
+        ${descriptionHtml ? `<div class="inventory-inspection-description lk-inspect-copy">${description}</div>` : `<p class="inventory-inspection-description lk-inspect-copy">${escapeDialogText(description)}</p>`}
+        ${extra ? `<p class="inventory-inspection-extra lk-inspect-extra">${escapeDialogText(extra)}</p>` : ''}
       </div>
     </template>`;
 }
 
 function inventoryInspectionDialog(): string {
-  return `<dialog class="information-modal lk-dialog inventory-inspection" id="inventory-item-inspection" aria-labelledby="inventory-inspection-heading">
-    <header class="drawer-heading"><h2 id="inventory-inspection-heading" tabindex="-1"></h2><button type="button" class="drawer-close" data-close-information aria-label="Close item details">&times;</button></header>
-    <div class="inventory-inspection-content" data-inventory-inspection-content aria-live="polite"></div>
-    <nav class="inventory-inspection-nav" aria-label="Owned item details">
-      <button type="button" data-inventory-inspection-step="-1" aria-label="Previous item">&lsaquo;</button>
+  return `<dialog class="information-modal lk-dialog lk-dialog-lg lk-inspect inventory-inspection" id="inventory-item-inspection" aria-labelledby="inventory-inspection-heading">
+    ${dialogHead({ id: 'inventory-inspection-heading', titleAttrs: 'tabindex="-1"', closeLabel: 'item details', closeAttrs: 'data-close-information' })}
+    <div class="inventory-inspection-content lk-inspect-body" data-inventory-inspection-content aria-live="polite"></div>
+    <nav class="inventory-inspection-nav lk-inspect-nav" aria-label="Owned item details">
+      ${iconButton({ icon: '<span aria-hidden="true">&lsaquo;</span>', label: 'Previous item', attrs: 'data-inventory-inspection-step="-1"' })}
       <span data-inventory-inspection-count aria-live="polite"></span>
-      <button type="button" data-inventory-inspection-step="1" aria-label="Next item">&rsaquo;</button>
+      ${iconButton({ icon: '<span aria-hidden="true">&rsaquo;</span>', label: 'Next item', attrs: 'data-inventory-inspection-step="1"' })}
     </nav>
   </dialog>`;
 }
@@ -70,10 +70,6 @@ function materialMetadata(id: string): string {
     ordinary?.elementId ?? (specialty ? elements.filter(element => id.startsWith(`${element.infusion}-`)).map(element => element.id).join(' ') : ''));
 }
 
-/** A kit pill that opens one of the shared information dialogs (their look moves with the dialogs in N8). */
-function information(id: string, title: string, content: string, label = 'Information'): string {
-  return `${button({ label: text(label), variant: 'quiet', attrs: `data-information="${id}" aria-haspopup="dialog"` })}${informationDialog(id, title, content, label)}`;
-}
 
 function inventoryInformation(): string {
   return information('inventory-information', 'Inventory', informationTopics('inventory-help', [

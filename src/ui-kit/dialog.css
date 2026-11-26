@@ -1,0 +1,220 @@
+/*
+ * Interface kit dialog anatomy, Radiance look (D-498, N8a). `overlay.css` draws the frame (see-through glass in the
+ * luminous notched edge, accent backdrop); this file lays out what sits inside it, so every dialog reads the same:
+ * a lit head (title and the round close button), one body and one action row of pills. The dialog itself is the
+ * single scroll body, and its head stays pinned while long rules scroll under it.
+ *
+ * Sizes are zero-specificity defaults (`:where`), so a dialog that needs its own width (a reward, the character
+ * sheet) still sets it with an ordinary rule. Markup comes from `dialogHead()` / `dialogActions()` in `html.ts`.
+ */
+
+:where(.lk-dialog:not(.lk-drawer)[open]) {
+  --lk-dialog-pad: var(--space-6);
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - var(--space-8)));
+  max-width: none;
+  max-height: calc(100dvh - var(--space-8));
+  margin: auto;
+  padding: var(--lk-dialog-pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--ui-body);
+  line-height: 1.5;
+}
+:where(.lk-dialog-sm:not(.lk-drawer)[open]) { width: min(520px, calc(100vw - var(--space-8))); }
+:where(.lk-dialog-lg:not(.lk-drawer)[open]) { width: min(1100px, calc(100vw - var(--space-8))); }
+@media (max-width: 600px) {
+  :where(.lk-dialog:not(.lk-drawer)[open]) { --lk-dialog-pad: var(--space-4); width: calc(100vw - var(--space-4)); max-height: calc(100dvh - var(--space-4)); }
+}
+
+/* The lit head: an accent band across the top with the title and the close button, pinned while the body scrolls. */
+.lk-dialog-head {
+  position: sticky;
+  top: calc(var(--lk-dialog-pad, var(--space-6)) * -1);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: calc(var(--lk-dialog-pad, var(--space-6)) * -1) calc(var(--lk-dialog-pad, var(--space-6)) * -1) var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--lk-dialog-pad, var(--space-6)) + var(--space-2));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 22%, transparent) 45%, transparent 90%) left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, var(--glass-strong)), color-mix(in srgb, var(--accent) 6%, var(--glass-strong)) 60%, var(--glass-strong));
+}
+.lk-dialog-head:not(:has(.lk-icon-button)) { padding-right: calc(var(--lk-dialog-pad, var(--space-6)) + var(--space-2)); min-height: 44px; }
+.lk-dialog-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: var(--ui-title);
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  text-shadow: 0 0 18px var(--accent-glow);
+}
+.lk-dialog-title::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent));
+  box-shadow: 0 0 12px var(--accent);
+}
+.lk-dialog-head .lk-icon-button { flex: none; }
+
+/* Body copy: Lora, generous line height, exact numbers in bold. Long rules stay readable at 70ch. */
+.lk-dialog-body { min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.lk-dialog-body > :first-child { margin-top: 0; }
+.lk-dialog-body > :last-child { margin-bottom: 0; }
+.lk-dialog-message { margin: 0; max-width: 70ch; white-space: pre-wrap; font-size: var(--ui-body); line-height: 1.6; color: var(--text-secondary); }
+.lk-dialog-body .lk-dialog-message b, .lk-dialog-body .lk-dialog-message strong { color: var(--text-primary); }
+
+/* One row of pills. Confirmations put the safe choice first and the action last; narrow windows stack them. */
+.lk-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
+}
+.lk-dialog-actions[data-align="center"] { justify-content: center; }
+@media (max-width: 480px) {
+  .lk-dialog-actions { flex-direction: column-reverse; }
+  .lk-dialog-actions .lk-button { width: 100%; }
+}
+
+/* Topic list (Information with several subjects): one framed row per topic, chevron on the right. */
+.lk-dialog-topics { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-dialog-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge));
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--tile-tint)), var(--tile-shade));
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+}
+.lk-dialog-topic strong { grid-column: 1; font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .08em; text-transform: uppercase; }
+.lk-dialog-topic span { grid-column: 1; font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-dialog-topic b { grid-column: 2; grid-row: 1 / span 2; font-size: 26px; line-height: 1; color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-dialog-topic:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 6px 22px var(--accent-glow); }
+.lk-dialog-topic:active { transform: scale(.98); transition-duration: 60ms; }
+.lk-dialog-topic:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-dialog-subhead { margin: var(--space-3) 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-section); letter-spacing: .06em; color: var(--text-primary); }
+.lk-dialog-body .lk-button[data-info-back] { margin-bottom: var(--space-2); }
+
+/* Selection panel (a styled list in place of a native select): option rows as glass pills, the chosen one lit. */
+/* Sized to its choices, never taller than 640px or the window; the option list scrolls inside. */
+.lk-dialog.lk-pick[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(800px, calc(100vw - var(--space-8))); height: fit-content; max-height: min(640px, calc(100dvh - var(--space-8))); overflow: hidden; }
+.lk-pick .lk-dialog-head { position: static; }
+.lk-pick-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 0;
+  margin: 0 calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+}
+.lk-pick-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--tile-tint)), var(--tile-shade));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--ui-label);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+}
+.lk-pick-option:not(:disabled):hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 6px 20px var(--accent-glow); }
+.lk-pick-option:not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
+.lk-pick-option:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-pick-option[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 70%, white); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 55%, var(--accent-2)); box-shadow: var(--glow-selected); color: var(--accent-ink); }
+.lk-pick-option:disabled { border-color: var(--disabled-line); background: var(--disabled-fill); color: var(--text-disabled); cursor: default; }
+/* Rows with art (Conduits, Element-Bearers, Masters) span the panel and carry a framed thumbnail. */
+.lk-pick-options:has(.lk-pick-row) { grid-template-columns: minmax(0, 1fr); }
+.lk-pick-option.lk-pick-row { border-radius: var(--radius-md); min-height: 64px; }
+.lk-pick-row .selection-option-art { flex: none; display: grid; place-items: center; width: 52px; height: 52px; }
+.lk-pick-row .selection-option-art > * { max-width: 100%; max-height: 100%; }
+
+/* A choice with a companion action (Master: View Details; a stage: Detailed Loot) spans the panel. */
+.lk-pick-options .lk-pick-pair { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: var(--space-2); }
+.lk-pick-intro { grid-column: 1 / -1; margin: 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--tile-tint); color: var(--text-secondary); line-height: 1.5; }
+.lk-pick-details { position: relative; grid-column: 1 / -1; margin-top: var(--space-2); padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-edge)); border-radius: var(--radius-md); background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 8%, var(--tile-tint)), var(--tile-shade)); }
+/* A short finite ring when the details change; pointer-transparent, gone under Reduce motion. */
+.lk-pick-details::after { content: ""; position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: inherit; pointer-events: none; animation: lk-pick-impact 520ms ease-out both; }
+.lk-pick-details[hidden] { display: none; }
+.lk-pick-details > h3 { margin: 0 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-section); letter-spacing: .04em; }
+.lk-pick-details .master-reference { margin: 0; padding: 0; border: 0; background: transparent; }
+.lk-pick-details .master-reference h3 { display: none; }
+.lk-pick-details .master-reference p { margin-block: var(--space-2); }
+@keyframes lk-pick-impact { 0% { opacity: .7; transform: scale(.99); } 55% { opacity: .35; transform: scale(1.01); } 100% { opacity: 0; transform: scale(1.02); } }
+:root[data-motion-effective="reduced"] .lk-pick-details::after { display: none; animation: none; }
+
+/* The opener that replaces a native select on a screen: a glass pill with a chevron. */
+.lk-pick-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--glass-edge));
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--tile-tint)), color-mix(in srgb, var(--accent) 5%, var(--tile-shade)));
+  box-shadow: var(--glass-highlight);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--ui-label);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), border-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+}
+.lk-pick-trigger::after { content: "\25BE" / ""; flex: none; color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-pick-trigger:not(:disabled):hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: var(--glass-highlight), 0 6px 22px var(--accent-glow); }
+.lk-pick-trigger:not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
+.lk-pick-trigger:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-pick-trigger:disabled { border-color: var(--disabled-line); background: var(--disabled-fill); color: var(--text-disabled); cursor: default; }
+.lk-pick-trigger .selection-trigger-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+:root[data-motion-effective="reduced"] .lk-dialog-topic, :root[data-motion-effective="reduced"] .lk-pick-option, :root[data-motion-effective="reduced"] .lk-pick-trigger { transition: none; transform: none; }
+
+/* Shared information content (`information-layout.ts` sections, catalogue cards, offers, abilities) sits on the
+   dialog glass as soft accent-tinted tiles rather than solid panels; a section keeps its accent edge. */
+.lk-dialog .info-section, .lk-dialog .info-catalog, .lk-dialog .info-offer, .lk-dialog .info-ability {
+  border-top-color: color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
+  border-right-color: color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
+  border-bottom-color: color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--tile-tint)), var(--tile-shade));
+}

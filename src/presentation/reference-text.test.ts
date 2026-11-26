@@ -31,7 +31,7 @@ describe('bracketed reference formatting', () => {
 
   it('applies to Information dialog content but not to its title', () => {
     const markup = information('test-info', 'Story', '<p>Story is open from the start.</p>');
-    expect(markup).toContain('<h2 id="test-info-heading">Story</h2>');
+    expect(markup).toContain('<h2 class="lk-dialog-title" id="test-info-heading">Story</h2>');
     expect(markup).toContain('<p>[Story] is open from the start.</p>');
   });
 

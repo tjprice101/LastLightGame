@@ -1,5 +1,72 @@
 # Current state and handoff
 
+## UI rework step N8a: every dialog and the toast on the kit (D-498, D-502, 2026-11-26)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N8a section). New decision D-502 (owner
+direction 2026-11-26): N8 split into N8a / N8b / N8c; the Mailbox becomes one
+scrolling list in N8b.
+
+**What changed:**
+- **Why dialogs looked old:** every dialog already carried `lk-dialog`, but a
+  layered `!important` rule in `menu-reference-rollout.css` (always on in the
+  menu) painted the purple legacy frame over it, and `reference-layout.css`,
+  `leader-theme.css`, `activity-hub.css` and `bubble-ui.css` restyled every
+  button inside dialogs. Those dialog rules are removed (Settings drawer and
+  online-account rules kept for N8b/N8c).
+- **Kit dialog anatomy** (`src/ui-kit/dialog.css`, `dialogHead()` /
+  `dialogActions()` in `html.ts`): lit head pinned at the top (title, round
+  close), one body, one row of pills; small / medium / large widths.
+- **On the kit:** confirmations and choices (`gameConfirm`, `gameChoose`),
+  Information dialogs and topic lists, the selection panel and its opener
+  (sized to its choices), every reward receipt (`ui-kit/screens/reward.css`;
+  frame recolours to the reward's light; 5-star warm and 6-star prism light;
+  choreography unchanged), item details, Detailed Loot, Max Level, Cleanse
+  choice, the ally picker, the update prompt, Calamitic Ascension (crimson
+  accent), and information content cards (Combat kit, Rates, View Loot) as
+  tinted glass tiles. The Rates filters are a kit segmented control.
+- **Toast** (`ui-kit/toast.css`): glass card top-centre under the top bar
+  (bottom on phones), meaning colour only, 44px close, retry pill. Before
+  this, toasts on rebuilt screens had no frame or position at all.
+- Removed: `game-dialog.css`, `summon-reveal.css`, `upgrade-result.css`,
+  `master-selection.css`, `stage-loot.css`, the item details block in
+  `menu-reference-rollout.css`, and the dialog/selection/toast rules in six
+  shared sheets. Budget ceilings 69 / 1,462 / 133 (were 74 / 1,723 / 174).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds.
+- `npx vitest run` (full): 11,351 of 11,358. Failures: `max-level.test.ts`
+  pinned the old button markup (fixed after the run; passes) and six load
+  timeouts in `acquisition-surfaces`, `archives-controls`,
+  `creature-loot-dialog` and `story-codex`, which all pass when run alone.
+  New tests: `dialogHead` / `dialogActions`; updated: selection panel motion
+  rules, Calamitic Ascension close hook, reference-text heading, Max Level.
+- Playwright on the real GPU against the dev server (`?workspace=menu`) at
+  1672x857, 1280x720 and 390x844 (Reduce motion): confirm and danger confirm,
+  Rates & Information, Combat kit, item details, Detailed Loot, a reward
+  (opening, revealed, 6-star), the selection panel (Settings > Animation
+  speed: focus to the chosen option and back to the opener), toast error and
+  success. Every dialog shows the kit frame, fits the window, no control under
+  44px, no console errors, no leftover dialogs. Pixels reviewed.
+
+**Not done / known:**
+- Reward checks used fake presentation data in the browser (never saved);
+  a real saved reward (equip, level up, summon) was not played end to end.
+- The Settings and Help drawers, chat, Attendance & mail and the profile
+  picture browser now have the kit frame but legacy contents (N8b). The
+  sign-in dialog (N8c) and battle menu / battle toast (N9) are unchanged.
+- Information content keeps the legacy token-based typography rules in
+  `interface.css` (sizes match the kit); left for N10.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** owner check in the local game (open any Information, a confirm,
+item details, a level-up or equip reward, a toast). Then N8b (Opus, fresh
+session, Plan mode): Social/Profile with Chat, Attendance & mail as one
+scrolling list, Settings and Help drawers, Conduit Upgrade's list on the
+D-500 recipe. Then N8c (opening screens).
+
 ## UI rework step N7d: Conduit screen redesign and labelled effect lines (D-498, D-501, 2026-11-26)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

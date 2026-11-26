@@ -4,6 +4,7 @@ import { isStarterId } from '../content/starters';
 import type { BattleState, Combatant } from '../game/battle';
 import { nativeForecast, nativeMarkers, nativeReadout } from '../game/native-kits';
 import { createGameDialog, escapeDialogText } from './game-dialog';
+import { button, dialogActions, dialogHead } from '../ui-kit/html';
 import './native-kit.css';
 import { readableEffect } from './effect-copy';
 import { statusIcon } from './status-icon';
@@ -90,12 +91,12 @@ export function createAllyTargetPicker(state: BattleState, actor: Combatant, act
   const candidates = allyTargetCandidates(state, actor, action);
   const { dialog, dispose } = createGameDialog(`Choose ally · ${ability.name}`);
   dialog.classList.add('native-ally-picker');
-  dialog.innerHTML = `<h2>${escapeDialogText(ability.name)} · Choose ally</h2>
-    <p>${escapeDialogText(allyTargetHint(actor, action))}</p><p>${escapeDialogText(readableEffect(ability.description))}</p>
-    <p>Choose an ally. Cancel spends no Gauge or turn; your enemy target stays selected.</p>
-    <form method="dialog"><div class="native-ally-choices">${candidates.map(ally =>
-      `<button type="submit" class="text-button" value="${escapeDialogText(ally.id)}"><strong>${escapeDialogText(ally.name)}</strong><span>HP ${formatStat(ally.hp)} / ${formatStat(ally.stats.health)}${ally.id === actor.id ? ' · Self' : ''}</span></button>`).join('')}</div>
-    <button type="submit" class="text-button" value="" autofocus>Cancel</button></form>`;
+  dialog.innerHTML = `${dialogHead({ titleHtml: `${escapeDialogText(ability.name)} · Choose ally` })}
+    <div class="lk-dialog-body"><p class="lk-dialog-message">${escapeDialogText(allyTargetHint(actor, action))}</p><p class="lk-dialog-message">${escapeDialogText(readableEffect(ability.description))}</p>
+    <p class="lk-dialog-message">Choose an ally. Cancel spends no Gauge or turn; your enemy target stays selected.</p></div>
+    <form method="dialog"><div class="native-ally-choices lk-pick-options">${candidates.map(ally =>
+      `<button type="submit" class="lk-pick-option lk-pick-row" value="${escapeDialogText(ally.id)}"><strong>${escapeDialogText(ally.name)}</strong><span>HP ${formatStat(ally.hp)} / ${formatStat(ally.stats.health)}${ally.id === actor.id ? ' · Self' : ''}</span></button>`).join('')}</div>
+    ${dialogActions([button({ label: 'Cancel', submit: true, attrs: 'value="" autofocus' })])}</form>`;
   let finish: (id: string | null) => void = () => {};
   const result = new Promise<string | null>((resolve, reject) => {
     let settled = false;

@@ -1,4 +1,5 @@
-import { createGameDialog, gameDialogPending } from './game-dialog';
+import { createGameDialog, dialogMessage, gameDialogPending } from './game-dialog';
+import { button, dialogActions, dialogHead } from '../ui-kit/html';
 
 /** Build identifier embedded at build time; the deployed version.json carries the same value (D-339). */
 export const currentBuild: string = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'development';
@@ -38,8 +39,8 @@ export function showUpdatePrompt(reload: () => void = () => location.reload()): 
   const { dialog, dispose } = createGameDialog('Update available');
   disposeDialog = dispose;
   dialog.classList.add('update-dialog');
-  dialog.innerHTML = `<h2>Update available</h2><p class="game-confirm-message">A new version of Last Light is ready. Refresh to load it before continuing. Your saved progress is kept.</p>
-    <form method="dialog" class="game-dialog-actions"><button class="primary-button" value="refresh" autofocus data-update-refresh>Refresh now</button></form>`;
+  dialog.innerHTML = `${dialogHead({ title: 'Update available' })}<div class="lk-dialog-body">${dialogMessage('A new version of Last Light is ready. Refresh to load it before continuing. Your saved progress is kept.')}</div>
+    ${dialogActions([button({ label: 'Refresh now', variant: 'primary', submit: true, attrs: 'value="refresh" autofocus data-update-refresh' })], { form: true })}`;
   dialog.addEventListener('cancel', (event) => event.preventDefault());
   dialog.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); } });
   dialog.addEventListener('submit', (event) => { event.preventDefault(); reload(); });

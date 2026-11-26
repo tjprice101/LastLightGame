@@ -99,8 +99,6 @@ html body :is(.sanctuary-shell, .shell, .game-dialog, .reward-screen) :is(.prima
 html body :is(.sanctuary-shell, .shell, .game-dialog, .information-modal, .selection-modal, .settings-drawer, .reward-screen, .online-account) :is(.primary-button, .game-confirm-button, .enter-button) :is(.ui-icon, svg) { color: inherit; }
 
 /* ---------- Dialogs and drawers: floating glass bubbles ---------- */
-html body :is(.game-dialog, .information-modal, .selection-modal, .settings-drawer, .online-account):not(.lk-dialog)[open] { border-radius: var(--surface-radius) !important; border: 1px solid var(--bubble-line) !important; background: var(--surface-dialog) !important; box-shadow: inset 0 1px #ffffff1c, 0 0 60px color-mix(in srgb, var(--accent) 14%, transparent), 0 30px 90px #000c !important; animation: bubble-dialog-in .32s cubic-bezier(.2,.8,.3,1) both; }
-html body :is(.game-dialog, .information-modal, .selection-modal, .settings-drawer, .online-account):not(.lk-dialog)::backdrop { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 10%, #0009), #000c); backdrop-filter: blur(4px); }
 html body :is(.information-modal, .settings-drawer, .selection-modal) .drawer-close { width: 44px; height: 44px; border-radius: 50% !important; }
 
 /* ---------- Interaction effects ---------- */
@@ -334,21 +332,6 @@ html body #app .sanctuary-shell .archive-card > .character-rating { display: fle
 html body #app .sanctuary-shell .archive-card > .archive-ownership { margin: 0 !important; font-size: var(--ui-label) !important; opacity: .75; }
 html body #app .sanctuary-shell .archive-card > button.text-button:not(#_) { min-height: 44px !important; padding: 0 var(--space-4) !important; font-size: var(--ui-label) !important; width: auto !important; margin-top: auto !important; }
 /* ---------- D-433 selection triggers (Stage / filter pickers) ---------- */
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger { display: inline-flex !important; align-items: center !important; justify-content: space-between !important; gap: var(--space-2) !important; min-height: 44px !important; padding: 0 var(--space-4) 0 var(--space-4) !important; border-radius: 99px !important; border: 1px solid color-mix(in srgb, var(--accent) 34%, #ffffff1c) !important; background: radial-gradient(120% 140% at 30% 0%, #ffffff1c, transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, #1b1d24), #101219) !important; box-shadow: inset 0 1px #ffffff26, inset 0 -6px 12px #0005, 0 6px 18px #0005 !important; color: #f3f1ea !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .3s, border-color .3s !important; }
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger::after { content: "▾" / "" !important; display: inline-block !important; color: var(--accent) !important; font-size: var(--ui-label); opacity: .9; }
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger:hover { transform: translateY(-1px) scale(1.03); box-shadow: inset 0 1px #ffffff33, 0 0 22px var(--bubble-faint), 0 8px 22px #0006 !important; border-color: color-mix(in srgb, var(--accent) 60%, #ffffff22) !important; }
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 3px; }
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger::before { display: none !important; }
-html body :is(#app, .game-dialog, .settings-drawer) .selection-trigger::after { position: static !important; inset: auto !important; width: auto !important; height: auto !important; transform: none !important; animation: none !important; background: none !important; display: inline-block !important; }
-/* Selection dialog rows: one glass card per choice, round number bubble + loot pill */
-html body .selection-modal .selection-option-row { display: flex !important; align-items: center !important; gap: var(--space-2) !important; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-1) !important; border-radius: 99px !important; border: 1px solid #ffffff12 !important; background: linear-gradient(180deg, #ffffff0a, #ffffff02) !important; transition: border-color .3s, box-shadow .3s, transform .25s cubic-bezier(.3,1.6,.5,1); }
-html body .selection-modal .selection-option-row:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important; box-shadow: 0 0 18px var(--bubble-faint); transform: translateY(-1px); }
-html body .selection-modal .selection-option-row > .selection-option { flex: 1 1 auto !important; min-height: 44px !important; min-width: 44px !important; border-radius: 99px !important; justify-content: center !important; justify-items: center !important; text-align: center !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; background: radial-gradient(120% 140% at 30% 0%, #ffffff1f, transparent 55%), #161922 !important; border: 1px solid #ffffff1a !important; box-shadow: inset 0 1px #ffffff22, inset 0 -5px 10px #0005 !important; }
-html body .selection-modal .selection-option-row > .selection-option::before { display: none !important; }
-html body .selection-modal .selection-option[aria-pressed="true"] { background: radial-gradient(120% 140% at 30% 0%, #ffffff40, transparent 60%), var(--accent) !important; color: #120d0b !important; border-color: transparent !important; box-shadow: 0 0 20px var(--bubble-faint), inset 0 1px #fff6 !important; }
-html body .selection-modal .selection-option-row > .stage-loot-button { flex: 0 0 auto !important; min-height: var(--control-target) !important; padding: 0 var(--space-3) !important; font-size: var(--ui-label) !important; text-decoration: none !important; background: transparent !important; border: 1px solid color-mix(in srgb, var(--accent) 30%, #ffffff18) !important; box-shadow: none !important; color: #e9e6df !important; }
-html body .selection-modal .selection-option-row > .stage-loot-button::before { display: none !important; }
-html body .selection-modal .selection-option-row > .stage-loot-button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 
 /* Calamitic lock: glass bubble with a slow breathing aura */
 
@@ -359,12 +342,6 @@ html body :is(#app, .game-dialog, .settings-drawer, .online-account) :is(input[t
 html body :is(#app, .game-dialog, .settings-drawer, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])):focus { outline: none !important; border-color: var(--accent, #ddd) !important; box-shadow: inset 0 2px 8px #0007, 0 0 0 3px color-mix(in srgb, var(--accent, #ddd) 30%, transparent), 0 0 22px var(--bubble-faint, #fff2) !important; }
 /* Help / Information drawers: transparent heading, uniform topic rows */
 html body :is(.information-modal, .settings-drawer) .drawer-heading { background: transparent !important; box-shadow: none !important; }
-html body .information-modal [data-info-topic]:not(#_) { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; justify-items: start !important; align-items: center !important; text-align: start !important; column-gap: var(--space-3) !important; padding: var(--space-3) var(--space-4) !important; border-radius: 22px !important; border: 1px solid color-mix(in srgb, var(--accent, #aaa) 18%, #ffffff12) !important; background: radial-gradient(90% 120% at 0% 0%, #ffffff12, transparent 60%), #ffffff07 !important; box-shadow: inset 0 1px #ffffff12 !important; color: #f3f1ea !important; transition: transform .25s cubic-bezier(.3,1.6,.5,1), border-color .3s, box-shadow .3s !important; }
-html body .information-modal [data-info-topic]:not(#_)::before { display: none !important; }
-html body .information-modal [data-info-topic]:not(#_) > strong { grid-column: 1; }
-html body .information-modal [data-info-topic]:not(#_) > span:not(:last-child) { grid-column: 1; opacity: .75; font-size: var(--ui-label); }
-html body .information-modal [data-info-topic]:not(#_) > span:last-child { grid-column: 2; grid-row: 1 / span 2; color: var(--accent, #ddd); }
-html body .information-modal [data-info-topic]:not(#_):hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--accent, #aaa) 50%, transparent) !important; box-shadow: 0 0 22px var(--bubble-faint, #fff2), inset 0 1px #ffffff1a !important; }
 /* Primary buttons: Jewel & Gold (D-463) */
 html body .shell .ll-button--primary:not(#_) { background: var(--gild-fill) !important; color: var(--gild-ink) !important; border: 1px solid var(--gild-light) !important; box-shadow: var(--gild-inner), inset 0 -6px 12px #5a3a0f40, var(--glow-gild), 0 10px 26px #0007 !important; animation: bubble-pearl-breathe 3.6s ease-in-out infinite; }
 html body .shell .ll-button--primary:not(#_)::before { background: linear-gradient(180deg, #ffffffd9, #ffffff00) !important; opacity: .7 !important; }
@@ -427,10 +404,6 @@ html body .settings-drawer .settings-panel input[type="checkbox"] { width: 22px;
 html[data-motion="reduced"] .settings-drawer .settings-panel { animation: none !important; }
 html body :is(.settings-drawer, .information-modal, .selection-modal, .game-dialog) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 45%, #ffffff30) transparent; }
 /* Game confirmations */
-html body dialog.game-dialog[open]:not(#_) { padding: var(--card-padding) !important; }
-html body .game-dialog .game-dialog-actions { gap: 12px !important; }
-html body .game-dialog .game-dialog-actions button:not(#_) { min-width: 120px; justify-content: center !important; }
-html body .game-dialog .game-destructive:not(:disabled):not(#_) { color: var(--control-danger) !important; border-color: #e58c7980 !important; background: #bf59451a !important; box-shadow: none !important; text-shadow: none; }
 
 /* Narrow headers: balances keep a full row and never break digits; utility circles follow (D-433). */
 @media (max-width: 700px) {

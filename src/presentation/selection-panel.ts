@@ -11,7 +11,7 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
   let sequence = 0;
   let active: SelectionControl | null = null;
   const dialog = document.createElement('dialog');
-  dialog.className = 'information-modal selection-modal lk-dialog';
+  dialog.className = 'information-modal selection-modal lk-dialog lk-pick';
   dialog.setAttribute('aria-labelledby', 'selection-panel-heading');
   document.body.append(dialog);
   const restore = (control: SelectionControl): void => {
@@ -38,7 +38,7 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
     host.querySelectorAll<HTMLSelectElement>('select:not([data-selection-source]):not([data-native-select])').forEach((select) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'selection-trigger';
+      button.className = 'selection-trigger lk-pick-trigger';
       button.id = `selection-trigger-${++sequence}`;
       button.setAttribute('aria-haspopup', 'dialog');
       const labels = Array.from(select.labels ?? []);
@@ -59,37 +59,29 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
       button.addEventListener('click', () => {
         active = control;
         dialog.replaceChildren();
-        const heading = document.createElement('h2');
-        heading.id = 'selection-panel-heading';
-        heading.textContent = label || 'Select option';
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'drawer-close';
-        close.setAttribute('aria-label', 'Close selection');
-        close.textContent = '\u00d7';
-        close.addEventListener('click', () => dialog.close());
-        const header = document.createElement('header');
-        header.className = 'drawer-heading';
-        header.append(heading, close);
+        const template = document.createElement('template');
+        template.innerHTML = dialogHead({ title: label || 'Select option', id: 'selection-panel-heading', closeLabel: 'selection', closeAttrs: 'data-selection-close' });
+        const header = template.content.firstElementChild as HTMLElement;
+        header.querySelector('[data-selection-close]')!.addEventListener('click', () => dialog.close());
         const choices = document.createElement('div');
-        choices.className = 'selection-options';
+        choices.className = 'selection-options lk-pick-options';
         choices.tabIndex = 0;
         choices.setAttribute('aria-label', `${control.label} choices`);
         let masterDetails: HTMLElement | null = null;
         if (select.hasAttribute('data-master-equipment')) {
           const intro = document.createElement('p');
-          intro.className = 'master-selection-intro';
+          intro.className = 'master-selection-intro lk-pick-intro';
           intro.textContent = 'Choose a Master for this Element-Bearer. View Details to inspect its full effect and lore. It equips only after the saved selection succeeds.';
           choices.append(intro);
           masterDetails = document.createElement('section');
-          masterDetails.className = 'master-selection-details';
+          masterDetails.className = 'master-selection-details lk-pick-details';
           masterDetails.id = `master-selection-details-${++sequence}`;
           masterDetails.setAttribute('aria-live', 'polite');
         }
         Array.from(select.options).forEach((option, index) => {
           const choice = document.createElement('button');
           choice.type = 'button';
-          choice.className = 'selection-option';
+          choice.className = 'selection-option lk-pick-option';
           const text = document.createElement('span');
           text.textContent = option.textContent;
           if (select.hasAttribute('data-master-equipment') && isMasterConduitId(option.value)) {
@@ -97,7 +89,7 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
             art.className = 'selection-option-art';
             art.innerHTML = masterConduitIcon(option.value);
             art.querySelector('img')?.setAttribute('alt', '');
-            choice.classList.add('selection-option-with-art');
+            choice.classList.add('selection-option-with-art', 'lk-pick-row');
             choice.append(art);
             text.insertAdjacentHTML('beforeend', conduitElementLabel(getStarter(getMasterConduit(option.value).character).elementId));
           }
@@ -110,7 +102,7 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
             art.className = 'selection-option-art';
             art.innerHTML = portrait(getStarter(option.value));
             art.querySelector('img')?.setAttribute('alt', '');
-            choice.classList.add('selection-option-with-art');
+            choice.classList.add('selection-option-with-art', 'lk-pick-row');
             choice.append(art);
           }
           choice.append(text);
@@ -119,12 +111,13 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
           if (masterDetails && isMasterConduitId(option.value)) {
             const masterId = option.value;
             row = document.createElement('div');
-            row.className = 'selection-option-row selection-option-row--master';
+            row.className = 'selection-option-row selection-option-row--master lk-pick-pair';
             row.append(choice);
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
-            detailsButton.className = 'master-selection-view-details';
-            detailsButton.textContent = 'View Details';
+            detailsButton.className = 'master-selection-view-details lk-button';
+            detailsButton.dataset.variant = 'secondary';
+            detailsButton.innerHTML = '<span>View Details</span>';
             detailsButton.setAttribute('aria-label', `View Details for ${getMasterConduit(masterId).name}`);
             detailsButton.setAttribute('aria-controls', masterDetails.id);
             detailsButton.setAttribute('aria-expanded', 'false');
@@ -139,7 +132,7 @@ export function bindSelectionPanels(host: HTMLElement): () => void {
             row.append(detailsButton);
           } else if (lootSource) {
             row = document.createElement('div');
-            row.className = 'selection-option-row';
+            row.className = 'selection-option-row lk-pick-pair';
             row.append(choice);
             row.insertAdjacentHTML('beforeend', stageLootButton(lootSource, Number(option.value), `Detailed Loot for stage ${option.textContent ?? option.value}`));
           }
@@ -215,4 +208,4 @@ import { portrait } from './portrait';
 import { stageLootButton, stageLootSourceOf } from './stage-loot';
 import { conduitElementLabel, createConduitElement } from './conduit-element';
 import { isConduitId } from '../content/conduits';
-import './master-selection.css';
+import { dialogHead } from '../ui-kit/html';

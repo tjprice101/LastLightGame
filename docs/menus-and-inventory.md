@@ -737,6 +737,66 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Dialogs and the toast on the kit (D-498 step N8a, D-502, 2026-11-26)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only. Opening,
+reading or closing a dialog never writes the account; rewards still open only
+after their save succeeds.
+
+- **Files:** `src/ui-kit/dialog.css` (anatomy, topics, selection panel and
+  its opener, information content tiles), `src/ui-kit/toast.css`,
+  `src/ui-kit/screens/reward.css` (every reward receipt; replaces
+  `game-dialog.css`, `summon-reveal.css` and `upgrade-result.css`),
+  `src/ui-kit/screens/loot.css` (Detailed Loot; replaces `stage-loot.css`),
+  the item details block in `src/ui-kit/screens/inventory.css`, and the
+  `dialogHead()` / `dialogActions()` helpers in `src/ui-kit/html.ts`.
+  `overlay.css` still draws the frame (glass in the luminous notched edge,
+  accent backdrop).
+- **Anatomy (every dialog):** a lit head pinned at the top (accent diamond,
+  Cinzel title, the round 44px close button when the dialog can be
+  dismissed), one body, and one action row of pills (safe choice first,
+  action last; stacked full width under 480px). The dialog is the one scroll
+  body. Widths: small 520px (confirmations), medium 720px (default), large
+  1100px; a dialog's own rule may still set its width (reward, character
+  sheet, Calamity loot).
+- **Builders:** `createGameDialog(title, size)` (`game-dialog.ts`, small by
+  default), `gameConfirm` / `gameChoose` (kit pills; danger confirms use the
+  danger pill), `informationDialog` / `information()` / `kitInformation()`
+  (one quiet kit pill trigger; the head carries `data-close-information`),
+  `informationTopics` (framed topic rows with a chevron, `data-info-*` hooks
+  unchanged), `bindSelectionPanels` (`.lk-pick-trigger` opener and the
+  `.lk-pick` panel sized to its choices; Master rows keep View Details and the
+  finite details ring), `bindStageLoot`, the item details dialog
+  (`inventory.ts`), Max Level (heading moved into the kit head), Cleanse
+  choice, the ally picker, the update prompt and Calamitic Ascension (frame in
+  Calamity crimson through `accentChannels`).
+- **Rewards:** `presentReward` adds `lk-reward`; `--reward-accent` (rarity or
+  banner colour) recolours the frame, glow and Continue pill. Star-tier
+  summons add warm (5-star) or prism (6-star) light behind the glass; the
+  portal, rays, ring, sparks and flash are unchanged and stop at reveal; all
+  still under Reduce motion. New reward-light tokens in `interface.css`
+  (`--tier-gold*`, `--prism-*`).
+- **Information content:** catalogue cards, sections, offers and abilities
+  inside any kit dialog are tinted glass tiles that keep their accent edge
+  (Combat kit, Rates & Information, View Loot, Focus Loot, Prologue). The
+  Rates drop-rate filters are a kit segmented control.
+- **Toast:** the menu `#status` region carries `lk-toast`: a glass card
+  top-centre under the top bar (bottom on phones), tone colour only for
+  meaning (red not completed, green saved, neutral notice), 44px close, a
+  retry pill when an online operation is pending; it arrives once, still
+  under Reduce motion. The battle toast keeps `status-toast.css` until N9.
+- **Hooks kept:** `data-close-information`, `data-information`,
+  `data-info-topic` / `data-info-panel` / `data-info-back`, `value` and
+  `autofocus` on confirm buttons, `data-skip-reward` / `data-close-reward`,
+  `data-stage-loot*`, `data-inventory-inspection-*`, `data-confirm-max-level`,
+  `data-update-refresh`, `#status`, and the `information-modal`,
+  `selection-modal`, `game-dialog` and `reward-screen` classes as script and
+  test hooks. Calamitic Ascension's close is now `[data-ascension-close]`.
+- **Still legacy (N8b):** the Settings and Help drawers' contents, chat and
+  group dialogs, Attendance & mail (becomes one scrolling list, D-502), the
+  profile picture browser. N8c: the sign-in dialog (React). N9: the battle
+  menu and battle toast. Their frames already use the kit glass.
+
 ## Conduit screen redesign and labelled effect lines (D-498 step N7d, D-501, 2026-11-26)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the "Team
@@ -855,7 +915,7 @@ rules still apply. `collections`, `archives` and `glossary` are in
 - **Combat kit viewer and Full character information** share the character
   sheet, wrapped in `.lk-sheet` (`src/ui-kit/screens/sheet.css`): profile on
   top, then the sections as a grid of compact cards with tight label/value
-  rows. The dialog frame keeps the shared look until N8.
+  rows. The dialog is on the kit since N8a.
 - **Hooks kept:** `data-archive-gallery` (+ `aria-pressed`, Back snapshot),
   `#archive-<gallery>` / `#archive-<gallery>-heading`, `data-archive-character`
   / `data-form` / `data-filter-*`, `data-character-filter`,
@@ -912,8 +972,8 @@ layouts in the older reference sections; their purchase rules still apply.
   `onlineStores`; moved out of `online-store-profile.ts`), `conduit-store.ts`
   (`conduitStore`, `updateConduitStore`), `conduit-upgrade.ts`,
   `shop-host.ts`; styles in `src/ui-kit/screens/inventory.css` and
-  `stores.css`. The item details dialog keeps the shared dialog look
-  (`menu-reference-rollout.css`) until N8.
+  `stores.css`. The item details dialog is on the kit since N8a
+  (`src/ui-kit/screens/inventory.css`).
 - **Inventory:** title and flavour line, Information in the action group.
   Balances as three exact values (Prismatica, Null-Prismatica, Calamitic
   Tokens), one row of finding tools (Search, Type, Rarity, Sort, Clear), the
@@ -1026,8 +1086,8 @@ entrance and receipt behaviour still apply.
 - **Receipt:** summon receipts keep the kit's luminous dialog frame and recolour
   it (Astral accent; warm light for a 5-star tier, prismatic for 6-star);
   10-pull cards edge by awarded rarity; no gold frames. Timing, validation and
-  save-before-reveal are unchanged. The shared item details block and the
-  Continue / Skip buttons keep the shared dialog look until N8.
+  save-before-reveal are unchanged. Since N8a every reward receipt, its
+  details block and the Continue / Skip pills are on the kit (`reward.css`).
 - **Removed:** the old `summonHub` markup and `bannerCharacters` (dead),
   `summon-hub.css`, and 160 dead Summon rules across 10 shared stylesheets.
   Budget ceilings 80 / 3,251 / 445.
@@ -1228,8 +1288,8 @@ rail, picker and zones below, which keep only their history.
   stage is chosen. Home's Continue Story and the first run open the current
   region directly; Play's Story card opens the map. The region recolours
   the screen and the scene.
-- **Still legacy:** dialog contents (Focus Loot, View Loot, Information,
-  Prologue) wait for N8.
+- **Dialogs:** Focus Loot, View Loot, Information and Prologue are on the kit
+  dialog since N8a.
 - **Motion:** cards rise in one after another on arrival; the banner light
   sweep plays once per view. Nothing moves under Reduce motion.
 - **Removed:** the category rail, in-place activity pickers and their Back

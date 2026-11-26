@@ -1,0 +1,18 @@
+/*
+ * Detailed Loot (N8a): the drops of one stage in groups (rewards, materials, Conduits by rarity), each a grid of
+ * small framed tiles with the item's art and exact name. Rarer Conduit groups carry their rarity glow; reward
+ * groups a brighter accent edge. Kit rules apply (see kit.css).
+ */
+.lk-loot-meta { margin: 0 0 var(--space-3); color: var(--text-muted); }
+.lk-loot-group { margin: 0 0 var(--space-4); }
+.lk-loot-group .lk-loot-title { margin: 0 0 var(--space-2); padding-bottom: var(--space-1); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-edge)); font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 55%, var(--text-primary)); }
+.lk-loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-loot-item { display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-2); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--glass-edge)); border-radius: var(--radius-md); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--tile-tint)), var(--tile-shade)); color: var(--text-primary); text-align: center; }
+.lk-loot-group[data-loot-group="conduit-rare"] .lk-loot-item { box-shadow: var(--glow-rarity-rare); }
+.lk-loot-group[data-loot-group="conduit-legendary"] .lk-loot-item { box-shadow: var(--glow-rarity-legendary); }
+.lk-loot-group[data-loot-group="conduit-omnic"] .lk-loot-item { box-shadow: var(--glow-rarity-omnic); }
+.lk-loot-group[data-loot-group="clear"] .lk-loot-item, .lk-loot-group[data-loot-group="first"] .lk-loot-item, .lk-loot-group[data-loot-group="recruit"] .lk-loot-item { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.lk-loot-art { display: grid; place-items: center; width: 80px; height: 80px; overflow: hidden; }
+.lk-loot-art img, .lk-loot-art svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.lk-loot-art > * { max-width: 100%; max-height: 100%; }
+.lk-loot-item strong { font-size: var(--ui-caption); overflow-wrap: break-word; hyphens: auto; }

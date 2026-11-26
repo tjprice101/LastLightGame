@@ -10,6 +10,11 @@ import { createGameDialog, escapeDialogText as escape, gameDialogPending } from 
 import { celebrateAscension } from './upgrade-celebration';
 import { isRadiantBearer } from './character-combat';
 import './calamitic-ascension.css';
+import { accentChannels } from '../ui-kit/accent';
+import { iconButton } from '../ui-kit/html';
+
+/** Calamity's crimson drives the dialog frame, pills and glow (D-498: the UI recolours to its context). */
+const calamityAccent = accentChannels('#a80f2d');
 
 const steps = ['stats', 'skill1', 'skill2', 'lastFlare'] as const;
 const crown = '<span class="ascension-crown" aria-hidden="true">♛</span>';
@@ -56,11 +61,12 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
   transact: (step: CalamiticAscensionStep, expected: CharacterProgress) => Promise<void>, refresh: () => void): void {
   if (gameDialogPending()) return;
   const returnFocus = document.activeElement;
-  const { dialog, dispose } = createGameDialog('Calamitic Ascension');
+  const { dialog, dispose } = createGameDialog('Calamitic Ascension', 'md');
   dialog.classList.add('calamitic-ascension-modal');
-  dialog.style.setProperty('--accent', '#a80f2d');
-  dialog.style.setProperty('--ui-accent', '#a80f2d');
-  dialog.innerHTML = `<button type="button" class="ascension-close" aria-label="Close Calamitic Ascension" autofocus>×</button><p class="ascension-result" role="status" aria-live="polite"></p><div data-ascension-content></div><div class="ascension-confirm" hidden></div>`;
+  dialog.style.setProperty('--ui-accent', calamityAccent.accent);
+  dialog.style.setProperty('--ui-accent-2', calamityAccent.accent2);
+  dialog.style.setProperty('--ui-accent-glow', calamityAccent.glow);
+  dialog.innerHTML = `${iconButton({ icon: '<span aria-hidden="true">&times;</span>', label: 'Close Calamitic Ascension', attrs: 'data-ascension-close autofocus' })}<p class="ascension-result" role="status" aria-live="polite"></p><div data-ascension-content></div><div class="ascension-confirm" hidden></div>`;
   const content = dialog.querySelector<HTMLElement>('[data-ascension-content]')!;
   const confirmation = dialog.querySelector<HTMLElement>('.ascension-confirm')!;
   const status = dialog.querySelector<HTMLElement>('.ascension-result')!;
@@ -97,7 +103,7 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
   dialog.addEventListener('click', async event => {
     const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button') : null;
     if (!target || target.disabled) return;
-    if (target.matches('.ascension-close')) { close(); return; }
+    if (target.matches('[data-ascension-close]')) { close(); return; }
     if (pending) return;
     if (target.hasAttribute('data-ascension-cancel')) { cancelConfirmation(); return; }
     const step = target.dataset.ascensionSelect;
@@ -128,14 +134,14 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
       selected = undefined;
       status.textContent = chosen === 'stats' ? 'Ascended' : `${stepName(starter, chosen)} imbued`;
       clearCelebration = celebrateAscension(dialog, starter, chosen, ownedProgress(readAccount(), starter.id));
-      dialog.querySelector<HTMLButtonElement>('[data-ascension-select]:not(:disabled), .ascension-close')?.focus({ preventScroll: true });
+      dialog.querySelector<HTMLButtonElement>('[data-ascension-select]:not(:disabled), [data-ascension-close]')?.focus({ preventScroll: true });
     } catch (error) {
       if (!closed) {
         status.textContent = saved ? 'Saved. Close to refresh.' : error instanceof Error ? error.message : 'Ascension failed.';
         confirmation.hidden = true;
         selected = undefined;
         render();
-        dialog.querySelector<HTMLButtonElement>('.ascension-close')?.focus({ preventScroll: true });
+        dialog.querySelector<HTMLButtonElement>('[data-ascension-close]')?.focus({ preventScroll: true });
       }
     } finally { pending = false; dialog.removeAttribute('aria-busy'); }
   });

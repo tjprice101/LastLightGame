@@ -99,6 +99,16 @@
   --danger-fill: linear-gradient(180deg, #7a1f2a, #4d121b);
   --danger-ink: #ffe9e9;
   --danger-glow: 0 6px 20px #ff5a5a40;
+  /* Reward light (N8a): the warm 5-star light and the 6-star prism, shared by every reward receipt. */
+  --tier-gold: #ffd56a;
+  --tier-gold-pale: #fff3c4;
+  --tier-gold-deep: #ff9f2e;
+  --prism-rose: #ff5fd2;
+  --prism-sun: #fff27a;
+  --prism-mint: #7effa8;
+  --prism-sky: #7ef9ff;
+  --prism-violet: #a98bff;
+  --prism-ring: conic-gradient(#ff5fd2, #fff27a, #7effa8, #7ef9ff, #a98bff, #ff5fd2);
   --disabled-fill: #3a3c46;
   --disabled-line: #8b8e9866;
   --tile-tint: #ffffff0d;
@@ -260,68 +270,14 @@ html body :is(.information-modal, .game-dialog) [data-info-element] .info-sectio
   .info-profile-art { width: min(100%, 240px); justify-self: center; }
 }
 select[data-selection-source] { display: none !important; }
-.selection-trigger {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 12px 16px;
-  margin-block: 8px;
-  border: 1px solid #ffffff40;
-  border-radius: 12px;
-  background: #ffffff08;
-  color: #f1f0e9;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.selection-trigger::after { content: "  \2192"; }
-.selection-trigger:disabled { opacity: .5; cursor: default; }
-.selection-modal, .selection-modal * { font-family: var(--ui-font); }
 .captured-equipment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
 .captured-equipment h4 { grid-column: 1 / -1; }
 .battle-screen .battle-menu .battle-utilities > section { width: 100%; }
-.selection-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-2); }
-html body .selection-modal[open] {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: min(800px, calc(100vw - 32px));
-  height: min(640px, calc(100dvh - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow: hidden;
-}
-html body .selection-modal .drawer-heading { margin: 0 0 12px; min-width: 0; }
-html body .selection-modal .selection-options {
-  min-height: 0;
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
-  scrollbar-width: auto;
-  scrollbar-color: #85858d #202024;
-  align-content: start;
-  padding: var(--space-1);
-}
-html body .selection-modal .selection-option { min-height: 44px; font-size: .875rem; padding: var(--space-2) var(--space-3); }
-.selection-option {
-  min-height: 48px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid #ffffff35;
-  border-radius: 10px;
-  background: #ffffff06;
-  color: #f1f0e9;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.selection-option[aria-pressed="true"] { background: #f1f0e9; color: #171717; }
-.selection-option:disabled { opacity: .4; }
-.selection-trigger:focus-visible, .selection-option:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 #app *, #app #battle-root * {
   font-family: var(--ui-font);
   font-weight: 600;
 }
 #app :is(h1, h2, h3, h4, strong, b), #app #battle-root :is(h1, h2, h3, h4, strong, b) { font-weight: 700; }
-.selection-modal, .selection-modal * { font-weight: 600; }
-.selection-modal :is(h1, h2, h3, h4, strong, b) { font-weight: 700; }
 .sanctuary-shell .sanctuary-title .eyebrow { display: none; }
 .sanctuary-shell .sanctuary-brand small { font-size: 11px; }
 .sanctuary-shell .sanctuary-header { padding-block: var(--space-4); }
@@ -343,30 +299,12 @@ html body .selection-modal .selection-option { min-height: 44px; font-size: .875
 .sanctuary-shell .home-hub .hub-info > :is(.eyebrow, h2) { display: none; }
 .sanctuary-shell .home-hub .hub-info .information-modal h2 { display: block; }
 .sanctuary-shell .home-hub .hub-launch { align-self: start; }
-.information-modal {
-  width: min(760px, calc(100vw - 32px));
-  max-height: calc(100svh - 48px);
-  margin: auto;
-  padding: 24px;
-  border: 1px solid #ffffff40;
-  border-radius: 16px;
-  background: #1b1b1b;
-  color: #f1f0e9;
-  box-shadow: 0 24px 100px #0009;
-  overflow: auto;
-}
-.information-modal::backdrop { background: #080808bf; backdrop-filter: blur(6px); }
 .information-modal .drawer-heading { align-items: start; }
-.information-modal h2 { font-size: 24px; margin: 0; }
-.information-modal .drawer-close { margin-left: auto; }
-.information-modal p { font-size: 14px; line-height: 1.65; }
 .information-modal .upgrade-resources { display: grid; grid-template-columns: minmax(0, 1fr); }
 .information-modal .upgrade-stat-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
 .information-modal .upgrade-stat-preview > span { display: grid; gap: 6px; padding: 12px; border: 1px solid #fff2; border-radius: 8px; }
 .information-modal :is(strong, td, th) { overflow-wrap: anywhere; }
 .information-modal [role="alert"]:empty { display: none; }
-.information-modal[open] { animation: information-enter 180ms ease-out; }
-@keyframes information-enter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
 .shell:not(.battle-screen) :is(.enter-button, .star-shine) { animation: none; }
 .sanctuary-shell .sanctuary-content,
@@ -376,7 +314,5 @@ html body .selection-modal .selection-option { min-height: 44px; font-size: .875
   .sanctuary-shell .home-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "destinations" "team" "launch"; }
 }
 @media (max-width: 600px) {
-  .information-modal { padding: 18px; }
   .destination-card { min-height: 120px; }
 }
-:root[data-motion="reduced"] .information-modal[open] { animation: none; }

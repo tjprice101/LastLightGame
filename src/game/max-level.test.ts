@@ -174,7 +174,7 @@ describe('Max Level plans and transactions', () => {
     account.characters.ember!.level = 0;
     account.fractalis = 0;
     const preview = maxLevelPreview(account, 'ember').html;
-    expect(preview).toContain('disabled>Confirm leveling');
+    expect(preview).toMatch(/<button class="lk-button" type="button" data-variant="primary" disabled data-confirm-max-level><span>Confirm leveling<\/span>/);
     expect(preview.match(/stat-change--unchanged/g)).toHaveLength(4);
     expect(preview).not.toContain('stat-change--increase');
   });

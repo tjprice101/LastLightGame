@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bar, button, card, chip, divider, grid, iconButton, panel, screen, segmented, stat, statRow, text } from './html';
+import { bar, button, card, chip, dialogActions, dialogHead, divider, grid, iconButton, panel, screen, segmented, stat, statRow, text } from './html';
 
 const kitDir = join(process.cwd(), 'src', 'ui-kit');
 /** `legacy-host.css` is the temporary bridge to un-rebuilt screens and is allowed to break the kit rules. */
@@ -140,7 +140,7 @@ describe('interface tokens', () => {
   });
   it('defines every token the kit reads', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
-    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-i', '--lk-x', '--lk-y']);
+    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-dialog-pad', '--lk-toast-tone', '--reward-accent', '--reward-light', '--tier-a', '--tier-b', '--tier-c', '--angle', '--spark-index', '--spark-count', '--rarity-color', '--stat-delay', '--lk-i', '--lk-x', '--lk-y']);
     const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
     registered.add('--lk-edge-angle');
     for (const name of used)
@@ -188,6 +188,13 @@ describe('interface kit markup', () => {
     expect(button({ label: 'Save', submit: true })).toContain('type="submit" data-variant="secondary"');
     expect(iconButton({ icon: '<svg></svg>', label: 'Settings', attrs: 'id="open-settings"' }))
       .toBe('<button class="lk-icon-button" type="button" aria-label="Settings" id="open-settings"><svg></svg></button>');
+  });
+  it('builds a dialog head with an escaped title, an optional named close button, and an action row', () => {
+    expect(dialogHead({ title: 'Rates & rules', id: 'rates-heading' })).toBe('<header class="lk-dialog-head"><h2 class="lk-dialog-title" id="rates-heading">Rates &#38; rules</h2></header>');
+    const closable = dialogHead({ title: 'Help', closeLabel: 'Help', closeAttrs: 'data-close-information' });
+    expect(closable).toContain('<button class="lk-icon-button" type="button" aria-label="Close Help" data-close-information>');
+    expect(dialogActions([button({ label: 'Cancel', submit: true })], { form: true })).toMatch(/^<form class="lk-dialog-actions" method="dialog"><button class="lk-button" type="submit"/);
+    expect(dialogActions([], { align: 'center', attrs: 'data-x' })).toBe('<div class="lk-dialog-actions" data-align="center" data-x></div>');
   });
   it('reports the selected segment with aria-pressed', () => {
     const html = segmented({ label: 'Rarity', options: [{ label: 'All', attrs: 'data-filter="all"', selected: true }, { label: 'Rare', attrs: 'data-filter="rare"', disabled: true }] });

@@ -8,7 +8,6 @@ import { escapeDialogText } from './game-dialog';
 import { presentReward, type RewardPresentation } from './reward-screen';
 import { statChange, statDirection } from './stat-change';
 import { type UpgradeKind } from './upgrade-celebration';
-import './upgrade-result.css';
 import { evolutionTier, imageSource, rarityTier } from './bubble-ui';
 import { phaseZeroStatsReady, statDisplayUnit, type ResolvedStats } from '../content/phase-zero-stats';
 import { displayStatKeys, displayStatLabels } from './stat-preview';
