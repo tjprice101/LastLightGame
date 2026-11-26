@@ -2,7 +2,7 @@ import { createGameDialog, escapeDialogText as escape, gameConfirm } from './gam
 import { profilePicture } from './profile-picture';
 import type { SocialPeerDisplay } from './online-store-profile';
 import { chatOperation, GameOperationError } from '../online/server-game';
-import './friend-chat.css';
+import { button, button as kitButton, dialogActions, dialogHead } from '../ui-kit/html';
 
 export interface ChatMember extends SocialPeerDisplay {}
 export interface ChatMessageView { id: string; senderId: string; senderName?: string; text: string; createdAt: string }
@@ -56,29 +56,30 @@ export async function onlineChatTransport(command: ChatCommand, requestId: strin
 }
 
 export function chatShell(): string {
-  return `<div class="friend-chat-layout" data-chat-root>
-    <section class="chat-list-panel"><div class="chat-actions"><button data-chat-action="new-direct">New message</button><button data-chat-action="new-group">New group</button></div>
-    <label>Search chats<input type="search" data-chat-search placeholder="Name or group"></label><div class="chat-conversations" data-chat-list></div>
-    <button data-chat-action="blocked">Blocked players</button><button data-chat-action="refresh">Refresh</button><button data-chat-action="retry" hidden>Retry pending chat action</button></section>
-    <section class="chat-thread"><header data-chat-header><h2>Chats</h2></header><p class="chat-status" role="status" data-chat-status>Loading chats…</p>
-    <div class="chat-messages" data-chat-messages tabindex="0" aria-label="Conversation messages"></div>
-    <form class="chat-composer"><label class="profile-accessible-heading" for="chat-message">Message</label><textarea id="chat-message" data-chat-draft maxlength="500" rows="2" placeholder="Write a message" disabled></textarea>
-    <button type="submit" disabled>Send</button><small data-chat-counter>0 / 500 · Text only</small></form></section>
-    <aside class="chat-detail-panel" data-chat-details><h2>Conversation details</h2><p>Select a chat or start a message with a friend.</p></aside>
+  return `<div class="lk-chat" data-chat-root>
+    <section class="lk-panel lk-chat-list"><header class="lk-panel-head"><h2 class="lk-panel-title">Conversations</h2></header>
+    <div class="lk-chat-actions">${button({ label: 'New message', variant: 'primary', attrs: 'data-chat-action="new-direct"' })}${button({ label: 'New group', attrs: 'data-chat-action="new-group"' })}</div>
+    <label class="lk-soc-field"><span class="lk-eyebrow">Search chats</span><input class="lk-input" type="search" data-chat-search placeholder="Name or group"></label><div class="lk-chat-conversations" data-chat-list></div>
+    <div class="lk-chat-actions">${button({ label: 'Blocked players', variant: 'quiet', attrs: 'data-chat-action="blocked"' })}${button({ label: 'Refresh', variant: 'quiet', attrs: 'data-chat-action="refresh"' })}${button({ label: 'Retry pending chat action', variant: 'primary', attrs: 'data-chat-action="retry" hidden' })}</div></section>
+    <section class="lk-panel lk-chat-thread"><header class="lk-panel-head lk-chat-head" data-chat-header><h2 class="lk-panel-title">Chats</h2></header><p class="lk-chat-status" role="status" data-chat-status>Loading chats…</p>
+    <div class="lk-chat-messages" data-chat-messages tabindex="0" aria-label="Conversation messages"></div>
+    <form class="chat-composer lk-chat-composer"><label class="lk-soc-sr" for="chat-message">Message</label><textarea class="lk-input" id="chat-message" data-chat-draft maxlength="500" rows="2" placeholder="Write a message" disabled></textarea>
+    <button class="lk-button" data-variant="primary" type="submit" disabled>Send</button><small class="lk-chat-counter" data-chat-counter>0 / 500 · Text only</small></form></section>
+    <aside class="lk-panel lk-chat-details" data-chat-details><h2 class="lk-panel-title">Conversation details</h2><p class="lk-soc-empty">Select a chat or start a message with a friend.</p></aside>
   </div>`;
 }
 
 function avatar(member: ChatMember): string {
-  return `<span class="chat-avatar" data-profile-frame="${escape(member.frame)}">${profilePicture(member.icon)}</span>`;
+  return `<span class="profile-frame-preview lk-avatar lk-chat-avatar" data-profile-frame="${escape(member.frame)}">${profilePicture(member.icon)}</span>`;
 }
 
 async function chooseFriends(friends: readonly SocialPeerDisplay[], group: boolean, title: string): Promise<{ name: string; ids: string[] } | null> {
-  const { dialog, dispose } = createGameDialog(title);
-  dialog.classList.add('chat-dialog');
-  dialog.innerHTML = `<h2>${escape(title)}</h2>${friends.length ? `<form method="dialog">
-    ${group ? '<label>Group name<input name="name" maxlength="48" required autocomplete="off"></label>' : ''}
-    <fieldset class="chat-friend-choices"><legend>${group ? 'Invite friends (up to 9)' : 'Friend'}</legend>${friends.map(friend => `<label><input type="${group ? 'checkbox' : 'radio'}" name="friends" value="${escape(friend.userId)}" ${group ? '' : 'required'}>${avatar(friend)}<span>${escape(friend.displayName)}<small>@${escape(friend.username)}</small></span></label>`).join('')}</fieldset>
-    <p role="alert" data-choice-error></p><div class="game-dialog-actions"><button value="cancel" formnovalidate>Cancel</button><button value="choose">${group ? 'Create and invite' : 'Choose friend'}</button></div></form>` : '<p>No eligible friends. Add a friend first.</p><form method="dialog"><button value="cancel">Back</button></form>'}`;
+  const { dialog, dispose } = createGameDialog(title, group ? 'md' : 'sm');
+  dialog.classList.add('lk-chat-dialog');
+  dialog.innerHTML = `${dialogHead({ title })}${friends.length ? `<form method="dialog" class="lk-dialog-body lk-chat-choose">
+    ${group ? '<label class="lk-soc-field"><span class="lk-eyebrow">Group name</span><input class="lk-input" name="name" maxlength="48" required autocomplete="off"></label>' : ''}
+    <fieldset class="lk-chat-choices"><legend class="lk-eyebrow">${group ? 'Invite friends (up to 9)' : 'Friend'}</legend>${friends.map(friend => `<label class="lk-chat-choice"><input type="${group ? 'checkbox' : 'radio'}" name="friends" value="${escape(friend.userId)}" ${group ? '' : 'required'}>${avatar(friend)}<span><b>${escape(friend.displayName)}</b><small>@${escape(friend.username)}</small></span></label>`).join('')}</fieldset>
+    <p class="lk-soc-alert" role="alert" data-choice-error></p>${dialogActions([button({ label: 'Cancel', variant: 'quiet', submit: true, attrs: 'value="cancel" formnovalidate' }), button({ label: group ? 'Create and invite' : 'Choose friend', variant: 'primary', submit: true, attrs: 'value="choose"' })])}</form>` : `<p class="lk-dialog-message">No eligible friends. Add a friend first.</p>${dialogActions([button({ label: 'Back', variant: 'primary', submit: true, attrs: 'value="cancel"' })], { form: true })}`}`;
   try {
     return await new Promise((resolve, reject) => {
       const cancel = () => { resolve(null); dialog.close(); };
@@ -140,21 +141,22 @@ export function bindFriendChat(host: HTMLElement, state: ChatUiState, friends: (
     const nearBottom = messages.scrollHeight - messages.clientHeight - previousScroll < 50;
     const pinnedFirst = [...view.conversations].sort((a, b) => Number(b.pinned) - Number(a.pinned));
     list.innerHTML = pinnedFirst.filter(entry => entry.name.toLowerCase().includes(state.query.toLowerCase())).map(entry =>
-      `<button class="chat-conversation" data-chat-select="${escape(entry.id)}" aria-pressed="${entry.id === state.selected}">${entry.kind === 'direct' ? avatar(entry.members.find(member => member.userId !== view!.selfUserId) ?? entry.members[0]) : '<span class="chat-avatar" aria-hidden="true">Group</span>'}<span><b>${escape(entry.name)}</b><small>${entry.unread ? `${entry.unread} unread · ` : ''}${entry.pinned ? 'Pinned · ' : ''}${entry.muted ? 'Muted · ' : ''}${escape(entry.lastMessage ?? 'No messages yet')}</small></span></button>`).join('') || '<p>No matching conversations.</p>';
+      `<button type="button" class="lk-chat-conversation" data-chat-select="${escape(entry.id)}" aria-pressed="${entry.id === state.selected}">${entry.kind === 'direct' ? avatar(entry.members.find(member => member.userId !== view!.selfUserId) ?? entry.members[0]) : '<span class="lk-chat-avatar lk-chat-group" aria-hidden="true">Group</span>'}<span class="lk-chat-conversation-copy"><b>${escape(entry.name)}</b><small>${entry.unread ? `${entry.unread} unread · ` : ''}${entry.pinned ? 'Pinned · ' : ''}${entry.muted ? 'Muted · ' : ''}${escape(entry.lastMessage ?? 'No messages yet')}</small></span></button>`).join('') || '<p class="lk-soc-empty">No matching conversations.</p>';
     list.scrollTop = listScroll;
-    header.innerHTML = chat ? `<h2>${escape(chat.name)}</h2><div class="chat-actions"><button data-chat-action="pin" aria-pressed="${chat.pinned}">${chat.pinned ? 'Unpin' : 'Pin'}</button><button data-chat-action="mute" aria-pressed="${chat.muted}">${chat.muted ? 'Unmute' : 'Mute'}</button></div>` : '<h2>Chats</h2>';
+    header.innerHTML = chat ? `<h2 class="lk-panel-title">${escape(chat.name)}</h2><span class="lk-panel-aside lk-chat-actions">${button({ label: chat.pinned ? 'Unpin' : 'Pin', variant: 'quiet', attrs: `data-chat-action="pin" aria-pressed="${chat.pinned}"` })}${button({ label: chat.muted ? 'Unmute' : 'Mute', variant: 'quiet', attrs: `data-chat-action="mute" aria-pressed="${chat.muted}"` })}</span>` : '<h2 class="lk-panel-title">Chats</h2>';
     const signature = JSON.stringify([state.selected, view.messages, view.hasMore]);
     if (signature !== messageSignature) {
-      messages.innerHTML = chat ? `${view.hasMore ? '<button data-chat-action="older">Load earlier messages</button>' : ''}${view.messages.map(message => {
+      messages.innerHTML = chat ? `${view.hasMore ? button({ label: 'Load earlier messages', variant: 'quiet', attrs: 'data-chat-action="older"' }) : ''}${view.messages.map(message => {
         const member = chat.members.find(person => person.userId === message.senderId);
-        return `<article class="chat-message ${message.senderId === view!.selfUserId ? 'is-self' : ''}" data-chat-message="${escape(message.id)}">${member ? avatar(member) : '<span class="chat-avatar">?</span>'}<div class="chat-message-content"><small>${escape(member?.displayName ?? message.senderName ?? 'Former member')} · <time datetime="${escape(message.createdAt)}">${escape(new Date(message.createdAt).toLocaleString())}</time></small><p>${escape(message.text)}</p></div></article>`;
-      }).join('') || '<p>No messages yet.</p>'}` : '<p>Select a conversation to read messages.</p>';
+        return `<article class="chat-message lk-chat-message ${message.senderId === view!.selfUserId ? 'is-self' : ''}" data-chat-message="${escape(message.id)}">${member ? avatar(member) : '<span class="lk-chat-avatar">?</span>'}<div class="lk-chat-bubble"><small>${escape(member?.displayName ?? message.senderName ?? 'Former member')} · <time datetime="${escape(message.createdAt)}">${escape(new Date(message.createdAt).toLocaleString())}</time></small><p>${escape(message.text)}</p></div></article>`;
+      }).join('') || '<p class="lk-soc-empty">No messages yet.</p>'}` : '<p class="lk-soc-empty">Select a conversation to read messages.</p>';
       messageSignature = signature;
       if (reset || nearBottom) messages.scrollTop = messages.scrollHeight;
       else messages.scrollTop = previousScroll;
     }
-    details.innerHTML = `${chat ? `<h2>${escape(chat.kind === 'group' ? chat.name : 'Friend details')}</h2><p>${chat.kind === 'group' ? `${chat.members.length} members + ${chat.invited?.length ?? 0} invited / 10 · Invite only` : 'Private text conversation'}</p>${chat.members.map(member => `<div class="chat-member">${avatar(member)}<span>${escape(member.displayName)}<small>${member.userId === chat.ownerId ? ' · Owner' : ''}</small></span>${chat.kind === 'group' && member.userId !== view!.selfUserId ? `<div class="chat-actions">${chat.ownerId === view!.selfUserId ? `<button data-chat-remove="${escape(member.userId)}">Remove</button>` : ''}<button data-chat-block="${escape(member.userId)}">Block</button></div>` : ''}</div>`).join('')}${chat.invited?.map(member => `<div class="chat-member">${avatar(member)}<span>${escape(member.displayName)} · Invited</span>${chat.ownerId === view!.selfUserId ? `<button data-chat-remove="${escape(member.userId)}">Cancel invite</button>` : ''}</div>`).join('') ?? ''}<div class="chat-actions">${chat.kind === 'group' ? `${chat.ownerId === view.selfUserId ? `<button data-chat-action="invite" ${chat.members.length + (chat.invited?.length ?? 0) >= 10 ? 'disabled' : ''}>Invite friend</button>` : ''}<button data-chat-action="leave">Leave group</button>` : `<button data-chat-action="block">Block player</button>`}</div>` : '<h2>Conversation details</h2><p>Choose a chat to see members.</p>'}
-      ${view.invitations.length ? `<h3>Group invitations</h3>${view.invitations.map(invite => `<article><b>${escape(invite.name)}</b><p>Invited by ${escape(invite.inviter)}</p><div class="chat-actions"><button data-chat-invite="${escape(invite.conversationId)}" data-accept="true">Accept</button><button data-chat-invite="${escape(invite.conversationId)}" data-accept="false">Decline</button></div></article>`).join('')}` : ''}`;
+    const quiet = (label: string, attrs: string) => button({ label, variant: 'quiet', attrs });
+    details.innerHTML = `${chat ? `<h2 class="lk-panel-title">${escape(chat.kind === 'group' ? chat.name : 'Friend details')}</h2><p class="lk-soc-note">${chat.kind === 'group' ? `${chat.members.length} members + ${chat.invited?.length ?? 0} invited / 10 · Invite only` : 'Private text conversation'}</p><ul class="lk-chat-members">${chat.members.map(member => `<li class="lk-chat-member">${avatar(member)}<span class="lk-chat-member-copy"><b>${escape(member.displayName)}</b>${member.userId === chat.ownerId ? '<small>Owner</small>' : ''}</span>${chat.kind === 'group' && member.userId !== view!.selfUserId ? `<span class="lk-chat-actions">${chat.ownerId === view!.selfUserId ? quiet('Remove', `data-chat-remove="${escape(member.userId)}"`) : ''}${quiet('Block', `data-chat-block="${escape(member.userId)}"`)}</span>` : ''}</li>`).join('')}${chat.invited?.map(member => `<li class="lk-chat-member">${avatar(member)}<span class="lk-chat-member-copy"><b>${escape(member.displayName)}</b><small>Invited</small></span>${chat.ownerId === view!.selfUserId ? quiet('Cancel invite', `data-chat-remove="${escape(member.userId)}"`) : ''}</li>`).join('') ?? ''}</ul><div class="lk-chat-actions">${chat.kind === 'group' ? `${chat.ownerId === view.selfUserId ? button({ label: 'Invite friend', attrs: 'data-chat-action="invite"', disabled: chat.members.length + (chat.invited?.length ?? 0) >= 10 }) : ''}${quiet('Leave group', 'data-chat-action="leave"')}` : quiet('Block player', 'data-chat-action="block"')}</div>` : '<h2 class="lk-panel-title">Conversation details</h2><p class="lk-soc-empty">Choose a chat to see members.</p>'}
+      ${view.invitations.length ? `<h3 class="lk-eyebrow">Group invitations</h3>${view.invitations.map(invite => `<article class="lk-chat-invite"><b>${escape(invite.name)}</b><small>Invited by ${escape(invite.inviter)}</small><span class="lk-chat-actions">${button({ label: 'Accept', variant: 'primary', attrs: `data-chat-invite="${escape(invite.conversationId)}" data-accept="true"` })}${quiet('Decline', `data-chat-invite="${escape(invite.conversationId)}" data-accept="false"`)}</span></article>`).join('')}` : ''}`;
     if (loadedId !== state.selected) {
       draft.value = state.selected ? state.drafts.get(state.selected) ?? '' : '';
       loadedId = state.selected;
@@ -287,7 +289,7 @@ export function bindFriendChat(host: HTMLElement, state: ChatUiState, friends: (
       }
       if (action === 'blocked') {
         const { dialog, dispose } = createGameDialog('Blocked players');
-        dialog.innerHTML = `<h2>Blocked players</h2><p>Blocked players cannot message you or send new friend requests.</p>${view?.blocked.map(member => `<p>${escape(member.displayName)} <button data-chat-unblock="${escape(member.userId)}">Unblock</button></p>`).join('') || '<p>No blocked players.</p>'}<form method="dialog"><button>Back</button></form>`;
+        dialog.innerHTML = `${dialogHead({ title: 'Blocked players' })}<div class="lk-dialog-body"><p class="lk-dialog-message">Blocked players cannot message you or send new friend requests.</p>${view?.blocked.length ? `<ul class="lk-chat-members">${view.blocked.map(member => `<li class="lk-chat-member">${avatar(member)}<span class="lk-chat-member-copy"><b>${escape(member.displayName)}</b></span>${kitButton({ label: 'Unblock', variant: 'quiet', attrs: `data-chat-unblock="${escape(member.userId)}"` })}</li>`).join('')}</ul>` : '<p class="lk-soc-empty">No blocked players.</p>'}</div>${dialogActions([kitButton({ label: 'Back', variant: 'primary', submit: true })], { form: true })}`;
         const userId = await new Promise<string | null>((resolve, reject) => {
           const cancel = () => { resolve(null); dialog.close(); };
           dialog.addEventListener('close', () => resolve(null), { once: true });

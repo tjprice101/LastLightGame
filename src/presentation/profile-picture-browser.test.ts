@@ -22,13 +22,13 @@ describe('profile picture collection', () => {
     browse.focus();
     const result = chooseProfilePicture(account, 'ember');
     expect(document.querySelectorAll('[data-picture]')).toHaveLength(41);
-    expect(document.querySelectorAll('[data-picture] > .picture-tile-art')).toHaveLength(41);
+    expect(document.querySelectorAll('[data-picture] > .lk-pic-art')).toHaveLength(41);
     for (const tile of Array.from(document.querySelectorAll('[data-picture]'))) {
       expect(tile.querySelector(':scope > b')).not.toBeNull();
       expect(tile.querySelector(':scope > small')).not.toBeNull();
     }
-    expect(document.querySelector('[data-picture="profile:tide:omnic"] .picture-locked-art img')).not.toBeNull();
-    expect(document.querySelector('[data-picture="profile:ember:base"] .picture-locked-art')).toBeNull();
+    expect(document.querySelector('[data-picture="profile:tide:omnic"] .lk-pic-locked img')).not.toBeNull();
+    expect(document.querySelector('[data-picture="profile:ember:base"] .lk-pic-locked')).toBeNull();
     document.querySelector<HTMLButtonElement>('[data-picture-filter="unlocked"]')!.click();
     expect(document.querySelectorAll('[data-picture]:not([hidden])')).toHaveLength(3);
     document.querySelector<HTMLButtonElement>('[data-picture="profile:ember:omnic"]')!.click();
@@ -44,9 +44,9 @@ describe('profile picture collection', () => {
     const result = chooseProfilePicture(account, 'neutral');
     document.querySelector<HTMLButtonElement>('[data-picture="profile:tide:omnic"]')!.click();
     expect(document.querySelector<HTMLButtonElement>('[data-dialog-value="use"]')!.disabled).toBe(true);
-    expect(document.querySelector('.picture-preview-art .picture-locked-art img')).not.toBeNull();
-    expect(document.querySelectorAll('.picture-use-avatar .picture-locked-art')).toHaveLength(3);
-    expect(document.querySelector('.picture-preview-art .picture-lock')?.textContent).toBe('Locked');
+    expect(document.querySelector('[data-picture-preview-art] .lk-pic-locked img')).not.toBeNull();
+    expect(document.querySelector('.lk-pic-requirement .lk-eyebrow')?.textContent).toBe('Locked');
+    expect(document.querySelector('[data-picture-preview-art] .lk-pic-lock')?.textContent).toBe('Locked');
     document.querySelector('dialog')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(await result).toBeNull();
     expect(account).toEqual(before);

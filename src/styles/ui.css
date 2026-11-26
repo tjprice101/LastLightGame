@@ -117,6 +117,5 @@ html body .ll-ui .ll-field select:focus-visible { outline: 2px solid var(--gild-
 .ll-player-info h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); }
 .ll-player-save-data { display: grid; gap: 1rem; min-width: 0; }
 ll-player-save-data { display: block; min-width: 0; grid-column: 1 / -1; }
-.online-profile > h1 { grid-column: 1 / -1; }
 
 @media (max-width: 480px) { .ll-title-play { grid-template-columns: 1fr; } }

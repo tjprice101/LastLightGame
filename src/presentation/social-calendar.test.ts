@@ -32,18 +32,18 @@ describe('real social/calendar dialogs', () => {
     const transport = vi.fn(async () => fixture());
     opened = openSocialCalendar('attendance', { identity: 'self', state: {}, friends: () => friends, transport, onError: vi.fn() });
     await flush();
-    expect(document.querySelectorAll('.attendance-ladder > li.luster-stagger-item')).toHaveLength(30);
+    expect(document.querySelectorAll('.lk-cal-ladder > li.luster-stagger-item')).toHaveLength(30);
     document.querySelector<HTMLButtonElement>('[data-calendar-refresh]')!.click();
     await flush();
     expect(document.querySelectorAll('.luster-stagger-item')).toHaveLength(0);
     document.querySelector<HTMLButtonElement>('[data-calendar-tab="gifts"]')!.click();
     await flush();
-    expect(document.querySelectorAll('.social-gift-options > label.luster-stagger-item').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.lk-cal-gift-options > label.luster-stagger-item').length).toBeGreaterThan(0);
   });
   it('shows ordinal rewards only for the real month length and no automatic claims', async () => {
     const host = document.createElement('div');
     host.innerHTML = attendanceMarkup(fixture());
-    expect(host.querySelectorAll('.attendance-ladder li')).toHaveLength(30);
+    expect(host.querySelectorAll('.lk-cal-ladder li')).toHaveLength(30);
     expect(host.textContent).not.toContain('Attendance 31');
     expect(host.textContent?.toLowerCase()).toContain('no catch-up');
     const transport = vi.fn(async () => fixture());
@@ -168,22 +168,21 @@ describe('real social/calendar dialogs', () => {
     expect(document.querySelector('[data-calendar-claim]')).not.toBeNull();
     expect(document.querySelectorAll('dialog')).toHaveLength(1);
   });
-  it('pages mailbox messages and long message bodies without dropping content', async () => {
+  it('lists every letter in one scrolling list with an exact count, and pages only long message bodies (D-502)', async () => {
     const makeMail = (index: number) => ({
       id: `mail-${index}`, title: `Message ${index}`, body: `${'A'.repeat(1201)}😀`, sender: 'System',
-      createdAt: '2026-11-04T12:00:00Z', read: true, claimed: true, informational: true,
-      attachment: { fractalis: 0, lycalis: 0, materials: {} },
+      createdAt: '2026-11-04T12:00:00Z', read: index > 2, claimed: index !== 5, informational: index !== 5,
+      attachment: { fractalis: index === 5 ? 100 : 0, lycalis: 0, materials: {} },
     });
     const mails = Array.from({ length: 5 }, (_, index) => makeMail(index + 1));
-    const transport = vi.fn(async (command: SocialCalendarCommand) => command.kind === 'readMail'
-      ? { ...fixture(), mail: mails } : { ...fixture(), mail: mails });
+    const transport = vi.fn(async () => ({ ...fixture(), mail: mails }));
     opened = openSocialCalendar('mail', { identity: 'self', state: {}, friends: () => friends, transport, onError: vi.fn() });
     await flush();
-    expect(document.querySelectorAll('[data-calendar-mail]')).toHaveLength(4);
-    document.querySelector<HTMLButtonElement>('[data-calendar-mail-page="1"]')!.click();
-    expect(document.querySelectorAll('[data-calendar-mail]')).toHaveLength(1);
-    expect(document.querySelector('[data-calendar-mail]')?.getAttribute('data-calendar-mail')).toBe('mail-5');
-    document.querySelector<HTMLButtonElement>('[data-calendar-mail-page="-1"]')!.click();
+    expect(document.querySelectorAll('[data-calendar-mail]')).toHaveLength(5);
+    expect(document.querySelector('[data-calendar-mail-page]')).toBeNull();
+    expect(document.querySelector('[data-calendar-mail-count]')?.textContent).toBe('2 unread · 5 letters');
+    expect(document.querySelectorAll('[data-calendar-claim]')).toHaveLength(1);
+    expect(document.querySelector('[data-calendar-claim]')?.getAttribute('data-calendar-claim')).toBe('mail-5');
     document.querySelector<HTMLButtonElement>('[data-calendar-mail="mail-1"]')!.click();
     await flush();
     expect(document.querySelector('[data-calendar-body-page]')).not.toBeNull();
@@ -203,15 +202,15 @@ describe('real social/calendar dialogs', () => {
     host.innerHTML = socialCalendarMarkup(fixture(), 'gifts', friends);
     expect(Array.from(host.querySelectorAll<HTMLInputElement>('input[name="gift"]'), input => input.value))
       .toEqual(['fractalis', 'lycalis', 'infernic-common']);
-    expect(host.querySelectorAll('.social-gift-attachment .currency-icon')).toHaveLength(2);
-    expect(Array.from(host.querySelectorAll('.info-number'), node => node.textContent))
+    expect(host.querySelectorAll('.lk-cal-gift-option .currency-icon')).toHaveLength(2);
+    expect(Array.from(host.querySelectorAll('.lk-cal-gift-amount'), node => node.textContent))
       .toEqual(['1,000 Prismatica', '10 Null-Prismatica', '10 Seed of Infernic']);
     host.innerHTML = socialCalendarMarkup({ ...fixture(), mail: [{
       id: 'large-reward', title: 'Saved gift', sender: 'Friend', body: 'Mail', read: false, createdAt: '2026-11-04T12:00:00Z',
       informational: false, claimed: false,
       attachment: { fractalis: Number.MAX_SAFE_INTEGER, lycalis: 0, materials: {} },
     }] }, 'mail', friends);
-    expect(host.querySelector('[data-calendar-mail] .info-number')?.textContent)
+    expect(host.querySelector('[data-calendar-mail] .lk-cal-attachment')?.textContent)
       .toBe('9,007,199,254,740,991 Prismatica');
     expect(host.querySelector('[data-calendar-claim]')?.getAttribute('data-calendar-claim')).toBe('large-reward');
   });

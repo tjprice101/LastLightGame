@@ -6,15 +6,16 @@ import { resolve } from 'node:path';
 const motion = vi.hoisted(() => ({ reduced: false }));
 vi.mock('./settings', () => ({ reducedMotion: () => motion.reduced }));
 import { animateSocial, glintPicturePreview, resetSocialEntrance } from './social-luster';
+import { chatShell } from './friend-chat';
 
 function profile(tab: 'info' | 'friends'): HTMLElement {
-  document.body.innerHTML = `<section class="ref-profile profile-layout"><nav><button data-profile-tab="info" aria-pressed="${tab === 'info'}"></button><button data-profile-tab="friends" aria-pressed="${tab === 'friends'}"></button></nav>
-    <form class="online-profile-panel"><div class="profile-main-avatar"></div></form><div class="online-profile-statistics"><article class="profile-metric"></article><article class="profile-story"></article></div>
-    <aside class="ref-profile-right"><section></section><section></section></aside></section>`;
+  document.body.innerHTML = `<section class="lk-screen" data-menu-screen="profile"><div class="lk-soc" data-social-view="${tab}">
+    <section class="lk-panel" data-profile-card><div class="profile-main-avatar"></div></section>
+    <div class="lk-soc-main"><dl class="lk-stats" data-profile-metrics><div class="lk-stat"></div></dl><div class="lk-soc-panels"><section class="lk-panel"></section><section class="lk-panel"></section><section class="lk-panel"></section></div></div></div></section>`;
   return document.body;
 }
 function chats(): HTMLElement {
-  document.body.innerHTML = '<section class="ref-profile profile-chat-layout"><div class="friend-chat-layout"><section></section><section></section><aside></aside></div></section>';
+  document.body.innerHTML = '<section class="lk-screen"><div class="lk-soc lk-soc-chats" data-social-view="chats"><div class="lk-chat"><section class="lk-panel"></section><section class="lk-panel"></section><aside class="lk-panel"></aside></div></div></section>';
   return document.body;
 }
 const playing = () => document.querySelectorAll('.luster-sheen, .luster-stagger-item').length > 0;
@@ -52,22 +53,24 @@ describe('Social entrance (D-465)', () => {
   it('stays static under Reduce motion', () => {
     motion.reduced = true;
     animateSocial(profile('info'));
-    document.body.insertAdjacentHTML('beforeend', '<div class="picture-preview-art"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div data-picture-preview-art></div>');
     glintPicturePreview(document.body);
     expect(playing()).toBe(false);
   });
 });
 
-describe('Social and Settings Jewel & Gold skin (D-465)', () => {
+describe('Social and Settings skin (D-465, D-498)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('uses tokens instead of the old mono-gray surfaces', () => {
-    for (const name of ['settings-panel.css', 'profile-layout.css', 'friend-chat.css', 'profile-picture-browser.css']) {
-      expect(css(name), name).not.toMatch(/#(131314|131315|151518|1a1a1c|eee|ededf0|b5b5bc|303034|2d2d31)\b/i);
-      expect(css(name), name).toContain('var(--gild-');
-    }
+    expect(css('settings-panel.css')).not.toMatch(/#(131314|131315|151518|1a1a1c|eee|ededf0|b5b5bc|303034|2d2d31)\b/i);
     expect(css('settings-panel.css')).not.toContain('Segoe UI');
+    const social = css('../ui-kit/screens/social.css');
+    expect(social).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(social).not.toMatch(/!important\s*[;}]/);
+    expect(social).not.toMatch(/:not\(#_\)\s*[{,:.]/);
   });
-  it('visually hides the chat composer label outside the Player info grid', () => {
-    expect(css('friend-chat.css')).toMatch(/\.chat-composer > label \{[^}]*clip-path: inset\(50%\)/);
+  it('visually hides the chat composer label', () => {
+    expect(css('../ui-kit/screens/social.css')).toMatch(/\.lk-soc-sr \{[^}]*clip-path: inset\(50%\)/);
+    expect(document.createRange().createContextualFragment(chatShell()).querySelector('.chat-composer > label')?.classList.contains('lk-soc-sr')).toBe(true);
   });
 });

@@ -8,21 +8,19 @@ import { lusterSheen, staggerIn } from './luster';
  */
 
 const panelSelector = [
-  '.online-profile-panel', '.profile-metric', '.profile-story', '.profile-collection', '.profile-account',
-  '.ref-profile-right > section', '.ref-profile-social:not([hidden]) .profile-friends-list',
-  '.ref-profile-social:not([hidden]) .profile-friends-sidebar > section', '.friend-chat-layout > :is(section, aside)',
+  '[data-profile-card]', '[data-profile-metrics] > .lk-stat', '.lk-soc-panels > .lk-panel',
+  '.lk-soc-friends > .lk-panel', '.lk-soc-side > .lk-panel', '.lk-chat > .lk-panel',
 ].join(', ');
 
 let shownView: string | null = null;
 
 function socialView(screen: HTMLElement): string {
   if (screen.dataset.friendProfile) return `friend:${screen.dataset.friendProfile}`;
-  if (screen.classList.contains('profile-chat-layout')) return 'chats';
-  return screen.querySelector<HTMLElement>('[data-profile-tab][aria-pressed="true"]')?.dataset.profileTab ?? 'info';
+  return screen.dataset.socialView ?? 'info';
 }
 
 export function animateSocial(host: ParentNode): () => void {
-  const screen = host.querySelector<HTMLElement>('.ref-profile');
+  const screen = host.querySelector<HTMLElement>('[data-social-view]');
   if (!screen) {
     shownView = null;
     return () => {};
@@ -43,12 +41,12 @@ export function resetSocialEntrance(): void {
 
 /** Profile picture browser: tiles cascade in when the dialog opens. */
 export function animatePictureBrowser(dialog: HTMLElement): () => void {
-  const collection = dialog.querySelector<HTMLElement>('.picture-collection');
+  const collection = dialog.querySelector<HTMLElement>('.lk-pic-collection');
   return collection ? staggerIn(collection, '[data-picture]:not([hidden])', { stepMs: 30, maxSteps: 12, durationMs: 320 }) : () => {};
 }
 
 /** Profile picture browser: the preview glints when the player picks a different picture (not on filter changes). */
 export function glintPicturePreview(dialog: HTMLElement): () => void {
-  const art = dialog.querySelector<HTMLElement>('.picture-preview-art');
+  const art = dialog.querySelector<HTMLElement>('[data-picture-preview-art]');
   return art ? lusterSheen(art, 800) : () => {};
 }

@@ -144,19 +144,19 @@ describe('online profile presentation', () => {
     account.squad = ['ember'];
     const before = structuredClone(account);
     document.body.innerHTML = onlineProfile(account, profile);
-    expect(document.querySelector('.profile-squad .ref-panel-heading')?.textContent).toBe('Squad · 1 of 3');
-    expect(document.querySelector('.profile-squad .ref-panel-heading button')).toBeNull();
-    expect(document.querySelector('.profile-squad [data-team-detail="ember"]')).not.toBeNull();
-    expect(document.querySelector('.profile-squad .compact-portrait img')?.getAttribute('src')).toContain('character-faces/');
-    expect(document.querySelectorAll('.profile-squad [data-team-view="formation"]')).toHaveLength(2);
+    expect(document.querySelector('[data-profile-squad] .lk-panel-title')?.textContent).toBe('Squad · 1 of 3');
+    expect(document.querySelector('[data-profile-squad] .lk-panel-head button')).toBeNull();
+    expect(document.querySelector('[data-profile-squad] [data-team-detail="ember"]')).not.toBeNull();
+    expect(document.querySelector('[data-profile-squad] .compact-portrait img')?.getAttribute('src')).toContain('character-faces/');
+    expect(document.querySelectorAll('[data-profile-squad] [data-team-view="formation"]')).toHaveLength(2);
     expect(account).toEqual(before);
   });
   it('omits the redundant Requests navigation button while retaining request controls', () => {
     document.body.innerHTML = onlineProfile(emptyAccount(), profile, {
       friends: [], incoming: [], outgoing: [],
     }, 'friends');
-    expect(document.querySelectorAll('.ref-market-tabs [data-profile-tab]')).toHaveLength(3);
-    expect(document.querySelectorAll('.ref-market-tabs [data-social-calendar]')).toHaveLength(3);
+    expect(document.querySelectorAll('.lk-screen-actions [data-profile-tab]')).toHaveLength(3);
+    expect(document.querySelectorAll('.lk-screen-actions [data-social-calendar]')).toHaveLength(3);
     expect(document.querySelector('[data-open-friend-requests]')).toBeNull();
     expect(document.querySelector('[data-social-tab="incoming"]')).not.toBeNull();
     expect(document.querySelector('[data-social-tab="outgoing"]')).not.toBeNull();
@@ -209,8 +209,8 @@ describe('online profile presentation', () => {
     const formCount = starters.length * 6 + creatures.filter(creature => creature.mode && creature.mode !== 'machines').length;
     expect(html).toContain(`max="${formCount}"`);
     expect(html).toContain(`3/${formCount}`);
-    expect(html).toContain('<span>Standard</span><b>12/200</b><b>24/500</b>');
-    expect(html).toContain('<span>Roses</span><b>8/200</b><b>9/500</b>');
+    expect(html).toContain('<th scope="row">Standard</th><td>12/200</td><td>24/500</td>');
+    expect(html).toContain('<th scope="row">Roses</th><td>8/200</td><td>9/500</td>');
     expect(html).toContain('14 h 22 m');
     expect(html).toContain('data-copy-profile="LL-ABCD-1234"');
     expect(html).toContain('data-copy-profile="ABCD1234"');
@@ -232,10 +232,10 @@ describe('online profile presentation', () => {
     account.storyCompleted = 50;
     account.conduits = { 'vigil-core': 3, 'bastion-lock': 0 };
     const html = onlineProfile(account, { ...profile, totalDraws: 17, icon: 'ember' });
-    expect(html).toContain(`50 / ${storyRules.stages}`);
-    expect(html).toContain('2 / 6');
-    expect(html).toContain(`<h2>Element-Bearers</h2><p><strong>1</strong><span> / ${starters.length}</span>`);
-    expect(html).toContain('<span>Conduit types</span><progress value="1" max="99"');
+    expect(html).toContain(`50<small> / ${storyRules.stages}</small>`);
+    expect(html).toContain('2<small> / 6</small>');
+    expect(html).toContain(`<dt class="lk-stat-label">Element-Bearers</dt><dd class="lk-stat-value">1<small> / ${starters.length}</small>`);
+    expect(html).toMatch(/Conduit types<\/span><div class="lk-bar">.*?aria-valuemax="99" aria-valuenow="1"/);
     expect(html).toContain('<dt>Total summons</dt><dd>17</dd>');
     expect(html).toContain('character-faces/infernis.png');
     expect(html).toContain('draggable="false"');
@@ -254,7 +254,7 @@ describe('online profile presentation', () => {
 
   it('renders real friend/request lists without exposing private account data', () => {
     const peer = { userId: 'user-2', username: 'Friend', displayName: '<Friend>', icon: 'neutral', frame: 'default' };
-    const html = onlineProfile(emptyAccount(), profile, { friends: [peer], incoming: [peer], outgoing: [peer] });
+    const html = onlineProfile(emptyAccount(), profile, { friends: [peer], incoming: [peer], outgoing: [peer] }, 'friends');
     expect(html).toContain('Friends · 1');
     for (const kind of ['acceptFriendRequest', 'declineFriendRequest', 'cancelFriendRequest']) {
       expect(html).toContain(`data-friend-action="${kind}"`);
@@ -273,19 +273,19 @@ describe('online profile presentation', () => {
     const peer = { userId: 'peer', username: 'Actual_Peer', displayName: 'Actual Peer', icon: 'neutral', frame: 'default', online: true, lastSeenAt: '2026-10-11T00:00:00Z' };
     const host = document.createElement('div');
     host.innerHTML = onlineProfile(emptyAccount(), { ...profile, friendCode: 'LL-ABCD-1234' }, { friends: [peer], incoming: [peer], outgoing: [peer] }, 'friends');
-    expect(host.querySelector('.ref-profile-right')?.hasAttribute('hidden')).toBe(true);
-    expect(host.querySelector('.profile-friends-list [data-friend-name]')).not.toBeNull();
-    expect(host.querySelector('.profile-friends-sidebar #online-friend-form')).not.toBeNull();
+    expect(host.querySelector('[data-profile-squad]')).toBeNull();
+    expect(host.querySelector('[data-social-friends] [data-friend-name]')).not.toBeNull();
+    expect(host.querySelector('.lk-soc-side #online-friend-form')).not.toBeNull();
     expect(host.querySelector('[data-social-tab="incoming"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('[data-social-panel="incoming"]')?.hasAttribute('hidden')).toBe(false);
     expect(host.querySelector('[data-social-panel="outgoing"]')?.hasAttribute('hidden')).toBe(true);
-    expect(host.querySelector('.profile-friend-requests [data-presence-user]')).toBeNull();
+    expect(host.querySelector('[data-social-requests] [data-presence-user]')).toBeNull();
     expect(host.querySelector('[data-presence-user]')?.textContent).toBe('Online');
     expect(host.textContent).not.toMatch(/Beacon Seeker|Sample codes|Sample data|Chat room/);
     host.innerHTML = onlineProfile(emptyAccount(), profile, { friends: [peer], incoming: [], outgoing: [peer] }, 'friends', 'outgoing');
     expect(host.querySelector('[data-social-tab="outgoing"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('[data-social-panel="outgoing"]')?.hasAttribute('hidden')).toBe(false);
-    expect(host.querySelector('.profile-friends-list [data-friend-name]')).not.toBeNull();
+    expect(host.querySelector('[data-social-friends] [data-friend-name]')).not.toBeNull();
   });
 
   it('refreshes only friend presence without replacing editor inputs or request tabs', () => {

@@ -132,7 +132,7 @@ describe('Jewel & Gold tokens', () => {
     expect(owner).toContain('--reference-line: var(--gild-line)');
     expect(css('presentation/menu-reference-rollout.css')).not.toMatch(/--reference-[a-z-]+:/);
     expect(css('neutral-theme.css')).not.toContain('--gold:');
-    for (const file of ['presentation/menu-reference.css', 'presentation/menu-reference-rollout.css', 'presentation/social-calendar.css'])
+    for (const file of ['presentation/menu-reference.css', 'presentation/menu-reference-rollout.css', 'ui-kit/screens/social.css'])
       expect(css(file)).not.toMatch(/peach|#ffa15d/i);
   });
 

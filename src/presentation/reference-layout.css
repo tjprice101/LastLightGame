@@ -126,46 +126,6 @@ html body .sanctuary-shell .ref-copy-management .captured-stage { display: flex;
 .ref-component-count { display: flex; align-items: center; gap: .4rem; font-size: .7rem; color: #a9a9ae; }
 .ref-component-count img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 
-.ref-market-tabs { grid-column: 1 / -1; display: flex; gap: var(--space-1); flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
-html body .sanctuary-shell :is(.ref-market-tabs) button { border: 1px solid #2d2d31; border-radius: .5rem; background: #1a1a1c; color: #a9a9ae; font-size: var(--ui-label); padding: var(--space-1) var(--space-3); }
-html body .sanctuary-shell :is(.ref-market-tabs) button:is([aria-current], [aria-pressed=true]) { background: #f4f4f5; color: #0b0b0c; }
-
-html body .sanctuary-shell .ref-profile { grid-template-columns: 19rem minmax(0, 1fr) 18rem; grid-template-rows: auto minmax(0, 1fr); }
-.ref-profile .online-profile-panel { overflow: auto; }
-.ref-profile .online-profile-panel h2 { font-size: .8rem; }
-.ref-profile .online-profile-panel label { display: flex; flex-direction: column; gap: .35rem; font-size: .75rem; }
-.ref-profile-code { display: flex; flex-direction: column; gap: .3rem; }
-.ref-profile-code small { font-size: .65rem; color: #707076; }
-.ref-profile-code b { font-size: .8rem; }
-.ref-profile-icons { border: 0; padding: 0; margin: .4rem 0; display: flex; flex-wrap: wrap; gap: .45rem; }
-.ref-profile-icons legend { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: #707076; margin-bottom: .5rem; }
-.ref-profile-icons label { position: relative; }
-html body .sanctuary-shell .ref-profile-icons input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; cursor: pointer; }
-.ref-profile-icons label > span { display: grid; place-items: center; width: max(44px, 2.75rem); height: max(44px, 2.75rem); border: 1px solid #2d2d31; border-radius: 50%; background: #242427; overflow: hidden; }
-.ref-profile-icons input:checked + span { border-color: #f4f4f5; background: #f4f4f5; color: #0b0b0c; }
-.ref-profile-icons input:focus-visible + span { outline: 2px solid #f4f4f5; outline-offset: 3px; }
-.ref-profile-icons :is(img, .character-idle) { width: 100%; height: 100%; object-fit: contain; }
-.ref-bio-label { display: flex; justify-content: space-between; gap: .5rem; }
-.ref-profile-save-note { font-size: .7rem; color: #a9a9ae; }
-html body .sanctuary-shell .ref-profile .online-profile-statistics { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: .9rem; min-height: 0; overflow: auto; }
-.ref-profile .online-profile-statistics article { display: flex; flex-direction: column; padding: .95rem; border: 1px solid #2d2d31; background: #131314; border-radius: .9rem; min-width: 0; min-height: 0; overflow: auto; }
-.ref-profile .online-profile-statistics h2 { font-size: .8rem; margin-bottom: .6rem; }
-.ref-profile .online-profile-statistics dl { display: grid; grid-template-columns: 1fr auto; gap: .5rem; font-size: .78rem; margin: 0; }
-.ref-profile .online-profile-statistics dt { color: #a9a9ae; }
-.ref-profile .online-profile-statistics dd { margin: 0; text-align: right; }
-.ref-profile .online-profile-statistics p { font-size: .7rem; color: #a9a9ae; margin-top: .5rem; }
-.ref-profile-right { display: flex; flex-direction: column; gap: .9rem; min-height: 0; overflow: auto; }
-
-.ref-profile-right > section { flex: 1; }
-.ref-profile-right p { font-size: .75rem; color: #a9a9ae; }
-.ref-profile-social { min-height: 0; }
-html body .sanctuary-shell .ref-profile .online-friends { height: 100%; margin: 0; overflow: auto; display: flex; flex-direction: column; }
-.ref-profile .online-friends :is(p, input, button, label) { font-size: .75rem; }
-.ref-profile .online-friends ul { list-style: none; padding: 0; }
-.ref-profile .online-friend { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .6rem 0; border-bottom: 1px solid #2d2d31; }
-.ref-profile .online-friend .profile-frame-preview { width: 2.6rem; height: 2.6rem; }
-.ref-profile .online-friend > div:last-child { display: flex; gap: .3rem; }
-.ref-profile .online-friends nav { display: flex; flex-wrap: wrap; gap: .3rem; }
 html body .sanctuary-shell .ref-play { display: grid; align-items: stretch; grid-template-columns: 16rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .ref-activity-sidebar { grid-column: 1; grid-row: 1; height: 100%; overflow: hidden; }
 html body .sanctuary-shell .ref-play .activity-categories { display: flex; position: static; flex: 1; flex-direction: column; flex-wrap: nowrap; align-self: stretch; min-width: 0; min-height: 0; overflow: auto; width: 100%; padding: 0; border: 0; background: none; }
@@ -250,8 +210,6 @@ html body #summon-information .banner-rate-filters button { min-height: 44px; }
   .ref-rate-columns { display: grid; grid-template-columns: 1fr 1fr; }
   .ref-rate-tier .ref-scroll { max-height: 15rem; }
 
-  html body .sanctuary-shell .ref-profile { grid-template-columns: 1fr; grid-template-rows: auto; }
-  html body .sanctuary-shell .ref-profile .online-profile-statistics { grid-template-rows: auto; }
   html body .sanctuary-shell .ref-play { grid-template-columns: 1fr; grid-template-rows: auto; }
   .ref-activity-sidebar { grid-column: 1; grid-row: 1; }
   html body .sanctuary-shell .ref-play .activity-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .7rem; }
@@ -393,7 +351,7 @@ html body .master-art-pending { display: grid; place-items: center; min-height: 
   html body .sanctuary-shell .sanctuary-brand { align-self: start; padding-top: .35rem; }
 
 }
-html body .sanctuary-shell :is(.ref-profile-code small, .ref-profile-icons legend, .ref-slot-empty, .ref-copy-management .captured-abilities h4, .ref-copy-management .captured-equipment h4, .eyebrow) { color: #b5b5bc; }
+html body .sanctuary-shell :is(.ref-slot-empty, .ref-copy-management .captured-abilities h4, .ref-copy-management .captured-equipment h4, .eyebrow) { color: #b5b5bc; }
 
 html body :is(.sanctuary-shell, .online-account, .settings-drawer) :is(.primary-button, .game-confirm-button):disabled { opacity: 1; color: #b5b5bc; background: #242427; border-color: #55555b; }
 

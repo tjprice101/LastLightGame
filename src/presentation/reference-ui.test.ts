@@ -357,12 +357,12 @@ describe('replacement reference screen structures', () => {
       friendCode: 'LL-ABCD-1234', playerId: 'ABCD-1234' };
     const social = { friends: [], incoming: [], outgoing: [] };
     const info = onlineProfile(wallet, profile, social);
-    expect(info).toContain('data-profile-tab="info" aria-pressed="true"');
-    expect(info).toContain('class="ref-profile-social" hidden');
+    expect(info).toContain('aria-pressed="true" data-profile-tab="info"');
+    expect(info).not.toContain('data-social-friends');
     expect(info).toContain('data-copy-profile="LL-ABCD-1234"');
     expect(info).toContain('Earlier history is not reconstructed.');
     const friends = onlineProfile(wallet, profile, social, 'friends');
-    expect(friends).toContain('class="online-profile-statistics" hidden');
+    expect(friends).not.toContain('data-profile-metrics');
     expect(friends).toContain('data-friend-search');
     expect(friends).toContain('data-refresh-social');
   });

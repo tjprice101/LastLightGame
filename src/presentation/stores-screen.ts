@@ -174,7 +174,7 @@ function eventDevourerStore(account: Account | null, access: EventAccess): Html 
 }
 
 function framePreview(id: string): Html {
-  return `<span class="profile-frame-preview" data-profile-frame="${id}"><span>L/L</span></span>`;
+  return `<span class="profile-frame-preview lk-avatar" data-profile-frame="${id}"><span>L/L</span></span>`;
 }
 
 function cosmeticStore(account: Account | null, profile: OnlineProfileDisplay | null, selected: string): Html {

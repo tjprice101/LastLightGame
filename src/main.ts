@@ -133,7 +133,7 @@ import './presentation/button-style.css';
 import { installButtonStyle } from './presentation/button-style';
 import { applyLeaderTheme, leaderElement } from './presentation/leader-theme';
 import { applyAccent } from './ui-kit/accent';
-import { dialogHead } from './ui-kit/html';
+import { button as kitButton, dialogHead, panel as kitPanel, screen as kitScreen } from './ui-kit/html';
 import { installMotion } from './ui-kit/motion';
 import { actionFx, sceneKick, setSceneKick } from './ui-kit/fx';
 import { mountTitle, mountPlayerInfo, mountStarterSelection, unmountTitle, type OnlineSaveRequest } from './ui/mount';
@@ -175,6 +175,7 @@ import './ui-kit/screens/collections.css';
 import './ui-kit/screens/sheet.css';
 import './ui-kit/screens/loot.css';
 import './ui-kit/screens/reward.css';
+import './ui-kit/screens/social.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -483,7 +484,7 @@ function updateProfileAvatar(): void {
   const avatar = app.querySelector<HTMLButtonElement>('.lk-topbar [data-page="profile"]');
   if (!avatar) return;
   const preview = document.createElement('span');
-  preview.className = 'profile-frame-preview online-header-avatar';
+  preview.className = 'profile-frame-preview lk-avatar online-header-avatar';
   preview.dataset.profileFrame = playerProfile.frame;
   preview.innerHTML = profilePicture(playerProfile.icon);
   avatar.replaceChildren(preview);
@@ -961,7 +962,7 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary']);
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'profile']);
 let lastRenderedPage: string | null = null;
 
 function renderMenu(): void {
@@ -1018,7 +1019,8 @@ function renderMenu(): void {
               : menuPage === 'conduit-store' ? conduitStore(account, storeConduit, storeRarity, arrive)
                 : menuPage === 'conduit-upgrade' ? conduitUpgradeMenu(account, upgradeConduitSelection, arrive)
                   : menuPage === 'collections' || menuPage === 'archives' || menuPage === 'glossary' ? archives(account, menuPage === 'glossary' ? 'creatures' : 'characters', arrive)
-                    : '';
+                    : menuPage === 'profile' ? profileScreen()
+                      : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -1755,16 +1757,22 @@ function teamState(): ReferenceTeamState {
   return { view: teamView, selected: selectedCharacter ?? getStarter(journey.profile.starterId).id, capture: selectedCapture, element: teamElement, sort: teamSort, query: teamQuery, tab: characterTab };
 }
 
+/** Social (D-498 step N8b). The isolated workspace and the debug profile have no online account, so they say so. */
+function profileScreen(): string {
+  const unavailable = (title: string, flavour: string, copy: string, label: string) => kitScreen({ page: 'profile', title, flavour,
+    body: kitPanel(`<div class="lk-copy">${copy}</div>${kitButton({ label, attrs: 'data-exit-debug' })}`, { title: 'Online account required' }) });
+  if (menuWorkspace) return unavailable('Social', 'Friends, chat, attendance and mail need a signed-in online account.',
+    '<p>Friends, chat, attendance, gifts, mail and public profile editing require a signed-in online account. They are unavailable in this isolated local workspace; no real account is accessed.</p><p>Local gameplay and settings use the temporary test save. Resetting or reloading discards only this test session.</p>', 'Reset test save');
+  if (gameStorage.active) return unavailable('Debug Player info', 'This test profile lives only in memory.',
+    '<p>Real save-data management and online accounts are disabled here.</p><p>Exit debug or reload to return to your real progress.</p>', 'Exit debug');
+  return viewedFriend ? friendProfileScreen(viewedFriend.account, { ...viewedFriend.profile, userId: viewedFriend.userId })
+    : onlineProfile(account, playerProfile, socialDisplay, profileTab, friendRequestTab);
+}
+
 function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
   if (!journey.profile) throw new Error('A saved Element-Bearer is required.');
   const starter = getStarter(journey.profile.starterId);
   if (page === 'battle') return '<div id="battle-root"></div>';
-  if (page === 'profile') return menuWorkspace
-    ? '<section class="ref-panel"><h1 tabindex="-1">Social · Online account required</h1><p>Friends, chat, attendance, gifts, mail and public profile editing require a signed-in online account. They are unavailable in this isolated local workspace; no real account is accessed.</p><p>Local gameplay and settings use the temporary test save. Resetting or reloading discards only this test session.</p><button class="text-button" data-exit-debug>Reset test save</button></section>'
-    : gameStorage.active
-    ? '<section class="ref-panel"><h1 tabindex="-1">Debug Player info</h1><p>This test profile lives only in memory. Real save-data management and online accounts are disabled here.</p><p>Exit debug or reload to return to your real progress.</p><button class="text-button" data-exit-debug>Exit debug</button></section>'
-    : viewedFriend ? friendProfileScreen(viewedFriend.account, { ...viewedFriend.profile, userId: viewedFriend.userId })
-    : onlineProfile(account, playerProfile, socialDisplay, profileTab, friendRequestTab);
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
 
@@ -1873,7 +1881,7 @@ app.addEventListener('click', async event => {
     if (playMode !== 'online') throw new Error('Sign in to view friend profiles.');
     viewedFriend = await friendProfile(open.dataset.viewFriendProfile ?? '');
     renderMenu();
-    app.querySelector<HTMLElement>('.friend-profile-name')?.focus({ preventScroll: true });
+    app.querySelector<HTMLElement>('[data-menu-screen="profile"] .lk-title')?.focus({ preventScroll: true });
   } catch (error) {
     console.error('Friend profile failed', error);
     open.disabled = false;
