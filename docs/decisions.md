@@ -1,5 +1,31 @@
 # Decision log
 
+## Collection screens: the Collections recipe, and pages that fit (D-500, 2026-11-25)
+
+- **Owner direction (during N7c, 2026-11-25):** "Screens that display
+  multiple pictured or listed items should be given extra consideration ...
+  They need to be viewable, easy to understand, and easy to read," naming the
+  Conduit screen, Collections, the archive screens and the market screens.
+  After seeing the rebuilt Collections: "Collections is perfect ... take what
+  you did there and apply similar methodologies to the other screens."
+  Earlier the same day: the Conduit screen "still requires scrolling"; its
+  filters were "janky since the wording and text makes them imbalanced"; the
+  combat kit, level, evolution and combat kit viewer "require scrolling and
+  aren't properly formatted"; the Home Elemental War and Events tiles must
+  use existing banner art.
+- **The Collections recipe** (every list-of-items screen): one row of finding
+  tools, each a short eyebrow label over its control in a balanced grid; one
+  results line (exact counts) with the screen's links; one grid of vertical
+  cards (framed art, name, short tags, one or two lines, actions); locked
+  items silhouetted; no pages; rules and long text behind Information.
+- **Pages that fit:** a list + detail screen keeps its detail (Loadout, the
+  chosen offer, the figure and plate) in view beside the scrolling list, never
+  taller than the stage; a detail page's sections start at the top of the
+  screen (Team's section tabs sit in the heading).
+- **Status:** accepted 2026-11-25, implemented in N7c (see the handoff).
+  Unchanged: everything D-498 and D-499 keep (44px targets, exact numbers,
+  hooks, save before celebration, Reduce motion).
+
 ## Radiance pass 2: luminous frames, rewritten copy, every screen (D-499, 2026-11-24)
 
 - **Owner direction (look review 1, 2026-11-24):** Home's theming (scene,

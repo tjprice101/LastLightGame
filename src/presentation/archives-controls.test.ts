@@ -9,7 +9,6 @@ import { machineComponentDrop } from '../content/mechanical-components';
 import { conduits, getConduit } from '../content/conduits';
 import { masterConduits as allMasters } from '../content/master-conduits';
 import { characterReleased } from '../content/release-visibility';
-import { bindMenuPagination } from './menu-pagination';
 const masterConduits = allMasters.filter(master => characterReleased(master.character));
 
 let disposeSelection: (() => void) | undefined;
@@ -42,7 +41,8 @@ function fixture(prepare?: (account: ReturnType<typeof emptyAccount>) => void) {
   bindCreatureGlossary(host);
   bindInformation(host);
   disposeSelection = bindSelectionPanels(host);
-  mockDialog(document.querySelector<HTMLDialogElement>('.selection-modal')!);
+  const selectionModal = document.querySelector<HTMLDialogElement>('.selection-modal');
+  if (selectionModal) mockDialog(selectionModal);
   const select = (name: string, value: string) => {
     const control = host.querySelector<HTMLSelectElement>(`[data-character-filter="${name}"]`)!;
     control.value = value;
@@ -53,26 +53,23 @@ function fixture(prepare?: (account: ReturnType<typeof emptyAccount>) => void) {
 }
 
 describe('Collections controls', { timeout: 30_000 }, () => {
-  it('pages all three galleries and resets the page when filters change', () => {
+  it('shows every card of all three galleries in one grid and narrows it when a filter changes', () => {
     const host = document.createElement('main');
     host.innerHTML = archives(emptyAccount());
-    bindMenuPagination(host);
     bindArchives(host);
     bindCreatureGlossary(host);
     for (const id of ['characters', 'conduits', 'creatures']) {
       const panel = host.querySelector<HTMLElement>(`#archive-${id}`)!;
-      const visible = () => panel.querySelectorAll('[data-menu-page-item]:not([hidden])').length;
-      expect(visible()).toBe(8);
-      panel.querySelector<HTMLButtonElement>('[data-menu-page="1"]')!.click();
-      expect(panel.dataset.menuCurrentPage).toBe('1');
-      expect(visible()).toBe(8);
+      const cards = () => panel.querySelectorAll('.lk-col-card');
+      const visible = () => panel.querySelectorAll('.lk-col-card:not([hidden])').length;
+      expect(panel.querySelector('[data-menu-page]')).toBeNull();
+      expect(visible()).toBe(cards().length);
       const filter = panel.querySelector<HTMLSelectElement>(id === 'characters' ? '[data-character-filter="element"]'
         : id === 'conduits' ? '[data-conduit-filter="rarity"]' : '#glossary-area')!;
       filter.value = id === 'characters' ? 'infernic' : id === 'conduits' ? 'Master' : 'Awaken the Machines';
       filter.dispatchEvent(new Event('change'));
-      expect(panel.dataset.menuCurrentPage).toBe('0');
       expect(visible()).toBeGreaterThan(0);
-      expect(visible()).toBeLessThanOrEqual(8);
+      expect(visible()).toBeLessThan(cards().length);
     }
   });
   it('combines all five filters, reports empty matches and resets the visible selection labels', () => {
@@ -90,26 +87,20 @@ describe('Collections controls', { timeout: 30_000 }, () => {
     expect(f.host.querySelector('[data-character-filter-result]')?.textContent).toBe('No forms match these filters.');
     f.host.querySelector<HTMLButtonElement>('[data-reset-character-filters]')!.click();
     expect(f.visible()).toHaveLength(192);
-    expect(Array.from(f.host.querySelectorAll('#archive-characters .archive-filters .selection-trigger')).map(button => button.textContent))
+    expect(Array.from(f.host.querySelectorAll<HTMLSelectElement>('#archive-characters [data-character-filter]')).map(select => select.selectedOptions[0].textContent))
       .toEqual(['All elements', 'All rarities', 'All characters', 'All forms', 'All stars']);
     expect(f.account).toEqual(f.before);
   });
 
-  it('changes filters through real selection-dialog choices, retaining card DOM and gallery state', () => {
+  it('changes filters through native selects, retaining card DOM and gallery state', () => {
     const f = fixture();
-    expect(f.host.dataset.menuScroll).toBe('collections');
     const card = f.host.querySelector('[data-archive-character="ember"]');
-    const trigger = f.host.querySelector<HTMLButtonElement>('.archive-filters .selection-trigger')!;
-    trigger.click();
-    const dialog = document.querySelector<HTMLDialogElement>('.selection-modal')!;
-    Array.from(dialog.querySelectorAll<HTMLButtonElement>('.selection-option'))
-      .find(button => button.textContent === 'Infernic')!.click();
-    expect(dialog.open).toBe(false);
-    expect(document.activeElement).toBe(trigger);
+    expect(f.host.querySelectorAll('[data-character-filter]:not([data-native-select])')).toHaveLength(0);
+    f.select('element', 'infernic');
     expect(f.visible()).toHaveLength(30);
     for (const gallery of ['conduits', 'creatures', 'characters']) {
       f.host.querySelector<HTMLButtonElement>(`[data-archive-gallery="${gallery}"]`)!.click();
-      const panels = Array.from(f.host.querySelectorAll<HTMLElement>('.archive-panel'));
+      const panels = Array.from(f.host.querySelectorAll<HTMLElement>('[data-archive-panel]'));
       expect(panels.filter(panel => !panel.hidden).map(panel => panel.id)).toEqual([`archive-${gallery}`]);
       expect(f.host.querySelector(`[data-archive-gallery="${gallery}"]`)?.getAttribute('aria-pressed')).toBe('true');
       expect(document.activeElement?.id).toBe(`archive-${gallery}-heading`);
@@ -143,7 +134,7 @@ describe('Collections controls', { timeout: 30_000 }, () => {
     const stage = f.host.querySelector<HTMLSelectElement>('[data-loot-stage="infusion:machines:0"]')!;
     stage.value = '5';
     stage.dispatchEvent(new Event('change', { bubbles: true }));
-    const loot = stage.closest('article')!.querySelector('.glossary-loot')!;
+    const loot = stage.closest('[data-creature]')!.querySelector('.glossary-loot')!;
     expect(loot.textContent).toContain('Stage 5');
     const quantity = machineComponentDrop(5).minimum;
     expect(loot.innerHTML).toContain(`<td>${quantity}-${quantity}</td><td>100%</td>`);
@@ -208,6 +199,7 @@ describe('Collections controls', { timeout: 30_000 }, () => {
   it('lists only Element-Bearer forms, never captured Elemental-Devourers', () => {
     const f = fixture();
     expect(f.host.querySelector('[data-archive-character^="infusion:"]')).toBeNull();
-    expect(f.host.querySelector('[data-archive-character="ember"] .archive-portrait')?.classList.contains('unreached-character-art')).toBe(false);
+    expect(f.host.querySelector('[data-archive-character="ember"] [data-archive-art]')?.classList.contains('unreached-character-art')).toBe(false);
+    expect(f.host.querySelector('[data-archive-character="ember"][data-form="2"] [data-archive-art]')?.classList.contains('unreached-character-art')).toBe(true);
   });
 });

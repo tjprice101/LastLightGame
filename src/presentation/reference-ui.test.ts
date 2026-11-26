@@ -199,7 +199,7 @@ describe('replacement reference screen structures', () => {
     wallet.characters.sprout = { level: 0, evolution: 1 };
     const before = structuredClone(wallet);
     const html = referenceTeam(wallet, { view: 'detail', selected, element: '', sort: 'level' });
-    const header = html.slice(html.indexOf('<div class="lk-team-plate'), html.indexOf('data-character-tabs'));
+    const header = html.slice(html.indexOf('<div class="lk-team-plate'), html.indexOf('data-character-panel'));
     expect(header).not.toContain('data-team-view="bearers"');
     expect(header).not.toContain('data-open-loadout');
     expect(header).not.toContain('data-conduit-count');

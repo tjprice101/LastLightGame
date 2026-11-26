@@ -342,7 +342,7 @@ describe('Elemental War', () => {
     const archive = archives(account);
     for (const { id } of warCharacters) {
       expect(archive.match(new RegExp(`data-archive-character="${id}"`, 'g'))).toHaveLength(6);
-      expect(archive).toContain(`archive-form-locked" data-archive-character="${id}"`);
+      expect(archive).toMatch(new RegExp(`data-state="locked" data-archive-character="${id}"|data-archive-character="${id}"[^>]*data-state="locked"`));
     }
     const gameplay = playScreenAllCategories(account);
     expect(gameplay).toContain('data-war="orvella"');

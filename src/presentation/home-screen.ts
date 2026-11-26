@@ -19,6 +19,8 @@ import { assetUrl } from './portrait';
 import { radiantAllyArt } from './battle-art';
 import { isRadiantBearer, radiantAttunementName, radiantCharacterLoadout, radiantLeaderText } from './character-combat';
 import { currencyIcon } from './currency-icon';
+import { categoryViews } from './play-activities';
+import { roseView } from './rose-event';
 
 type Icon = Parameters<typeof uiIcon>[0];
 
@@ -132,14 +134,17 @@ export function homeScreen(starter: Starter, account: Account | null, online = f
   if (!account) return screen({ page: 'home', title: 'Sanctuary', body: '<p role="alert">Home unavailable. Resolve the account error.</p>' });
   const { squad, eligible, loadouts, leader } = homeFormation(starter, account);
   const banner = getSummonBanner('standard');
+  // The same existing banners Play's War and Events cards lead with; a glyph only while art is pending.
+  const warArt = categoryViews('war', account).find(view => view.banner.path)?.banner.path;
+  const eventArt = roseView(account).banner.path;
   const tiles = `<div class="lk-home-tiles" data-home-destinations>${[
     tile({
       icon: 'summon', title: 'Summon', detail: `${banner.name} is open`,
       attrs: 'data-page="summon"', art: banner.artwork.path ? assetUrl(banner.artwork.path) : undefined,
       pending: banner.artwork.path ? undefined : 'Banner artwork pending',
     }),
-    tile({ icon: 'gameplay', title: 'Elemental War', detail: 'Face the endgame trials', attrs: 'data-page="gameplay" data-war-activity' }),
-    tile({ icon: 'events', title: 'Events', detail: 'Limited-time stages and rewards', attrs: 'data-page="events"' }),
+    tile({ icon: 'gameplay', title: 'Elemental War', detail: 'Face the endgame trials', attrs: 'data-page="gameplay" data-war-activity', art: warArt ? assetUrl(warArt) : undefined }),
+    tile({ icon: 'events', title: 'Events', detail: 'Limited-time stages', attrs: 'data-page="events"', art: eventArt ? assetUrl(eventArt) : undefined }),
   ].join('')}</div>`;
   return screen({
     page: 'home', title: 'Sanctuary', flavour: 'The Last Light burns on. Your squad stands ready.', arrive,

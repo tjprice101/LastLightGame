@@ -117,7 +117,7 @@ describe('enemy loot dialogs and Conduit details', () => {
     const { host, account, before } = mount();
     for (const creature of creatures) {
       const card = host.querySelector<HTMLElement>(`[data-creature="${creature.id}"]`)!;
-      const button = Array.from(card.children).find(element => element instanceof HTMLButtonElement && element.textContent === 'View Loot') as HTMLButtonElement;
+      const button = Array.from(card.querySelectorAll('.lk-col-actions > button')).find(element => element.textContent === 'View Loot') as HTMLButtonElement;
       expect(button).toBeDefined();
       expect(card.querySelector(':scope > .creature-loot')).toBeNull();
       expect(card.querySelector(':scope > .glossary-loot')).toBeNull();

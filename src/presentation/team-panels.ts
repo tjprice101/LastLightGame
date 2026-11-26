@@ -94,16 +94,16 @@ function kitPanel(starter: Starter, loadout: RadiantLoadout, issue: string): Htm
     { icon: abilityIcon(starter.id, 'skill1'), eyebrow: 'Skill 1', name: radiantSkillName(loadout.starter, 1), body: `<p class="lk-team-ability-text" data-radiant-kit-text="skill1">${text(radiantSkillText(loadout.starter, 1))}</p>`, cost: `Costs ${radiantSkillCostFor(loadout, 1)} Luminosity.`, attrs: 'data-radiant-skill-slot="1"' },
     { icon: abilityIcon(starter.id, 'skill2'), eyebrow: 'Skill 2', name: radiantSkillName(loadout.starter, 2), body: `<p class="lk-team-ability-text" data-radiant-kit-text="skill2">${text(radiantSkillText(loadout.starter, 2))}</p>`, cost: `Costs ${radiantSkillCostFor(loadout, 2)} Luminosity.`, attrs: 'data-radiant-skill-slot="2"' },
     { icon: abilityIcon(starter.id, 'ultimate'), eyebrow: `${radiantFlareTierNames[active]} · Rank ${loadout.convergenceRank} of 20`, name: radiantSkillName(loadout.starter, 'flare'),
-      body: `<p class="lk-team-ability-text" data-radiant-kit-text="flare">${text(radiantFlareText(loadout.starter, active))}</p>`, cost: `Costs ${flareCost(loadout, active)}.`, attrs: `data-wide data-radiant-flare-active="${active}"`,
+      body: `<p class="lk-team-ability-text" data-radiant-kit-text="flare">${text(radiantFlareText(loadout.starter, active))}</p>`, cost: `Costs ${flareCost(loadout, active)}.`, attrs: `data-radiant-flare-active="${active}"`,
       aside: `<div class="lk-team-tiers" role="group" aria-label="Convergent Light tiers">${tiers.map(tier => `<span class="lk-team-tier"${tier === active ? ' data-on' : ''}${radiantFlareTierUnlocked(loadout, tier) ? '' : ' data-locked'}>${tierShort[tier]}${tierInfo(loadout, tier)}</span>`).join('')}</div>` },
     { icon: '<span class="lk-team-ability-star">★</span>', eyebrow: 'Leader Skill', name: kit.leader, body: `<p class="lk-team-ability-text">${text(radiantLeaderText(loadout))}</p>`, attrs: 'data-radiant-leader' },
     { icon: abilityIcon(starter.id, 'passive'), eyebrow: 'Passive Skill', name: kit.passive.name, body: `<p class="lk-team-ability-text">${text(kit.passive.description)}</p><p class="lk-team-ability-note" data-radiant-role-trait>${text(radiantRoleTrait(loadout.starter))}</p>`, attrs: 'data-radiant-passive' },
-    { icon: uiIcon('weapon'), eyebrow: 'Attunement', name: radiantAttunementName(loadout), body: `<p class="lk-team-ability-text">${text(radiantAttunementProfile(loadout))}</p><div class="lk-team-ability-note">${radiantMasterLine(loadout)}</div>`, attrs: `data-wide data-radiant-attunement="${radiantAttunement(loadout)}"` },
+    { icon: uiIcon('weapon'), eyebrow: 'Attunement', name: radiantAttunementName(loadout), body: `<p class="lk-team-ability-text">${text(radiantAttunementProfile(loadout))}</p>${loadout.masterId === null ? '' : `<div class="lk-team-ability-note">${radiantMasterLine(loadout)}</div>`}`, attrs: `data-radiant-attunement="${radiantAttunement(loadout)}"` },
   ];
   return `${heading('Kit')}${issue ? `<p role="note" class="lk-team-note">${text(issue)}</p>` : ''}
-    <div class="lk-team-kit" data-team-kit>${cards.map(ability).join('')}</div>
-    <div class="lk-team-kit-more">${button({ label: 'Full character information', attrs: `data-information="${sheetId}"` })}<span class="lk-muted">Skill stats, every tier, Conduit effects and the shared combat rules.</span></div>
-    ${informationDialog(sheetId, characterName(loadout.starter, loadout.form), radiantCharacterSheet(loadout, false), 'Full character information')}`;
+    <div class="lk-team-kit" data-team-kit>${cards.map(ability).join('')}
+      <div class="lk-team-kit-more">${button({ label: 'Full character information', attrs: `data-information="${sheetId}" aria-label="Full character information: skill stats, every tier, Conduit effects and the shared combat rules"` })}</div></div>
+    ${informationDialog(sheetId, characterName(loadout.starter, loadout.form), `<div class="lk-sheet">${radiantCharacterSheet(loadout, false)}</div>`, 'Full character information')}`;
 }
 
 /* ---------- Level ---------- */

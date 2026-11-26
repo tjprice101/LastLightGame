@@ -113,26 +113,32 @@ export function materialExchange(account: Account | null, selected: string): Htm
     { label: 'Elemental', attrs: 'data-market-category="normal"', selected: category === 'normal' },
     { label: 'Event', attrs: 'data-market-category="event"', selected: category === 'event' },
   ] });
-  const cards = products.map((entry, index) => {
-    const element = elements.find(value => entry.materialId.startsWith(`${value.id}-`));
-    return offerCard({ attrs: `data-market-material="${entry.id}"`, art: exchangeArt(entry.materialId), name: materialName(entry.materialId),
+  const elementOf = (entry: ExchangeProduct) => elements.find(value => entry.materialId.startsWith(`${value.id}-`));
+  // One group per element (or per event), so a long catalog reads at a glance.
+  const groups = new Map<string, ExchangeProduct[]>();
+  for (const entry of products) {
+    const key = category === 'event' ? entry.eventName ?? 'Event' : elementOf(entry)?.name ?? 'Shared';
+    groups.set(key, [...groups.get(key) ?? [], entry]);
+  }
+  let index = 0;
+  const cards = [...groups].map(([name, entries]) => `<section class="lk-store-group" aria-label="${text(name)}"><h3 class="lk-store-group-name">${text(name)}</h3>
+    <div class="lk-store-cards">${entries.map(entry => offerCard({ attrs: `data-market-material="${entry.id}"`, art: exchangeArt(entry.materialId), name: materialName(entry.materialId),
       meta: text(entry.rarity), price: price('fractalis', entry.price), owned: account?.materials[entry.materialId] ?? 0,
       state: exchangeProductUnlocked(entry, account) ? undefined : `Requires a Lv.${entry.unlockLevel ?? 0} Element-Bearer`,
-      selected: product.id === entry.id, index, accent: element?.id });
-  }).join('');
+      selected: product.id === entry.id, index: index++, accent: elementOf(entry)?.id })).join('')}</div></section>`).join('');
   const catalog = panel(`${category === 'event' ? `<p class="lk-store-note" role="note">Event materials are only for their listed Element-Bearers.</p>` : ''}
-    <div class="lk-store-cards" aria-label="Materials">${cards}</div>`, { title: 'Materials', glyph: uiIcon('inventory'), aside: categories, attrs: 'data-store-catalog' });
+    <div class="lk-store-groups" aria-label="Materials">${cards}</div>`, { title: 'Materials', glyph: uiIcon('inventory'), aside: categories, attrs: 'data-store-catalog' });
   const lockReason = !account ? 'Account unavailable.' : !unlocked ? `Requires an owned Element-Bearer at level ${product.unlockLevel ?? 0}.` : undefined;
   const cheapest = product.price * exchangeQuantities[0];
   const buys = exchangeQuantities.map(quantity => {
     const cost = product.price * quantity;
-    return `<button type="button" class="lk-button lk-store-buy" data-variant="primary" data-buy-material="${product.id}" data-quantity="${quantity}"${!unlocked || funds < cost ? ' disabled' : ''} aria-label="Buy ${quantity} ${text(materialName(product.materialId))} · ${cost.toLocaleString('en-US')} Prismatica"><span class="lk-store-buy-label">Buy ${quantity}</span><span class="lk-store-buy-cost">${currencyIcon('fractalis')}${cost.toLocaleString('en-US')} Prismatica</span></button>`;
+    return `<button type="button" class="lk-button lk-store-buy" data-variant="primary" data-buy-material="${product.id}" data-quantity="${quantity}"${!unlocked || funds < cost ? ' disabled' : ''} aria-label="Buy ${quantity} ${text(materialName(product.materialId))} · ${cost.toLocaleString('en-US')} Prismatica"><span class="lk-store-buy-label">Buy ${quantity}</span><span class="lk-store-buy-cost" aria-hidden="true">${currencyIcon('fractalis')}${cost.toLocaleString('en-US')}</span></button>`;
   }).join('');
   const side = panel(`${shopHost('mirel')}
     ${offerHero(`<span data-showcase-item="${product.materialId}">${exchangeArt(product.materialId)}</span>`, materialName(product.materialId), `${text(product.rarity)} · ${text(exchangeUse(product, restricted))}`)}
     ${storeFacts([['Owned', `<strong>${owned.toLocaleString('en-US')}</strong>`], ['Per unit', price('fractalis', product.price)], ['You have', price('fractalis', funds)]])}
     ${product.category === 'normal' ? `<p class="lk-store-unlock" role="status">${unlocked ? 'Available' : 'Locked'} · Requires a Lv.${product.unlockLevel ?? 0} Element-Bearer.</p>` : ''}
-    <div class="lk-store-buys" role="group" aria-label="Buy quantity">${buys}</div>
+    <div class="lk-store-buys lk-store-buys-row" role="group" aria-label="Buy quantity">${buys}</div>
     ${storeReason(lockReason ?? (funds < cheapest ? 'Not enough Prismatica.' : undefined), !lockReason && funds < cheapest)}
     <div class="lk-store-links">${info({ label: 'Material Exchange rules', body: '<p>Elemental material tiers unlock when any owned Element-Bearer reaches the required level. Captured Elemental-Devourers do not unlock tiers.</p><p>Event materials are restricted to their listed characters and remain available permanently. Prices are per unit; there are no bulk discounts or daily limits.</p>' })}<span class="lk-store-link-label">Purchase rules</span></div>`,
   { attrs: 'data-store-detail' });

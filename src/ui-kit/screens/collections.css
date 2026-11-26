@@ -1,0 +1,148 @@
+/*
+ * Collections (D-498 step N7c, D-499 frames). Kit rules apply: `lk-` markup only, tokens only, no `!important`, no
+ * guards. One screen: the four galleries as tabs, then per gallery one row of finding tools, one results line and
+ * one dense grid of collection cards in the stage's single scroll body (no pages). Locked cards keep their art as a
+ * silhouette (`unreached-character-art`, creature-glossary.css). Combat kits, details, lore and loot open in the
+ * shared information dialogs until N8.
+ */
+.lk-col { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-col [hidden] { display: none; }
+.lk-col-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lk-col-alert { margin: 0; color: var(--tone-loss); }
+.lk-col-panel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* Gallery tabs: name over the exact count found. */
+.lk-col-tabs { display: flex; flex-wrap: wrap; }
+.lk-col-tabs button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.15; }
+.lk-col-count { font-family: var(--ui-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-col-tabs button[aria-pressed="true"] .lk-col-count { color: inherit; }
+
+@keyframes lk-col-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-screen[data-arrive] :is(.lk-col-tabs, .lk-col-tools, .lk-col-card, .lk-codex-entry) {
+  animation: lk-col-rise var(--motion-arrive) var(--ease-out) both;
+  animation-delay: calc(var(--lk-i, 0) * 30ms);
+}
+
+/* ---------- Finding tools ---------- */
+.lk-col-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); align-items: end; gap: var(--space-2) var(--space-3); }
+.lk-col-tools > .lk-button { justify-self: start; }
+.lk-col-field { display: grid; gap: 2px; min-width: 0; }
+.lk-col-field .lk-eyebrow { margin: 0; }
+.lk-col-field :is(.lk-input, .lk-select) { width: 100%; min-width: 0; }
+.lk-col-search { grid-column: span 2; }
+.lk-col-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.lk-col-results { margin: 0; font-size: var(--ui-label); font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-col-links { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* ---------- Collection cards ---------- */
+.lk-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-col-grid-conduits { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.lk-col-card {
+  --lk-notch: var(--frame-notch-sm);
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--glass-strong) 84%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2);
+  text-align: center;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 10%, transparent);
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+.lk-col-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 26%, transparent); }
+.lk-col-card[data-state="locked"] { --lk-fill: color-mix(in srgb, var(--glass-strong) 90%, transparent); box-shadow: none; }
+.lk-col-card[data-state="locked"] :is(.lk-col-name, .lk-col-line) { color: var(--text-muted); }
+
+.lk-col-art {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%);
+}
+.lk-col-card[data-state="locked"] .lk-col-art { background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--text-primary) 7%, transparent), transparent 70%); }
+.lk-col-art img, .lk-col-art .character-idle { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lk-col-art img { filter: drop-shadow(0 6px 10px var(--surface-inset)); transition: transform var(--motion-reveal) var(--ease-out); }
+.lk-col-card:not([data-state="locked"]):hover .lk-col-art img { transform: scale(1.06); }
+.lk-col-art .conduit-icon-frame { width: 96px; height: 96px; flex: none; }
+.lk-col-art .master-art { width: 96px; height: 96px; }
+.lk-col-art svg { width: 72px; height: 72px; color: var(--text-muted); }
+.lk-col-card[data-state="locked"] .lk-col-art svg { color: var(--surface-inset); }
+.lk-col-card[data-state="locked"] .lk-col-art .master-art { background: none; border-color: transparent; }
+.lk-col-pending { font-size: var(--ui-caption); color: var(--text-muted); }
+.lk-col-badge {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 2;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-inset) 80%, transparent);
+  font-size: var(--ui-caption);
+  font-weight: 700;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.lk-col-copy { display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
+.lk-col-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; }
+.lk-col-line { margin: 0; font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.lk-col-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--space-1); min-width: 0; font-size: var(--ui-caption); }
+.lk-col-own { font-size: var(--ui-caption); color: var(--text-secondary); }
+.lk-col-effect {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: var(--ui-caption);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text-secondary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+/* Shared badges, scaled to the card. */
+.lk-col-tags .character-rating { gap: 2px; margin: 0; }
+.lk-col-tags .star-badge { padding: 1px var(--space-1); }
+.lk-col-tags .star-badge img, .lk-col-tags .star-badge svg { width: 11px; height: 11px; }
+.lk-col-tags .rarity-badge { gap: 2px; padding: 0 var(--space-2) 0 1px; }
+.lk-col-tags .rarity-medallion { transform: scale(.75); }
+.lk-col-tags .element-label img { width: 16px; height: 16px; }
+
+.lk-col-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
+.lk-col-actions .lk-button { min-height: 44px; padding-inline: var(--space-3); }
+
+/* ---------- Story Codex ---------- */
+.lk-codex { display: grid; gap: var(--space-3); min-width: 0; }
+.lk-codex-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-6); }
+.lk-codex-heading .lk-eyebrow { margin: 0; }
+.lk-codex-title { margin: 2px 0 0; font-family: var(--display-font); font-size: var(--ui-section); letter-spacing: .05em; }
+.lk-codex-line { margin: 2px 0 0; font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-codex-head > .lk-bar { flex: 0 1 22rem; min-width: 14rem; }
+.lk-codex-head .lk-bar-label b { font-family: var(--display-font); font-size: var(--ui-section); color: var(--text-primary); }
+.lk-codex-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lk-codex-entry {
+  --lk-notch: var(--frame-notch-sm);
+  --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, color-mix(in srgb, var(--glass-strong) 86%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
+  min-width: 0;
+}
+.lk-codex-entry[data-state="locked"] { --lk-fill: color-mix(in srgb, var(--glass-strong) 90%, transparent); display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-3); color: var(--text-muted); }
+.lk-codex-entry summary { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-3); list-style: none; cursor: pointer; }
+.lk-codex-entry summary::-webkit-details-marker { display: none; }
+.lk-codex-entry summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lk-codex-number { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 50%; font-family: var(--display-font); font-weight: 700; }
+.lk-codex-entry[data-state="locked"] .lk-codex-number { border-color: var(--glass-edge); }
+.lk-codex-name { display: grid; gap: 2px; min-width: 0; font-family: var(--display-font); font-size: var(--ui-body); font-weight: 700; letter-spacing: .03em; }
+.lk-codex-name small { font-family: var(--ui-font); font-size: var(--ui-caption); font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
+.lk-codex-copy { display: grid; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); font-size: var(--ui-body); line-height: 1.6; }
+.lk-codex-copy p { margin: 0; }
+
+@container stage (max-width: 620px) {
+  .lk-col-search { grid-column: 1 / -1; }
+  .lk-col-grid, .lk-col-grid-conduits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lk-col-art { height: 88px; }
+  .lk-col-art .conduit-icon-frame, .lk-col-art .master-art { width: 80px; height: 80px; }
+}

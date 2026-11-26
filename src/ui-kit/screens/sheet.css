@@ -1,0 +1,45 @@
+/*
+ * Element-Bearer character sheet (D-498, ahead of the N8 dialog rebuild): the Collections "Combat kit" viewer and
+ * Team's "Full character information" share `radiantCharacterSheet`, wrapped in `.lk-sheet`. Kit rules apply:
+ * every selector is scoped to `.lk-sheet`, tokens only, no `!important`, no guards. The sheet's sections become one
+ * responsive grid of compact cards (profile and long text span the row), with tight label/value rows, so the whole
+ * kit reads in one or two screens instead of one long column.
+ */
+.lk-sheet { display: grid; gap: var(--space-3); text-align: left; }
+.lk-sheet-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--ui-label); color: var(--text-secondary); }
+.lk-sheet-lead strong { font-family: var(--display-font); letter-spacing: .04em; color: var(--text-primary); }
+
+/* Sections flow into a grid; the wrappers between them step aside. */
+.lk-sheet .info-character { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-2); }
+.lk-sheet .info-character > .info-sheet,
+.lk-sheet .info-character > .info-sheet > .info-sheet { display: contents; }
+.lk-sheet .info-section { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); }
+.lk-sheet .info-section > h2, .lk-sheet .info-section > h3 { margin: 0 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; }
+.lk-sheet [data-info-section="profile"],
+.lk-sheet [data-info-section="equipment"],
+.lk-sheet .info-character > details { grid-column: 1 / -1; }
+
+/* Profile: the form beside its exact standing. */
+.lk-sheet .info-core { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.lk-sheet .info-profile-art { position: relative; width: 112px; height: 112px; }
+.lk-sheet .info-profile-art .character-idle { position: static; display: block; width: 100%; height: 100%; }
+.lk-sheet .info-profile-art img { position: static; display: block; width: 100%; height: 100%; object-fit: contain; }
+.lk-sheet .info-profile { display: grid; gap: var(--space-1); }
+.lk-sheet .info-label { margin: 0; font-size: var(--ui-label); color: var(--text-secondary); }
+
+/* Label / value rows: tight, the value right-aligned. */
+.lk-sheet .info-stat-table > div { gap: var(--space-2); padding-block: var(--space-1); }
+.lk-sheet .info-stat-table dt { font-size: var(--ui-label); }
+.lk-sheet .info-stat-table dd { font-size: var(--ui-label); }
+
+/* Abilities: compact cards with their icon. */
+.lk-sheet .info-section article { margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); }
+.lk-sheet .info-section article:last-child { margin-bottom: 0; }
+.lk-sheet .ability-heading { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: var(--ui-label); }
+.lk-sheet .ability-icon { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.lk-sheet .info-section article p { margin: 0 0 var(--space-1); font-size: var(--ui-label); line-height: 1.45; }
+.lk-sheet .info-effects { margin: var(--space-1) 0 0; padding-left: var(--space-4); font-size: var(--ui-label); line-height: 1.45; }
+
+/* Lore and shared rules stay behind their disclosures. */
+.lk-sheet .info-character > details > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--ui-label); font-weight: 700; cursor: pointer; }
+.lk-sheet .info-character > details > :not(summary) { font-size: var(--ui-label); line-height: 1.5; }

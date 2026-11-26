@@ -145,7 +145,7 @@ function collection(account: Account, state: ReferenceTeamState): Html {
 
 const detailTabs: readonly [string, string][] = [['overview', 'Kit'], ['upgrade-1', 'Level'], ['upgrade-0', 'Evolve'], ['equipment', 'Conduits']];
 
-function detail(account: Account, id: StarterId, tab: string): { title: string; flavour: string; accent: ElementId; body: Html } {
+function detail(account: Account, id: StarterId, tab: string): { title: string; flavour: string; accent: ElementId; actions: Html; body: Html } {
   const starter = getStarter(id);
   const progress = ownedProgress(account, id);
   const rise = progress.ascension?.stats === true;
@@ -174,9 +174,11 @@ function detail(account: Account, id: StarterId, tab: string): { title: string; 
   const panels = bearerPanel(starter, tab, account);
   return {
     title: characterName(id, progress.evolution, rise), flavour: `${characterArt(id, progress.evolution).title} · ${starter.weapon}`, accent: starter.elementId,
+    // The section tabs sit in the heading's action slot, so a section starts at the top of the right column.
+    actions: tabs,
     body: `<div class="lk-team-detail" data-team-detail-view data-acquisition-character="${id}" data-character-view="${tab}">
-      <div class="lk-team-hero"><div class="lk-team-figure" data-team-portrait><span class="lk-team-halo" aria-hidden="true"></span><span class="lk-team-portrait">${portrait(starter, progress.evolution, rise)}</span></div></div>
-      <div class="lk-team-work">${plate}${tabs}<div class="lk-team-panel" data-character-panel>${panels}</div></div></div>`,
+      <div class="lk-team-hero"><div class="lk-team-figure" data-team-portrait><span class="lk-team-halo" aria-hidden="true"></span><span class="lk-team-portrait">${portrait(starter, progress.evolution, rise)}</span></div>${plate}</div>
+      <div class="lk-team-work"><div class="lk-team-panel" data-character-panel>${panels}</div></div></div>`,
   };
 }
 

@@ -43,7 +43,9 @@
 /* ---------- Layout ---------- */
 .lk-store-layout, .lk-upgrade-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 4fr); align-items: start; gap: var(--space-4); }
 .lk-store-side, .lk-upgrade-side { position: sticky; top: 0; display: grid; gap: var(--space-3); min-width: 0; }
-.lk-store-side > .lk-panel, .lk-upgrade-side > .lk-panel { display: grid; gap: var(--space-3); }
+.lk-store-side > .lk-panel, .lk-upgrade-side > .lk-panel { display: grid; gap: var(--space-2); }
+/* The chosen offer and its purchase actions stay in view beside the catalog, never taller than the stage. */
+.lk-store-side > .lk-panel { max-height: max(24rem, calc(100dvh - 15rem)); overflow-y: auto; scrollbar-width: thin; }
 .lk-store-layout .lk-panel-head .lk-seg button small { margin-left: var(--space-1); font-family: var(--ui-font); letter-spacing: 0; opacity: .8; }
 .lk-store-aside-note { font-size: var(--ui-label); color: var(--text-secondary); }
 .lk-store-note, .lk-store-status, .lk-store-unlock { margin: 0 0 var(--space-3); font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
@@ -52,18 +54,18 @@
 /* ---------- Host ---------- */
 .lk-host {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
 }
 /* Honest portrait-pending mark until host art exists. */
 .lk-host-mark {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   font-family: var(--display-font);
   font-size: var(--ui-section);
@@ -76,10 +78,13 @@
 .lk-host-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; }
 .lk-host-name strong { font-family: var(--display-font); font-size: var(--ui-body); letter-spacing: .05em; }
 .lk-host-name small { font-size: var(--ui-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-.lk-host-line { margin: 0; font-size: var(--ui-label); font-style: italic; line-height: 1.45; color: var(--text-secondary); }
+.lk-host-line { display: -webkit-box; margin: 0; overflow: hidden; font-size: var(--ui-caption); font-style: italic; line-height: 1.4; color: var(--text-secondary); -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 
 /* ---------- Offer cards ---------- */
-.lk-store-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr)); gap: var(--space-3); }
+.lk-store-groups { display: grid; gap: var(--space-4); }
+.lk-store-group { display: grid; gap: var(--space-2); }
+.lk-store-group-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.lk-store-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: var(--space-2); }
 .lk-store-card, .lk-store-copy {
   --lk-notch: var(--frame-notch-sm);
   --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--glass-strong) 84%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
@@ -87,10 +92,10 @@
   grid-template-rows: auto 1fr auto;
   min-width: 0;
   margin: 0;
-  padding: var(--space-3);
-  gap: var(--space-2);
+  padding: var(--space-2);
+  gap: var(--space-1);
   font: inherit;
-  text-align: left;
+  text-align: center;
   color: var(--text-primary);
 }
 .lk-store-card {
@@ -122,16 +127,16 @@
 .lk-store-copy .lk-store-card-art { height: 132px; }
 .lk-store-copy .lk-store-card-art img { object-fit: cover; object-position: center 30%; }
 .lk-store-pending, .lk-inv-pending { font-size: var(--ui-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-.lk-store-card-copy { display: grid; align-content: start; gap: 2px; min-width: 0; }
-.lk-store-card-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-body); font-weight: 700; letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; }
-.lk-store-card-meta { font-size: var(--ui-label); line-height: 1.35; color: var(--text-secondary); }
-.lk-store-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
-.lk-store-price { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--ui-label); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-store-card-copy { display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
+.lk-store-card-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; }
+.lk-store-card-meta { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); }
+.lk-store-card-foot { display: grid; justify-items: center; gap: 2px; }
+.lk-store-price { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); margin: 0; font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
 .lk-store-price strong { color: var(--text-primary); white-space: nowrap; }
-.lk-store-price img, .lk-store-price svg { flex: none; width: 20px; height: 20px; }
+.lk-store-price img, .lk-store-price svg { flex: none; width: 18px; height: 18px; }
 .lk-store-owned { font-size: var(--ui-caption); font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums lining-nums; }
 .lk-store-card-state { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-muted); }
-.lk-store-copies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); }
+.lk-store-copies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: var(--space-2); }
 .lk-store-copy { grid-template-rows: auto auto auto auto; align-content: start; }
 .lk-store-copy .lk-button { width: 100%; }
 
@@ -139,29 +144,34 @@
 .lk-store-hero, .lk-upgrade-hero {
   display: grid;
   place-items: center;
-  height: 168px;
+  height: 120px;
   background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%);
 }
-.lk-store-hero img { display: block; max-width: 168px; max-height: 168px; object-fit: contain; filter: drop-shadow(0 10px 16px var(--surface-inset)) drop-shadow(0 0 18px var(--accent-glow)); }
+.lk-store-hero img { display: block; max-width: 120px; max-height: 120px; object-fit: contain; filter: drop-shadow(0 10px 16px var(--surface-inset)) drop-shadow(0 0 18px var(--accent-glow)); }
 .lk-store-hero > span { display: grid; place-items: center; }
-.lk-store-hero .conduit-icon-frame { width: 152px; height: 152px; flex: none; }
-.lk-store-hero .profile-frame-preview { width: 132px; height: 132px; margin: 0; }
+.lk-store-hero .conduit-icon-frame { width: 112px; height: 112px; flex: none; }
+.lk-store-hero .profile-frame-preview { width: 104px; height: 104px; margin: 0; }
 .lk-store-identity { display: grid; gap: 2px; text-align: center; }
-.lk-store-name, .lk-upgrade-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-section); font-weight: 700; letter-spacing: .05em; line-height: 1.25; overflow-wrap: anywhere; }
+.lk-store-name, .lk-upgrade-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-body); font-weight: 700; letter-spacing: .05em; line-height: 1.25; overflow-wrap: anywhere; }
 .lk-store-meta, .lk-upgrade-meta { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-secondary); }
 .lk-store-effect { display: grid; gap: var(--space-1); }
 .lk-store-effect .lk-eyebrow { margin: 0; }
 .lk-store-effect p:not(.lk-eyebrow) { margin: 0 0 var(--space-1); font-size: var(--ui-label); line-height: 1.5; }
-.lk-store-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); margin: 0; }
-.lk-store-facts > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-2); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 6%, var(--well)); }
+.lk-store-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--space-1); margin: 0; }
+.lk-store-facts > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 6%, var(--well)); }
 .lk-store-facts dt { font-size: var(--ui-caption); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
 .lk-store-facts dd { display: flex; align-items: center; gap: var(--space-1); min-width: 0; margin: 0; font-size: var(--ui-label); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
 .lk-store-facts dd > span { min-width: 0; overflow-wrap: anywhere; }
 .lk-store-facts strong { color: var(--text-primary); white-space: nowrap; }
-.lk-store-facts img, .lk-store-facts svg { flex: none; width: 20px; height: 20px; }
+.lk-store-facts img, .lk-store-facts svg { flex: none; width: 18px; height: 18px; }
+.lk-store-facts dd { font-size: var(--ui-caption); }
 .lk-store-buys { display: grid; gap: var(--space-2); }
 .lk-store-buys > .lk-button { width: 100%; }
-.lk-store-buy { justify-content: space-between; gap: var(--space-2); min-height: 52px; }
+.lk-store-buy { justify-content: space-between; gap: var(--space-2); min-height: 48px; }
+/* Buy 1 / 5 / 10 side by side: the quantity over its exact cost. */
+.lk-store-buys-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lk-store-buys-row .lk-store-buy { flex-direction: column; justify-content: center; gap: 0; min-height: 56px; padding-inline: var(--space-1); }
+.lk-store-buys-row .lk-store-buy-cost { font-size: var(--ui-caption); }
 .lk-store-buy-label { white-space: nowrap; }
 .lk-store-buy-cost { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--ui-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .lk-store-buy-cost img, .lk-store-buy-cost svg { width: 18px; height: 18px; }

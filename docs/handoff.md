@@ -1,5 +1,82 @@
 # Current state and handoff
 
+## UI rework step N7c: Collections, and the Collections recipe on Conduits, Shop and Team (D-498, D-500, 2026-11-25)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N7c section). New decision D-500 (owner
+direction during this step): every list-of-items screen follows the
+Collections recipe, and list + detail pages fit the screen.
+
+**What changed:**
+- **Collections** (`archives.ts`, `creature-glossary.ts`, `story-codex.ts`,
+  `ui-kit/screens/collections.css`): four gallery tabs with exact counts; per
+  gallery one row of labelled tools, one results line and one grid of cards;
+  no pages. Owner: "Collections is perfect."
+- **Team Conduit page** (`conduit-loadout.ts`, `team-gear.css`), rebuilt on
+  the owner's request ("janky", "still requires scrolling"): the Loadout stays
+  in view in its own column; Your Conduits is the recipe (Search, Rarity,
+  Status, Sort; target cue beside the results; card grid, Details and Equip
+  side by side); pages removed; Effects & rules and Unequip All in the bar.
+- **Shop** (`stores-screen.ts`, `stores.css`): centred collection-style offer
+  cards, Material Exchange grouped by element / event, a compact side panel
+  that never outgrows the stage (Buy 1 / 5 / 10 in one row), so the purchase
+  actions stay in view.
+- **Team Element-Bearer** (`team-screen.ts`, `team-panels.ts`, `team.css`):
+  figure and plate at the left, section tabs in the heading, Kit as a
+  two-column grid (Convergent Light across the row, tiers beside its cost,
+  Full character information beside Attunement; the duplicate "No personal
+  Master equipped" line dropped). Level and Evolve start at the top.
+- **Character sheet** (Collections Combat kit viewer and Full character
+  information; `ui-kit/screens/sheet.css`): a grid of compact cards. The
+  Collections viewer's broken header (portrait pinned under a screen-tall
+  box) is fixed, and its lead is one line.
+- **Home:** Elemental War and Events tiles show the existing War and Roses
+  banners; the Events line is "Limited-time stages" so the tile titles align.
+- Fixed while testing: switching gallery threw in environments without
+  `Element.scrollTo` (now resets `scrollTop`).
+- Removed: `archives.css`, `story-codex.css`, Collections and Conduit-page
+  pagination, glossary card rules, and 124 dead rules in 7 shared
+  stylesheets (`bubble-ui.css` left for the mock-up page). Budget ceilings
+  74 / 1,723 / 174.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,329 of 11,332. Failures: one kit-rule
+  failure in the new `sheet.css` (fixed after the run: a split `:is()` and a
+  legacy `hub-` selector) and the known load timeouts
+  (`acquisition-surfaces`, `archives-controls`). Run alone with all of
+  `src/ui-kit`: 108 of 108. Collections, Story Codex, creature, loot,
+  calamity, world-lore, Conduit loadout, Team, war and Home tests were
+  rewritten for the new markup with the same checks.
+- Playwright on the real GPU, dev server, `?workspace=menu`, at 1672x857
+  (the owner's window), 1440x900, 1280x720 and 390x844 (Reduce motion at
+  390): one `<h1>`, no sideways overflow or page scroll, no control under
+  44px (only the workspace's own Reset test save banner), no console errors.
+  Looked at the pixels on every gallery, the Conduit page (equip click), the
+  Material Exchange and Conduit Store, Kit / Level / Evolve, the Combat kit
+  viewer, Full character information and Home. Measured fits at 1672x857:
+  Conduit page loadout column whole, Level and Evolve 0 overflow, Shop
+  purchase actions in view.
+- The CSS sweep was dry-run first and checked for balanced braces and closed
+  comments in every edited stylesheet; the diff was read before keeping it.
+
+**Not done / known:**
+- At 1672x857 the Kit tab is 34px taller than the workspace's view, the
+  exact height of the workspace's test-save banner; in the game it fits.
+  Below about 820px of window height Kit and the Conduit loadout column
+  scroll (the column scrolls inside itself).
+- The Combat kit and other dialogs keep the shared dialog frame until N8.
+- Conduit Upgrade keeps its paged owned list (not rebuilt in this step).
+- `characterCopyManagement` (`roster.ts`) is dead code still using retired
+  `archive-*` classes; left for N10.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** N8 dialogs and the remaining screens (Opus, fresh session); apply
+the D-500 recipe to Conduit Upgrade's list while there.
+
 ## UI rework step N7b: Inventory, Shop, Conduit Store and Upgrade on the kit (D-498, D-499, 2026-11-25)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

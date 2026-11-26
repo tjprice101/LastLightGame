@@ -67,7 +67,7 @@ describe('canon across information and lore surfaces', { timeout: 30_000 }, () =
     expect(plain(capture.querySelector(`[id="capture-lore-${copy.instanceId}"]`)?.textContent)).toContain(creatureLore(creature));
     const machine = host.querySelector(`[data-creature="${creatures.find(entry => entry.mode === 'machines')!.id}"]`)!;
     expect(machine.querySelector('dialog')).toBeNull();
-    expect(machine.querySelector('h2')?.textContent).toBe('Undiscovered Machine');
+    expect(machine.querySelector('h3')?.textContent).toBe('Undiscovered Machine');
     expect(account).toEqual(before);
   });
 

@@ -4,7 +4,7 @@ import { radiantGearAmount } from '../content/conduit-effects';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyAccount, type Account } from '../game/account';
 import { createCreatureCopy } from '../game/character-instances';
-import { applyConduitSearch, bindConduitLoadout, conduitBuffLine, conduitLoadout, conduitLoadoutPageSize, conduitLoadoutView, conduitMatchesSearch, conduitRuleText, filledConduitSlots, refreshConduitLoadout, resetConduitLoadoutView } from './conduit-loadout';
+import { applyConduitSearch, bindConduitLoadout, conduitBuffLine, conduitLoadout, conduitLoadoutView, conduitMatchesSearch, conduitRuleText, filledConduitSlots, refreshConduitLoadout, resetConduitLoadoutView } from './conduit-loadout';
 import { conduits, getConduit, conduitEffect } from '../content/conduits';
 import { teamScreen as referenceTeam } from './team-screen';
 import { updateCharacterTab } from './hub';
@@ -76,7 +76,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(button().textContent).toBe('Unequip All');
     expect(button().dataset.loadoutOwner).toBe('ember');
     expect(button().getAttribute('aria-label')).toContain('including Master');
-    expect(button().closest('[data-loadout-slots]')).not.toBeNull();
+    expect(button().closest('.lk-gear-bar')).not.toBeNull();
     wallet.conduitEquipment = {};
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     expect(button().disabled).toBe(true);
@@ -99,7 +99,7 @@ describe('Conduit loadout (D-229)', () => {
     const html = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     expect(html).toContain('aria-label="Infernis equipment"');
     expect(html).not.toContain('Back to Infernis');
-    expect(html).toContain('<b>1</b> of 8 slots filled');
+    expect(html).toContain('Loadout · 1 of 8');
     expect(html).toContain('Loadout · 1 of 8');
     expect(html.match(/data-page="conduit-store"/g)).toHaveLength(1);
     expect(html).not.toContain('loadout-heading-links');
@@ -119,15 +119,15 @@ describe('Conduit loadout (D-229)', () => {
 
   it('lists owned Conduits with equipped chips, first-empty equip targets and gray disabled reasons', () => {
     const html = conduitLoadout('ember', 'Infernis', 'infernic', account());
-    expect(html).toContain('Your Conduits · 3');
-    expect(html).toContain('Equipped on this character');
+    expect(html).toContain('Your Conduits <small>3</small>');
+    expect(html).toContain('<span class="lk-col-badge">Equipped</span>');
     expect(html).toContain('data-loadout-equip="vigil-core" data-loadout-owner="ember" data-loadout-target="1">');
     expect(html).toMatch(/disabled data-loadout-equip="ward-stitch-spool"/);
     expect(html).toContain('Requires Oceanic');
     const full = account();
     full.conduitEquipment = { ember: conduits.filter((entry) => !entry.element && entry.id !== 'vigil-core').slice(0, 8).map((entry) => entry.id) };
     const fullHtml = conduitLoadout('ember', 'Infernis', 'infernic', full);
-    expect(fullHtml).toContain('<b>8</b> of 8 slots filled');
+    expect(fullHtml).toContain('Loadout · 8 of 8');
     expect(fullHtml).toMatch(/disabled data-loadout-equip="vigil-core"[^>]*data-loadout-target="-1"/);
     expect(fullHtml).toContain('All slots full');
   });
@@ -187,11 +187,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(host.querySelector('not-a-conduit')).toBeNull();
     applyConduitSearch(host, '');
     bindConduitLoadout(host);
-    expect(host.querySelectorAll('[data-loadout-conduit]:not([hidden])')).toHaveLength(2);
-    const visible = new Set(Array.from(host.querySelectorAll<HTMLElement>('[data-loadout-conduit]:not([hidden])'), row => row.dataset.loadoutConduit));
-    host.querySelector<HTMLButtonElement>('[data-loadout-page="next"]')!.click();
-    host.querySelectorAll<HTMLElement>('[data-loadout-conduit]:not([hidden])').forEach(row => visible.add(row.dataset.loadoutConduit));
-    expect(visible.size).toBe(3);
+    expect(host.querySelectorAll('[data-loadout-conduit]:not([hidden])')).toHaveLength(3);
     expect(host.querySelector<HTMLElement>('[data-loadout-search-empty]')?.hidden).toBe(true);
     expect(equip.disabled).toBe(false);
     expect(wallet).toEqual(before);
@@ -215,7 +211,7 @@ describe('Conduit loadout (D-229)', () => {
     applyConduitSearch(host, 'shield');
     expect(host.textContent).toContain('You do not own any Conduits yet');
     expect(host.querySelector('[data-loadout-search-status]')?.textContent).toBe('Showing 0 of 0 Conduits');
-    expect(host.querySelector<HTMLElement>('[data-loadout-search-empty]')?.hidden).toBe(true);
+    expect(host.querySelector('[data-loadout-search-empty]:not([hidden])')).toBeNull();
   });
 
   it('formats compact buff lines and counts filled slots', () => {
@@ -290,8 +286,14 @@ describe('Conduit loadout (D-229)', () => {
   }
   const visibleIds = (host: HTMLElement) => Array.from(host.querySelectorAll<HTMLElement>('[data-loadout-conduit]')).filter(row => !row.hidden).map(row => row.dataset.loadoutConduit);
   const click = (host: HTMLElement, selector: string) => host.querySelector<HTMLElement>(selector)!.click();
+  const pick = (host: HTMLElement, filter: 'rarity' | 'equipment', value: string) => {
+    const select = host.querySelector<HTMLSelectElement>(`[data-loadout-filter="${filter}"]`)!;
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const picked = (host: HTMLElement, filter: 'rarity' | 'equipment') => host.querySelector<HTMLSelectElement>(`[data-loadout-filter="${filter}"]`)?.value;
 
-  it('renders a compact page: Master row, 4x2 slot grid, bonus strip inside the loadout and a paginated list', () => {
+  it('renders the Master row, a 4x2 slot grid, combined effects and one grid of every owned Conduit', () => {
     const wallet = fullAccount();
     wallet.masterConduits = { 'master-ember-1': 1 } as Account['masterConduits'];
     wallet.masterEquipment = { ember: 'master-ember-1' } as Account['masterEquipment'];
@@ -301,74 +303,42 @@ describe('Conduit loadout (D-229)', () => {
     expect(loadout.querySelector('[data-loadout-master] [data-master-equipment="ember"]')).not.toBeNull();
     expect(loadout.querySelector('[data-loadout-master-rule="master-ember-1"]')).not.toBeNull();
     expect(loadout.querySelectorAll('.lk-gear-slots > [data-loadout-slot]')).toHaveLength(8);
-    expect(loadout.querySelector('#conduit-totals-ember .lk-gear-bonuses')).not.toBeNull();
-    expect(loadout.querySelectorAll('.lk-gear-bonuses [data-radiant-effect]').length).toBeGreaterThan(0);
-    expect(host.querySelectorAll('[data-loadout-slot][data-empty] .lk-gear-slot-pick [data-conduit-slot]')).toHaveLength(7);
+    expect(host.querySelector('#conduit-totals-ember .lk-gear-bonuses')).not.toBeNull();
+    expect(host.querySelectorAll('.lk-gear-bonuses [data-radiant-effect]').length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('[data-loadout-slot][data-empty] .lk-gear-swap [data-conduit-slot]')).toHaveLength(7);
     expect(host.querySelector('[data-loadout-unequip="0"]')?.textContent).toBe('Remove');
     expect(host.querySelector('[data-loadout-list].lk-scroll')).toBeNull();
     const rows = host.querySelectorAll<HTMLElement>('[data-loadout-conduit]');
     expect(rows).toHaveLength(conduits.length);
     applyConduitSearch(host, '');
-    expect(visibleIds(host)).toHaveLength(conduitLoadoutPageSize);
-    expect(host.querySelector('[data-loadout-page-status]')?.textContent).toBe(`Page 1 of ${Math.ceil(conduits.length / conduitLoadoutPageSize)}`);
-    expect(host.querySelector<HTMLButtonElement>('[data-loadout-page="previous"]')?.disabled).toBe(true);
+    expect(visibleIds(host)).toHaveLength(conduits.length);
+    expect(host.querySelector('[data-loadout-page]')).toBeNull();
     expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('Equipping to Slot 2');
   });
 
-  it('fills the owned list with as many rows as fit and keeps the first Conduit of the page in view', () => {
-    const host = document.createElement('div');
-    host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', fullAccount());
-    document.body.append(host);
-    const list = host.querySelector<HTMLElement>('[data-loadout-list]')!;
-    Object.defineProperty(list, 'clientHeight', { configurable: true, value: 300 });
-    host.querySelectorAll<HTMLElement>('[data-loadout-conduit]').forEach(row => Object.defineProperty(row, 'offsetHeight', { configurable: true, value: 60 }));
-    bindConduitLoadout(host);
-    expect(visibleIds(host)).toHaveLength(5);
-    expect(host.querySelector('[data-loadout-page-status]')?.textContent).toBe(`Page 1 of ${Math.ceil(conduits.length / 5)}`);
-    click(host, '[data-loadout-page="next"]');
-    const sixth = visibleIds(host)[0];
-    Object.defineProperty(list, 'clientHeight', { configurable: true, value: 120 });
-    applyConduitSearch(host, '');
-    expect(visibleIds(host)).toHaveLength(2);
-    expect(visibleIds(host)).toContain(sixth);
-    Object.defineProperty(list, 'clientHeight', { configurable: true, value: 20 });
-    applyConduitSearch(host, '');
-    expect(visibleIds(host)).toHaveLength(conduitLoadoutPageSize);
-    host.remove();
-  });
-
-  it('pages, filters and sorts through the binder, survives re-renders and never writes the account', () => {
+  it('filters and sorts through the binder, survives re-renders and never writes the account', () => {
     const wallet = fullAccount();
     const before = structuredClone(wallet);
     const host = document.createElement('div');
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     bindConduitLoadout(host);
     bindConduitLoadout(host);
-    const first = visibleIds(host);
-    click(host, '[data-loadout-page="next"]');
-    expect(conduitLoadoutView().page).toBe(1);
-    const second = visibleIds(host);
-    expect(second).toHaveLength(conduitLoadoutPageSize);
-    expect(second.some(id => first.includes(id))).toBe(false);
-    host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
-    applyConduitSearch(host, '');
-    expect(visibleIds(host)).toEqual(second);
-    expect(host.querySelector('[data-loadout-page-status]')?.textContent).toMatch(/^Page 2 of /);
+    expect(visibleIds(host)).toHaveLength(conduits.length);
     applyConduitSearch(host, 'attack');
-    expect(conduitLoadoutView().page).toBe(0);
-    click(host, '[data-loadout-rarity="Omnic"]');
-    expect(host.querySelector('[data-loadout-rarity="Omnic"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(visibleIds(host).length).toBeLessThan(conduits.length);
+    pick(host, 'rarity', 'Omnic');
+    expect(picked(host, 'rarity')).toBe('Omnic');
     const omnic = visibleIds(host);
     expect(omnic.length).toBeGreaterThan(0);
     expect(omnic.every(id => getConduit(id as never).rarity === 'Omnic')).toBe(true);
-    click(host, '[data-loadout-rarity=""]');
-    click(host, '[data-loadout-equipment-filter="equipped"]');
+    pick(host, 'rarity', '');
+    pick(host, 'equipment', 'equipped');
     applyConduitSearch(host, '');
     expect(visibleIds(host)).toEqual(['siegebound-drive']);
     expect(host.querySelector('[data-loadout-search-status]')?.textContent).toBe(`Showing 1 of ${conduits.length} Conduits`);
-    click(host, '[data-loadout-equipment-filter="unequipped"]');
+    pick(host, 'equipment', 'unequipped');
     expect(visibleIds(host)).not.toContain('siegebound-drive');
-    click(host, '[data-loadout-equipment-filter="all"]');
+    pick(host, 'equipment', 'all');
     const sort = host.querySelector<HTMLSelectElement>('[data-loadout-sort]')!;
     sort.value = 'name';
     sort.dispatchEvent(new Event('change', { bubbles: true }));
@@ -385,16 +355,16 @@ describe('Conduit loadout (D-229)', () => {
     expect(wallet).toEqual(before);
   });
 
-  it('changes the rarity filter only from the filter buttons, never from clicks inside a Conduit row', () => {
+  it('changes the rarity filter only from the rarity select, never from clicks inside a Conduit row', () => {
     const wallet = account();
     const host = document.createElement('div');
     document.body.append(host);
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     bindConduitLoadout(host);
-    host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"] .lk-gear-row-copy')!.click();
+    host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"] .lk-col-copy')!.click();
     host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!.click();
     expect(conduitLoadoutView().rarity).toBe('');
-    expect(host.querySelector('button[data-loadout-rarity=""]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(picked(host, 'rarity')).toBe('');
     host.remove();
   });
 
@@ -403,7 +373,7 @@ describe('Conduit loadout (D-229)', () => {
     const host = document.createElement('div');
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     bindConduitLoadout(host);
-    host.querySelector<HTMLButtonElement>('[data-loadout-equipment-filter="unequipped"]')!.click();
+    pick(host, 'equipment', 'unequipped');
     host.querySelector<HTMLInputElement>('[data-loadout-search]')!.value = 'vigil';
     applyConduitSearch(host, 'vigil');
     const screen = host.querySelector('[data-conduit-loadout]');
@@ -418,7 +388,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(host.querySelector('[data-loadout-conduit="vigil-core"]')?.hasAttribute('data-equipped')).toBe(true);
     expect(host.querySelector<HTMLInputElement>('[data-loadout-search]')!.value).toBe('vigil');
     expect(conduitLoadoutView().equipment).toBe('unequipped');
-    expect(host.querySelector('[data-loadout-equipment-filter="unequipped"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(picked(host, 'equipment')).toBe('unequipped');
     expect(host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"]')!.hidden).toBe(true);
     expect(refreshConduitLoadout(host, 'tide', 'Tizu', 'oceanic', wallet)).toBe(false);
   });

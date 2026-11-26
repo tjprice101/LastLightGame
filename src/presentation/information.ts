@@ -1,10 +1,16 @@
 import { escapeDialogText } from './game-dialog';
 import { bracketReferences } from './reference-text';
 import { staggerIn } from './luster';
+import { button, text } from '../ui-kit/html';
 
 export function information(id: string, title: string, content: string, label = 'Information', triggerContent = label): string {
   return `<button type="button" class="text-button" data-information="${id}" aria-haspopup="dialog">${triggerContent}</button>
     ${informationDialog(id, title, content, label)}`;
+}
+
+/** A kit pill (D-498) that opens one of the shared information dialogs; the dialogs keep their look until N8. */
+export function kitInformation(id: string, title: string, content: string, label = 'Information'): string {
+  return `${button({ label: text(label), variant: 'quiet', attrs: `data-information="${id}" aria-haspopup="dialog"` })}${informationDialog(id, title, content, label)}`;
 }
 
 /** The dialog alone, for screens that draw their own trigger with `data-information="<id>"`. */

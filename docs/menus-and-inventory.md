@@ -737,6 +737,85 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Collections on the kit, and the Collections recipe (D-498 step N7c, D-500, 2026-11-25)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the layout and
+skin of the Collections parts of "Story Codex (D-450)", D-090's Collections
+composition and the older reference sections; discovery, loot and ownership
+rules still apply. `collections`, `archives` and `glossary` are in
+`migratedPages` (`glossary` opens Creatures). Browsing never writes the account.
+
+- **Files:** `src/presentation/archives.ts` (`archives`, `bindArchives`,
+  `isArchiveGallery`), `creature-glossary.ts` (`creatureGlossary`,
+  `creatureDiscoveries`; loot table unchanged), `story-codex.ts`
+  (`storyCodex`, `storyCodexProgress`); styles in
+  `src/ui-kit/screens/collections.css`. `kitInformation`
+  (`information.ts`) is the shared kit pill that opens an information dialog.
+- **Screen:** title, flavour line, Information in the action group; the four
+  galleries as tabs, each tab with its exact count found (forms reached,
+  Conduits owned, enemies discovered, records unlocked).
+- **Each gallery (the Collections recipe, D-500):** one row of finding tools
+  (eyebrow label over a native select or the search box; Reset), one results
+  line with the gallery's links, and one grid of cards. No pages; switching
+  gallery returns the body to the top.
+  - *Characters:* every released form; card = portrait (silhouetted until
+    reached), Evo badge, name, element and rating badges, ownership line,
+    Combat kit. Filters: element, rarity, ownership, forms, stars.
+  - *Conduits:* every Conduit (Calamitic after the store unlocks) and Master;
+    card = art (silhouetted until owned), name, rarity and Owned, the effect
+    clamped to three lines, Details (full effect, lore, rules). Search with
+    scope, rarity, ownership.
+  - *Creatures:* card = art (black until discovered), Encountered / Defeated
+    badge, name and element (hidden until discovered), activity and stages,
+    Lore and View Loot (disabled with the reason until defeated). Filter:
+    activity.
+  - *Story Codex:* chapter, a bar of records found, records as disclosures;
+    locked records show only their number and the unlocking stage.
+- **Combat kit viewer and Full character information** share the character
+  sheet, wrapped in `.lk-sheet` (`src/ui-kit/screens/sheet.css`): profile on
+  top, then the sections as a grid of compact cards with tight label/value
+  rows. The dialog frame keeps the shared look until N8.
+- **Hooks kept:** `data-archive-gallery` (+ `aria-pressed`, Back snapshot),
+  `#archive-<gallery>` / `#archive-<gallery>-heading`, `data-archive-character`
+  / `data-form` / `data-filter-*`, `data-character-filter`,
+  `data-reset-character-filters`, `data-character-filter-result`,
+  `data-archive-conduit`, `data-archive-master`, `data-conduit-search`,
+  `data-conduit-search-scope`, `data-conduit-filter`,
+  `data-reset-conduit-filters`, `data-conduit-filter-result`,
+  `data-creature`, `data-area`, `#glossary-area`, `data-loot-stage`,
+  `.glossary-loot` (inside the loot dialog), `data-story-codex-entry`,
+  `data-information` ids. Class hooks became data hooks:
+  `data-collections-root`, `data-archive-panel`, `data-archive-art`,
+  `data-archive-name`, `data-archive-ownership`, `data-archive-effect`,
+  `data-archive-meta`, `data-revealed` / `data-state="locked"`,
+  `data-creature-art`, `data-glossary-result`, `data-story-codex-locked`.
+- **Applied elsewhere (D-500):**
+  - *Team Conduit page:* the Loadout (Master, eight compact slots, slot
+    actions) stays in view in its own column; Your Conduits uses the recipe
+    (Search, Rarity, Status, Sort; the equip target beside the results; a
+    grid of cards with Details and Equip side by side). No pages
+    (`data-loadout-page` and the fitted page size are gone). Effects & rules
+    and Unequip All moved to the bar beside Configurations. Filters are
+    native selects (`data-loadout-filter="rarity" | "equipment"`).
+  - *Shop:* offer cards use the collection card anatomy (centred); the
+    Material Exchange groups its cards under element (or event) headings; the
+    side panel is compact and never taller than the stage, so the purchase
+    actions stay in view; Buy 1 / 5 / 10 sit in one row (quantity over exact
+    cost, full wording in the accessible name).
+  - *Team Element-Bearer:* the figure and the plate stand at the left; the
+    section tabs sit in the heading; Kit is a two-column grid with Convergent
+    Light across the row (tiers beside its cost) and Full character
+    information beside Attunement; Level and Evolve start at the top.
+  - *Home:* the Elemental War and Events tiles show the banners Play's
+    category cards lead with (War: the first war mode with art; Events: the
+    Roses banner).
+- **Removed:** `archives.css`, `story-codex.css`, the Collections pagination,
+  the glossary card rules in `creature-glossary.css` (its silhouette and loot
+  table rules stay, shared), and 124 dead rules in 7 shared stylesheets
+  (selectors for retired class families only, outside `:is()` / `:not()`;
+  `bubble-ui.css` left for the mock-up page). Budget ceilings 74 / 1,723 /
+  174.
+
 ## Inventory, Shop, Conduit Store and Conduit Upgrade on the kit (D-498 step N7b, D-499 frames, 2026-11-25)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the layout and

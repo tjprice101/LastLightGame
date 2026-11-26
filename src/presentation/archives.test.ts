@@ -31,12 +31,12 @@ describe('unified Archives', () => {
 
   it('keeps ownership, form rarity and effects visible without requiring detail dialogs', () => {
     const html = archives(emptyAccount(), 'conduits');
-    expect(html).toContain('<div class="ref-archive-manage"><button class="text-button" data-page="conduit-store">');
+    expect(html).toContain('data-page="conduit-store"><span>Conduit Store</span>');
     const card = html.slice(html.indexOf('data-archive-character="ember"'), html.indexOf('data-information="archive-kit-ember-1"'));
     expect(card).toContain('aria-label="5-star character"');
     expect(card).toContain('aria-label="Common rarity"');
-    expect(card).toContain('<p class="archive-ownership">Not owned</p>');
-    expect(html.match(/class="archive-effect"/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length);
+    expect(card).toContain('<p class="lk-col-line" data-archive-ownership>Not owned</p>');
+    expect(html.match(/data-archive-effect>/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length);
   });
   it('disables native image drag previews so locked art cannot reveal its colored drag ghost', () => {
     const html = archives(emptyAccount());
@@ -47,12 +47,12 @@ describe('unified Archives', () => {
   it('groups the four galleries with compact controls and one visible default panel', () => {
     const html = archives(emptyAccount());
     expect(html.match(/data-archive-gallery=/g)).toHaveLength(4);
-    expect(html).not.toContain('class="archive-banner ');
-    expect(html.match(/class="ref-sr-only" id="archive-/g)).toHaveLength(4);
-    expect(html).toContain('id="archive-characters" class="archive-panel" aria-labelledby="archive-characters-heading"  data-menu-page-size="8">');
-    expect(html).toContain('id="archive-conduits" class="archive-panel" aria-labelledby="archive-conduits-heading" hidden data-menu-page-size="8">');
-    expect(html).toContain('id="archive-creatures" class="archive-panel" aria-labelledby="archive-creatures-heading" hidden data-menu-page-size="8">');
-    expect(archives(emptyAccount(), 'creatures')).toContain('id="archive-creatures" class="archive-panel" aria-labelledby="archive-creatures-heading"  data-menu-page-size="8">');
+    expect(html.match(/class="lk-col-sr" id="archive-/g)).toHaveLength(4);
+    expect(html).not.toContain('data-menu-page');
+    expect(html).toContain('id="archive-characters" class="lk-col-panel" data-archive-panel="characters" aria-labelledby="archive-characters-heading">');
+    expect(html).toContain('id="archive-conduits" class="lk-col-panel" data-archive-panel="conduits" aria-labelledby="archive-conduits-heading" hidden>');
+    expect(html).toContain('id="archive-creatures" class="lk-col-panel" data-archive-panel="creatures" aria-labelledby="archive-creatures-heading" hidden>');
+    expect(archives(emptyAccount(), 'creatures')).toContain('id="archive-creatures" class="lk-col-panel" data-archive-panel="creatures" aria-labelledby="archive-creatures-heading">');
   });
 
   it('previews all characters without granting ownership and shows real owned forms and effective stats', () => {
@@ -66,15 +66,15 @@ describe('unified Archives', () => {
     const html = archives(account);
     for (const starter of starters) expect(html).toContain(`data-archive-character="${starter.id}"`);
     expect(html).toContain('Current form · Lv.0');
-    expect(html).toContain('<p class="archive-ownership">Not owned</p>');
-    expect(html).toContain('<p class="archive-ownership">Reached form</p>');
-    expect(html).toContain('<p class="archive-ownership">Evolution not reached</p>');
+    expect(html).toContain('<p class="lk-col-line" data-archive-ownership>Not owned</p>');
+    expect(html).toContain('<p class="lk-col-line" data-archive-ownership>Reached form</p>');
+    expect(html).toContain('<p class="lk-col-line" data-archive-ownership>Evolution not reached</p>');
     expect(html).toContain('Level 0 preview');
     expect(html).not.toMatch(/ \/ (Silhouette|Art locked|Art revealed|Loot locked|Loot revealed|Includes equipped Conduits)/);
     expect(html).not.toContain('Current saved stats');
     expect(html.match(/data-archive-character=/g)).toHaveLength(starters.length * 6);
-    expect(html.match(/archive-form-revealed/g)).toHaveLength(2);
-    expect(html.match(/archive-form-locked/g)).toHaveLength(starters.length * 6 - 2);
+    expect(html.match(/data-archive-character="[^"]+"[^>]*data-revealed/g)).toHaveLength(2);
+    expect(html.match(/data-archive-character="[^"]+"[^>]*data-state="locked"/g)).toHaveLength(starters.length * 6 - 2);
     for (const starter of starters) for (let evolution = 1; evolution <= 6; evolution++) {
       expect(html).toContain(`data-archive-character="${starter.id}" data-form="${evolution}"`);
       expect(html).toContain(characterName(starter.id, evolution));
@@ -104,7 +104,9 @@ describe('unified Archives', () => {
     const html = archives(account, 'conduits');
     for (const conduit of conduits) {
       expect(html).toContain(`data-archive-conduit="${conduit.id}"`);
-      expect(html).toContain(`class="archive-card ${conduit.id === 'bastion-lock' ? 'archive-conduit-revealed' : 'archive-conduit-locked'}" data-archive-conduit="${conduit.id}"`);
+      const card = html.match(new RegExp(`<li [^>]*data-archive-conduit="${conduit.id}"[^>]*>`))?.[0];
+      expect(card).toBeDefined();
+      expect(card).toContain(conduit.id === 'bastion-lock' ? 'data-revealed' : 'data-state="locked"');
       expect(html).toContain(readableEffect(conduitEffect(conduit)));
     }
     expect(html).toContain('Owned 3');
@@ -126,8 +128,8 @@ describe('unified Archives', () => {
     for (const account of [emptyAccount(), { ...emptyAccount(), conduits: { 'vigil-core': 0 } }, null]) {
       const before = structuredClone(account);
       const html = archives(account, 'conduits');
-      expect(html.match(/class="archive-card archive-conduit-locked"/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length);
-      expect(html).not.toContain('archive-conduit-revealed');
+      expect(html.match(/<li [^>]*data-archive-(?:conduit|master)="[^"]+"[^>]*data-state="locked"/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length);
+      expect(html).not.toContain('data-revealed');
       expect(html).toContain('Everything else stays silhouetted');
       if (!account) expect(html).toContain('Ownership unavailable');
       expect(account).toEqual(before);
@@ -136,35 +138,36 @@ describe('unified Archives', () => {
 
   it('reveals Master Conduit art only when that Master is owned', () => {
     const html = archives({ ...emptyAccount(), masterConduits: { 'master-ember-1': 1 } }, 'conduits');
-    expect(html.match(/archive-conduit-revealed/g)).toHaveLength(1);
-    expect(html.match(/class="archive-card archive-conduit-locked"/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length - 1);
-    const css = readFileSync(new URL('./archives.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.archive-conduit-locked \.archive-mechanism \.master-art\s*\{\s*background: none;\s*border-color: transparent;/);
+    expect(html.match(/data-revealed/g)).toHaveLength(1);
+    expect(html.match(/<li [^>]*data-archive-(?:conduit|master)="[^"]+"[^>]*data-state="locked"/g)).toHaveLength(conduits.filter(entry => entry.rarity !== 'Calamitic').length + masterConduits.length - 1);
+    const css = readFileSync(new URL('../ui-kit/screens/collections.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.lk-col-card\[data-state="locked"\] \.lk-col-art \.master-art \{ background: none; border-color: transparent; \}/);
     for (const entry of masterConduits) {
-      const card = html.match(new RegExp(`<article class="archive-card ([^"]+)"[^>]*data-archive-master="${entry.id}"[\\s\\S]*?<\\/article>`))?.[0];
-      expect(card).toContain(entry.id === 'master-ember-1' ? 'archive-conduit-revealed' : 'archive-conduit-locked');
+      const card = html.match(new RegExp(`<li [^>]*data-archive-master="${entry.id}"[\\s\\S]*?<\\/li>`))?.[0];
+      expect(card).toContain(entry.id === 'master-ember-1' ? 'data-revealed' : 'data-state="locked"');
+      expect(card).toContain(entry.id === 'master-ember-1' ? 'class="lk-col-art"' : 'class="lk-col-art unreached-character-art"');
       expect(card).toContain('class="master-art master-element-art"');
     }
   });
 
   it('retains discovery locks and explicitly reports unavailable saves', () => {
     const locked = archives(emptyAccount(), 'creatures');
-    expect(locked).not.toContain('<h2>Goblin</h2>');
+    expect(locked).not.toContain('>Goblin</h3>');
     expect(locked.slice(locked.indexOf('id="archive-creatures"'))).not.toContain('data-element="chaotic"');
     const account = emptyAccount();
     account.creatures['adventure:goblin'] = { defeated: false };
     const revealed = archives(account, 'creatures');
-    expect(revealed).toContain('<h2>Goblin</h2>');
+    expect(revealed).toContain('<h3 class="lk-col-name">Goblin</h3>');
     expect(revealed).toContain('data-element="botanic"');
     expect(revealed).not.toContain('Drop pool and chances');
     const unavailable = archives(null);
     expect(unavailable).toContain('Ownership unavailable');
     expect(unavailable).toContain('Elemental-Devourer and Machine discoveries unavailable');
     expect(unavailable).not.toContain('Owned 0');
-    expect(unavailable).not.toContain('<p class="archive-ownership">Not owned</p>');
+    expect(unavailable).not.toContain('<p class="lk-col-line" data-archive-ownership>Not owned</p>');
     expect(unavailable).not.toContain('Art locked');
-    expect(unavailable.match(/archive-form-locked/g)).toHaveLength(starters.length * 6);
-    expect(unavailable).not.toContain('archive-form-revealed');
+    expect(unavailable.match(/data-archive-character="[^"]+"[^>]*data-state="locked"/g)).toHaveLength(starters.length * 6);
+    expect(unavailable).not.toContain('data-revealed');
   });
 
   it('routes galleries through Collections instead of Inventory and retains legacy aliases', () => {

@@ -150,7 +150,7 @@ describe('Calamity presentation', () => {
     const account = emptyAccount();
     account.creatures[`calamity:${activity}`] = { defeated: true };
     document.body.innerHTML = calamitySection(activity, account) + creatureGlossary(account);
-    const images = Array.from(document.querySelectorAll<HTMLImageElement>(`.lk-calamity-boss, [data-creature="calamity:${activity}"] .glossary-art img`));
+    const images = Array.from(document.querySelectorAll<HTMLImageElement>(`.lk-calamity-boss, [data-creature="calamity:${activity}"] [data-creature-art] img`));
     expect(images).toHaveLength(4);
     for (const image of images) {
       expect(image.getAttribute('src')).toBe(expected);
@@ -434,8 +434,8 @@ describe('Calamity presentation', () => {
     document.body.innerHTML = creatureGlossary(account);
     bindCreatureGlossary(document.body);
     const card = document.querySelector(`[data-creature="${id}"]`)!;
-    expect(card.querySelector<HTMLImageElement>('.glossary-art img')!.src).toContain('enemies/calamity-boss-treasury.png?v=');
-    expect(card.querySelector('.glossary-art img')!.classList.contains('calamity-boss-contrast')).toBe(true);
+    expect(card.querySelector<HTMLImageElement>('[data-creature-art] img')!.src).toContain('enemies/calamity-boss-treasury.png?v=');
+    expect(card.querySelector('[data-creature-art] img')!.classList.contains('calamity-boss-contrast')).toBe(true);
     expect(card.textContent).toContain('Not capturable');
     expect(card.textContent).toContain(calamityChest('treasury', 1).name);
     const select = card.querySelector<HTMLSelectElement>('[data-loot-stage]')!;
@@ -446,8 +446,8 @@ describe('Calamity presentation', () => {
     expect(card.querySelector('.calamity-chest-contents')).toBeNull();
     expect(card.querySelectorAll('.glossary-loot tbody tr')).toHaveLength(1);
     expect(document.querySelector('[data-creature="calamity:machines"]')!.textContent).toContain('Undiscovered Calamity boss');
-    expect(document.querySelector<HTMLImageElement>('[data-creature="calamity:roses"] .glossary-art img')!.src).toContain('enemies/calamity-boss-roses.png?v=');
-    expect(document.querySelector('[data-creature="calamity:roses"] .glossary-art img')!.classList.contains('calamity-boss-contrast')).toBe(false);
+    expect(document.querySelector<HTMLImageElement>('[data-creature="calamity:roses"] [data-creature-art] img')!.src).toContain('enemies/calamity-boss-roses.png?v=');
+    expect(document.querySelector('[data-creature="calamity:roses"] [data-creature-art] img')!.classList.contains('calamity-boss-contrast')).toBe(false);
   });
 
   it.each(calamityActivities)('routes all $id tiers to shared chest art without changing actual loot', activity => {

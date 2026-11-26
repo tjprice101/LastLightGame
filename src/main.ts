@@ -168,6 +168,8 @@ import './ui-kit/screens/team-gear.css';
 import './ui-kit/screens/summon.css';
 import './ui-kit/screens/stores.css';
 import './ui-kit/screens/inventory.css';
+import './ui-kit/screens/collections.css';
+import './ui-kit/screens/sheet.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -952,7 +954,7 @@ function renderSelection(): void {
 }
 
 /** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade']);
+const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary']);
 let lastRenderedPage: string | null = null;
 
 function renderMenu(): void {
@@ -1008,7 +1010,8 @@ function renderMenu(): void {
             : menuPage === 'stores' ? onlineStores(account, playerProfile, storeTab, marketMaterial, marketFrame, eventAccess(), arrive)
               : menuPage === 'conduit-store' ? conduitStore(account, storeConduit, storeRarity, arrive)
                 : menuPage === 'conduit-upgrade' ? conduitUpgradeMenu(account, upgradeConduitSelection, arrive)
-                  : '';
+                  : menuPage === 'collections' || menuPage === 'archives' || menuPage === 'glossary' ? archives(account, menuPage === 'glossary' ? 'creatures' : 'characters', arrive)
+                    : '';
   const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
     ${walletAlert}
     ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
@@ -1755,8 +1758,6 @@ function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
     ? '<section class="ref-panel"><h1 tabindex="-1">Debug Player info</h1><p>This test profile lives only in memory. Real save-data management and online accounts are disabled here.</p><p>Exit debug or reload to return to your real progress.</p><button class="text-button" data-exit-debug>Exit debug</button></section>'
     : viewedFriend ? friendProfileScreen(viewedFriend.account, { ...viewedFriend.profile, userId: viewedFriend.userId })
     : onlineProfile(account, playerProfile, socialDisplay, profileTab, friendRequestTab);
-  if (page === 'collections') return archives(account);
-  if (page === 'archives' || page === 'glossary') return archives(account, page === 'glossary' ? 'creatures' : 'characters');
   return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
 

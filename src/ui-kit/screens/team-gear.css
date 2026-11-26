@@ -1,97 +1,86 @@
 /*
  * Team gear (D-498 step N6b, D-499 frames): an Element-Bearer's or captured copy's Conduit page, saved squad
  * Loadouts and the Conduit configurations dialog. Kit rules apply: `lk-` markup only, tokens only, no
- * `!important`, no guards. Everything sits in the stage's one scroll body; the owned-Conduit list keeps a fixed
- * height so its pages fill it (`conduit-loadout.ts` fits the page size to the rows that show) without scrolling.
+ * `!important`, no guards. The Conduit page follows the Collections recipe (`collections.css`: `lk-col-*` tools,
+ * results line and cards): the Loadout stays in view in its own column while Your Conduits, one grid of cards
+ * with every owned Conduit, scrolls in the stage's single scroll body. No pages.
  */
 
 /* ---------- Conduit page ---------- */
 .lk-gear { display: grid; gap: var(--space-3); min-width: 0; }
 .lk-gear-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.lk-gear-count { margin: 0; font-size: var(--ui-label); color: var(--text-secondary); }
-.lk-gear-count b { font-family: var(--display-font); font-size: var(--ui-section); color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
-.lk-gear-layout { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; gap: var(--space-4); }
+.lk-gear-bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-left: auto; }
+.lk-gear-layout { display: grid; grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+/* The Loadout stays in view while the cards scroll, so a Conduit can be dragged to any slot. */
+.lk-gear-layout > [data-loadout-slots] { position: sticky; top: 0; z-index: 2; max-height: max(22rem, calc(100dvh - 17rem)); overflow-y: auto; scrollbar-width: thin; }
 
 .lk-gear-master {
   --lk-fill: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--glass-strong) 84%, transparent)), color-mix(in srgb, var(--glass-strong) 94%, transparent));
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 14rem);
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
 }
-.lk-gear-master-art { display: grid; place-items: center; width: 64px; height: 64px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); }
-.lk-gear-master-art img { display: block; width: 64px; height: 64px; object-fit: contain; }
+.lk-gear-master-art { display: grid; place-items: center; width: 44px; height: 44px; font-family: var(--display-font); font-size: 1.3rem; color: var(--text-muted); }
+.lk-gear-master-art img { display: block; width: 44px; height: 44px; object-fit: contain; }
 .lk-gear-master-copy { display: grid; gap: 2px; min-width: 0; }
 .lk-gear-master-copy .lk-eyebrow { margin: 0; }
-.lk-gear-master-copy strong { font-family: var(--display-font); font-size: var(--ui-body); letter-spacing: .04em; }
-.lk-gear-master-copy small { font-size: var(--ui-caption); line-height: 1.4; color: var(--text-secondary); }
-.lk-gear-master-pick { display: grid; justify-items: stretch; gap: var(--space-1); min-width: 0; }
-.lk-gear-master-pick .lk-select { width: 100%; }
+.lk-gear-master-copy strong { font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .04em; }
+.lk-gear-master-copy small { font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); }
+.lk-gear-master-pick { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.lk-gear-master-pick .lk-select { flex: 1 1 auto; min-width: 0; }
 
-.lk-gear-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.lk-gear-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .lk-gear-slot {
+  --lk-notch: var(--frame-notch-sm);
   --lk-fill: color-mix(in srgb, var(--glass-strong) 88%, transparent);
   position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
-  padding: var(--space-3) var(--space-2) var(--space-2);
+  min-height: 104px;
+  padding: var(--space-2) var(--space-1) var(--space-1);
   text-align: center;
   transition: box-shadow var(--motion-nav) ease, transform var(--motion-press) var(--ease-out-back);
 }
-.lk-gear-slot[data-empty] .lk-gear-slot-art { border: 1px dashed var(--glass-edge); border-radius: var(--radius-md); }
+.lk-gear-slot[data-empty] .lk-gear-slot-art { width: 44px; height: 44px; margin-top: var(--space-2); font-size: 1.3rem; border: 1px dashed var(--glass-edge); border-radius: var(--radius-md); }
 .lk-gear-slot[data-target] { --lk-edge-size: 100% 100%; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent); }
 .lk-gear-slot[data-drop-target] { transform: scale(1.03); box-shadow: 0 0 0 2px var(--accent), 0 0 26px var(--accent-glow); }
-.lk-gear-slot[data-dragging], .lk-gear-row[data-dragging] { opacity: .5; }
-.lk-gear-slot[draggable="true"] { cursor: grab; }
-/* The whole card targets its slot; the select inside an empty slot stays usable above it. */
+.lk-gear-slot[data-dragging], .lk-gear-card[data-dragging] { opacity: .5; }
+.lk-gear-slot[draggable="true"], .lk-gear-card[draggable="true"] { cursor: grab; }
+/* The whole card targets its slot. */
 .lk-gear-slot-target { position: absolute; inset: 0; z-index: 0; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .lk-gear-slot-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lk-gear-slot-number { position: absolute; top: var(--space-1); left: var(--space-2); font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; color: var(--text-muted); }
 .lk-gear-slot-target[aria-pressed="true"] .lk-gear-slot-number { color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
-.lk-gear-slot-art { display: grid; place-items: center; width: 72px; height: 72px; font-family: var(--display-font); font-size: 2rem; color: var(--text-muted); pointer-events: none; }
-.lk-gear-slot-art img { display: block; width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 10px var(--surface-inset)); }
+.lk-gear-slot-art { display: grid; place-items: center; width: 52px; height: 52px; font-family: var(--display-font); font-size: 1.6rem; color: var(--text-muted); pointer-events: none; }
+.lk-gear-slot-art .conduit-icon-frame, .lk-gear-slot-art img { display: block; width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px var(--surface-inset)); }
 .lk-gear-slot-copy { position: relative; z-index: 1; display: grid; gap: 2px; width: 100%; min-width: 0; pointer-events: none; }
-.lk-gear-slot-copy .lk-select { width: 100%; padding-inline: var(--space-2); font-size: var(--ui-caption); pointer-events: auto; }
-.lk-gear-slot-name { font-size: var(--ui-label); line-height: 1.25; overflow-wrap: anywhere; }
+.lk-gear-slot-copy .conduit-element-label { justify-self: center; font-size: var(--ui-caption); }
+.lk-gear-slot-name { display: -webkit-box; overflow: hidden; font-size: var(--ui-caption); line-height: 1.2; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .lk-gear-level { font-size: var(--ui-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
-.lk-gear-selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: var(--space-3); }
+.lk-gear-selection { display: grid; gap: var(--space-1); min-height: 44px; margin-top: var(--space-2); }
 .lk-gear-selection .lk-eyebrow { margin: 0; }
-.lk-gear-slot-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.lk-gear-slot-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
 .lk-gear-slot-actions[hidden] { display: none; }
-.lk-gear-hint { margin: var(--space-2) 0 0; font-size: var(--ui-caption); }
 
-.lk-gear-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
-.lk-gear-field { display: grid; min-width: 0; }
-.lk-gear-field .lk-input { width: 100%; }
-.lk-gear-filters { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
-.lk-gear-filters .lk-seg { flex-wrap: wrap; }
-.lk-gear-cue { margin: var(--space-2) 0 0; font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); }
-.lk-gear-status { margin: 0; font-size: var(--ui-caption); }
-.lk-gear-owned { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-content: start; gap: var(--space-2); height: clamp(300px, calc(100dvh - 470px), 760px); margin-top: var(--space-2); overflow: hidden; }
-.lk-gear-row {
-  --lk-fill: color-mix(in srgb, var(--glass-strong) 88%, transparent);
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-2);
-}
-.lk-gear-row[hidden] { display: none; }
-.lk-gear-row[data-equipped] { --lk-edge-size: 100% 100%; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent); }
-.lk-gear-row[draggable="true"] { cursor: grab; }
-.lk-gear-row-art { width: 56px; height: 56px; }
-.lk-gear-row-art img { display: block; width: 56px; height: 56px; object-fit: contain; }
-.lk-gear-row-copy { display: grid; gap: 2px; min-width: 0; }
-.lk-gear-row-copy strong { font-size: var(--ui-label); line-height: 1.25; overflow-wrap: anywhere; }
-.lk-gear-row-copy small { font-size: var(--ui-caption); color: var(--text-secondary); }
-.lk-gear-row-copy .lk-gear-reason { color: var(--tone-loss); }
-.lk-gear-row-copy .lk-gear-reason[hidden] { display: none; }
-.lk-gear-row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); }
-.lk-gear-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--ui-label); font-variant-numeric: tabular-nums lining-nums; }
+/* Your Conduits: the Collections tools and cards, with the equip target beside the results. */
+.lk-gear-owned-area { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.lk-gear-owned-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lk-gear-owned-title { margin: 0; font-family: var(--display-font); font-size: var(--ui-section); letter-spacing: .06em; text-transform: uppercase; }
+.lk-gear-owned-title small { margin-left: var(--space-1); font-family: var(--ui-font); font-size: var(--ui-label); letter-spacing: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-gear-tools { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+.lk-gear-tools .lk-col-search { grid-column: auto; }
+.lk-gear-cue { margin: 0; font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); }
+.lk-gear-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.lk-gear-card .lk-col-actions { flex-wrap: nowrap; }
+.lk-gear-card .lk-col-actions .lk-button { flex: 1 1 0; min-width: 0; padding-inline: var(--space-2); }
+.lk-gear-card[data-equipped] { --lk-edge-size: 100% 100%; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.lk-gear-card .lk-gear-reason { color: var(--tone-loss); }
+.lk-gear-empty { grid-column: 1 / -1; font-size: var(--ui-label); color: var(--text-secondary); }
 .lk-gear-bonus-list { display: grid; gap: var(--space-1); margin: 0; padding-left: var(--space-4); }
 
 /* ---------- Saved squad Loadouts ---------- */
@@ -166,9 +155,11 @@
 .lk-config-gear summary { display: flex; align-items: center; min-height: 44px; font-size: var(--ui-label); font-weight: 700; cursor: pointer; }
 .lk-config-gear .lk-loadout-gear { margin-top: var(--space-2); }
 
-@container stage (max-width: 1100px) {
+@container stage (max-width: 860px) {
   .lk-gear-layout { grid-template-columns: minmax(0, 1fr); }
-  .lk-gear-owned { height: clamp(320px, 60dvh, 640px); }
+  .lk-gear-layout > [data-loadout-slots] { position: static; }
+  .lk-gear-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lk-gear-tools .lk-col-search { grid-column: 1 / -1; }
 }
 @container stage (max-width: 860px) {
   .lk-loadouts { grid-template-columns: minmax(0, 1fr); }
@@ -178,12 +169,6 @@
 }
 @container stage (max-width: 560px) {
   .lk-gear-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lk-gear-master { grid-template-columns: 48px minmax(0, 1fr); }
-  .lk-gear-master-art, .lk-gear-master-art img { width: 48px; height: 48px; }
-  .lk-gear-master-pick { grid-column: 1 / -1; justify-items: stretch; }
-  .lk-gear-tools { grid-template-columns: minmax(0, 1fr); }
-  .lk-gear-row { grid-template-columns: 56px minmax(0, 1fr); }
-  .lk-gear-row-actions { grid-column: 1 / -1; justify-content: flex-start; }
-  .lk-gear-pager span { text-align: center; }
+  .lk-gear-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lk-loadout-slots { grid-template-columns: repeat(4, 40px); }
 }

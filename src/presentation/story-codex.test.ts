@@ -17,7 +17,7 @@ describe('stage-gated Story Codex', { timeout: 30_000 }, () => {
       const before = JSON.stringify(account);
       document.body.innerHTML = storyCodex(account);
       expect(document.querySelectorAll('details')).toHaveLength(1 + Math.floor(completed / 20));
-      expect(document.querySelectorAll('.story-codex-locked')).toHaveLength(6 - Math.floor(completed / 20));
+      expect(document.querySelectorAll('[data-story-codex-locked]')).toHaveLength(6 - Math.floor(completed / 20));
       expect(JSON.stringify(account)).toBe(before);
     }
   });

@@ -93,7 +93,7 @@ describe('saved Elemental-Devourer discoveries and glossary', () => {
     expect(seen.materials).toEqual({});
     expect(loadAccount(saved).creatures).toEqual(seen.creatures);
     const seenHtml = creatureGlossary(seen);
-    expect(seenHtml).toContain('<strong>Encountered</strong>');
+    expect(seenHtml).toContain('<span class="lk-col-badge">Encountered</span>');
     expect(seenHtml).not.toContain('Loot locked');
     expect(seenHtml).not.toContain('Drop pool and chances');
     state.enemies[0].hp = 1;
@@ -103,7 +103,7 @@ describe('saved Elemental-Devourer discoveries and glossary', () => {
     expect(result.state.phase).toBe('player');
     const beatenHtml = creatureGlossary(beaten);
     expect(beatenHtml).toContain('Drop pool and chances');
-    expect(beatenHtml).toContain('<strong>Defeated</strong>');
+    expect(beatenHtml).toContain('<span class="lk-col-badge">Defeated</span>');
     expect(beatenHtml).not.toContain('Loot revealed');
     expect(saveAccountRewards(saved, result, 'run')).toEqual(beaten);
     expect(saveAccountRewards(saved, { state, events: [] }, 'replay').creatures[id].defeated).toBe(true);
