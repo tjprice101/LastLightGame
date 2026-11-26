@@ -1,4 +1,4 @@
-import { radiantAttunements, radiantMasters, type RadiantAttunement, type RadiantMasterId } from '../content/combat-kits';
+import { radiantAttunements, radiantMasterEffectText, radiantMasters, type RadiantAttunement, type RadiantMasterId } from '../content/combat-kits';
 import type { MasterConduitId } from '../content/master-conduits';
 
 export const radiantAttunementNames: Record<RadiantAttunement, string> = {
@@ -38,6 +38,13 @@ export const radiantMasterUnavailable = 'Unavailable in combat: its Element-Bear
 export function radiantMasterEffect(id: MasterConduitId): string {
   const attunement = radiantMasterAttunement(id);
   return attunement === null ? radiantMasterUnavailable : `${attunement} ${radiantMasters[id as RadiantMasterId].effect}`;
+}
+/** The same effect as `radiantMasterEffect`, one string per clause (attunement first), for labelled lines. */
+export function radiantMasterEffectLines(id: MasterConduitId): string[] {
+  const attunement = radiantMasterAttunement(id);
+  if (attunement === null) return [radiantMasterUnavailable];
+  const master = radiantMasters[id as RadiantMasterId];
+  return [attunement, ...master.effects.map(entry => radiantMasterEffectText(master.starter, entry))];
 }
 /** Shown for an empty Master slot: Radiant combat uses the neutral Equinox profile. */
 export const radiantNoMasterEffect = `No Master: Equinox attunement. ${radiantAttunementProfile('equinox')}`;

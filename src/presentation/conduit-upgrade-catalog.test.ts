@@ -5,6 +5,7 @@ import { emptyAccount, type Account } from '../game/account';
 import { bindConduitUpgrades, conduitUpgradeMenu, updateConduitUpgradeMenu } from './conduit-upgrade';
 import { bindSelectionPanels } from './selection-panel';
 import { readableEffect } from './effect-copy';
+import { conduitEffectLines, effectLinesText, masterEffectLines } from './effect-lines';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -157,11 +158,12 @@ describe('owned Conduit upgrade catalog', () => {
       const root = document.createElement('div');
       root.innerHTML = conduitUpgradeMenu({ ...emptyAccount(), conduits: { [conduit.id]: 1 } }, conduit.id);
       expect(root.textContent).not.toContain('Special effect unchanged');
-      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(readableEffect(conduitEffect(conduit, 0)));
-      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(readableEffect(conduitEffect(conduit, 1)));
+      // D-501: the exact rules as labelled lines.
+      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 0)));
+      expect(root.querySelector('[data-upgrade-values]')!.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 1)));
       const cards = root.querySelectorAll('[data-upgrade-steps] li');
       expect(cards).toHaveLength(6);
-      Array.from(cards).forEach((card, level) => expect(card.querySelector('p')!.textContent).toBe(readableEffect(conduitEffect(conduit, level))));
+      Array.from(cards).forEach((card, level) => expect(card.querySelector('.lk-effects')!.textContent).toBe(effectLinesText(conduitEffectLines(conduit.id, level))));
       expect(root.querySelector('[data-expected-upgrade]')!.getAttribute('data-expected-upgrade')).toBe('0');
     }
   });

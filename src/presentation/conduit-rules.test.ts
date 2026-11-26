@@ -9,6 +9,7 @@ import { radiantMasterEffect } from './master-text';
 import { escapeDialogText } from './game-dialog';
 import { createSession, BattleView } from './battle-view';
 import { readableEffect } from './effect-copy';
+import { masterEffectHtml } from './effect-lines';
 
 describe('Conduit rules stay on Conduit screens', () => {
   it('keeps equipped Conduit and Master rules out of the battle ability reference and Character ability views', () => {
@@ -32,7 +33,8 @@ describe('Conduit rules stay on Conduit screens', () => {
   it('retains complete rules for all Masters without claiming all effects recur', () => {
     for (const master of masterConduits) {
       const html = masterReference(master.id);
-      expect(html).toContain(readableEffect(escapeDialogText(radiantMasterEffect(master.id))));
+      // D-501: the complete rules, shown as labelled lines.
+      expect(html).toContain(masterEffectHtml(master.id));
       expect(html).toContain(`${getStarter(master.character).name} only · Cannot be upgraded`);
       expect(html).not.toContain('Triggers and limits as stated above');
       expect(html).not.toContain('Recurs on qualifying native outcomes');

@@ -14,7 +14,7 @@ import { conduitInventory, conduitStore } from '../presentation/conduit-store';
 import { archives } from '../presentation/archives';
 import { createSession } from '../presentation/battle-view';
 import { unitReadout } from '../presentation/unit-readout';
-import { readableEffect } from '../presentation/effect-copy';
+import { conduitEffectHtml } from '../presentation/effect-lines';
 
 function slots(...ids: ConduitId[]): ConduitSlots {
   return [...ids, ...Array<null>(8 - ids.length).fill(null)];
@@ -94,7 +94,7 @@ describe('replacement Omnic catalog, acquisition and stable identity', () => {
     for (const entry of kitConduitDesigns) {
       expect(inventory).toContain(entry.name);
       expect(archive).toContain(entry.name);
-      expect(archive).toContain(readableEffect(conduitEffect(getConduit(entry.id))));
+      expect(archive).toContain(conduitEffectHtml(entry.id, 0, { compact: true }));
       expect(store).not.toContain(entry.name);
       expect(() => purchaseConduit(saved, entry.id)).toThrow('not sold');
     }

@@ -20,7 +20,7 @@ import { conduitActionCost, conduitIncoming, gear, initializeConduits,
   prepareConduitAction } from './conduit-runtime';
 import { nativeDamageTakenMultiplier } from './native-kits';
 import { SAVE_KEY, type ProfileStorage } from './profile';
-import { conduitLoadout } from '../presentation/conduit-loadout';
+import { bindConduitLoadout, conduitLoadout } from '../presentation/conduit-loadout';
 import { freshGame, resolveOperation } from '../../supabase/functions/game-operation/engine';
 
 const phaseFour = [
@@ -240,9 +240,13 @@ describe('D-435 Calamitic Conduit mechanics', () => {
     expect(conduitEquipReason(conduits.find(entry => entry.id === sixth)!, 'infernic', slots, 5)).toBe('Five Calamitic limit');
     const page = document.createElement('div');
     page.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', account);
+    bindConduitLoadout(page);
     const row = page.querySelector<HTMLElement>(`[data-loadout-conduit="${sixth}"]`)!;
-    expect(row.querySelector<HTMLButtonElement>('[data-loadout-equip]')!.disabled).toBe(true);
-    expect(row.textContent).toContain('Five Calamitic limit');
+    expect(row.hasAttribute('data-blocked')).toBe(true);
+    // D-501: a picked Conduit is equipped from the selection panel, which states why it cannot be.
+    row.querySelector<HTMLButtonElement>('[data-loadout-pick]')!.click();
+    expect(page.querySelector<HTMLButtonElement>(`[data-loadout-selection] [data-loadout-equip="${sixth}"]`)!.disabled).toBe(true);
+    expect(page.querySelector('[data-loadout-selection] [data-loadout-reason]')?.textContent).toBe('Five Calamitic limit');
     expect(() => validateConduitSlots(slotsWith(...ids))).toThrow('five Calamitic');
     expect(() => resolveFighter('ember', undefined, slotsWith(...ids))).toThrow('five Calamitic');
     const saved = testStorage();

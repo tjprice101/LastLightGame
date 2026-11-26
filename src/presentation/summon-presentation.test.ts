@@ -9,6 +9,7 @@ import { conduitReward } from './conduit-presentation';
 import { conduitEffect, getConduit } from '../content/conduits';
 import { readableEffect } from './effect-copy';
 import { newEventDuplicateMaterials } from '../content/banner-materials';
+import { conduitEffectHtml } from './effect-lines';
 
 describe('saved summon reward presentation', () => {
   it.each(['moon', 'sunshade'] as const)('presents every saved %s event-pity character and duplicate without losing its reveal tier', bannerId => {
@@ -109,7 +110,7 @@ describe('saved summon reward presentation', () => {
     const reward = conduitReward('vigil-core', account, 'Conduit upgraded', '100 components spent');
     expect(reward.art).toContain('class="conduit-reward-art"');
     expect(reward.art).toContain('data-conduit-upgrade="3"');
-    expect(reward.details).toContain(readableEffect(conduitEffect(getConduit('vigil-core'), 3)));
+    expect(reward.details).toContain(conduitEffectHtml('vigil-core', 3));
     expect(reward.details).toContain('Owned 2');
     expect(reward.details).toContain('100 components spent');
     expect(reward.details).toContain('Not auto-equipped');

@@ -1,6 +1,6 @@
-import { plainEffect } from './effect-copy';
+import { conduitEffectHtml, masterEffectHtml } from './effect-lines';
 import { type Account } from '../game/account';
-import { conduits, conduitEffect } from '../content/conduits';
+import { conduits } from '../content/conduits';
 import { mechanicalComponentIcon } from './mechanical-component-icon';
 import { currencyIcon } from './currency-icon';
 import { conduitIcon } from './conduit-store';
@@ -9,7 +9,6 @@ import { materialArt, materialName } from '../content/dungeon-art';
 import { assetUrl } from './portrait';
 import { informationDialog, informationTopics } from './information';
 import { masterChest, masterConduits as allMasters } from '../content/master-conduits';
-import { radiantMasterEffect } from './master-text';
 import { characterReleased, materialReleased } from '../content/release-visibility';
 const masterConduits = allMasters.filter(master => characterReleased(master.character));
 import { masterChestIcon, masterConduitIcon } from './master-conduits';
@@ -44,7 +43,7 @@ function inventoryInspectionTemplate(id: string, name: string, art: string, badg
         ${badge ? `<span class="inventory-inspection-badge">${escapeDialogText(badge)}</span>` : ''}
         ${rows.some(([label]) => label === 'Level') ? `<p class="inventory-inspection-level">${escapeDialogText(rows.find(([label]) => label === 'Level')?.[1] ?? '')}<span>level</span></p>` : ''}
         <dl>${rows.map(([label, value]) => `<div><dt>${escapeDialogText(label)}</dt><dd>${escapeDialogText(value)}</dd></div>`).join('')}</dl>
-        <p class="inventory-inspection-description">${descriptionHtml ? description : escapeDialogText(description)}</p>
+        ${descriptionHtml ? `<div class="inventory-inspection-description">${description}</div>` : `<p class="inventory-inspection-description">${escapeDialogText(description)}</p>`}
         ${extra ? `<p class="inventory-inspection-extra">${escapeDialogText(extra)}</p>` : ''}
       </div>
     </template>`;
@@ -161,7 +160,7 @@ export function inventoryView(account: Account | null, selected: InventoryTab = 
     const level = account?.conduitUpgrades?.[conduit.id] ?? 0;
     const amount = account?.conduits?.[conduit.id] ?? 0;
     const equipped = Object.values(account?.conduitEquipment ?? {}).some(slots => slots?.includes(conduit.id));
-    const effect = plainEffect(escapeDialogText(conduitEffect(conduit, level)));
+    const effect = conduitEffectHtml(conduit.id, level);
     return itemCard({ hooks: `data-inventory-conduit="${conduit.id}" ${itemMetadata(conduit.name, 'conduits', conduit.rarity, conduit.element ?? '', level)}`, accent: conduit.rarity === 'Omnic' ? conduit.element : undefined, art: conduitIcon(conduit.id, level), name: conduit.name,
       meta: `${conduitElement(conduit.id)}${text(conduit.rarity)} · +${level} / 5`, count: amount, equipped, index: index++,
       inspect: { id: `conduit:${conduit.id}`, template: inventoryInspectionTemplate(`conduit:${conduit.id}`, conduit.name, conduitIcon(conduit.id, level), conduit.rarity,
@@ -171,7 +170,7 @@ export function inventoryView(account: Account | null, selected: InventoryTab = 
   const masterItems = ownedMasters.map(entry => {
     const bearer = getStarter(entry.character);
     const equipped = account?.masterEquipment?.[entry.character] === entry.id;
-    const effect = plainEffect(escapeDialogText(radiantMasterEffect(entry.id)));
+    const effect = masterEffectHtml(entry.id);
     return itemCard({ hooks: `data-inventory-master="${entry.id}" ${itemMetadata(`${entry.name} ${bearer.name}`, 'masters', entry.rarity, bearer.elementId)}`, accent: bearer.elementId, art: masterConduitIcon(entry.id), name: entry.name,
       meta: `Omnic Master · ${text(bearer.name)}`, count: 1, equipped, index: index++,
       inspect: { id: `master:${entry.id}`, template: inventoryInspectionTemplate(`master:${entry.id}`, entry.name, masterConduitIcon(entry.id), 'Omnic Master', [['Rarity', entry.rarity], ['Equipped', equipped ? `Equipped by ${bearer.name}` : 'Not equipped'], ['Owned', '1']], effect, `${bearer.name} only · Cannot be upgraded. ${entry.lore}`, true) } });

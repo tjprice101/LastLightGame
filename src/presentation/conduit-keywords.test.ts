@@ -9,6 +9,7 @@ import { readableEffect } from './effect-copy';
 import { masterReference } from './master-conduits';
 import { emptyAccount } from '../game/account';
 import { inventoryView } from './inventory';
+import { conduitEffectLines, effectLinesText, masterEffectLines } from './effect-lines';
 
 function expectPlainEffect(text: string): void {
   expect(text).not.toMatch(/[\[\]×]/);
@@ -19,7 +20,7 @@ function expectPlainEffect(text: string): void {
 function effectTexts(html: string): string[] {
   const host = document.createElement('div');
   host.innerHTML = html;
-  return Array.from(host.querySelectorAll('.plain-effect-copy'), element => element.textContent ?? '');
+  return Array.from(host.querySelectorAll('.lk-effect-text, .plain-effect-copy'), element => element.textContent ?? '');
 }
 
 describe('Conduit effect wording', () => {
@@ -31,7 +32,8 @@ describe('Conduit effect wording', () => {
 
       const details = document.createElement('div');
       details.innerHTML = conduitDetails(conduit.id, level);
-      expect(Array.from(details.querySelectorAll('.info-effects li'), entry => entry.textContent)).toContain(`${level === 5 ? 'Maximum' : 'Current'}: ${effect}`);
+      // D-501: the same exact rules, shown as labelled lines under the level heading.
+      expect(Array.from(details.querySelectorAll('.info-effects li'), entry => entry.textContent)).toContain(`${level === 5 ? 'Maximum' : `Current · +${level}`}${effectLinesText(conduitEffectLines(conduit.id, level))}`);
     }
   });
 
@@ -42,7 +44,7 @@ describe('Conduit effect wording', () => {
     details.innerHTML = masterReference(master.id);
     const displayed = details.querySelector('.info-effects')?.textContent ?? '';
     expectPlainEffect(displayed);
-    expect(displayed).toBe(effect);
+    expect(displayed).toBe(effectLinesText(masterEffectLines(master.id)));
   });
 
   it('keeps plain effect copy consistent in Store, Inventory, and Conduit details', () => {
@@ -51,9 +53,11 @@ describe('Conduit effect wording', () => {
     const expected = readableEffect(conduitEffect(conduits.find(entry => entry.id === 'vigil-core')!));
 
     expect(conduitRuleText(conduits.find(entry => entry.id === 'vigil-core')!)).toBe(expected);
-    expect(inventoryView(account, 'conduits')).toContain(expected);
+    const shown = effectLinesText(conduitEffectLines('vigil-core'));
+    const text = (html: string) => { const host = document.createElement('div'); host.innerHTML = html; host.querySelectorAll('template').forEach(entry => host.append(entry.content)); return host.textContent ?? ''; };
+    expect(text(inventoryView(account, 'conduits'))).toContain(shown);
     expect(conduitInventory(account)).toContain(expected);
-    expect(conduitStore(account)).toContain(expected);
+    expect(text(conduitStore(account))).toContain(shown);
 
     for (const html of [inventoryView(account, 'conduits'), conduitStore(account)]) {
       for (const text of effectTexts(html)) expectPlainEffect(text);

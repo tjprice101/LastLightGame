@@ -10,6 +10,7 @@ import { inventoryHub, characterHub } from './hub';
 import { starters } from '../content/starters';
 import { isMenuPage, sanctuaryContext, sanctuaryHeader } from './sanctuary';
 import { readableEffect } from './effect-copy';
+import { conduitEffectLines, effectLinesText } from './effect-lines';
 
 describe('Conduit Store and discovery routes', () => {
   it('shows the current maximum effect once and retains acquisition information outside the Store', () => {
@@ -17,7 +18,7 @@ describe('Conduit Store and discovery routes', () => {
     const host = document.createElement('div');
     host.innerHTML = conduitStore(account, 'vigil-core');
     const detail = host.querySelector('[data-store-detail] .lk-store-effect')!;
-    expect(detail.querySelectorAll('p:not(.lk-eyebrow)')).toHaveLength(1);
+    expect(detail.querySelectorAll('.lk-effects')).toHaveLength(1);
     expect(detail.textContent).toContain('Maximum');
     expect(detail.textContent).not.toContain('At +5');
     expect(host.querySelector('[data-store-detail]')!.textContent).not.toContain('in the Conduit Store');
@@ -68,7 +69,7 @@ describe('Conduit Store and discovery routes', () => {
       expect(html).toContain(conduit.name);
       const chosen = document.createElement('div');
       chosen.innerHTML = conduitStore(account, conduit.id);
-      expect(chosen.querySelector('[data-store-detail]')!.textContent).toContain(readableEffect(radiantConduitEffectText(conduit.id)));
+      expect(chosen.querySelector('[data-store-detail]')!.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id), { skipNotes: /^Any fraction is rounded once\.$/ }));
       expect(text).toContain(`${conduit.price?.toLocaleString('en-US')} Prismatica`);
     }
     expect(html).not.toContain('Elemental Light core');

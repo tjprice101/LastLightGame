@@ -11,6 +11,7 @@ import { gameConfirm } from './game-dialog';
 import { presentReward } from './reward-screen';
 import { conduitReward } from './conduit-presentation';
 import { readableEffect } from './effect-copy';
+import { conduitEffectHtml } from './effect-lines';
 import { setShopHostLine, shopHost } from './shop-host';
 
 const pageSize = 6;
@@ -53,10 +54,9 @@ function ownedEntries(account: Account | null): OwnedEntry[] {
     .map(conduit => ({ id: conduit.id, copies: account!.conduits![conduit.id]!, level: account?.conduitUpgrades?.[conduit.id] ?? 0 }));
 }
 
+/** One upgrade level's exact effect as labelled lines (D-501). */
 function upgradeStatEffect(id: ConduitId, level: number): string {
-  const conduit = getConduit(id);
-  const effect = conduitEffect(conduit, level);
-  return readableEffect(effect);
+  return conduitEffectHtml(id, level, { compact: true });
 }
 
 export function conduitUpgradeMenu(account: Account | null, selected?: string, arrive = false): string {
@@ -77,8 +77,8 @@ function upgradeDetail(account: Account, choice: Conduit): string {
   return panel(`${shopHost('edda')}
     <div class="lk-upgrade-identity"><span class="lk-upgrade-hero" data-upgrade-hero>${conduitIcon(choice.id, level)}</span>
       <div><h2 class="lk-upgrade-name">${choice.name}</h2><p class="lk-upgrade-meta">${conduitRarity(choice.id)} · Upgrade +${level} / ${conduitUpgradeCap} · Owned ${account.conduits?.[choice.id] ?? 0}</p></div></div>
-    <section class="lk-upgrade-values" data-upgrade-values><div><p class="lk-eyebrow">Current · +${level}</p><p>${upgradeStatEffect(choice.id, level)}</p></div><span class="lk-upgrade-arrow" aria-hidden="true">→</span><div>${cost !== null ? `<p class="lk-eyebrow">Next · +${level + 1}</p><p>${upgradeStatEffect(choice.id, level + 1)}</p>` : '<p class="lk-eyebrow">Maximum · +5</p><p>Maximum upgrade reached.</p>'}</div></section>
-    <details class="lk-upgrade-ladder"><summary>Effect at every upgrade</summary><ol class="lk-upgrade-steps" data-upgrade-steps>${Array.from({ length: conduitUpgradeCap + 1 }, (_, upgrade) => `<li${upgrade === level ? ' aria-current="step"' : ''}><small>+${upgrade}${upgrade === level ? ' · Current' : ''}</small><p>${upgradeStatEffect(choice.id, upgrade)}</p></li>`).join('')}</ol></details>
+    <section class="lk-upgrade-values" data-upgrade-values><div><p class="lk-eyebrow">Current · +${level}</p>${upgradeStatEffect(choice.id, level)}</div><span class="lk-upgrade-arrow" aria-hidden="true">→</span><div>${cost !== null ? `<p class="lk-eyebrow">Next · +${level + 1}</p>${upgradeStatEffect(choice.id, level + 1)}` : '<p class="lk-eyebrow">Maximum · +5</p><p>Maximum upgrade reached.</p>'}</div></section>
+    <details class="lk-upgrade-ladder"><summary>Effect at every upgrade</summary><ol class="lk-upgrade-steps" data-upgrade-steps>${Array.from({ length: conduitUpgradeCap + 1 }, (_, upgrade) => `<li${upgrade === level ? ' aria-current="step"' : ''}><small>+${upgrade}${upgrade === level ? ' · Current' : ''}</small>${upgradeStatEffect(choice.id, upgrade)}</li>`).join('')}</ol></details>
     <section class="lk-upgrade-resources" data-upgrade-resources>
       <div class="lk-upgrade-balance">${mechanicalComponentIcon()}<p><strong id="mechanical-components-balance">${components.toLocaleString('en-US')}</strong> Broken Mechanical Components</p></div>
       ${cost === null ? '<p class="lk-upgrade-cost">Maximum upgrade reached.</p>' : bar({ value: Math.min(components, cost), max: cost, ariaLabel: 'Components towards upgrade', label: `Next upgrade <b>${Math.min(components, cost).toLocaleString('en-US')} / ${cost.toLocaleString('en-US')}</b>` })}

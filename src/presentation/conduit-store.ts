@@ -3,7 +3,8 @@ import { type Account } from '../game/account';
 import { assetUrl } from './portrait';
 import { conduitUpgradeMeter } from './conduit-upgrade-meter';
 import { isBannerConduitEligible } from '../content/machines';
-import { plainEffect, readableEffect } from './effect-copy';
+import { readableEffect } from './effect-copy';
+import { conduitEffectHtml } from './effect-lines';
 import { escapeDialogText } from './game-dialog';
 import { calamiticLockMessage, calamiticStoreUnlocked, calamiticTokenPrice, isCalamiticConduitId } from '../content/calamitic-conduits';
 import { conduitElement, omnicTheme } from './conduit-element';
@@ -15,20 +16,20 @@ import { button, info, panel, segmented } from '../ui-kit/html';
 import { buyButton, offerCard, offerHero, price, storeFacts, storeReason, storeScreen, storeStrip } from './stores-screen';
 import { uiIcon } from './ui-icon';
 
+/** The Store states the rounding rule once in its purchase rules, so effect lines skip the repeated sentence. */
+const roundingNote = /^Any fraction is rounded once\.$/;
+
 export function conduitLore(...paragraphs: string[]): string {
   return `<details class="conduit-lore-disclosure"><summary>Lore</summary>${paragraphs.map(text => `<p class="conduit-lore">${escapeDialogText(text)}</p>`).join('')}</details>`;
 }
 
 export function conduitDetails(id: ConduitId, level = 0, revealArt = true, storeView = false): string {
   const conduit = getConduit(id);
-  const effect = (rank: number) => {
-    const text = plainEffect(escapeDialogText(conduitEffect(conduit, rank)));
-    return storeView ? text.replace(/ Any fraction is rounded once\./g, '') : text;
-  };
+  const effect = (rank: number) => conduitEffectHtml(id, rank, storeView ? { skipNotes: roundingNote } : {});
   const current = effect(level);
   const maximum = effect(5);
   return catalogInformation({ name: conduit.name, art: `<div class="conduit-details-art${revealArt ? '' : ' unreached-character-art'}">${conduitIcon(id, level)}</div>`,
-    metadata: `${conduitRarity(id)} · +${level}`, effects: [`${level === 5 ? 'Maximum' : 'Current'}: ${current}`, ...(current === maximum ? [] : [`At +5: ${maximum}`])],
+    metadata: `${conduitRarity(id)} · +${level}`, effects: [`<p class="lk-eyebrow">${level === 5 ? 'Maximum' : `Current · +${level}`}</p>${current}`, ...(current === maximum ? [] : [`<p class="lk-eyebrow">At +5</p>${maximum}`])],
     lore: `${conduit.lore} ${conduit.power}`, acquisition: !storeView ? `${isCalamiticConduitId(id) ? `${calamiticTokenPrice} Calamitic Tokens in Rise's Conduit Store · Universal` : conduit.price !== null ? `${conduit.price.toLocaleString('en-US')} Prismatica in the Conduit Store` : 'Awaken the Machines drop'}${isBannerConduitEligible(id) ? ' · Part of the 0.5% Legendary banner bonus pool' : ''}` : undefined });
 }
 
@@ -81,9 +82,9 @@ function conduitStoreBody(account: Account | null, selected?: string, rarity = '
   const short = !!account && cost !== null && balance < cost && !(calamitic && owned);
   const reason = !account ? 'Account unavailable.' : calamitic && owned ? 'Already owned.' : short ? `Not enough ${currencyName}.` : undefined;
   const level = choice ? account?.conduitUpgrades?.[choice.id] ?? 0 : 0;
-  const effect = (rank: number): string => choice ? plainEffect(escapeDialogText(conduitEffect(choice, rank))).replace(/ Any fraction is rounded once\./g, '') : '';
+  const effect = (rank: number): string => choice ? conduitEffectHtml(choice.id, rank, { compact: true, skipNotes: roundingNote }) : '';
   const detail = choice ? `${offerHero(conduitIcon(choice.id, level), choice.name, `${conduitRarity(choice.id)} · +${level} / 5`)}
-    <section class="lk-store-effect"><p class="lk-eyebrow">${level === 5 ? 'Maximum' : `Effect at +${level}`}</p><p>${effect(level)}</p>${level < 5 && effect(5) !== effect(level) ? `<p class="lk-eyebrow">At +5</p><p>${effect(5)}</p>` : ''}</section>
+    <section class="lk-store-effect"><p class="lk-eyebrow">${level === 5 ? 'Maximum' : `Effect at +${level}`}</p>${effect(level)}${level < 5 && effect(5) !== effect(level) ? `<p class="lk-eyebrow">At +5</p>${effect(5)}` : ''}</section>
     ${storeFacts([['Owned', `<strong>${(account?.conduits?.[choice.id] ?? 0).toLocaleString('en-US')}</strong>`], ['Price', price(currency, cost ?? 0)], ['You have', price(currency, balance)]])}
     <div class="lk-store-buys">${buyButton(calamitic && owned ? 'Owned' : 'Buy one', `data-buy-conduit="${choice.id}"`, !account || cost === null || balance < cost || (calamitic && owned))}</div>
     ${storeReason(reason, short)}

@@ -10,6 +10,7 @@ import { teamScreen as referenceTeam } from './team-screen';
 import { updateCharacterTab } from './hub';
 import { getStarter } from '../content/starters';
 import { readableEffect } from './effect-copy';
+import { conduitEffectLines, effectLinesText } from './effect-lines';
 
 function account(): Account {
   return { ...emptyAccount(), characters: { ember: { level: 12, evolution: 1 }, tide: { level: 20, evolution: 1 } }, squad: ['ember', 'tide'],
@@ -76,7 +77,7 @@ describe('Conduit loadout (D-229)', () => {
     expect(button().textContent).toBe('Unequip All');
     expect(button().dataset.loadoutOwner).toBe('ember');
     expect(button().getAttribute('aria-label')).toContain('including Master');
-    expect(button().closest('.lk-gear-bar')).not.toBeNull();
+    expect(button().closest('[data-loadout-slots] .lk-panel-head')).not.toBeNull();
     wallet.conduitEquipment = {};
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     expect(button().disabled).toBe(true);
@@ -93,43 +94,63 @@ describe('Conduit loadout (D-229)', () => {
     expect(button().disabled).toBe(true);
   });
 
-  it('shows filled slot cards with art, level, next level, upgrade and unequip actions', () => {
+  it('shows slot cards, and a selected slot in the panel with its effect, upgrade and unequip actions (D-501)', () => {
     const wallet = account();
     const before = structuredClone(wallet);
     const html = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     expect(html).toContain('aria-label="Infernis equipment"');
     expect(html).not.toContain('Back to Infernis');
     expect(html).toContain('Loadout · 1 of 8');
-    expect(html).toContain('Loadout · 1 of 8');
     expect(html.match(/data-page="conduit-store"/g)).toHaveLength(1);
     expect(html).not.toContain('loadout-heading-links');
-    expect(html.match(/data-page="conduit-upgrade"/g)).toHaveLength(1);
     expect(html.match(/data-conduit-slot=/g)).toHaveLength(8);
     expect(html.match(/data-loadout-slot="\d" data-empty/g)).toHaveLength(7);
     expect(html).toContain('Slot 2 · Empty');
     expect(html).toContain('conduit-icon-frame');
     expect(html).toContain('data-conduit-upgrade="2"');
-    expect(html).toContain('data-loadout-rule="siegebound-drive" data-loadout-detail-level="2"');
-    expect(html).toContain(`Level 2 of 5 · next level ${readableEffect(conduitEffect(getConduit('siegebound-drive'), 3))}`);
-    expect(html).toContain('data-page="conduit-upgrade" data-upgrade-target="siegebound-drive"');
-    expect(html).toContain('data-loadout-unequip="0" data-loadout-owner="ember"');
+    expect(html).toContain('Level 2 of 5');
     expect(html).toContain('data-master-equipment="ember"');
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    bindConduitLoadout(host);
+    const panel = () => host.querySelector<HTMLElement>('[data-loadout-selection]')!;
+    expect(panel().textContent).toContain('Empty slot');
+    click(host, '[data-loadout-select-slot="0"]');
+    expect(panel().querySelector('[data-loadout-rule="siegebound-drive"]')?.getAttribute('data-loadout-detail-level')).toBe('2');
+    expect(panel().querySelector('[data-page="conduit-upgrade"][data-upgrade-target="siegebound-drive"]')).not.toBeNull();
+    expect(panel().querySelector('[data-loadout-unequip="0"][data-loadout-owner="ember"]')?.textContent).toBe('Remove');
+    expect(panel().querySelector('[data-loadout-move="0"]')).not.toBeNull();
+    expect(panel().querySelector('.lk-effects')?.textContent).toBe(effectLinesText(conduitEffectLines('siegebound-drive', 2)));
     expect(wallet).toEqual(before);
   });
 
-  it('lists owned Conduits with equipped chips, first-empty equip targets and gray disabled reasons', () => {
-    const html = conduitLoadout('ember', 'Infernis', 'infernic', account());
-    expect(html).toContain('Your Conduits <small>3</small>');
-    expect(html).toContain('<span class="lk-col-badge">Equipped</span>');
-    expect(html).toContain('data-loadout-equip="vigil-core" data-loadout-owner="ember" data-loadout-target="1">');
-    expect(html).toMatch(/disabled data-loadout-equip="ward-stitch-spool"/);
-    expect(html).toContain('Requires Oceanic');
+  it('lists owned Conduits in the strip and equips a picked one from the panel with first-empty targets and reasons', () => {
+    const host = document.createElement('div');
+    host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', account());
+    bindConduitLoadout(host);
+    expect(host.innerHTML).toContain('Your Conduits <small>3</small>');
+    expect(host.querySelector('[data-loadout-conduit="siegebound-drive"] .lk-col-badge')?.textContent).toBe('Equipped');
+    expect(host.querySelectorAll('[data-loadout-list] [data-loadout-pick]')).toHaveLength(3);
+    expect(host.querySelector('[data-loadout-list] [data-loadout-equip]')).toBeNull();
+    click(host, '[data-loadout-pick="vigil-core"]');
+    const equip = host.querySelector<HTMLButtonElement>('[data-loadout-selection] [data-loadout-equip="vigil-core"]')!;
+    expect(equip.dataset.loadoutOwner).toBe('ember');
+    expect(equip.dataset.loadoutTarget).toBe('1');
+    expect(equip.disabled).toBe(false);
+    expect(host.querySelector('[data-loadout-pick="vigil-core"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-loadout-conduit="ward-stitch-spool"]')?.hasAttribute('data-blocked')).toBe(true);
+    click(host, '[data-loadout-pick="ward-stitch-spool"]');
+    expect(host.querySelector<HTMLButtonElement>('[data-loadout-equip="ward-stitch-spool"]')?.disabled).toBe(true);
+    expect(host.querySelector('[data-loadout-selection] [data-loadout-reason]')?.textContent).toBe('Requires Oceanic');
     const full = account();
     full.conduitEquipment = { ember: conduits.filter((entry) => !entry.element && entry.id !== 'vigil-core').slice(0, 8).map((entry) => entry.id) };
-    const fullHtml = conduitLoadout('ember', 'Infernis', 'infernic', full);
-    expect(fullHtml).toContain('Loadout · 8 of 8');
-    expect(fullHtml).toMatch(/disabled data-loadout-equip="vigil-core"[^>]*data-loadout-target="-1"/);
-    expect(fullHtml).toContain('All slots full');
+    host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', full);
+    expect(host.innerHTML).toContain('Loadout · 8 of 8');
+    click(host, '[data-loadout-pick="vigil-core"]');
+    const blocked = host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!;
+    expect(blocked.disabled).toBe(true);
+    expect(blocked.dataset.loadoutTarget).toBe('-1');
+    expect(host.querySelector('[data-loadout-reason]')?.textContent).toBe('All slots full');
   });
 
   it('sums equipped Radiant effects at their saved ranks', () => {
@@ -174,13 +195,13 @@ describe('Conduit loadout (D-229)', () => {
     const host = document.createElement('div');
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     const attackRow = host.querySelector<HTMLElement>('[data-loadout-conduit="siegebound-drive"]')!;
-    const equip = host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!;
+    const card = host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"]')!;
     applyConduitSearch(host, 'interlocking');
     expect(host.querySelector('[data-loadout-search-status]')?.textContent).toBe('Showing 1 of 3 Conduits');
     expect(attackRow.hidden).toBe(false);
     expect(host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"]')?.hidden).toBe(true);
     expect(host.querySelectorAll('[data-loadout-slot]')).toHaveLength(8);
-    expect(host.querySelector('[data-loadout-equip="vigil-core"]')).toBe(equip);
+    expect(host.querySelector('[data-loadout-conduit="vigil-core"]')).toBe(card);
     applyConduitSearch(host, '<not-a-conduit>');
     expect(host.querySelector<HTMLElement>('[data-loadout-search-empty]')?.hidden).toBe(false);
     expect(host.querySelector('[data-loadout-search-status]')?.textContent).toBe('Showing 0 of 3 Conduits');
@@ -189,7 +210,7 @@ describe('Conduit loadout (D-229)', () => {
     bindConduitLoadout(host);
     expect(host.querySelectorAll('[data-loadout-conduit]:not([hidden])')).toHaveLength(3);
     expect(host.querySelector<HTMLElement>('[data-loadout-search-empty]')?.hidden).toBe(true);
-    expect(equip.disabled).toBe(false);
+    expect(host.querySelector('[data-loadout-filter-count]')?.textContent).toBe('');
     expect(wallet).toEqual(before);
   });
 
@@ -263,6 +284,8 @@ describe('Conduit loadout (D-229)', () => {
     expect(host.querySelector('.lk-flavour')?.textContent).toContain('do not affect live battles');
     expect(host.querySelector(`[data-team-capture-detail="${copy.instanceId}"][data-team-tab="equipment"]`)?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelectorAll(`[data-capture-conduit="${copy.instanceId}"]`)).toHaveLength(8);
+    bindConduitLoadout(host);
+    click(host, '[data-loadout-select-slot="0"]');
     expect(host.querySelector(`[data-loadout-unequip="0"][data-loadout-owner="${copy.instanceId}"]`)).not.toBeNull();
     expect(host.querySelector('[data-master-equipment]')).toBeNull();
     expect(wallet).toEqual(before);
@@ -293,7 +316,7 @@ describe('Conduit loadout (D-229)', () => {
   };
   const picked = (host: HTMLElement, filter: 'rarity' | 'equipment') => host.querySelector<HTMLSelectElement>(`[data-loadout-filter="${filter}"]`)?.value;
 
-  it('renders the Master row, a 4x2 slot grid, combined effects and one grid of every owned Conduit', () => {
+  it('renders the Master card, eight slots, combined effects and one strip of every owned Conduit', () => {
     const wallet = fullAccount();
     wallet.masterConduits = { 'master-ember-1': 1 } as Account['masterConduits'];
     wallet.masterEquipment = { ember: 'master-ember-1' } as Account['masterEquipment'];
@@ -301,19 +324,28 @@ describe('Conduit loadout (D-229)', () => {
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     const loadout = host.querySelector('[data-loadout-slots]')!;
     expect(loadout.querySelector('[data-loadout-master] [data-master-equipment="ember"]')).not.toBeNull();
-    expect(loadout.querySelector('[data-loadout-master-rule="master-ember-1"]')).not.toBeNull();
+    expect(loadout.querySelector('[data-loadout-master-rule]')).toBeNull();
+    bindConduitLoadout(host);
+    click(host, '[data-loadout-master-pick]');
+    expect(loadout.querySelector('[data-loadout-selection] [data-loadout-master-rule="master-ember-1"]')).not.toBeNull();
+    expect(loadout.querySelector('[data-loadout-selection] .lk-effect-when')?.textContent).toMatch(/attunement$/);
     expect(loadout.querySelectorAll('.lk-gear-slots > [data-loadout-slot]')).toHaveLength(8);
     expect(host.querySelector('#conduit-totals-ember .lk-gear-bonuses')).not.toBeNull();
     expect(host.querySelectorAll('.lk-gear-bonuses [data-radiant-effect]').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('[data-loadout-slot][data-empty] .lk-gear-swap [data-conduit-slot]')).toHaveLength(7);
+    click(host, '[data-loadout-select-slot="0"]');
     expect(host.querySelector('[data-loadout-unequip="0"]')?.textContent).toBe('Remove');
     expect(host.querySelector('[data-loadout-list].lk-scroll')).toBeNull();
+    expect(host.querySelector('[data-loadout-list]')?.classList.contains('lk-gear-strip')).toBe(true);
+    expect(host.querySelectorAll('[data-loadout-scroll]')).toHaveLength(2);
+    expect(host.querySelector('[popovertarget^="loadout-filters-"]')?.textContent).toBe('Filter & sort');
+    expect(host.querySelector('[popover] [data-loadout-filter="rarity"]')).not.toBeNull();
     const rows = host.querySelectorAll<HTMLElement>('[data-loadout-conduit]');
     expect(rows).toHaveLength(conduits.length);
     applyConduitSearch(host, '');
     expect(visibleIds(host)).toHaveLength(conduits.length);
     expect(host.querySelector('[data-loadout-page]')).toBeNull();
-    expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('Equipping to Slot 2');
+    expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('Replacing Slot 1 · Siegebound Drive');
   });
 
   it('filters and sorts through the binder, survives re-renders and never writes the account', () => {
@@ -361,7 +393,7 @@ describe('Conduit loadout (D-229)', () => {
     document.body.append(host);
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
     bindConduitLoadout(host);
-    host.querySelector<HTMLElement>('[data-loadout-conduit="vigil-core"] .lk-col-copy')!.click();
+    host.querySelector<HTMLElement>('[data-loadout-pick="vigil-core"]')!.click();
     host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!.click();
     expect(conduitLoadoutView().rarity).toBe('');
     expect(picked(host, 'rarity')).toBe('');
@@ -400,12 +432,15 @@ describe('Conduit loadout (D-229)', () => {
     bindConduitLoadout(host);
     applyConduitSearch(host, 'vigil');
     const vigil = () => host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!;
+    click(host, '[data-loadout-pick="vigil-core"]');
     expect(vigil().dataset.loadoutTarget).toBe('1');
     expect(vigil().textContent).toBe('Equip');
     click(host, '[data-loadout-select-slot="0"]');
     expect(host.querySelector('[data-loadout-select-slot="0"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('[data-loadout-slot="0"]')?.hasAttribute('data-target')).toBe(true);
     expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('Replacing Slot 1 · Siegebound Drive');
+    expect(host.querySelector('[data-loadout-selection] [data-loadout-unequip="0"]')).not.toBeNull();
+    click(host, '[data-loadout-pick="vigil-core"]');
     expect(vigil().dataset.loadoutTarget).toBe('0');
     expect(vigil().dataset.loadoutOwner).toBe('ember');
     expect(vigil().textContent).toBe('Replace');
@@ -422,13 +457,36 @@ describe('Conduit loadout (D-229)', () => {
     host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', full);
     applyConduitSearch(host, '');
     expect(host.querySelector('[data-loadout-target-cue]')?.textContent).toBe('All slots full · select a slot to replace');
+    click(host, '[data-loadout-pick="vigil-core"]');
     expect(vigil().disabled).toBe(true);
     click(host, '[data-loadout-select-slot="3"]');
+    click(host, '[data-loadout-pick="vigil-core"]');
     expect(vigil().dataset.loadoutTarget).toBe('3');
     expect(vigil().disabled).toBe(false);
+    click(host, '[data-loadout-pick="ward-stitch-spool"]');
     const mismatch = host.querySelector<HTMLButtonElement>('[data-loadout-equip="ward-stitch-spool"]')!;
     expect(mismatch.disabled).toBe(true);
-    expect(mismatch.closest('[data-loadout-conduit]')?.querySelector('[data-loadout-reason]')?.textContent).toBe('Requires Oceanic');
+    expect(host.querySelector('[data-loadout-selection] [data-loadout-reason]')?.textContent).toBe('Requires Oceanic');
+  });
+
+  it('never opens Details when an app save handler refreshes the panel during the Equip click (D-501)', () => {
+    const wallet = account();
+    const host = document.createElement('div');
+    document.body.append(host);
+    host.innerHTML = conduitLoadout('ember', 'Infernis', 'infernic', wallet);
+    // Registered first, like main.ts: saves and refreshes in place during the same click.
+    host.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-loadout-equip]')) return;
+      wallet.conduitEquipment = { ember: ['siegebound-drive', 'vigil-core', null, null, null, null, null, null] };
+      refreshConduitLoadout(host, 'ember', 'Infernis', 'infernic', wallet);
+    });
+    bindConduitLoadout(host);
+    click(host, '[data-loadout-pick="vigil-core"]');
+    const equip = host.querySelector<HTMLButtonElement>('[data-loadout-equip="vigil-core"]')!;
+    equip.click();
+    expect(document.querySelector('.game-dialog')).toBeNull();
+    expect(host.querySelector('[data-loadout-selection] [data-loadout-unequip="1"]')).not.toBeNull();
+    host.remove();
   });
 
   it('keeps no-account equip buttons disabled even when a target is chosen', () => {
@@ -443,9 +501,12 @@ describe('Conduit loadout (D-229)', () => {
     expect(kit).toBeDefined();
     const wallet = account();
     wallet.conduits = { [kit!.id]: 1 } as Account['conduits'];
-    const html = conduitLoadout('ember', 'Infernis', kit!.element ?? 'infernic', wallet);
-    expect(html).toContain(`data-loadout-rule="${kit!.id}"`);
-    expect(html).not.toContain(conduitRuleText(kit!)!);
+    const host = document.createElement('div');
+    host.innerHTML = conduitLoadout('ember', 'Infernis', kit!.element ?? 'infernic', wallet);
+    bindConduitLoadout(host);
+    expect(host.querySelector(`[data-loadout-conduit="${kit!.id}"]`)?.textContent).not.toContain(conduitRuleText(kit!)!);
+    click(host, `[data-loadout-pick="${kit!.id}"]`);
+    expect(host.querySelector(`[data-loadout-selection] [data-loadout-rule="${kit!.id}"]`)).not.toBeNull();
     expect(conduitRuleText(getConduit('siegebound-drive'))).toBe(readableEffect(conduitEffect(getConduit('siegebound-drive'))));
   });
 
@@ -468,20 +529,21 @@ describe('Conduit loadout (D-229)', () => {
     try {
       const change = vi.fn();
       bindConduitLoadout(host, change);
+      host.querySelector<HTMLButtonElement>(`[data-loadout-pick="${conduit.id}"]`)!.click();
       const button = host.querySelector<HTMLButtonElement>(`[data-loadout-rule="${conduit.id}"]`)!;
       button.focus();
       button.click();
       const dialog = document.querySelector<HTMLDialogElement>('.game-dialog')!;
       expect(dialog.open).toBe(true);
       expect(dialog.textContent).toContain('Level 5 of 5');
-      expect(dialog.textContent).toContain(readableEffect(conduitEffect(conduit, 5)));
+      expect(dialog.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 5)));
       expect(dialog.textContent).toContain('Maximum 4 Omnic');
       const lore = dialog.querySelector<HTMLDetailsElement>('.conduit-lore-disclosure')!;
       expect(lore.open).toBe(false);
       expect(lore.querySelector('summary')?.textContent).toBe('Lore');
       expect(lore.querySelector('.conduit-lore')?.textContent).toBe(conduit.lore);
       expect(dialog.querySelector('.info-item-header h3')?.textContent).toBe(conduit.name);
-      expect(dialog.querySelector('.info-effects')?.textContent).toContain(readableEffect(conduitEffect(conduit, 5)));
+      expect(dialog.querySelector('.info-effects')?.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 5)));
       lore.open = true;
       expect(lore.open).toBe(true);
       dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

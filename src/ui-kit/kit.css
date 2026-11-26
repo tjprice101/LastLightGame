@@ -340,6 +340,19 @@ button.lk-card:disabled { cursor: not-allowed; opacity: 1; filter: grayscale(1) 
 .lk-stat[data-tone="gain"] .lk-stat-value { color: var(--tone-gain); text-shadow: none; }
 .lk-stat[data-tone="loss"] .lk-stat-value { color: var(--tone-loss); text-shadow: none; }
 
+/* Labelled effect lines (D-501, `effect-lines.ts`): one line per Conduit or Master effect, its condition as a small
+   heading, the exact numbers emphasised. Used on kit screens and inside the shared dialogs, so the accent falls back
+   to the root channel where no kit scope sets it. */
+.lk-effects { display: grid; gap: var(--space-2); margin: 0; text-align: left; }
+.lk-effects + p { margin-top: var(--space-3); }
+.lk-effect { display: grid; gap: 1px; min-width: 0; padding-left: var(--space-2); border-left: 2px solid color-mix(in srgb, var(--accent, var(--ui-accent)) 55%, transparent); }
+.lk-effect-when { margin: 0; font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .06em; line-height: 1.3; color: color-mix(in srgb, var(--accent, var(--ui-accent)) 60%, var(--text-secondary)); }
+.lk-effect-text { margin: 0; font-size: var(--ui-label); line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.lk-effect-text .lk-num { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-effect-note { color: var(--text-secondary); }
+.lk-effects-compact { gap: var(--space-1); }
+.lk-effects-compact .lk-effect-text { font-size: var(--ui-caption); line-height: 1.4; }
+
 @media (max-width: 720px) {
   .lk-screen { padding-inline: var(--space-3); gap: var(--space-2); }
   .lk-title { letter-spacing: .06em; }

@@ -22,7 +22,7 @@ import { bearerPanel } from './team-panels';
 import { portrait } from './portrait';
 import { compactPortrait } from './compact-portrait';
 import { type ReferenceTeamState } from './reference-team';
-import { conduitLoadout } from './conduit-loadout';
+import { conduitLoadout, conduitMemberTabs } from './conduit-loadout';
 import { squadLoadoutsPanel } from './saved-loadouts';
 import { devourerCollection, devourerDetail } from './team-devourers';
 import { getCreature } from '../content/creatures';
@@ -208,7 +208,7 @@ function level(account: Account, state: ReferenceTeamState): TeamLevel {
       const owner = getStarter(state.selected);
       return {
         title: 'Conduits', flavour: `Equipping ${nameOf(owner.id, account)}.`, accent: owner.elementId,
-        crumbs: crumbs([['menu', 'Team'], ['bearers', 'Element-Bearers'], ['detail', owner.name]]), body: conduitLoadout(owner.id, nameOf(owner.id, account), owner.elementId, account),
+        crumbs: crumbs([['menu', 'Team'], ['bearers', 'Element-Bearers'], ['detail', owner.name]]), actions: conduitMemberTabs(owner.id, account), body: conduitLoadout(owner.id, nameOf(owner.id, account), owner.elementId, account),
       };
     }
     case 'capture-conduits': {
@@ -217,7 +217,7 @@ function level(account: Account, state: ReferenceTeamState): TeamLevel {
       const creature = getCreature(copy.creatureId);
       return {
         title: 'Conduits', flavour: `Equipping ${creature.name}. Archived only: these Conduits do not affect live battles.`, accent: creature.element,
-        crumbs: crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers'], ['capture', creature.name]]), body: conduitLoadout(copy.instanceId, creature.name, creature.element, account),
+        crumbs: crumbs([['menu', 'Team'], ['creatures', 'Elemental-Devourers'], ['capture', creature.name]]), actions: conduitMemberTabs(copy.instanceId, account), body: conduitLoadout(copy.instanceId, creature.name, creature.element, account),
       };
     }
     default: {

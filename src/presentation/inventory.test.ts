@@ -10,6 +10,7 @@ import { conduits, conduitEffect, getConduit } from '../content/conduits';
 import { radiantMasterEffect } from './master-text';
 import { bindInformation } from './information';
 import { readableEffect } from './effect-copy';
+import { conduitEffectLines, effectLinesText, masterEffectLines } from './effect-lines';
 import { elementalMaterials, materialRarities } from '../content/activities';
 import { materialName } from '../content/dungeon-art';
 
@@ -111,7 +112,9 @@ describe('reference Inventory layout', () => {
     expect(html).toContain('Seed of Infernic');
     expect(html).toContain('Soul of Rosethorn');
     expect(html).toContain('Vigil Core');
-    expect(html).toContain(readableEffect(conduitEffect(getConduit('vigil-core'), 0)));
+    const shown = document.createElement('div');
+    shown.innerHTML = html;
+    expect(Array.from(shown.querySelectorAll('template'), entry => entry.content.textContent).join(' ')).toContain(effectLinesText(conduitEffectLines('vigil-core', 0)));
     expect(html).toContain('×3');
     expect(html).not.toContain('Shard of Aquatic');
     expect(html).not.toContain('Bastion Lock');
@@ -187,9 +190,9 @@ describe('reference Inventory layout', () => {
       const ordinary = 'power' in entry;
       const card = host.querySelector(`[data-inventory-${ordinary ? 'conduit' : 'master'}="${entry.id}"]`)!;
       const details = card.querySelector<HTMLTemplateElement>('template[data-inventory-inspection-template]')!;
-      const effect = ordinary ? conduitEffect(entry, 5) : radiantMasterEffect(entry.id);
+      // D-501: the exact rules as labelled lines.
       const expected = document.createElement('div');
-      expected.textContent = readableEffect(effect);
+      expected.textContent = effectLinesText(ordinary ? conduitEffectLines(entry.id, 5) : masterEffectLines(entry.id));
       expect(details.content.textContent).toContain(expected.textContent);
       if (ordinary) expect(details.content.textContent).toContain(entry.lore);
       expect(card.querySelector('[data-inventory-inspect]')?.getAttribute('aria-label')).toBe(`Inspect ${entry.name}, owned 1`);

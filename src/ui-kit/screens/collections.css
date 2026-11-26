@@ -92,17 +92,18 @@
 .lk-col-line { margin: 0; font-size: var(--ui-caption); line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
 .lk-col-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--space-1); min-width: 0; font-size: var(--ui-caption); }
 .lk-col-own { font-size: var(--ui-caption); color: var(--text-secondary); }
+/* The card shows the start of the labelled effect lines (D-501), faded at the bottom; Details has every line. */
 .lk-col-effect {
-  display: -webkit-box;
+  display: block;
+  max-height: 6.4em;
   margin: 2px 0 0;
   overflow: hidden;
   font-size: var(--ui-caption);
   line-height: 1.35;
   text-align: left;
   color: var(--text-secondary);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent);
+  mask-image: linear-gradient(to bottom, black 62%, transparent);
 }
 /* Shared badges, scaled to the card. */
 .lk-col-tags .character-rating { gap: 2px; margin: 0; }

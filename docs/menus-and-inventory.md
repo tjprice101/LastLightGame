@@ -737,6 +737,84 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Conduit screen redesign and labelled effect lines (D-498 step N7d, D-501, 2026-11-26)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the "Team
+Conduit page" bullet of the N7c section below (D-500's recipe still applies to
+other list screens). Rendering and selecting never write the account.
+
+- **Files:** `src/presentation/conduit-loadout.ts` (`conduitLoadout`,
+  `bindConduitLoadout`, `refreshConduitLoadout`, `conduitMemberTabs`),
+  `effect-lines.ts` (the shared effect formatter), `conduit-presentation.ts`
+  (`equipSparkle`), `master-text.ts` (`radiantMasterEffectLines`); styles in
+  `src/ui-kit/screens/team-gear.css` and `.lk-effects` in `src/ui-kit/kit.css`.
+- **Screen:** title and flavour line; the squad member tabs sit in the screen's
+  action group (`conduitMemberTabs`, Team passes them as `actions`).
+- **Loadout band (full width):** the panel header holds the save status
+  (`#conduit-equipment-result`), the equip target cue
+  (`data-loadout-target-cue`) and the page actions (Effects & rules, Unequip
+  All, Configurations). Below it, the Master card, all eight slots in one row,
+  and the **selection panel** (`data-loadout-selection`). The row has a fixed
+  height for the window (11.5rem under 780px of height, 13rem, 14.5rem from
+  820px, 16rem from 920px), so a long effect scrolls inside the panel and never
+  grows the slots. Stages up to 1240px keep the panel beside smaller, art-only
+  slots (name in the panel and the slot tooltip); 860px and below stack the
+  panel under the slots and the slots wrap 4 × 2.
+- **Selection panel:** shows the chosen slot, the Conduit picked in the strip,
+  or the Master, with its labelled effect. An unequipped Conduit offers Equip
+  / Replace (into the target slot; the refusal reason in loss colour when
+  blocked), Details and Upgrade; an equipped one offers Details, Move, Upgrade
+  and Remove; an empty slot says to pick from the strip or drag. The panel is
+  redrawn on the client from the last render's data, so it survives in-place
+  refreshes. Clicking a slot shows that slot; picking a card keeps the target
+  slot.
+- **Strip (`data-loadout-list`, the screen's one allowed second scroller):**
+  every owned Conduit as a card (art, name, rarity and level, Omnic element,
+  Equipped badge; dimmed when it cannot go into the target slot). Previous /
+  Next arrows (disabled at the ends), mouse wheel scrolls sideways, Left /
+  Right / Home / End move focus between cards, drag a card onto a slot.
+  Short windows (780px of height or less) use compact sideways cards.
+- **Finding tools:** Search beside the strip; Rarity, Status and Sort in one
+  "Filter & sort" pop-up (native `popover`, light dismiss and Escape; the
+  button shows how many filters are on); results line and Conduit Store link.
+- **Equip sparkle:** after a saved equip (button, drag, move, the slot selects,
+  captured copies, Master), the receiving slot gets one light sweep
+  (`lusterSheen`), a ring of sparks in the rarity colour on the effects canvas
+  (`actionFx`) and a 900 ms glow (`data-lk-equipped`). Static confirmed
+  highlight under Reduce motion; nothing on Remove, Unequip All, failure or
+  cancel. The status line announces the change.
+- **Labelled effect lines (`effect-lines.ts`):** one line per effect; its
+  condition is a small heading ("Always", a leading "When / While / After /
+  Once per … ," clause, a trailing "while / against / when this bearer …"
+  clause, or "Aegis attunement" for a Master), numbers in bold, follow-up
+  sentences kept. Lines that cannot be split safely show whole with no
+  heading. `unsplitEffectLine` rebuilds the exact source text; a test checks
+  every Conduit at every level and every Master. Used on the Conduit page,
+  Details dialogs, Collections (card preview faded at the bottom), the Conduit
+  Store, Conduit Upgrade, Inventory details, Master references and the
+  Conduit reward. Plain-text uses (search, accessible names, purchase
+  confirmation) keep the joined sentence.
+- **Hooks kept:** `data-conduit-loadout`, `data-character-equipment`,
+  `data-loadout-signature`, `data-loadout-first-empty`, `data-loadout-slots`,
+  `data-loadout-slot` / `data-loadout-slot-name` / `data-empty`,
+  `data-loadout-select-slot`, `data-conduit-slot` and `data-capture-conduit`
+  (hidden native selects), `data-master-equipment`, `data-loadout-master`,
+  `data-loadout-master-rule`, `data-loadout-conduit` and its
+  `data-loadout-*` sort data, `data-loadout-reasons`, `data-conduit-drag`,
+  `data-loadout-equip` / `-owner` / `-target` / `-locked`,
+  `data-loadout-unequip`, `data-loadout-move`, `data-loadout-rule` /
+  `data-loadout-detail-level`, `data-loadout-actions-for`,
+  `data-page="conduit-upgrade" data-upgrade-target`, `data-loadout-clear`,
+  `data-loadout-search`, `data-loadout-filter`, `data-loadout-sort`,
+  `data-loadout-search-status`, `data-loadout-search-empty`,
+  `data-information="conduit-totals-*"`. New: `data-loadout-pick`,
+  `data-loadout-master-pick`, `data-loadout-selection`,
+  `data-loadout-scroll`, `data-loadout-filter-count`, `data-blocked`.
+- **Removed:** the two-column layout, the card grid with Details / Equip on
+  every card, the per-card refusal lines, the separate bar row, and the
+  Conduit-slot `rarityFeedback` label (it wrapped one syllable per line in a
+  slot; the sparkle and the status line replace it).
+
 ## Collections on the kit, and the Collections recipe (D-498 step N7c, D-500, 2026-11-25)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Supersedes the layout and

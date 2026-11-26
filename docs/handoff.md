@@ -1,5 +1,75 @@
 # Current state and handoff
 
+## UI rework step N7d: Conduit screen redesign and labelled effect lines (D-498, D-501, 2026-11-26)
+
+**Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed
+or released.** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N7d section). New decision D-501 (owner
+direction 2026-11-26).
+
+**What changed:**
+- **Conduit page** (`conduit-loadout.ts`, `team-gear.css`): the Loadout across
+  the top (Master card, all eight slots in one row, a selection panel), and a
+  sideways strip of owned Conduits below (art, name, level; arrows, mouse
+  wheel, arrow keys, drag to a slot). Picking a slot, card or the Master shows
+  it in the panel with its effect and Equip / Replace / Details / Move /
+  Upgrade / Remove. Search beside the strip; Rarity, Status and Sort in one
+  "Filter & sort" pop-up. The squad tabs moved into the screen's action group
+  and the page actions into the Loadout header, so there is no separate bar
+  row. The row height follows the window; long effects scroll inside the
+  panel.
+- **Equip sparkle** (`equipSparkle`, `conduit-presentation.ts`): light sweep,
+  spark ring in the rarity colour and a short glow on the receiving slot after
+  every saved equip (button, drag, move, captured copies, Master). Static
+  highlight under Reduce motion; nothing on removal or failure. The status
+  line now also announces captured-copy and Master equips.
+- **Descriptions** (`effect-lines.ts`): every Conduit and Master effect is
+  shown as labelled lines (condition heading, bold numbers) on the Conduit
+  page, Details dialogs, Collections, the Conduit Store, Conduit Upgrade,
+  Inventory details, Master references and the Conduit reward. Exact rules
+  text is kept; a test rebuilds every Conduit (all levels) and every Master
+  byte for byte. Living Worldwall Atlas reads: Aegis attunement · Always ·
+  Always · "While his Cover is active on an ally" · "When Bruno takes damage
+  redirected by Cover".
+- Fixed while testing: clicking Equip opened the Details dialog, because the
+  save refreshed the panel during the same click and the page's listener then
+  saw the refreshed button (now handled in the capture phase; regression test
+  added). The Master equip effect targeted a legacy class that no longer
+  exists. Collections card previews no longer grow (faded preview).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,343 of 11,345; the 2 failures are the known
+  load timeouts (`acquisition-surfaces`, `archives-controls`), which pass when
+  run alone. New tests: `effect-lines.test.ts` (round trip, examples, DOM
+  text), `equip-sparkle.test.ts`, and the Equip-click regression test.
+  Conduit page, Store, Upgrade, Inventory, Collections, Master and keyword
+  tests were updated for the new markup with the same checks.
+- Playwright on the real GPU against the dev server (`?workspace=menu`) at
+  1672x857, 1440x900, 1280x720, 1920x1080 and 390x844 (Reduce motion at 390):
+  one `<h1>`, no sideways overflow, no control under 44px, no console errors.
+  Page scroll: 0 at every desktop size with the workspace banner removed (the
+  real game layout); with the workspace's 33px test banner, 23px at 1672x857
+  and 2px at 1280x720. Exercised: pick, Equip (sparkle present at 120 ms,
+  gone after 2 s, no dialog), strip arrows, Filter & sort (Omnic: 45 of 99),
+  Master panel, Living Worldwall Atlas Details in Collections. Pixels
+  reviewed.
+
+**Not done / known:**
+- Bruno is not in the workspace collection, so Living Worldwall Atlas was
+  checked in Collections and by test, not equipped on his page.
+- On short windows the selection panel shows about two lines of an effect
+  before it scrolls; Details shows everything.
+- Conduit Upgrade keeps its paged owned list (D-500 recipe there in N8).
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** owner check in the local game (equip a Conduit for the sparkle,
+scroll the strip, open Filter & sort, read descriptions including Living
+Worldwall Atlas). Then N8 dialogs and the remaining screens, with the D-500
+recipe on Conduit Upgrade's list.
+
 ## UI rework step N7c: Collections, and the Collections recipe on Conduits, Shop and Team (D-498, D-500, 2026-11-25)
 
 **Implemented on branch `ui-vfx-shader-kit`, committed locally; not pushed

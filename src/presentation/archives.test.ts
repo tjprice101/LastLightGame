@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { archives } from './archives';
 import { emptyAccount } from '../game/account';
-import { conduits, conduitEffect } from '../content/conduits';
+import { conduits } from '../content/conduits';
 import { masterConduits as allMasters } from '../content/master-conduits';
 import { elements } from '../content/activities';
 import { starters as allStarters } from '../content/starters';
@@ -17,7 +17,7 @@ import { elementAssetIds } from '../content/element-migration';
 import { formatStat } from '../content/combat';
 import { radiantFlares, resolveRadiantStarterStats } from '../content/combat-kits';
 import { radiantAttunementName, radiantCharacterLoadout } from './character-combat';
-import { readableEffect } from './effect-copy';
+import { conduitEffectHtml } from './effect-lines';
 
 describe('unified Archives', () => {
   it('keeps Collections Information focused on rules without a character biography list', () => {
@@ -107,7 +107,8 @@ describe('unified Archives', () => {
       const card = html.match(new RegExp(`<li [^>]*data-archive-conduit="${conduit.id}"[^>]*>`))?.[0];
       expect(card).toBeDefined();
       expect(card).toContain(conduit.id === 'bastion-lock' ? 'data-revealed' : 'data-state="locked"');
-      expect(html).toContain(readableEffect(conduitEffect(conduit)));
+      // D-501: the same exact rules as labelled lines on each card.
+      expect(html).toContain(conduitEffectHtml(conduit.id, 0, { compact: true }));
     }
     expect(html).toContain('Owned 3');
     const conduitsSection = html.slice(html.indexOf('id="archive-conduits"'), html.indexOf('id="archive-creatures"'));

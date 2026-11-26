@@ -248,7 +248,7 @@ describe('all Master rules and frozen sessions', () => {
     const team = referenceTeam(account, { view: 'conduits', selected: 'ember', element: '', sort: 'level' });
     expect(team).toContain('data-master-equipment="ember"');
     expect(team).toContain('Cinderstar Genesis Engine');
-    expect(team).toContain('Always active · Omnic Master');
+    expect(team).toContain('Always active');
     expect(team).not.toContain('Master slot · Reserved');
     expect(inventoryView(account)).toContain('data-open-master-chest');
     expect(archives(account, 'conduits').match(/data-archive-master=/g)).toHaveLength(masterConduits.filter(master => characterReleased(master.character)).length);

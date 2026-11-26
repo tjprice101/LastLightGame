@@ -52,7 +52,7 @@ describe('Omnic element presentation (D-403)', () => {
     expect(host.textContent).toContain('Inspect Master details');
     expect(host.textContent).toContain('None were auto-equipped');
     expect(cards.map(card => card.querySelector('b')?.textContent)).toEqual(ids.map(id => masterConduits.find(entry => entry.id === id)?.name));
-    expect(cards.every(card => card.querySelector('img') && card.querySelector('details p'))).toBe(true);
+    expect(cards.every(card => card.querySelector('img') && card.querySelector('details .lk-effects'))).toBe(true);
   });
   it('uses the canonical element and shared palette for all 45 Omnics, not legacy asset names', () => {
     expect(omnics).toHaveLength(45);

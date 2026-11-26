@@ -101,7 +101,7 @@ import { summonReward, summonTenReward } from './presentation/summon-presentatio
 import { animateSummonHub } from './presentation/summon-hub';
 import { animateSocial } from './presentation/social-luster';
 import { animateUnitWorkshop } from './presentation/unit-luster';
-import { conduitReward } from './presentation/conduit-presentation';
+import { conduitReward, equipSparkle } from './presentation/conduit-presentation';
 import { openOnlineAccount as showOnlineAccount } from './presentation/online-account';
 import { onlineStores, type StoreTab } from './presentation/stores-screen';
 import { onlineProfile, friendProfileScreen, bindProfileEditor, refreshProfileTracking, refreshFriendPresence, type OnlineProfileDisplay, type SocialDisplay } from './presentation/online-store-profile';
@@ -2043,8 +2043,10 @@ app.addEventListener('change', async event => {
     const masterTrigger = refreshedMasterSelect?.previousElementSibling;
     if (masterTrigger instanceof HTMLButtonElement && !masterTrigger.disabled) masterTrigger.focus({ preventScroll: true });
     if (id) {
-      const target = app.querySelector<HTMLElement>('.ref-master-slot');
-      if (target) rarityFeedback(target, 'Omnic', 'Master equipped');
+      const target = app.querySelector<HTMLElement>(`[data-character-equipment="${character}"] [data-loadout-master]`);
+      if (target) equipSparkle(target, 'Omnic');
+      const status = app.querySelector('#conduit-equipment-result');
+      if (status) status.textContent = `${getMasterConduit(id).name} equipped.`;
       equipBanner(getMasterConduit(id).name, 'Omnic', true);
     }
   } catch (error) {
@@ -2592,9 +2594,11 @@ app.addEventListener('change', async (event) => {
     refreshLoadout(id);
     if (conduit) {
       const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('[data-conduit-loadout]');
-      if (target) rarityFeedback(target, getConduit(conduit).rarity, 'Conduit equipped');
+      if (target) equipSparkle(target, getConduit(conduit).rarity);
       equipBanner(getConduit(conduit).name, getConduit(conduit).rarity);
     }
+    const status = app.querySelector('#conduit-equipment-result');
+    if (status) status.textContent = conduit ? `${getConduit(conduit).name} equipped.` : 'Conduit removed.';
   } catch (error) {
     console.error('Captured equipment rejected', error);
     if (id) refreshLoadout(id); else renderMenu();
@@ -2614,7 +2618,7 @@ app.addEventListener('change', async (event) => {
     refreshLoadout(selectedCharacter);
     if (id && isConduitId(id)) {
       const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`) ?? app.querySelector<HTMLElement>('[data-conduit-loadout]');
-      if (target) rarityFeedback(target, getConduit(id).rarity, 'Conduit equipped');
+      if (target) equipSparkle(target, getConduit(id).rarity);
       equipBanner(getConduit(id).name, getConduit(id).rarity);
     }
     const status = app.querySelector('#conduit-equipment-result');
@@ -2703,7 +2707,7 @@ async function changeConduitLoadout({ owner, slot, conduit, fromSlot }: ConduitL
     if (status) status.textContent = conduit ? `Equipped in slot ${slot + 1}.` : `Slot ${slot + 1} cleared.`;
     if (conduit && isConduitId(conduit)) {
       const target = app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`);
-      if (target) rarityFeedback(target, getConduit(conduit).rarity, 'Conduit equipped');
+      if (target) equipSparkle(target, getConduit(conduit).rarity);
       equipBanner(getConduit(conduit).name, getConduit(conduit).rarity);
     }
     app.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`)?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });

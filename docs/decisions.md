@@ -1,5 +1,31 @@
 # Decision log
 
+## Conduit screen: Loadout on top, a strip of Conduits, labelled effect lines, equip sparkle (D-501, 2026-11-26)
+
+- **Owner direction (2026-11-26):** "All conduit descriptions need to be
+  formatted more simplistically, and the equipping of conduits needs a little
+  sparkle animation. ... you're trying to add too much information on the
+  screen at once. Warframe has a little bar below the mod config that displays
+  all of the mods in a carousel, maybe try something like that. Use all space
+  provided to you on the screen without going off but feel free to layer
+  things into sub-menus." Descriptions: the owner chose "Reformat, same rules".
+- **Conduit page:** the Loadout across the top (Master, eight slots in one
+  row, a selection panel that shows the chosen slot, Conduit or Master and its
+  actions), a sideways strip of owned Conduits below (art, name, level), Search
+  beside it and Rarity / Status / Sort in one "Filter & sort" sub-menu. Sized
+  to the stage so the page does not scroll on desktop windows; phones stack.
+  Refines D-500 for this screen only.
+- **Descriptions:** every Conduit and Master effect shows as short labelled
+  lines (condition as a small heading, numbers in bold) built by one shared
+  formatter from the existing exact rules text. No mechanic is reworded; a
+  line that cannot be split safely shows whole.
+- **Equip sparkle:** one finite light sweep, spark ring and glow on the
+  receiving slot after the save succeeds; static under Reduce motion; never on
+  removal, failure or cancel.
+- **Status:** accepted 2026-11-26, implemented in N7d (see the handoff).
+  Unchanged: everything D-498 to D-500 keep (44px targets, exact numbers,
+  hooks, save before celebration, Reduce motion).
+
 ## Collection screens: the Collections recipe, and pages that fit (D-500, 2026-11-25)
 
 - **Owner direction (during N7c, 2026-11-25):** "Screens that display

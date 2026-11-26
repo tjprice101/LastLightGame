@@ -20,10 +20,13 @@ import { presentReward } from './reward-screen';
 import { conduitEffect, getConduit } from '../content/conduits';
 import { resolveFighter, formatStat } from '../content/combat';
 import { readableEffect } from './effect-copy';
+import { conduitEffectLines, effectLinesText, masterEffectLines } from './effect-lines';
 
 const effectText = (conduit: Parameters<typeof conduitEffect>[0], level: number): string => {
   return readableEffect(conduitEffect(conduit, level));
 };
+/** What a kit screen shows: the same rules as labelled lines (D-501). */
+const shownText = (id: Parameters<typeof conduitEffectLines>[0], level: number): string => effectLinesText(conduitEffectLines(id, level));
 vi.mock('./game-dialog', async (importOriginal) => ({
   ...await importOriginal<typeof import('./game-dialog')>(), gameConfirm: vi.fn(),
 }));
@@ -49,10 +52,10 @@ describe('Conduit Upgrade and account-aware icons', () => {
     expect(html.match(/data-select-upgrade-conduit=/g)).toHaveLength(2);
     expect(html.match(/data-upgrade-card=/g)).toHaveLength(1);
     expect(html).toContain('data-expected-upgrade="4"');
-    expect(html).toContain(readableEffect(conduitEffect(getConduit('worldbreaker-drive'), 4)));
     const host = document.createElement('div');
     host.innerHTML = html;
-    expect(host.textContent?.replace(/[[\]]/g, '')).toContain(effectText(getConduit('worldbreaker-drive'), 5));
+    expect(host.textContent).toContain(shownText('worldbreaker-drive', 4));
+    expect(host.textContent).toContain(shownText('worldbreaker-drive', 5));
     expect(html).toContain('Upgrade to +5 · 1000 components');
     expect(upgradeAction(html, 'worldbreaker-drive').disabled).toBe(true);
     account.mechanicalComponents = 1000;
@@ -91,16 +94,19 @@ describe('Conduit Upgrade and account-aware icons', () => {
     const equipped = { ...account, capturedCharacters: [copy], conduitEquipment: { ember: [...slots], [copy.instanceId]: [...slots] },
       conduitUpgrades: { ...account.conduitUpgrades, 'vigil-core': 3 } };
     const before = structuredClone(equipped);
-    for (const html of [inventoryView(equipped, 'conduits'), archives(equipped, 'conduits'),
-      characterDetail(getStarter('ember'), 'equipment', equipped), characterCopyManagement(equipped, 'all')]) {
+    // Kit screens show labelled lines (D-501); the two legacy views still print the joined sentence.
+    for (const [html, expected] of [[inventoryView(equipped, 'conduits'), shownText('worldbreaker-drive', 5)], [archives(equipped, 'conduits'), shownText('worldbreaker-drive', 5)],
+      [characterDetail(getStarter('ember'), 'equipment', equipped), effectText(getConduit('worldbreaker-drive'), 5)], [characterCopyManagement(equipped, 'all'), effectText(getConduit('worldbreaker-drive'), 5)]] as const) {
       expect(html).toContain('data-conduit-upgrade="5"');
       const host = document.createElement('div');
       host.innerHTML = html;
       // Inventory keeps effects in its item-inspection templates (D-459), so include template content.
       const text = [host.textContent, ...Array.from(host.querySelectorAll('template'), template => template.content.textContent)].join(' ');
-      expect(text.replace(/[[\]]/g, '')).toContain(effectText(getConduit('worldbreaker-drive'), 5));
+      expect(text.replace(/[[\]]/g, '')).toContain(expected);
     }
-    expect(conduitStore(equipped)).toContain(readableEffect(conduitEffect(getConduit('vigil-core'), 3)));
+    const store = document.createElement('div');
+    store.innerHTML = conduitStore(equipped);
+    expect(store.textContent).toContain(effectLinesText(conduitEffectLines('vigil-core', 3), { skipNotes: /^Any fraction is rounded once\.$/ }));
     expect(homeHub(getStarter('ember'), false, equipped)).toContain(formatStat(resolveFighter('ember',
       equipped.characters.ember, equipped.conduitEquipment.ember, equipped.conduitUpgrades).stats.health));
     expect(equipped).toEqual(before);

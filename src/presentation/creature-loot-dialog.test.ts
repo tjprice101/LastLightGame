@@ -12,6 +12,7 @@ import { formatStat } from '../content/combat';
 import { readableEffect } from './effect-copy';
 import { bracketReferences } from './reference-text';
 import { machineConduitChance } from '../content/machines';
+import { conduitEffectLines, effectLinesText } from './effect-lines';
 
 const showModalDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const closeDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
@@ -179,8 +180,8 @@ describe('enemy loot dialogs and Conduit details', () => {
     const details = document.getElementById(button.dataset.information!) as HTMLDialogElement;
     expect(loot.open).toBe(true);
     expect(details.open).toBe(true);
-    expect(details.textContent).toContain(readableEffect(conduitEffect(getConduit('duplex-heart'), 3)));
-    expect(details.textContent).toContain(readableEffect(conduitEffect(getConduit('duplex-heart'), 5)));
+    expect(details.textContent).toContain(effectLinesText(conduitEffectLines('duplex-heart', 3)));
+    expect(details.textContent).toContain(effectLinesText(conduitEffectLines('duplex-heart', 5)));
     details.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(details.open).toBe(false);
     expect(loot.open).toBe(true);
@@ -210,8 +211,8 @@ describe('enemy loot dialogs and Conduit details', () => {
     const dialogs = new Map(Array.from(template.content.querySelectorAll('dialog')).map(dialog => [dialog.id, dialog]));
     for (const conduit of conduits) {
       const dialog = dialogs.get(`archive-conduit-${conduit.id}`)!;
-      expect(dialog.textContent).toContain(readableEffect(conduitEffect(conduit, 0)));
-      expect(dialog.textContent).toContain(readableEffect(conduitEffect(conduit, 5)));
+      expect(dialog.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 0)));
+      expect(dialog.textContent).toContain(effectLinesText(conduitEffectLines(conduit.id, 5)));
       expect(dialog.textContent?.replace(/[[\]]/g, '')).toContain(bracketReferences(conduit.lore, false).replace(/[[\]]/g, ''));
       expect(dialog.textContent?.replace(/[[\]]/g, '')).toContain(bracketReferences(conduit.power, false).replace(/[[\]]/g, ''));
       expect(dialog.querySelector('.conduit-details-art')?.classList.contains('unreached-character-art')).toBe(true);

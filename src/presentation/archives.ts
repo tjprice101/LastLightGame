@@ -9,8 +9,8 @@ import { starters as allStarters } from '../content/starters';
 import { characterName } from '../content/character-art';
 import { characterRarity, displayEvolution } from '../content/progression';
 import { elements, materialRarities } from '../content/activities';
-import { conduits, conduitEffect } from '../content/conduits';
-import { plainEffect, readableEffect } from './effect-copy';
+import { conduits } from '../content/conduits';
+import { conduitEffectHtml, masterEffectHtml } from './effect-lines';
 import { ownedProgress, type Account } from '../game/account';
 import { portrait } from './portrait';
 import { characterRating } from './character-rating';
@@ -24,7 +24,6 @@ import { kitInformation } from './information';
 import { radiantCharacterLoadout, radiantCharacterSheet, radiantUnavailable } from './character-combat';
 import { masterChest, masterConduits as allMasters } from '../content/master-conduits';
 import { masterConduitIcon } from './master-conduits';
-import { radiantMasterEffect } from './master-text';
 import { escapeDialogText } from './game-dialog';
 import { getStarter } from '../content/starters';
 import { characterReleased } from '../content/release-visibility';
@@ -138,20 +137,20 @@ function conduitArchive(account: Account | null): Html {
       hooks: `data-archive-conduit="${conduit.id}" data-filter-rarity="${conduit.rarity}" data-filter-ownership="${ownership(count > 0)}"${count > 0 ? ' data-revealed' : ''} ${omnicTheme(conduit.id)}`,
       locked: count === 0, index: index++, art: lazy(conduitIcon(conduit.id, level)), name: text(conduit.name),
       lines: `<span class="lk-col-tags" data-archive-meta>${conduitRarity(conduit.id)}<span class="lk-col-own">${account ? `Owned ${count}` : 'Ownership unavailable'}</span></span>
-        <p class="lk-col-effect" data-archive-effect>${readableEffect(conduitEffect(conduit, level))}</p>`,
+        <div class="lk-col-effect" data-archive-effect>${conduitEffectHtml(conduit.id, level ?? 0, { compact: true })}</div>`,
       actions: kitInformation(`archive-conduit-${conduit.id}`, conduit.name, conduitDetails(conduit.id, level, count > 0), 'Details'),
     });
   });
   const masters = masterConduits.map(entry => {
     const owned = account?.masterConduits?.[entry.id] === 1;
     const bearer = getStarter(entry.character);
-    const effect = escapeDialogText(radiantMasterEffect(entry.id));
+    const effect = masterEffectHtml(entry.id, { compact: true });
     return collectionCard({
       hooks: `${conduitElementTheme(bearer.elementId)} data-archive-master="${entry.id}" data-filter-rarity="Master" data-filter-ownership="${ownership(owned)}"${owned ? ' data-revealed' : ''}`,
       locked: !owned, index: index++, art: lazy(masterConduitIcon(entry.id)), name: text(entry.name),
       lines: `<span class="lk-col-tags" data-archive-meta><span class="lk-col-own">Omnic Master · ${bearer.name}</span>${conduitElementLabel(bearer.elementId)}<span class="lk-col-own">${account ? owned ? 'Owned' : 'Not owned' : 'Ownership unavailable'}</span></span>
-        <p class="lk-col-effect" data-archive-effect>${readableEffect(effect)}</p>`,
-      actions: kitInformation(`archive-master-${entry.id}`, entry.name, `${conduitElementLabel(bearer.elementId)}${conduitLore(entry.lore)}<p>${plainEffect(effect)}</p>
+        <div class="lk-col-effect" data-archive-effect>${effect}</div>`,
+      actions: kitInformation(`archive-master-${entry.id}`, entry.name, `${conduitElementLabel(bearer.elementId)}${conduitLore(entry.lore)}${masterEffectHtml(entry.id)}
         <p>Choose from a ${masterChest.name}. Final Machines boss: ${masterChest.chance * 100}% chest drop. Every Calamity EX+3 chest contains two guaranteed Master chests. Character-specific; cannot be upgraded.</p>`, 'Details'),
     });
   });

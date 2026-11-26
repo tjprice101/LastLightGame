@@ -3,7 +3,7 @@ import { conduitConfigurationsPanel } from './saved-loadouts';
 import { conduits, conduitEffect, conduitEquipReason, conduitSlotCount, conduitUpgradeCap, getConduit, isConduitId, type Conduit, type ConduitId, type ConduitSlots } from '../content/conduits';
 import { radiantGearAmount, type RadiantGear } from '../content/conduit-effects';
 import { radiantConduitDescription, radiantConduitEffectLines, radiantSummedConduitEffects } from '../content/conduit-effect-text';
-import { isRadiantMaster, radiantMasterAttunement, radiantMasterEffect, radiantMasterUnavailable, radiantNoMasterEffect } from './master-text';
+import { isRadiantMaster, radiantMasterEffect, radiantMasterUnavailable, radiantNoMasterEffect } from './master-text';
 import { getStarter, isStarterId } from '../content/starters';
 import { getElement, type ElementId } from '../content/activities';
 import { artifactSlots } from '../content/progression';
@@ -15,11 +15,13 @@ import { conduitElement, omnicTheme } from './conduit-element';
 import { masterConduitIcon } from './master-conduits';
 import { escapeDialogText, gameChoose } from './game-dialog';
 import { plainEffect, readableEffect } from './effect-copy';
+import { conduitEffectHtml, effectLinesHtml, masterEffectHtml, splitEffectLine } from './effect-lines';
 import { rarityFeedback } from './rarity-feedback';
 import { isRarity } from '../content/rarity';
 import { catalogInformation } from './information-layout';
-import { information, informationDialog } from './information';
+import { informationDialog } from './information';
 import { button, panel, segmented } from '../ui-kit/html';
+import { motionAllowed } from '../ui-kit/motion';
 import { uiIcon } from './ui-icon';
 
 const rarityOrder = ['Common', 'Rare', 'Legendary', 'Omnic', 'Calamitic'] as const;
@@ -29,19 +31,21 @@ export type ConduitLoadoutSort = 'rarity' | 'level' | 'name' | 'ready';
 export interface ConduitLoadoutChange { owner: string; slot: number; conduit: ConduitId | null; fromSlot?: number }
 const sortLabels: Record<ConduitLoadoutSort, string> = { rarity: 'Rarity (highest first)', level: 'Upgrade level (highest first)', name: 'Name (A–Z)', ready: 'Ready to equip first' };
 
-/** Transient, in-memory Your Conduits view state; never saved to the account. */
+/** Transient, in-memory Conduit page state; never saved to the account. */
 export interface ConduitLoadoutView {
   query: string;
   rarity: RarityFilter;
   equipment: EquipmentFilter;
   sort: ConduitLoadoutSort;
   target: { owner: string; slot: number; signature: string } | null;
+  /** What the selection panel shows: a Conduit picked in the strip, or the Master. Null shows the target slot. */
+  selected: { owner: string; kind: 'conduit' | 'master'; id: string } | null;
 }
-const initialView = (): ConduitLoadoutView => ({ query: '', rarity: '', equipment: 'all', sort: 'rarity', target: null });
+const initialView = (): ConduitLoadoutView => ({ query: '', rarity: '', equipment: 'all', sort: 'rarity', target: null, selected: null });
 let view = initialView();
 
 export function conduitLoadoutView(): Readonly<ConduitLoadoutView> {
-  return { ...view, target: view.target ? { ...view.target } : null };
+  return { ...view, target: view.target ? { ...view.target } : null, selected: view.selected ? { ...view.selected } : null };
 }
 
 /** Clears transient filter/sort/target state, e.g. when returning to the title screen. */
@@ -66,78 +70,160 @@ export function conduitMatchesSearch(conduit: Conduit, query: string): boolean {
   return query.trim().toLowerCase().split(/\s+/).every(term => text.includes(term));
 }
 
+/** The latest render's data per owner, so the selection panel can be redrawn on a click without the account. */
+interface LoadoutContext { owner: string; element: ElementId; slots: ConduitSlots; account: Account | null }
+const contexts = new Map<string, LoadoutContext>();
+
 function rowLevel(row: HTMLElement): number { return Number(row.dataset.loadoutLevel ?? 0); }
 function rowRarity(row: HTMLElement): number { return rarityOrder.indexOf((row.dataset.loadoutRarity ?? 'Common') as (typeof rarityOrder)[number]); }
+function rowReason(row: HTMLElement, target: number): string { return target < 0 ? 'All slots full' : (row.dataset.loadoutReasons ?? '').split('|')[target] ?? ''; }
 
-function compareRows(sort: ConduitLoadoutSort, a: HTMLElement, b: HTMLElement): number {
+function compareRows(sort: ConduitLoadoutSort, target: number, a: HTMLElement, b: HTMLElement): number {
   const catalog = Number(a.dataset.loadoutOrder) - Number(b.dataset.loadoutOrder);
   const name = (a.dataset.loadoutName ?? '').localeCompare(b.dataset.loadoutName ?? '');
   if (sort === 'name') return name || catalog;
   if (sort === 'level') return rowLevel(b) - rowLevel(a) || rowRarity(b) - rowRarity(a) || name || catalog;
   if (sort === 'ready') {
-    const ready = (row: HTMLElement) => row.querySelector<HTMLButtonElement>('[data-loadout-equip]:not(:disabled)') ? 0 : row.hasAttribute('data-equipped') ? 2 : 1;
+    const ready = (row: HTMLElement) => row.hasAttribute('data-equipped') ? 2 : rowReason(row, target) ? 1 : 0;
     return ready(a) - ready(b) || rowRarity(b) - rowRarity(a) || name || catalog;
   }
   return rowRarity(b) - rowRarity(a) || rowLevel(b) - rowLevel(a) || name || catalog;
 }
 
+/** The slot Equip aims at: the chosen slot while the loadout is unchanged, else the first empty one (-1 when full). */
+function currentTarget(owner: string, signature: string, firstEmpty: number): number {
+  return view.target && view.target.owner === owner && view.target.signature === signature ? view.target.slot : firstEmpty;
+}
+
+/** Same rules as Radiant gear validation, with the element named so players see why a slot is refused. */
+function equipReason(conduit: Conduit, element: ElementId, slots: ConduitSlots, slot: number): string | null {
+  const reason = conduitEquipReason(conduit, element, slots, slot);
+  return reason === 'Element mismatch' && conduit.element ? `Requires ${getElement(conduit.element).name}` : reason;
+}
+
+/**
+ * The selection panel (D-501): whatever is selected (a slot, a Conduit picked in the strip, or the Master) with its
+ * labelled effect and its actions. Every action keeps the hook attributes `main.ts` binds.
+ */
+function selectionPanel(context: LoadoutContext, target: number, selected: ConduitLoadoutView['selected']): string {
+  const { owner, element, slots, account } = context;
+  const locked = !account;
+  if (selected?.kind === 'master' && isStarterId(owner)) {
+    const current = account?.masterEquipment?.[owner] ?? null;
+    const entry = current ? getMasterConduit(current) : null;
+    return `<div class="lk-gear-pick-head"><span class="lk-gear-pick-art" aria-hidden="true">${current ? masterConduitIcon(current) : 'M'}</span>
+      <span class="lk-gear-pick-title"><span class="lk-eyebrow">Master slot</span><strong>${entry ? entry.name : 'No Master equipped'}</strong>
+      <small class="lk-gear-pick-meta">${entry ? 'Omnic Master · Always active' : `Equinox attunement without a Master`}</small></span></div>
+      <div class="lk-gear-pick-effect">${entry ? isRadiantMaster(entry.id) ? masterEffectHtml(entry.id, { compact: true }) : `<p class="lk-muted">${radiantMasterUnavailable}</p>`
+        : effectLinesHtml([splitEffectLine(radiantNoMasterEffect.replace(/^No Master: /, ''))], { compact: true })}</div>
+      ${entry ? `<div class="lk-gear-pick-actions">${button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-master-rule="${entry.id}" aria-label="${escapeDialogText(entry.name)} rule details"` })}</div>` : ''}`;
+  }
+  const picked = selected?.kind === 'conduit' && isConduitId(selected.id) && (account?.conduits?.[selected.id] ?? 0) > 0 ? selected.id : null;
+  const id = picked ?? (target >= 0 ? slots[target] : null);
+  if (!id) {
+    return `<div class="lk-gear-pick-head"><span class="lk-gear-pick-art lk-gear-pick-empty" aria-hidden="true">+</span>
+      <span class="lk-gear-pick-title"><span class="lk-eyebrow">${target < 0 ? 'All slots full' : `Slot ${target + 1}`}</span><strong>${target < 0 ? 'Select a slot to replace' : 'Empty slot'}</strong></span></div>
+      <p class="lk-gear-pick-hint">${target < 0 ? 'Choose a slot above, then a Conduit in the strip below.' : 'Choose a Conduit in the strip below, or drag one onto a slot.'}</p>`;
+  }
+  const conduit = getConduit(id);
+  const level = account?.conduitUpgrades?.[id] ?? 0;
+  const equippedSlot = slots.indexOf(id);
+  const where = equippedSlot >= 0 ? `Slot ${equippedSlot + 1}` : 'Not equipped';
+  const head = `<div class="lk-gear-pick-head"><span class="lk-gear-pick-art" aria-hidden="true">${conduitIcon(id, level)}</span>
+    <span class="lk-gear-pick-title"><span class="lk-eyebrow">${where}</span><strong>${conduit.name}</strong>
+    <small class="lk-gear-pick-meta">${conduit.rarity} · +${level} / ${conduitUpgradeCap}${conduitElement(id)}</small></span></div>
+    <div class="lk-gear-pick-effect">${conduitEffectHtml(id, level, { compact: true })}</div>`;
+  const details = button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-rule="${id}" data-loadout-detail-level="${level}" aria-label="${conduit.name} details"` });
+  const upgrade = button({ label: 'Upgrade', variant: 'quiet', attrs: `data-page="conduit-upgrade" data-upgrade-target="${id}"` });
+  if (equippedSlot >= 0) {
+    return `${head}<div class="lk-gear-pick-actions" data-loadout-actions-for="${equippedSlot}">${details}
+      ${button({ label: 'Move', variant: 'quiet', disabled: locked, attrs: `data-loadout-move="${equippedSlot}" aria-label="Move or swap ${conduit.name}"` })}${upgrade}
+      ${button({ label: 'Remove', variant: 'quiet', disabled: locked, attrs: `data-loadout-unequip="${equippedSlot}" data-loadout-owner="${owner}"` })}</div>`;
+  }
+  const reason = target < 0 ? 'All slots full' : equipReason(conduit, element, slots, target) ?? '';
+  const replacing = target >= 0 && slots[target] ? getConduit(slots[target]!).name : '';
+  const verb = replacing ? 'Replace' : 'Equip';
+  return `${head}<p class="lk-gear-pick-reason" data-loadout-reason${reason ? '' : ' hidden'}>${reason}</p>
+    <div class="lk-gear-pick-actions">${button({ label: verb, variant: 'primary', disabled: !!reason || locked,
+      attrs: `data-loadout-equip="${id}" data-loadout-owner="${owner}" data-loadout-target="${target}"${locked ? ' data-loadout-locked' : ''} aria-label="${verb} ${conduit.name}${target >= 0 ? ` in slot ${target + 1}${replacing ? `, replacing ${replacing}` : ''}` : ''}"` })}${details}${upgrade}</div>`;
+}
+
+function panelKey(loadout: HTMLElement, target: number): string {
+  const selected = view.selected?.owner === loadout.dataset.characterEquipment ? view.selected : null;
+  return `${loadout.dataset.loadoutSignature}|${target}|${selected ? `${selected.kind}:${selected.id}` : ''}`;
+}
+
 function applyTarget(loadout: HTMLElement): void {
   const owner = loadout.dataset.characterEquipment ?? '';
   const signature = loadout.dataset.loadoutSignature ?? '';
-  const firstEmpty = Number(loadout.dataset.loadoutFirstEmpty ?? -1);
-  const target = view.target && view.target.owner === owner && view.target.signature === signature ? view.target.slot : firstEmpty;
+  const target = currentTarget(owner, signature, Number(loadout.dataset.loadoutFirstEmpty ?? -1));
   const slotCard = target >= 0 ? loadout.querySelector<HTMLElement>(`[data-loadout-slot="${target}"]`) : null;
   const filledName = slotCard?.dataset.loadoutSlotName;
+  const selected = view.selected?.owner === owner ? view.selected : null;
   loadout.querySelectorAll<HTMLElement>('[data-loadout-slot]').forEach((card) => card.toggleAttribute('data-target', card === slotCard));
-  loadout.querySelectorAll<HTMLButtonElement>('[data-loadout-select-slot]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.loadoutSelectSlot) === target)));
-  loadout.querySelectorAll<HTMLElement>('[data-loadout-actions-for]').forEach(group => { group.hidden = Number(group.dataset.loadoutActionsFor) !== target; });
-  const selected = loadout.querySelector<HTMLElement>('[data-loadout-selected-name]');
-  if (selected) selected.textContent = target < 0 ? 'Select or drag a slot' : `Slot ${target + 1}${filledName ? ' selected' : ' · Empty'}`;
+  loadout.querySelectorAll<HTMLButtonElement>('[data-loadout-select-slot]').forEach((control) => control.setAttribute('aria-pressed', String(!selected && Number(control.dataset.loadoutSelectSlot) === target)));
+  loadout.querySelector('[data-loadout-master-pick]')?.setAttribute('aria-pressed', String(selected?.kind === 'master'));
+  loadout.querySelectorAll<HTMLButtonElement>('[data-loadout-pick]').forEach(control => control.setAttribute('aria-pressed', String(selected?.kind === 'conduit' && control.dataset.loadoutPick === selected.id)));
   const cue = loadout.querySelector<HTMLElement>('[data-loadout-target-cue]');
   if (cue) cue.textContent = target < 0 ? 'All slots full · select a slot to replace'
     : filledName ? `Replacing Slot ${target + 1} · ${filledName}` : `Equipping to Slot ${target + 1}`;
-  loadout.querySelectorAll<HTMLElement>('[data-loadout-conduit]').forEach((row) => {
-    const button = row.querySelector<HTMLButtonElement>('[data-loadout-equip]');
-    if (!button) return;
-    const reasons = (row.dataset.loadoutReasons ?? '').split('|');
-    const reason = target < 0 ? 'All slots full' : reasons[target] ?? '';
-    button.dataset.loadoutTarget = String(target);
-    button.disabled = !!reason || button.hasAttribute('data-loadout-locked');
-    (button.querySelector('span') ?? button).textContent = filledName ? 'Replace' : 'Equip';
-    button.setAttribute('aria-label', `${filledName ? 'Replace' : 'Equip'} ${row.dataset.loadoutName ?? 'Conduit'}${target >= 0 ? ` in slot ${target + 1}` : ''}`);
-    const note = row.querySelector<HTMLElement>('[data-loadout-reason]');
-    if (note) { note.textContent = reason; note.hidden = !reason; }
+  loadout.querySelectorAll<HTMLElement>('[data-loadout-conduit]').forEach(row => {
+    row.toggleAttribute('data-blocked', !row.hasAttribute('data-equipped') && !!rowReason(row, target));
+  });
+  const host = loadout.querySelector<HTMLElement>('[data-loadout-selection]');
+  const context = contexts.get(owner);
+  const key = panelKey(loadout, target);
+  if (host && context && host.dataset.panelKey !== key) {
+    host.innerHTML = selectionPanel(context, target, selected);
+    host.dataset.panelKey = key;
+  }
+}
+
+function updateArrows(owned: HTMLElement): void {
+  const list = owned.querySelector<HTMLElement>('[data-loadout-list]');
+  if (!list) return;
+  const max = list.scrollWidth - list.clientWidth;
+  owned.querySelectorAll<HTMLButtonElement>('[data-loadout-scroll]').forEach(arrow => {
+    arrow.disabled = max <= 1 || (Number(arrow.dataset.loadoutScroll) < 0 ? list.scrollLeft <= 1 : list.scrollLeft >= max - 1);
   });
 }
 
 /** Applies search, filters, sort and the equip target to every rendered loadout without account writes. */
 function applyLoadoutView(host: HTMLElement): void {
-  host.querySelectorAll<HTMLElement>('[data-conduit-loadout]').forEach(applyTarget);
-  host.querySelectorAll<HTMLElement>('[data-loadout-owned]').forEach(panel => {
-    const input = panel.querySelector<HTMLInputElement>('[data-loadout-search]');
-    if (!input) return;
-    input.value = view.query;
-    const rarity = panel.querySelector<HTMLSelectElement>('[data-loadout-filter="rarity"]');
-    if (rarity && rarity.value !== view.rarity) rarity.value = view.rarity;
-    const equipment = panel.querySelector<HTMLSelectElement>('[data-loadout-filter="equipment"]');
-    if (equipment && equipment.value !== view.equipment) equipment.value = view.equipment;
-    const sort = panel.querySelector<HTMLSelectElement>('[data-loadout-sort]');
-    if (sort && sort.value !== view.sort) sort.value = view.sort;
-    const list = panel.querySelector<HTMLElement>('[data-loadout-list]');
-    const rows = Array.from(panel.querySelectorAll<HTMLElement>('[data-loadout-conduit]'));
-    const matches = rows.filter(row => {
-      const id = row.dataset.loadoutConduit;
-      if (!id || !isConduitId(id)) throw new Error('Conduit search row has an invalid identity.');
-      const equipped = row.hasAttribute('data-equipped');
-      return conduitMatchesSearch(getConduit(id), view.query) && (!view.rarity || row.dataset.loadoutRarity === view.rarity)
-        && (view.equipment === 'all' || (view.equipment === 'equipped') === equipped);
-    }).sort((a, b) => compareRows(view.sort, a, b));
-    const empty = panel.querySelector<HTMLElement>('[data-loadout-search-empty]');
-    if (list) [...matches, ...rows.filter(row => !matches.includes(row))].forEach(row => list.insertBefore(row, empty && empty.parentElement === list ? empty : null));
-    rows.forEach(row => { row.hidden = !matches.includes(row); });
-    const status = panel.querySelector<HTMLElement>('[data-loadout-search-status]');
-    if (status) status.textContent = `Showing ${matches.length} of ${rows.length} Conduits`;
-    if (empty) empty.hidden = matches.length > 0 || rows.length === 0;
+  host.querySelectorAll<HTMLElement>('[data-conduit-loadout]').forEach(loadout => {
+    const owner = loadout.dataset.characterEquipment ?? '';
+    const target = currentTarget(owner, loadout.dataset.loadoutSignature ?? '', Number(loadout.dataset.loadoutFirstEmpty ?? -1));
+    loadout.querySelectorAll<HTMLElement>('[data-loadout-owned]').forEach(owned => {
+      const input = owned.querySelector<HTMLInputElement>('[data-loadout-search]');
+      if (!input) return;
+      input.value = view.query;
+      const rarity = owned.querySelector<HTMLSelectElement>('[data-loadout-filter="rarity"]');
+      if (rarity && rarity.value !== view.rarity) rarity.value = view.rarity;
+      const equipment = owned.querySelector<HTMLSelectElement>('[data-loadout-filter="equipment"]');
+      if (equipment && equipment.value !== view.equipment) equipment.value = view.equipment;
+      const sort = owned.querySelector<HTMLSelectElement>('[data-loadout-sort]');
+      if (sort && sort.value !== view.sort) sort.value = view.sort;
+      const active = (view.rarity ? 1 : 0) + (view.equipment !== 'all' ? 1 : 0);
+      const count = owned.querySelector<HTMLElement>('[data-loadout-filter-count]');
+      if (count) count.textContent = active ? ` · ${active}` : '';
+      const list = owned.querySelector<HTMLElement>('[data-loadout-list]');
+      const rows = Array.from(owned.querySelectorAll<HTMLElement>('[data-loadout-conduit]'));
+      const matches = rows.filter(row => {
+        const id = row.dataset.loadoutConduit;
+        if (!id || !isConduitId(id)) throw new Error('Conduit search row has an invalid identity.');
+        const equipped = row.hasAttribute('data-equipped');
+        return conduitMatchesSearch(getConduit(id), view.query) && (!view.rarity || row.dataset.loadoutRarity === view.rarity)
+          && (view.equipment === 'all' || (view.equipment === 'equipped') === equipped);
+      }).sort((a, b) => compareRows(view.sort, target, a, b));
+      const empty = owned.querySelector<HTMLElement>('[data-loadout-search-empty]');
+      if (list) [...matches, ...rows.filter(row => !matches.includes(row))].forEach(row => list.insertBefore(row, empty && empty.parentElement === list ? empty : null));
+      rows.forEach(row => { row.hidden = !matches.includes(row); });
+      const status = owned.querySelector<HTMLElement>('[data-loadout-search-status]');
+      if (status) status.textContent = `Showing ${matches.length} of ${rows.length} Conduits`;
+      if (empty) empty.hidden = matches.length > 0 || rows.length === 0;
+      updateArrows(owned);
+    });
+    applyTarget(loadout);
   });
 }
 
@@ -149,31 +235,42 @@ export function applyConduitSearch(host: HTMLElement, query: string): void {
 
 const boundHosts = new WeakSet<HTMLElement>();
 
-async function showRule(title: string, rule: string, lore: string): Promise<void> {
+async function showRule(title: string, html: string, rule: string, lore: string): Promise<void> {
   await gameChoose(rule, [{ value: 'close', label: 'Close', primary: true }], 'close',
-    { title, messageHtml: `<p class="game-confirm-message">${escapeDialogText(rule)}</p>${conduitLore(lore)}` });
+    { title, messageHtml: `<div class="loadout-detail">${html}</div>${conduitLore(lore)}` });
+}
+
+function visiblePicks(list: HTMLElement): HTMLButtonElement[] {
+  return Array.from(list.querySelectorAll<HTMLButtonElement>('[data-loadout-conduit]:not([hidden]) [data-loadout-pick]'));
 }
 
 /**
- * Binds root-delegated filter, sort, replacement-target and rule-detail controls.
+ * Binds root-delegated selection, strip, filter, sort, replacement-target and rule-detail controls.
  * Idempotent per host: safe to call on every render; state survives re-renders and updateCharacterTab.
  */
 export function bindConduitLoadout(host: HTMLElement, change?: (request: ConduitLoadoutChange) => void): void {
   applyLoadoutView(host);
   if (boundHosts.has(host)) return;
   boundHosts.add(host);
+  // Capture phase: this runs before the app's save handlers, which refresh the loadout in place during the same click
+  // (a refreshed Equip button can become the panel's Details button, and must not then open its dialog).
   host.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
-    const control = event.target.closest<HTMLButtonElement>('[data-loadout-select-slot], [data-loadout-rule], [data-loadout-master-rule], [data-loadout-move]');
+    const control = event.target.closest<HTMLButtonElement>('[data-loadout-select-slot], [data-loadout-rule], [data-loadout-master-rule], [data-loadout-move], [data-loadout-pick], [data-loadout-master-pick], [data-loadout-scroll]');
     if (!control || control.disabled || !host.contains(control)) return;
     const data = control.dataset;
+    const loadout = control.closest<HTMLElement>('[data-conduit-loadout]');
+    const owner = loadout?.dataset.characterEquipment ?? '';
+    if (data.loadoutScroll !== undefined) {
+      const list = control.closest('[data-loadout-owned]')?.querySelector<HTMLElement>('[data-loadout-list]');
+      list?.scrollBy?.({ left: Number(data.loadoutScroll) * Math.max(160, list.clientWidth * .8), behavior: motionAllowed() ? 'smooth' : 'auto' });
+      return;
+    }
     if (data.loadoutMove !== undefined && change) {
-      const loadout = control.closest<HTMLElement>('[data-conduit-loadout]');
       const fromSlot = Number(data.loadoutMove);
       const card = loadout?.querySelector<HTMLElement>(`[data-loadout-slot="${fromSlot}"]`);
       const conduit = card?.dataset.conduitDrag;
       if (!loadout || !isConduitId(conduit)) return;
-      const owner = loadout.dataset.characterEquipment ?? '';
       const choices = Array.from(loadout.querySelectorAll<HTMLElement>('[data-loadout-slot]'))
         .filter(slot => Number(slot.dataset.loadoutSlot) !== fromSlot)
         .map(slot => ({ value: slot.dataset.loadoutSlot!, label: `Slot ${Number(slot.dataset.loadoutSlot) + 1} · ${slot.dataset.loadoutSlotName ?? 'Empty'}` }));
@@ -181,6 +278,7 @@ export function bindConduitLoadout(host: HTMLElement, change?: (request: Conduit
       void gameChoose('Choose a destination. Occupied slots swap; empty slots move the Conduit.', choices, 'cancel', { title: `Move ${getConduit(conduit).name}` }).then(slot => {
         if (slot !== 'cancel') {
           view.target = { owner, slot: Number(slot), signature: loadout.dataset.loadoutSignature ?? '' };
+          view.selected = null;
           change({ owner, slot: Number(slot), conduit, fromSlot });
         }
       }).catch((error: unknown) => {
@@ -202,25 +300,56 @@ export function bindConduitLoadout(host: HTMLElement, change?: (request: Conduit
           conduit.rarity === 'Calamitic' ? 'Maximum 5 Calamitic Conduits per character.' : ''].filter(Boolean).join(' ');
         void gameChoose(`${detail} ${rule ?? ''} ${restrictions}`, [{ value: 'close', label: 'Close', primary: true }], 'close', {
           title: conduit.name,
-          messageHtml: `<div class="loadout-detail">${catalogInformation({ name: conduit.name, art: conduitIcon(conduit.id, level), metadata: `${conduit.rarity} · +${level} / ${conduitUpgradeCap} ${conduitElement(conduit.id)}`, effects: [escapeDialogText(detail), plainEffect(escapeDialogText(rule))], state: restrictions || undefined, lore: conduit.lore })}</div>`,
+          messageHtml: `<div class="loadout-detail">${catalogInformation({ name: conduit.name, art: conduitIcon(conduit.id, level), metadata: `${conduit.rarity} · +${level} / ${conduitUpgradeCap} ${conduitElement(conduit.id)}`, effects: [escapeDialogText(detail), conduitEffectHtml(conduit.id, level)], state: restrictions || undefined, lore: conduit.lore })}</div>`,
         });
       } else if (isMasterConduitId(id)) {
         const master = getMasterConduit(id);
-        void showRule(`${master.name} · Master`, radiantMasterEffect(master.id), master.lore);
+        const html = isRadiantMaster(master.id) ? masterEffectHtml(master.id) : `<p class="game-confirm-message">${radiantMasterUnavailable}</p>`;
+        void showRule(`${master.name} · Master`, html, radiantMasterEffect(master.id), master.lore);
       }
       return;
     }
-    if (data.loadoutSelectSlot !== undefined) {
-      const loadout = control.closest<HTMLElement>('[data-conduit-loadout]');
+    if (!loadout) return;
+    if (data.loadoutPick !== undefined) {
+      if (!isConduitId(data.loadoutPick)) return;
+      view.selected = { owner, kind: 'conduit', id: data.loadoutPick };
+    } else if (data.loadoutMasterPick !== undefined) {
+      view.selected = { owner, kind: 'master', id: 'master' };
+    } else if (data.loadoutSelectSlot !== undefined) {
       const slot = Number(data.loadoutSelectSlot);
-      if (!loadout || !Number.isInteger(slot) || slot < 0 || slot >= conduitSlotCount) return;
-      view.target = { owner: loadout.dataset.characterEquipment ?? '', slot, signature: loadout.dataset.loadoutSignature ?? '' };
+      if (!Number.isInteger(slot) || slot < 0 || slot >= conduitSlotCount) return;
+      view.target = { owner, slot, signature: loadout.dataset.loadoutSignature ?? '' };
+      view.selected = null;
       const card = loadout.querySelector<HTMLElement>(`[data-loadout-slot="${slot}"]`);
       const equipped = card?.querySelector<HTMLElement>('[data-rarity]')?.dataset.rarity;
       if (card && isRarity(equipped)) rarityFeedback(card, equipped);
     }
     applyLoadoutView(host);
+  }, true);
+  host.addEventListener('keydown', (event) => {
+    if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-loadout-pick]') || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const list = event.target.closest<HTMLElement>('[data-loadout-list]');
+    if (!list) return;
+    const picks = visiblePicks(list);
+    const index = picks.indexOf(event.target as HTMLButtonElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? picks.length - 1 : index + (event.key === 'ArrowRight' ? 1 : -1);
+    const focus = picks[Math.max(0, Math.min(picks.length - 1, next))];
+    if (!focus) return;
+    event.preventDefault();
+    focus.focus();
+    focus.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' });
   });
+  // A vertical wheel scrolls the strip sideways, so a mouse can move through it without a horizontal wheel.
+  host.addEventListener('wheel', (event) => {
+    const list = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-loadout-list]') : null;
+    if (!list || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || list.scrollWidth <= list.clientWidth) return;
+    event.preventDefault();
+    list.scrollLeft += event.deltaY;
+  }, { passive: false });
+  host.addEventListener('scroll', (event) => {
+    const owned = event.target instanceof HTMLElement && event.target.matches('[data-loadout-list]') ? event.target.closest<HTMLElement>('[data-loadout-owned]') : null;
+    if (owned) updateArrows(owned);
+  }, true);
   host.addEventListener('change', (event) => {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement)) return;
@@ -285,6 +414,7 @@ export function bindConduitLoadout(host: HTMLElement, change?: (request: Conduit
     const owner = source.loadout.dataset.characterEquipment ?? '';
     const index = Number(slot.dataset.loadoutSlot);
     view.target = { owner, slot: index, signature: source.signature };
+    view.selected = null;
     change({ owner, slot: index, conduit: source.conduit, ...(source.fromSlot === undefined ? {} : { fromSlot: source.fromSlot }) });
   });
   host.addEventListener('dragend', clearDrag);
@@ -310,26 +440,22 @@ function totalBonuses(id: string, account: Account | null): string {
     ${rows.length ? `<ul class="lk-gear-bonus-list">${rows.join('')}</ul><p>Totals of all equipped ranks. Triggered effects resolve separately for each Conduit; see each slot.</p>` : '<p>No combined modifiers yet. Equip a Conduit to see them here.</p>'}
     <p>Up to four matching Omnic and five Calamitic Conduits across fourteen designs. Calamitic Conduits work on every element and use ordinary slots. One name per character.</p></section>`, 'Combined Conduit effects')}`;
 }
-function masterRow(owner: string, account: Account | null): string {
-  if (!isStarterId(owner)) return '<div class="lk-gear-master" data-loadout-master><span class="lk-gear-master-art" aria-hidden="true">M</span><span class="lk-gear-master-copy"><span class="lk-eyebrow">Master slot</span><span class="lk-muted">Character Masters are for their named Element-Bearer only.</span></span></div>';
+
+/** The Master card: art, name and the Master select. Selecting the card shows its labelled effect in the panel. */
+function masterCard(owner: string, account: Account | null): string {
+  if (!isStarterId(owner)) {
+    return '<div class="lk-gear-master lk-frame" data-loadout-master aria-label="Master slot"><span class="lk-gear-master-art" aria-hidden="true">M</span><span class="lk-gear-master-copy"><span class="lk-eyebrow">Master</span><small class="lk-muted">Character Masters are for their named Element-Bearer only.</small></span></div>';
+  }
   const current = account?.masterEquipment?.[owner] ?? null;
   const entry = current ? getMasterConduit(current) : null;
   const choices = masterConduits.filter(master => master.character === owner && account?.masterConduits?.[master.id] === 1);
-  const attunement = entry ? radiantMasterAttunement(entry.id) ?? radiantMasterUnavailable : radiantNoMasterEffect;
   return `<div class="lk-gear-master lk-frame" data-loadout-master aria-label="Master slot">
+    <button type="button" class="lk-gear-master-target" data-loadout-master-pick aria-pressed="false" aria-label="Show the Master slot${entry ? `, ${escapeDialogText(entry.name)}` : ''}"></button>
     <span class="lk-gear-master-art" aria-hidden="true">${current ? masterConduitIcon(current) : 'M'}</span>
-    <span class="lk-gear-master-copy"><span class="lk-eyebrow">Master slot</span><strong>${entry ? entry.name : 'No Master equipped'}</strong>
-      <small data-master-attunement>${escapeDialogText(attunement)}</small>
-      <small class="lk-muted">${entry ? 'Always active · Omnic Master' : choices.length ? `${choices.length} owned for ${getStarter(owner).name}` : "Found in Machine's Master Chests"}</small></span>
+    <span class="lk-gear-master-copy"><span class="lk-eyebrow">Master</span><strong>${entry ? entry.name : 'None equipped'}</strong>
+      <small class="lk-muted">${entry ? 'Always active' : choices.length ? `${choices.length} owned` : 'From Master Chests'}</small></span>
     <span class="lk-gear-master-pick"><label for="master-${owner}" class="lk-team-sr">Master Conduit · ${getStarter(owner).name}</label><select class="lk-select" id="master-${owner}" data-master-equipment="${owner}" data-native-select ${!account ? 'disabled' : ''}>
-      <option value="">No Master equipped</option>${choices.map(master => `<option value="${master.id}" ${master.id === current ? 'selected' : ''}${isRadiantMaster(master.id) ? '' : ' disabled'}>${master.name}${isRadiantMaster(master.id) ? '' : ` · ${radiantMasterUnavailable}`}</option>`).join('')}</select>
-    ${entry ? button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-master-rule="${entry.id}" aria-label="${escapeDialogText(entry.name)} rule details"` }) : ''}</span></div>`;
-}
-
-/** Same rules as Radiant gear validation, with the element named so players see why a slot is refused. */
-function equipReason(conduit: Conduit, element: ElementId, slots: ConduitSlots, slot: number): string | null {
-  const reason = conduitEquipReason(conduit, element, slots, slot);
-  return reason === 'Element mismatch' && conduit.element ? `Requires ${getElement(conduit.element).name}` : reason;
+      <option value="">No Master equipped</option>${choices.map(master => `<option value="${master.id}" ${master.id === current ? 'selected' : ''}${isRadiantMaster(master.id) ? '' : ' disabled'}>${master.name}${isRadiantMaster(master.id) ? '' : ` · ${radiantMasterUnavailable}`}</option>`).join('')}</select></span></div>`;
 }
 
 function slotCard(owner: string, captured: boolean, element: ElementId, slots: ConduitSlots, index: number, account: Account | null): string {
@@ -342,56 +468,67 @@ function slotCard(owner: string, captured: boolean, element: ElementId, slots: C
       const reason = equipReason(entry, element, slots, index);
       return `<option value="${entry.id}" ${entry.id === selected ? 'selected' : ''} ${reason ? 'disabled' : ''}>${entry.name} · ${entry.rarity} · +${account?.conduitUpgrades?.[entry.id] ?? 0}${reason ? ` · ${reason}` : ''}</option>`;
     }).join('')}</select>`;
-  const target = `<button type="button" class="lk-gear-slot-target" data-loadout-select-slot="${index}" aria-pressed="false" aria-label="Target slot ${index + 1} for Equip"><span class="lk-gear-slot-number">${index + 1}</span></button>`;
+  const target = `<button type="button" class="lk-gear-slot-target" data-loadout-select-slot="${index}" aria-pressed="false" aria-label="Slot ${index + 1}${conduit ? `, ${conduit.name}` : ', empty'}"><span class="lk-gear-slot-number">${index + 1}</span></button>`;
   if (!conduit) {
     return `<li class="lk-gear-slot lk-frame" data-loadout-slot="${index}" data-empty aria-label="Slot ${index + 1} · Empty">${target}
       <span class="lk-gear-slot-art" aria-hidden="true">+</span><span class="lk-gear-slot-copy"><small class="lk-gear-level">Empty</small></span>
       <span class="lk-gear-swap" hidden>${select}</span></li>`;
   }
-  const next = level < conduitUpgradeCap ? `next level ${readableEffect(conduitEffect(conduit, level + 1))}` : 'Maximum';
-  return `<li class="lk-gear-slot lk-frame" data-loadout-slot="${index}" data-loadout-slot-name="${conduit.name}" data-conduit-drag="${conduit.id}" draggable="${!!account}" data-rarity="${conduit.rarity}">
+  return `<li class="lk-gear-slot lk-frame" data-loadout-slot="${index}" data-loadout-slot-name="${conduit.name}" data-conduit-drag="${conduit.id}" draggable="${!!account}" data-rarity="${conduit.rarity}" ${omnicTheme(conduit.id)} title="${conduit.name} · ${conduit.rarity} · +${level}">
     ${target}<span class="lk-gear-slot-art">${conduitIcon(conduit.id, level)}</span>
     <span class="lk-gear-slot-copy"><strong class="lk-gear-slot-name">${conduit.name}</strong>${conduitElement(conduit.id)}
-      <small class="lk-gear-level" title="Level ${level} of ${conduitUpgradeCap} · ${next}">${conduit.rarity} · +${level}<span class="lk-team-sr"> · Level ${level} of ${conduitUpgradeCap} · ${next}</span></small></span>
+      <small class="lk-gear-level"><span class="lk-gear-level-rarity">${conduit.rarity} · </span>+${level}<span class="lk-team-sr"> · Level ${level} of ${conduitUpgradeCap}</span></small></span>
     <span class="lk-gear-swap" hidden>${select}</span></li>`;
 }
 
-/** Your Conduits (D-498, Collections recipe): labelled finding tools, one results line with the equip target, and
- * one grid of vertical cards in the screen's scroll body. Every owned Conduit is in the grid; no pages. */
-function ownedList(owner: string, element: ElementId, slots: ConduitSlots, account: Account | null): string {
+const chevron = (direction: 'left' | 'right') => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${direction === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+
+/**
+ * Your Conduits (D-501): Search and one "Filter & sort" sub-menu beside the results line, then one sideways strip of
+ * cards (art, name, rarity and level). Picking a card shows it in the selection panel, where it is equipped.
+ */
+function ownedStrip(owner: string, element: ElementId, slots: ConduitSlots, account: Account | null): string {
   const owned = conduits.filter((entry) => (account?.conduits?.[entry.id] ?? 0) > 0);
-  const firstEmpty = slots.indexOf(null);
   const option = (value: string, label: string, current: string) => `<option value="${value}"${value === current ? ' selected' : ''}>${label}</option>`;
-  const field = (label: string, control: string, wide = false) => `<label class="lk-col-field${wide ? ' lk-col-search' : ''}"><span class="lk-eyebrow">${label}</span>${control}</label>`;
-  const tools = `<div class="lk-col-tools lk-gear-tools" role="search" aria-label="Find your Conduits">
-      ${field('Search', '<input class="lk-input" type="search" data-loadout-search placeholder="Name or effect" aria-label="Search your Conduits by name, element or effect" autocomplete="off">', true)}
+  const field = (label: string, control: string) => `<label class="lk-col-field"><span class="lk-eyebrow">${label}</span>${control}</label>`;
+  const popover = `loadout-filters-${owner}`;
+  const filters = `<button class="lk-button lk-gear-filter-toggle" type="button" data-variant="secondary" popovertarget="${popover}" aria-haspopup="dialog"><span>Filter &amp; sort<span data-loadout-filter-count></span></span></button>
+    <div class="lk-frame lk-tip lk-gear-filters" id="${popover}" popover role="dialog" aria-label="Filter and sort your Conduits">
+      <p class="lk-eyebrow">Filter &amp; sort</p>
       ${field('Rarity', `<select class="lk-select" data-loadout-filter="rarity" data-native-select aria-label="Filter by rarity">${(['', ...rarityOrder] as RarityFilter[]).map(rarity => option(rarity, rarity || 'All', view.rarity)).join('')}</select>`)}
       ${field('Status', `<select class="lk-select" data-loadout-filter="equipment" data-native-select aria-label="Filter by equipment">${([['all', 'All'], ['equipped', 'Equipped'], ['unequipped', 'Unequipped']] as const).map(([value, label]) => option(value, label, view.equipment)).join('')}</select>`)}
       ${field('Sort', `<select class="lk-select" data-loadout-sort data-native-select aria-label="Sort Conduits">${(Object.keys(sortLabels) as ConduitLoadoutSort[]).map(key => option(key, sortLabels[key], view.sort)).join('')}</select>`)}
-    </div>
-    <div class="lk-col-bar"><p class="lk-gear-cue" data-loadout-target-cue aria-live="polite">${firstEmpty < 0 ? 'All slots full · select a slot to replace' : `Equipping to Slot ${firstEmpty + 1}`}</p>
-      <p class="lk-col-results" data-loadout-search-status role="status">Showing ${owned.length} of ${owned.length} Conduits</p></div>`;
+      <button class="lk-button" type="button" data-variant="primary" popovertarget="${popover}" popovertargetaction="hide"><span>Done</span></button>
+    </div>`;
+  const tools = `<div class="lk-gear-tools" role="search" aria-label="Find your Conduits">
+      <h2 class="lk-gear-owned-title">Your Conduits <small>${owned.length}</small></h2>
+      <input class="lk-input lk-gear-search" type="search" data-loadout-search placeholder="Search name or effect" aria-label="Search your Conduits by name, element or effect" autocomplete="off">
+      ${filters}
+      <p class="lk-col-results" data-loadout-search-status role="status">Showing ${owned.length} of ${owned.length} Conduits</p>
+      ${button({ label: 'Conduit Store', variant: 'quiet', attrs: 'data-page="conduit-store"' })}
+    </div>`;
   const cards = owned.map((conduit, order) => {
     const level = account?.conduitUpgrades?.[conduit.id] ?? 0;
     const equipped = slots.includes(conduit.id);
     const reasons = artifactSlots.map((_, index) => equipReason(conduit, element, slots, index) ?? '');
-    const reason = equipped ? null : firstEmpty < 0 ? 'All slots full' : reasons[firstEmpty] || null;
-    return `<li class="lk-col-card lk-frame lk-gear-card"${equipped ? ' data-equipped' : ''} style="--lk-i:${Math.min(order, 12)}" ${omnicTheme(conduit.id)} data-loadout-conduit="${conduit.id}" data-conduit-drag="${conduit.id}" draggable="${!!account && !equipped}" data-loadout-name="${conduit.name}" data-loadout-rarity="${conduit.rarity}" data-rarity="${conduit.rarity}" data-loadout-level="${level}" data-loadout-order="${order}" data-loadout-reasons="${reasons.join('|')}">
-      <span class="lk-col-art" aria-hidden="true">${conduitIcon(conduit.id, level)}</span>${equipped ? '<span class="lk-col-badge">Equipped</span>' : ''}
-      <div class="lk-col-copy"><h3 class="lk-col-name">${conduit.name}</h3><span class="lk-col-tags"><span class="lk-col-own">${conduit.rarity} · +${level}</span>${conduitElement(conduit.id)}</span>
-        ${equipped ? '' : `<p class="lk-col-line lk-gear-reason" data-loadout-reason${reason ? '' : ' hidden'}>${reason ?? ''}</p>`}</div>
-      <div class="lk-col-actions">${button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-rule="${conduit.id}" data-loadout-detail-level="${level}" aria-label="${conduit.name} details"` })}
-        ${equipped ? '' : button({ label: 'Equip', variant: 'primary', disabled: !!reason || !account, attrs: `data-loadout-equip="${conduit.id}" data-loadout-owner="${owner}" data-loadout-target="${firstEmpty}"${!account ? ' data-loadout-locked' : ''}` })}</div></li>`;
+    return `<li class="lk-gear-card"${equipped ? ' data-equipped' : ''} ${omnicTheme(conduit.id)} data-loadout-conduit="${conduit.id}" data-conduit-drag="${conduit.id}" draggable="${!!account && !equipped}" data-loadout-name="${conduit.name}" data-loadout-rarity="${conduit.rarity}" data-rarity="${conduit.rarity}" data-loadout-level="${level}" data-loadout-order="${order}" data-loadout-reasons="${reasons.join('|')}">
+      <button type="button" class="lk-gear-pick lk-frame" data-loadout-pick="${conduit.id}" aria-pressed="false" aria-label="${conduit.name}, ${conduit.rarity}, upgrade +${level}${equipped ? ', equipped' : ''}">
+        <span class="lk-gear-pick-card-art" aria-hidden="true">${conduitIcon(conduit.id, level)}</span>${equipped ? '<span class="lk-col-badge">Equipped</span>' : ''}
+        <span class="lk-gear-pick-name">${conduit.name}</span><span class="lk-gear-pick-level">${conduit.rarity} · +${level}</span>${conduitElement(conduit.id)}
+      </button></li>`;
   });
   return `<section class="lk-gear-owned-area" data-loadout-owned aria-label="Your Conduits">
-    <header class="lk-gear-owned-head"><h2 class="lk-gear-owned-title">Your Conduits <small>${owned.length}</small></h2>${button({ label: 'Conduit Store', variant: 'quiet', attrs: 'data-page="conduit-store"' })}</header>
     ${tools}
-    ${owned.length ? `<ul class="lk-col-grid lk-gear-grid" data-loadout-list aria-label="Owned Conduits">${cards.join('')}<li class="lk-gear-empty" data-loadout-search-empty hidden>No Conduits match your search or filters. Try another keyword or filter.</li></ul>`
+    ${owned.length ? `<div class="lk-gear-reel">
+      <button class="lk-icon-button lk-gear-arrow" type="button" data-loadout-scroll="-1" aria-label="Previous Conduits">${chevron('left')}</button>
+      <ul class="lk-gear-strip" data-loadout-list aria-label="Owned Conduits">${cards.join('')}<li class="lk-gear-empty" data-loadout-search-empty hidden>No Conduits match your search or filters. Try another keyword or filter.</li></ul>
+      <button class="lk-icon-button lk-gear-arrow" type="button" data-loadout-scroll="1" aria-label="Next Conduits">${chevron('right')}</button></div>`
       : '<p class="lk-col-line">You do not own any Conduits yet. Buy them in the Store or earn them in Awaken the Machines.</p>'}
   </section>`;
 }
 
-function memberTabs(owner: string, account: Account | null): string {
+/** Squad tabs for switching whose Conduits are shown; the Team screen places them in the screen's action group. */
+export function conduitMemberTabs(owner: string, account: Account | null): string {
   if (!account) return '';
   let squad: string[];
   try { squad = equippedSquad(account); } catch { return ''; }
@@ -403,26 +540,32 @@ function memberTabs(owner: string, account: Account | null): string {
   })) });
 }
 
-/** Full Conduit loadout screen for one Element-Bearer or captured creature (kit markup, D-498 N6b). */
+/**
+ * Full Conduit page for one Element-Bearer or captured creature (D-501, N7d): the Loadout across the top (Master,
+ * eight slots in one row, the selection panel) and the sideways strip of owned Conduits below.
+ */
 export function conduitLoadout(owner: string, name: string, element: ElementId, account: Account | null): string {
   const slots = slotsFor(owner, account);
   const captured = !isStarterId(owner);
   const filled = slots.filter((entry) => entry !== null).length;
   const shortName = isStarterId(owner) ? getStarter(owner).name : name;
   const hasEquipment = filled > 0 || !!(isStarterId(owner) && account?.masterEquipment?.[owner]);
-  const loadout = panel(`${masterRow(owner, account)}
-      <ol class="lk-gear-slots" aria-label="Ordinary Conduit slots">${artifactSlots.map((_, index) => slotCard(owner, captured, element, slots, index, account)).join('')}</ol>
-      <div class="lk-gear-selection"><span class="lk-eyebrow" data-loadout-selected-name>Select or drag a slot</span>${slots.map((id, index) => id ? `<div class="lk-gear-slot-actions" data-loadout-actions-for="${index}" hidden>
-        ${button({ label: 'Details', variant: 'quiet', attrs: `data-loadout-rule="${id}" data-loadout-detail-level="${account?.conduitUpgrades?.[id] ?? 0}"` })}
-        ${button({ label: 'Move / swap', variant: 'quiet', disabled: !account, attrs: `data-loadout-move="${index}"` })}
-        ${button({ label: 'Upgrade', variant: 'quiet', attrs: `data-page="conduit-upgrade" data-upgrade-target="${id}"` })}
-        ${button({ label: 'Remove', variant: 'quiet', disabled: !account, attrs: `data-loadout-unequip="${index}" data-loadout-owner="${owner}"` })}</div>` : '').join('')}</div>
-`,
-  { title: `Loadout · ${filled} of ${conduitSlotCount}`, glyph: uiIcon('weapon'), attrs: 'data-loadout-slots aria-label="Loadout"' });
+  const signature = slots.map(entry => entry ?? '').join(',');
+  const context: LoadoutContext = { owner, element, slots, account };
+  contexts.set(owner, context);
+  const target = currentTarget(owner, signature, slots.indexOf(null));
+  const selected = view.selected?.owner === owner ? view.selected : null;
+  const key = `${signature}|${target}|${selected ? `${selected.kind}:${selected.id}` : ''}`;
   const loadoutActions = `${account ? totalBonuses(owner, account) : ''}${button({ label: 'Unequip All', variant: 'quiet', disabled: !(hasEquipment && account), attrs: `data-loadout-clear data-loadout-owner="${owner}" aria-label="Unequip all Conduits${captured ? '' : ', including Master'} from ${escapeDialogText(shortName)}"` })}`;
-  return `<section class="lk-gear" data-conduit-loadout aria-label="${name} equipment" data-character-equipment="${owner}" data-loadout-signature="${slots.map(entry => entry ?? '').join(',')}" data-loadout-first-empty="${slots.indexOf(null)}">
-    <div class="lk-gear-bar">${memberTabs(owner, account)}<p id="conduit-equipment-result" class="lk-team-result" role="status"></p><span class="lk-gear-bar-actions">${loadoutActions}${account ? conduitConfigurationsPanel(account, owner) : ''}</span></div>
-    <div class="lk-gear-layout">${loadout}${ownedList(owner, element, slots, account)}</div>
+  const loadout = panel(`<div class="lk-gear-row">${masterCard(owner, account)}
+      <ol class="lk-gear-slots" aria-label="Ordinary Conduit slots">${artifactSlots.map((_, index) => slotCard(owner, captured, element, slots, index, account)).join('')}</ol></div>
+      <div class="lk-gear-selection" data-loadout-selection data-panel-key="${escapeDialogText(key)}" aria-live="polite">${selectionPanel(context, target, selected)}</div>`,
+  { title: `Loadout · ${filled} of ${conduitSlotCount}`, glyph: uiIcon('weapon'), attrs: 'data-loadout-slots aria-label="Loadout"',
+    aside: `<span class="lk-gear-head"><span id="conduit-equipment-result" class="lk-team-result lk-gear-result" role="status"></span><span class="lk-gear-cue" data-loadout-target-cue aria-live="polite">${target < 0 ? 'All slots full · select a slot to replace'
+      : slots[target] ? `Replacing Slot ${target + 1} · ${getConduit(slots[target]!).name}` : `Equipping to Slot ${target + 1}`}</span>
+      <span class="lk-gear-bar-actions">${loadoutActions}${account ? conduitConfigurationsPanel(account, owner) : ''}</span></span>` });
+  return `<section class="lk-gear" data-conduit-loadout aria-label="${name} equipment" data-character-equipment="${owner}" data-loadout-signature="${signature}" data-loadout-first-empty="${slots.indexOf(null)}">
+    ${loadout}${ownedStrip(owner, element, slots, account)}
     ${!account ? '<p role="alert">Equipment unavailable. Resolve the save error.</p>' : ''}</section>`;
 }
 /**
@@ -435,15 +578,22 @@ export function refreshConduitLoadout(host: HTMLElement, owner: string, name: st
   if (!current) return false;
   const expandedConfigurations = Array.from(current.querySelectorAll<HTMLDetailsElement>('[data-config-equipment][open]'))
     .map(details => details.closest<HTMLElement>('[data-config-index]')?.dataset.configIndex);
+  const strip = current.querySelector<HTMLElement>('[data-loadout-list]');
+  const stripScroll = strip?.scrollLeft ?? 0;
+  if (view.target?.owner === owner) {
+    const signature = slotsFor(owner, account).map(entry => entry ?? '').join(',');
+    view.target.signature = signature;
+  }
   const next = document.createElement('template');
   next.innerHTML = conduitLoadout(owner, name, element, account);
   const openDialogs = new Set(Array.from(current.querySelectorAll<HTMLDialogElement>('dialog[open]')).map(dialog => dialog.id));
   next.content.querySelectorAll<HTMLDialogElement>('dialog').forEach(dialog => { dialog.open = openDialogs.has(dialog.id); });
   morphElement(current, next.innerHTML);
-  if (view.target?.owner === owner) view.target.signature = current.dataset.loadoutSignature ?? '';
   current.querySelectorAll<HTMLDetailsElement>('[data-config-equipment]').forEach(details => {
     details.open = expandedConfigurations.includes(details.closest<HTMLElement>('[data-config-index]')?.dataset.configIndex);
   });
+  const list = current.querySelector<HTMLElement>('[data-loadout-list]');
+  if (list) list.scrollLeft = stripScroll;
   applyLoadoutView(host);
   return true;
 }
