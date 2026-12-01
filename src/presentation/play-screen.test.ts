@@ -149,9 +149,9 @@ describe('Play as one flow on the interface kit (D-498 N5)', () => {
     expect(strength.querySelector('.lk-strength-head')!.textContent).toBe(`Lv.${dungeonEncounter('infernic', 1).level} · Standard enemy`);
   });
 
-  it('loads its stylesheet after the kit and before the legacy bridge', () => {
+  it('loads its stylesheet after the kit base and Home', () => {
     const main = readFileSync(join(process.cwd(), 'src', 'main.ts'), 'utf8');
     expect(main.indexOf("import './ui-kit/screens/play.css'")).toBeGreaterThan(main.indexOf("import './ui-kit/screens/home.css'"));
-    expect(main.indexOf("import './ui-kit/screens/play.css'")).toBeLessThan(main.indexOf("import './ui-kit/legacy-host.css'"));
+    expect(main.indexOf("import './ui-kit/screens/play.css'")).toBeGreaterThan(main.indexOf("import './ui-kit/kit.css'"));
   });
 });

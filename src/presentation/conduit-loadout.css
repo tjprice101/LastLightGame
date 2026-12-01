@@ -1,4 +1,0 @@
-/* Conduit Details dialog (opened from the Team Conduit page, `conduit-loadout.ts`). The page itself is on the kit: `ui-kit/screens/team-gear.css`. */
-.game-dialog .loadout-detail .conduit-upgrade-meter { --meter-square: 4px; --meter-gap: var(--space-1); padding: var(--space-1); }
-.game-dialog .loadout-detail h3 { margin: var(--space-4) 0 var(--space-1); }
-.game-dialog .loadout-detail li { padding-block: var(--space-1); }

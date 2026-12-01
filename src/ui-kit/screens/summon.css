@@ -128,3 +128,6 @@
   .lk-summon-draw { flex-wrap: wrap; justify-content: center; }
   .lk-summon-name { font-size: var(--ui-section); padding: var(--space-4) var(--space-3) var(--space-3); }
 }
+
+/* Banner rates: the filter row above the rate tables (moved from the retired sanctuary-reference.css in N10). */
+.lk-dialog .banner-rate-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 18px 0; }

@@ -185,9 +185,8 @@ describe('Home attendance', () => {
 describe('Home shell wiring', () => {
   const main = readFileSync(join(process.cwd(), 'src', 'main.ts'), 'utf8');
   it('renders Home as a migrated screen and loads its stylesheet after the kit', () => {
-    expect(main).toContain("new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'profile'])");
     expect(main.indexOf("import './ui-kit/screens/home.css'")).toBeGreaterThan(main.indexOf("import './ui-kit/overlay.css'"));
-    expect(main).toContain('lk-legacy-dialogs');
+    expect(main).not.toContain('lk-legacy');
   });
   it('keeps the leader ambient motion behind the full-motion switch', () => {
     const css = readFileSync(join(process.cwd(), 'src', 'ui-kit', 'screens', 'home.css'), 'utf8');

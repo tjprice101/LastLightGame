@@ -62,8 +62,6 @@ describe('Social entrance (D-465)', () => {
 describe('Social and Settings skin (D-465, D-498)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('uses tokens instead of the old mono-gray surfaces', () => {
-    expect(css('settings-panel.css')).not.toMatch(/#(131314|131315|151518|1a1a1c|eee|ededf0|b5b5bc|303034|2d2d31)\b/i);
-    expect(css('settings-panel.css')).not.toContain('Segoe UI');
     const social = css('../ui-kit/screens/social.css');
     expect(social).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(social).not.toMatch(/!important\s*[;}]/);

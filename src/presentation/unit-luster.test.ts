@@ -84,14 +84,9 @@ describe('Workshop Jewel & Gold skin (D-466)', () => {
   const css = (name: string) => readFileSync(resolve(__dirname, name), 'utf8');
   it('replaces mono-gray surfaces, borders and text with tokens', () => {
     for (const name of ['calamity.css', 'roster.css',
-      'conduit-loadout.css', 'conduit-store.css', '../character-screen.css']) {
+      'conduit-store.css', '../character-screen.css']) {
       expect(css(name), name).not.toMatch(/#(1a1a1c|18181b|131314|0b0b0c|09090c|2d2d31|3a3a3f|a9a9ae|f4f4f5|211b1b|a94646)\b/i);
     }
-  });
-  it('keeps the workshop stylesheet in the menu-reference layer (growth bars are kit bars since N6b)', () => {
-    const workshop = css('unit-workshop.css');
-    expect(workshop).not.toContain('workspace-evolution-steps');
-    expect(workshop).toContain('@layer menu-reference');
   });
   it('keeps Squad formation controls at the 44px target (kit buttons and slot cards, N6a)', () => {
     const team = readFileSync(resolve(__dirname, '../ui-kit/screens/team.css'), 'utf8');

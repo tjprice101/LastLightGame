@@ -24,7 +24,6 @@ import './battle-cinematic.css';
 import './battle-results.css';
 import './battle-cutin.css';
 import './battle-ui.css';
-import './battle-focus.css';
 import './battle-mono.css';
 import './battle-screen.css';
 import '../ui-kit/screens/battle.css';

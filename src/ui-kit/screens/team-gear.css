@@ -365,3 +365,8 @@
   .lk-gear-slot { min-height: 120px; }
   .lk-loadout-slots { grid-template-columns: repeat(4, 40px); }
 }
+
+/* Conduit Details dialog (opened from the Conduit page; moved from the retired conduit-loadout.css in N10). */
+.lk-dialog .loadout-detail .conduit-upgrade-meter { --meter-square: 4px; --meter-gap: var(--space-1); padding: var(--space-1); }
+.lk-dialog .loadout-detail h3 { margin: var(--space-4) 0 var(--space-1); }
+.lk-dialog .loadout-detail li { padding-block: var(--space-1); }

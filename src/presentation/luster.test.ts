@@ -126,14 +126,9 @@ describe('Jewel & Gold tokens', () => {
     expect(tokens).toContain('--gold: var(--gild-light)');
   });
 
-  it('keeps one owner for the reference aliases and drops the neutral gold override', () => {
-    const owner = css('presentation/menu-reference.css');
-    expect(owner).toContain('--reference-gild: var(--gild-mid)');
-    expect(owner).toContain('--reference-line: var(--gild-line)');
-    expect(css('presentation/menu-reference-rollout.css')).not.toMatch(/--reference-[a-z-]+:/);
+  it('drops the neutral gold override and the peach accent', () => {
     expect(css('neutral-theme.css')).not.toContain('--gold:');
-    for (const file of ['presentation/menu-reference.css', 'presentation/menu-reference-rollout.css', 'ui-kit/screens/social.css'])
-      expect(css(file)).not.toMatch(/peach|#ffa15d/i);
+    expect(css('ui-kit/screens/social.css')).not.toMatch(/peach|#ffa15d/i);
   });
 
   it('disables luster motion under the single Reduce motion hook', () => {

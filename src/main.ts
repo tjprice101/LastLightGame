@@ -6,13 +6,10 @@ import { bindSquadLoadouts, selectSquadLoadout, savedLoadoutOperation, type Save
 import { saveSquadLoadout, renameSquadLoadout, equipSquadLoadout, deleteSquadLoadout,
   saveConduitConfiguration, renameConduitConfiguration, equipConduitConfiguration } from './game/account';
 import { showStatusToast, type ToastTone } from './presentation/status-toast';
-import './sanctuary.css';
 import './neutral-theme.css';
 import './character-screen.css';
-import './presentation/settings-panel.css';
 import { settingsPanel } from './presentation/settings-panel';
 import './creature-glossary.css';
-import './sanctuary-polish.css';
 import './interface.css';
 import { bindInformation, information } from './presentation/information';
 import { bindSelectionPanels } from './presentation/selection-panel';
@@ -20,7 +17,6 @@ import { bindStageLoot } from './presentation/stage-loot';
 import { maxLevelPreview } from './presentation/max-level';
 import { convergentLightMaxPlan, levelCharacterToMaximum, type MaxLevelPlan } from './game/account';
 import './numeric-layout.css';
-import './sanctuary-layout.css';
 import './ambient-background.css';
 import { ambientBackground, type AmbientScreen } from './presentation/ambient-background';
 import { bindCreatureGlossary } from './presentation/creature-glossary';
@@ -122,7 +118,6 @@ import { acquisitionMarkerOperation } from './online/acquisition-markers';
 import { bindAcquisitionMarkers } from './presentation/acquisition-markers';
 import { acknowledgeAcquisitions, type AcquisitionMarkers } from './game/acquisition-markers';
 import { saveAccount } from './game/account';
-import './presentation/mono-reference.css';
 import { homeScreen, updateHomeAttendance } from './presentation/home-screen';
 import { filterTeamCollection, type ReferenceTeamState, type ReferenceTeamView } from './presentation/reference-team';
 import { bindCaptureTabs } from './presentation/team-devourers';
@@ -140,11 +135,8 @@ import { mountTitle, mountPlayerInfo, mountStarterSelection, unmountTitle, type 
 import type { OfflineChange } from './ui/offline-save-panel';
 import { DebugProfileStorage, bindDebugPhrase } from './game/debug-profile';
 import './presentation/debug-profile.css';
-import './presentation/conduit-loadout.css';
 import './presentation/status-toast.css';
 import './presentation/bubble-ui.css';
-import './presentation/celestial-panels.css';
-import './sanctuary-reference.css';
 import { celebrate, installBubbleUi, rarityPalette } from './presentation/bubble-ui';
 import { saleLabel } from './presentation/creature-sale';
 import { applyConduitSearch, bindConduitLoadout, refreshConduitLoadout, resetConduitLoadoutView, type ConduitLoadoutChange } from './presentation/conduit-loadout';
@@ -152,11 +144,7 @@ import { BackgroundMusic, battleMusic, defaultMusicPreferences, loadMusicPrefere
 import { createMenuWorkspaceStorage, menuWorkspace } from './game/menu-workspace';
 import { formatMenuWorkspace } from './presentation/menu-workspace';
 import './presentation/menu-workspace.css';
-import './presentation/menu-reference.css';
-import './presentation/menu-reference-rollout.css';
-import './presentation/unit-workshop.css';
-import './presentation/activity-hub.css';
-// Interface kit (D-497): after every legacy stylesheet. New screens use only these; legacy-host.css is the temporary bridge.
+// Interface kit (D-497): after every legacy stylesheet. New and rebuilt UI uses only these.
 import './ui-kit/kit.css';
 import './ui-kit/controls.css';
 import './ui-kit/shell.css';
@@ -178,7 +166,6 @@ import './ui-kit/screens/reward.css';
 import './ui-kit/screens/social.css';
 import './ui-kit/screens/settings.css';
 import './ui-kit/screens/opening.css';
-import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
 const preferencesStorage = menuWorkspace ? gameStorage : window.localStorage;

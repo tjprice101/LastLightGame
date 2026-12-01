@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { bar, button, card, chip, dialogActions, dialogHead, divider, grid, iconButton, panel, screen, segmented, stat, statRow, text } from './html';
 
 const kitDir = join(process.cwd(), 'src', 'ui-kit');
-/** `legacy-host.css` is the temporary bridge to un-rebuilt screens and is allowed to break the kit rules. */
 const kitCss = [
-  ...readdirSync(kitDir).filter(name => name.endsWith('.css') && name !== 'legacy-host.css'),
+  ...readdirSync(kitDir).filter(name => name.endsWith('.css')),
   ...readdirSync(join(kitDir, 'screens')).filter(name => name.endsWith('.css')).map(name => `screens/${name}`),
 ];
 const read = (name: string) => readFileSync(join(kitDir, name), 'utf8');
