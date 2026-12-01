@@ -2094,8 +2094,10 @@ image crop. Button-surface styling must not change this artwork layout.
 
 Team > Evolve shows the Calamitic Ascension panel (kit button `n / 4`,
 `data-calamitic-ascension`) only at the final form's ordinary level cap, or
-after Ascension. It opens a kit dialog (N10, `calamitic-ascension.ts`,
-`ui-kit/screens/ascension.css`) in Calamity's crimson accent: lit head with
+after Ascension. It opens a large kit dialog (N10, `calamitic-ascension.ts`,
+`ui-kit/screens/ascension.css`) in Calamity's crimson accent; from 900px wide
+the hero is a tall left column and the four steps a 2 x 2 grid, so nothing
+scrolls; narrower windows stack one column: lit head with
 the round close (`data-ascension-close`), a status line, the hero (the
 Element-Bearer standing in crimson light, name, `Evo. N · Rarity`, the actual
 Shard count and an `n / 4 steps` bar), and four framed step rows

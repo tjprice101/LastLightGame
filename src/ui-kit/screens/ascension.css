@@ -51,6 +51,18 @@
 .lk-ascension-question { margin: 0; color: var(--text-primary); }
 .lk-ascension-confirm .lk-dialog-actions { margin-top: var(--space-3); padding-top: var(--space-3); }
 
+/* Wide windows: the large dialog fills the screen. The Element-Bearer stands in a tall column on the left and the
+   four steps sit in a 2 x 2 grid beside them, so everything is in view without scrolling. */
+@media (min-width: 900px) {
+  .lk-ascension-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; gap: var(--space-6); }
+  .lk-ascension-hero { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+  .lk-ascension-figure { width: 100%; max-width: 300px; justify-self: center; }
+  .lk-ascension-name { font-size: var(--ui-title); }
+  .lk-ascension-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lk-ascension-step { grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; padding: var(--space-4); }
+  .lk-ascension-action { grid-column: 2; justify-content: flex-start; }
+}
+
 @media (max-width: 560px) {
   .lk-ascension-hero { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3); }
   .lk-ascension-step { grid-template-columns: 44px minmax(0, 1fr); padding: var(--space-3); }

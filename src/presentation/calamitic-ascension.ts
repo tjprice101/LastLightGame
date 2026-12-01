@@ -88,13 +88,13 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
   transact: (step: CalamiticAscensionStep, expected: CharacterProgress) => Promise<void>, refresh: () => void): void {
   if (gameDialogPending()) return;
   const returnFocus = document.activeElement;
-  const { dialog, dispose } = createGameDialog('Calamitic Ascension', 'md');
+  const { dialog, dispose } = createGameDialog('Calamitic Ascension', 'lg');
   dialog.classList.add('lk-ascension');
   dialog.style.setProperty('--ui-accent', calamityAccent.accent);
   dialog.style.setProperty('--ui-accent-2', calamityAccent.accent2);
   dialog.style.setProperty('--ui-accent-glow', calamityAccent.glow);
   dialog.innerHTML = `${dialogHead({ title: 'Calamitic Ascension', closeLabel: 'Calamitic Ascension', closeAttrs: 'data-ascension-close autofocus' })}
-    <div class="lk-dialog-body"><p class="lk-ascension-status" data-ascension-result role="status" aria-live="polite"></p><div data-ascension-content></div>
+    <div class="lk-dialog-body"><p class="lk-ascension-status" data-ascension-result role="status" aria-live="polite"></p><div class="lk-ascension-layout" data-ascension-content></div>
     <div class="lk-ascension-confirm lk-frame" data-ascension-confirm-panel hidden></div></div>`;
   const content = dialog.querySelector<HTMLElement>('[data-ascension-content]')!;
   const confirmation = dialog.querySelector<HTMLElement>('[data-ascension-confirm-panel]')!;
