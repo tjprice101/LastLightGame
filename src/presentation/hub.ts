@@ -5,7 +5,6 @@ import { resolveFighter, formatStat, shatterGauge } from '../content/combat';
 import { artifactSlots, characterGrowth, characterLevelCap, characterRarity, displayEvolution, evolutionRarity, upgradePaths, characterLevelCost, characterEvolutionCost, characterEvolutionRequirement, levelingMaterialTiers, type CharacterProgress } from '../content/progression';
 import { characterRating } from './character-rating';
 import { portrait, portraitAttributes, assetUrl, characterFacing, characterFacingAttributes } from './portrait';
-import { ascensionEntry } from './calamitic-ascension';
 import { elementalReveal } from './reveal';
 import { ownedCompanion } from './owned-companion';
 import { abilityIcon } from './ability-icon';
@@ -315,7 +314,6 @@ export function characterInformation(): string {
 export function characterDetail(starter: Starter, selectedTab: string, account: Account | null = emptyAccount()): string {
   const tab = characterTabs.find((entry) => entry.id === selectedTab);
   if (!tab) throw new Error('Unknown character upgrade area.');
-  const progress = account ? ownedProgress(account, starter.id) : undefined;
   const radiant = radiantCharacterLoadout(account, starter.id);
   const issue = radiant?.issue ? `<p role="note" class="radiant-loadout-issue">${escapeDialogText(radiant.issue)}</p>` : '';
   const radiantOverview = radiant ? `${issue}${radiantCharacterSheet(radiant.loadout, false)}` : radiantUnavailable();
@@ -328,7 +326,7 @@ export function characterDetail(starter: Starter, selectedTab: string, account: 
     detail = equipment(starter, account);
   } else if (selectedTab === 'upgrade-0' || selectedTab === 'upgrade-1') {
     const evolve = selectedTab === 'upgrade-0';
-    const specialty = evolve ? ascensionEntry(starter, account, progress) :
+    const specialty = evolve ? '' :
       radiant && account ? radiantConvergenceRankPanel(radiant.loadout, account) : '';
     detail = upgradePanel(starter, evolve, account, true, false) + specialty;
   } else {

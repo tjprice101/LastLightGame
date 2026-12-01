@@ -2092,22 +2092,31 @@ inline-image baselines nor idle scaling clip the portrait. The three Squad
 slots use the same containment; Home's small squad portraits have no circular
 image crop. Button-surface styling must not change this artwork layout.
 
-Evolution shows a single Calamitic Ascension entry only at the final form's
-ordinary level cap, or after Ascension. Its crown-burst/crimson sheen opens a
-native in-game dialog with the selected portrait, name and actual Shard count.
-Before Ascension, only the 25-Shard Ascend card appears (all stats +50%, cap115).
-After it is saved, three 25-Shard Imbue cards show the actual Skill1, Skill2
-and Last Flare names/icons (+50% Skill Power, +5% Skill Efficiency). Completed
-steps remain visible; insufficient funds disable the affected action. There
-are no teaser/gating paragraphs for undiscovered Imbue steps.
+Team > Evolve shows the Calamitic Ascension panel (kit button `n / 4`,
+`data-calamitic-ascension`) only at the final form's ordinary level cap, or
+after Ascension. It opens a kit dialog (N10, `calamitic-ascension.ts`,
+`ui-kit/screens/ascension.css`) in Calamity's crimson accent: lit head with
+the round close (`data-ascension-close`), a status line, the hero (the
+Element-Bearer standing in crimson light, name, `Evo. N · Rarity`, the actual
+Shard count and an `n / 4 steps` bar), and four framed step rows
+(`data-ascension-step`): Ascend (Health, Attack, Defense and Recovery x1.5,
+level cap 115) and the Imbues of the actual Radiant Passive Skill, Leader Skill
+and Convergent Light, each with its exact effect and a 25 Shards chip. All four
+rows show from the start; before Ascend is saved the Imbue buttons are disabled
+with the label "Ascend first"; without 25 Shards they read "Not enough
+Shards"; completed steps show a Done chip.
 
-Each step has an inline Confirm/Cancel within the same modal. The existing
-local/online atomic transaction runs before refreshing the page/name/emblem,
-updating cards and showing finite shared Calamitic sheen/ring/spark feedback.
-Failures do not celebrate. Reduce motion keeps a static result. Escape cancels
-a confirmation first, then closes the dialog; Tab wraps within enabled controls.
-The close button remains pointer-accessible, feedback is disposable and focus
-returns to the entry even when saving replaced its DOM.
+Each step has an inline confirmation at the foot of the same dialog (only one
+game dialog may be open): `Ascend · 25 Shards of Calamity?` with Cancel and
+Confirm pills (`data-ascension-cancel`, `data-ascension-confirm`). The
+existing local/online atomic transaction runs and the Team page refreshes
+before any feedback. Then the dialog scrolls back to the hero and plays the
+Calamitic crown burst on the figure (`celebrateAscension`, the shared rarity
+shimmer faded in a soft disc), the kit `actionFx` ring from the completed row
+and a `lusterSheen` across it. Failures never celebrate. Reduce motion keeps
+a static result. Escape cancels a confirmation first, then closes the dialog;
+Tab wraps within enabled controls. Feedback is disposable and focus returns
+to the entry even when saving replaced its DOM.
 
 Validation: Ascension presentation/account, roster, game-dialog, upgrade-celebration
 and motion-setting tests; real Chromium at1185×768 and390×844, including image

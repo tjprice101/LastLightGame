@@ -3,13 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getStarter } from '../content/starters';
 import { characterName } from '../content/character-art';
 import { radiantBearerKits } from '../content/combat-kits';
-import { emptyAccount, ownedProgress, ascendCharacter, saveAccount, type Account } from '../game/account';
+import { emptyAccount, ascendCharacter, saveAccount, type Account } from '../game/account';
 import { SAVE_KEY, type ProfileStorage } from '../game/profile';
-import { ascensionEntry, ascensionContents, openCalamiticAscension } from './calamitic-ascension';
+import { ascensionContents, openCalamiticAscension } from './calamitic-ascension';
 import { celebrateAscension } from './upgrade-celebration';
-import { characterDetail } from './hub';
+import { actionFx } from '../ui-kit/fx';
 
 vi.mock('./upgrade-celebration', () => ({ celebrateAscension: vi.fn(() => vi.fn()) }));
+vi.mock('../ui-kit/fx', () => ({ actionFx: vi.fn(() => vi.fn()) }));
+/** The Team panel's kit button (`team-panels.ts`), the only live entry. */
+const entry = (): string => '<button type="button" class="lk-button" data-calamitic-ascension="ember" aria-haspopup="dialog">Calamitic Ascension</button>';
 const starter = getStarter('ember');
 let account: Account;
 let storage: ProfileStorage;
@@ -29,7 +32,7 @@ beforeEach(() => {
   storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => { writes++; values.set(key, value); }, removeItem: key => { values.delete(key); } };
   saveAccount(storage, account);
   writes = 0;
-  document.body.innerHTML = ascensionEntry(starter, account, ownedProgress(account, 'ember'));
+  document.body.innerHTML = entry();
   document.querySelector<HTMLButtonElement>('[data-calamitic-ascension]')!.focus();
 });
 afterEach(() => {
@@ -44,27 +47,25 @@ function launch(transact = async (step: Parameters<typeof ascendCharacter>[2], e
 }
 
 describe('Calamitic Ascension presentation', () => {
-  it('hides the entry entirely below the final form cap, without teaser copy', () => {
-    account.characters.ember = { level: 104, evolution: 6 };
-    expect(ascensionEntry(starter, account, account.characters.ember)).toBe('');
-    expect(characterDetail(starter, 'upgrade-0', account)).not.toContain('Calamitic Ascension');
-    account.characters.ember = { level: 105, evolution: 5 };
-    expect(ascensionEntry(starter, account, account.characters.ember)).toBe('');
-  });
-  it('shows eligible characters and retains the entry after all four steps', () => {
-    expect(ascensionEntry(starter, account, account.characters.ember)).toContain('0/4');
-    account.characters.ember = { level: 115, evolution: 6, ascension: { stats: true, skill1: true, skill2: true, lastFlare: true } };
-    expect(ascensionEntry(starter, account, account.characters.ember)).toContain('<small>Ascended</small>');
-  });
-  it('opens a native modal from the entry and shows only Ascend initially', () => {
+  it('opens a kit modal in Calamity crimson with all four steps, Imbues locked until Ascend is saved', () => {
     launch();
-    expect(document.querySelector('dialog[open]')).not.toBeNull();
-    expect(document.querySelectorAll('[data-ascension-step]')).toHaveLength(1);
-    expect(document.querySelector('.ascension-hero img')).not.toBeNull();
-    expect(document.body.textContent).not.toMatch(/before|Requires|unlock/i);
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')!;
+    expect(dialog.classList).toContain('lk-ascension');
+    expect(dialog.style.getPropertyValue('--ui-accent')).not.toBe('');
+    expect(dialog.querySelector('.lk-dialog-head [data-ascension-close]')).not.toBeNull();
+    expect(dialog.querySelector('[data-ascension-portrait] img')).not.toBeNull();
+    expect(document.querySelectorAll('[data-ascension-step]')).toHaveLength(4);
+    expect(document.querySelector<HTMLButtonElement>('[data-ascension-select="stats"]')!.disabled).toBe(false);
+    for (const step of ['skill1', 'skill2', 'lastFlare']) {
+      const button = document.querySelector<HTMLButtonElement>(`[data-ascension-select="${step}"]`)!;
+      expect(button.disabled).toBe(true);
+      expect(button.textContent).toBe('Ascend first');
+      expect(document.querySelector(`[data-ascension-step="${step}"]`)!.hasAttribute('data-locked')).toBe(true);
+    }
+    expect(dialog.querySelector('[data-button-surface]')).toBeNull();
     expect(writes).toBe(0);
   });
-  it('reveals the live Radiant passive, leader and Convergent Light imbues only after stats are saved', () => {
+  it('describes the live Radiant passive, leader and Convergent Light imbues', () => {
     account.characters.ember!.ascension = { stats: true };
     const html = ascensionContents(starter, account);
     expect(html).toContain(radiantBearerKits.ember.passive.name);
@@ -75,8 +76,8 @@ describe('Calamitic Ascension presentation', () => {
     expect(html).toContain('50% of evolution- and rank-enhanced Convergent Light effect magnitudes');
     expect(html).not.toContain('Cinder Cleave');
     expect(html).not.toContain('Skill Efficiency');
-    expect(html).not.toContain('Requires');
-    expect(html).not.toContain('before');
+    expect(html).not.toContain('Ascend first');
+    expect(html).toContain('1 / 4 steps');
   });
   it('describes the current squad-stat passive instead of retired cleanse effects', () => {
     account.characters.aurora = { level: 105, evolution: 6, ascension: { stats: true } };
@@ -88,13 +89,14 @@ describe('Calamitic Ascension presentation', () => {
     account.materials['shard-of-calamity'] = 24;
     const transact = vi.fn();
     launch(transact);
-    expect(document.querySelector<HTMLButtonElement>('[data-ascension-select]')!.disabled).toBe(true);
-    expect(document.body.textContent).toContain('Not enough Shards');
-    click('[data-ascension-select]');
+    const ascend = document.querySelector<HTMLButtonElement>('[data-ascension-select="stats"]')!;
+    expect(ascend.disabled).toBe(true);
+    expect(ascend.textContent).toBe('Not enough Shards');
+    click('[data-ascension-select="stats"]');
     expect(transact).not.toHaveBeenCalled();
   });
   it('confirms, atomically saves once, refreshes states in place, then celebrates', async () => {
-    const refresh = vi.fn(() => { expect(writes).toBe(1); expect(celebrateAscension).not.toHaveBeenCalled(); });
+    const refresh = vi.fn(() => { expect(writes).toBe(1); expect(celebrateAscension).not.toHaveBeenCalled(); expect(actionFx).not.toHaveBeenCalled(); });
     launch(undefined, refresh);
     const dialog = document.querySelector('dialog');
     click('[data-ascension-select="stats"]');
@@ -108,10 +110,12 @@ describe('Calamitic Ascension presentation', () => {
     expect(document.querySelector('dialog')).toBe(dialog);
     expect(document.querySelectorAll('[data-ascension-step]')).toHaveLength(4);
     expect(document.querySelector('[data-ascension-step="stats"]')!.textContent).toContain('Done');
+    expect(document.querySelector<HTMLButtonElement>('[data-ascension-select="skill1"]')!.disabled).toBe(false);
     expect(document.querySelector('[data-ascension-shards]')!.textContent).toBe('75');
-    expect(document.querySelector('.ascension-hero h2')!.textContent).toBe(characterName('ember', 6, true));
-    expect(document.querySelector('.ascension-result')!.textContent).toBe('Ascended');
+    expect(document.querySelector('[data-ascension-name]')!.textContent).toBe(characterName('ember', 6, true));
+    expect(document.querySelector('[data-ascension-result]')!.textContent).toBe('Ascended');
     expect(celebrateAscension).toHaveBeenCalledWith(dialog, starter, 'stats', account.characters.ember);
+    expect(actionFx).toHaveBeenCalledWith(document.querySelector('[data-ascension-step="stats"]'), expect.objectContaining({ accent: '#a80f2d' }));
   });
   it('imbues the chosen skill and updates its Done state after saving', async () => {
     account.characters.ember!.ascension = { stats: true };
@@ -119,21 +123,23 @@ describe('Calamitic Ascension presentation', () => {
     launch(); click('[data-ascension-select="skill1"]'); click('[data-ascension-confirm]'); await settle();
     expect(writes).toBe(1);
     expect(document.querySelector('[data-ascension-step="skill1"]')!.textContent).toContain('Done');
-    expect(document.querySelector('.ascension-result')!.textContent).toBe(`${radiantBearerKits.ember.passive.name} imbued`);
+    expect(document.querySelector('[data-ascension-result]')!.textContent).toBe(`${radiantBearerKits.ember.passive.name} imbued`);
   });
-  it('does not celebrate or reveal imbues when persistence fails', async () => {
+  it('does not celebrate or unlock imbues when persistence fails', async () => {
     storage.setItem = () => { throw new Error('Storage unavailable'); };
     launch(); click('[data-ascension-select="stats"]'); click('[data-ascension-confirm]'); await settle();
     expect(celebrateAscension).not.toHaveBeenCalled();
-    expect(document.querySelectorAll('[data-ascension-step]')).toHaveLength(1);
-    expect(document.querySelector('.ascension-result')!.textContent).not.toBe('');
+    expect(actionFx).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-ascension-step="stats"]')!.hasAttribute('data-done')).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>('[data-ascension-select="skill1"]')!.disabled).toBe(true);
+    expect(document.querySelector('[data-ascension-result]')!.textContent).not.toBe('');
     expect(document.querySelector('[data-ascension-shards]')!.textContent).toBe('100');
   });
   it('wraps Tab and Shift-Tab within visible enabled modal controls', () => {
     launch();
     const dialog = document.querySelector('dialog')!;
     const first = document.querySelector<HTMLButtonElement>('[data-ascension-close]')!;
-    const last = document.querySelector<HTMLButtonElement>('[data-ascension-select]')!;
+    const last = document.querySelector<HTMLButtonElement>('[data-ascension-select="stats"]')!;
     last.focus();
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
     expect(document.activeElement).toBe(first);
@@ -141,24 +147,26 @@ describe('Calamitic Ascension presentation', () => {
     expect(document.activeElement).toBe(last);
   });
   it('cancels confirmation on Escape and restores focus on modal dismissal', () => {
-    const entry = document.activeElement;
+    const opener = document.activeElement;
     launch(); click('[data-ascension-select="stats"]');
     document.querySelector('dialog')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(document.querySelector<HTMLElement>('.ascension-confirm')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('[data-ascension-confirm-panel]')!.hidden).toBe(true);
     expect(document.querySelector('dialog[open]')).not.toBeNull();
     document.querySelector('dialog')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(document.querySelector('dialog')).toBeNull();
-    expect(document.activeElement).toBe(entry);
+    expect(document.activeElement).toBe(opener);
     expect(writes).toBe(0);
   });
   it('restores focus to the refreshed entry and disposes saved feedback on close', async () => {
     launch(undefined, () => {
-      document.querySelector('[data-calamitic-ascension]')!.outerHTML = ascensionEntry(starter, account, account.characters.ember);
+      document.querySelector('[data-calamitic-ascension]')!.outerHTML = entry();
     });
     click('[data-ascension-select="stats"]'); click('[data-ascension-confirm]'); await settle();
     const cleanup = vi.mocked(celebrateAscension).mock.results[0].value;
+    const clearFx = vi.mocked(actionFx).mock.results[0].value;
     click('[data-ascension-close]');
     expect(cleanup).toHaveBeenCalledOnce();
+    expect(clearFx).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(document.querySelector('[data-calamitic-ascension]'));
   });
 });

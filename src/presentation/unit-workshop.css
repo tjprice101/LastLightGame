@@ -12,13 +12,6 @@
 
   /* Evolve fodder: the pager sat beside a two-column list, leaving each copy about 30px of text width. */
 
-  /* Calamitic Ascension entry: the rollout's flex:1 on every child span stretched the crown into a lens. */
-  .sanctuary-shell .calamitic-ascension-entry > .ascension-crown:not(#_):not(#_):not(#_):not(#_) {
-    flex: none !important;
-    width: 52px !important;
-    height: 52px !important;
-  }
-
   /* Squad formation: Change / Remove / Choose were 40px tall, under the 44px target. */
 
   /* Conduit loadout. */

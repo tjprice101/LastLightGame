@@ -1,4 +1,5 @@
-import { fighters } from '../content/combat';
+import { radiantBearerKits } from '../content/combat-kits';
+import { isRadiantBearer } from './character-combat';
 import { type Starter } from '../content/starters';
 import { type CharacterProgress } from '../content/progression';
 import { characterName } from '../content/character-art';
@@ -51,18 +52,19 @@ export function celebrateUpgrade(host: HTMLElement, starter: Starter, kind: Upgr
 }
 
 export function celebrateAscension(host: HTMLElement, starter: Starter, step: AscensionCelebrationStep, progress: CharacterProgress): () => void {
-  const portrait = host.querySelector<HTMLElement>('.ascension-hero .hub-portrait, [data-team-portrait] .lk-team-portrait, .hub-showcase .hub-portrait');
+  const portrait = host.querySelector<HTMLElement>('[data-ascension-portrait], [data-team-portrait] .lk-team-portrait');
   if (!portrait) throw new Error('Character portrait is missing for Calamitic Ascension feedback.');
   active.get(portrait)?.();
   const celebration = document.createElement('span');
   celebration.className = `upgrade-celebration celebration-ascension${rarityMotionReduced() ? ' celebration-reduced' : ''}`;
   celebration.style.setProperty('--element', '#a80f2d');
-  const label = step === 'stats' ? 'Ascended' : step === 'lastFlare'
-    ? 'Convergent Light imbued' : `${fighters[starter.id].abilities[step].name} imbued`;
-  const inModal = host.classList.contains('calamitic-ascension-modal');
+  const kit = isRadiantBearer(starter.id) ? radiantBearerKits[starter.id] : undefined;
+  const ability = step === 'skill1' ? kit?.passive.name ?? 'Passive Skill' : step === 'skill2' ? kit?.leader ?? 'Leader Skill' : 'Convergent Light';
+  const label = step === 'stats' ? 'Ascended' : `${ability} imbued`;
+  const inModal = host.classList.contains('lk-ascension');
   celebration.innerHTML = `<span class="upgrade-aura" aria-hidden="true"><span class="upgrade-aura-ring"></span>${Array.from({ length: 16 }, (_, index) =>
     `<span class="upgrade-spark" style="--angle:${index * 22.5}deg;--delay:${index % 4 * 55}ms"></span>`).join('')}</span>
-${inModal ? '' : `    <span class="upgrade-celebration-label" role="status">${characterName(starter.id, progress.evolution, true)}<strong>${label}</strong><span>${step === 'stats' ? 'Rise-blessed' : step === 'lastFlare' ? 'Convergent Light' : step === 'skill1' ? 'Skill 1' : 'Skill 2'}</span></span>`}`;
+${inModal ? '' : `    <span class="upgrade-celebration-label" role="status">${characterName(starter.id, progress.evolution, true)}<strong>${label}</strong><span>${step === 'stats' ? 'Rise-blessed' : step === 'lastFlare' ? 'Convergent Light' : step === 'skill1' ? 'Passive Skill' : 'Leader Skill'}</span></span>`}`;
   portrait.append(celebration);
   const clearFeedback = rarityFeedback(celebration, 'Calamitic', inModal ? undefined : label);
   portrait.classList.add('celebrating-ascension');

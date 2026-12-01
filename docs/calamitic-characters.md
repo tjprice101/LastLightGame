@@ -244,7 +244,8 @@ prompt-only until delivered.
 - Skill 1, Skill 2 and Last Flare Imbues each cost 25 Shards after Ascend. Their
   +50% base Skill Power and +5 percentage-point Skill Efficiency apply only to
   that action; the global 50% Skill Efficiency cap remains in force.
-- The Character evolution area opens a styled four-step panel; each confirmed
+- Team > Evolve opens the four-step Calamitic Ascension dialog (kit, N10: all
+  four steps visible, Imbues locked until Ascend is saved); each confirmed
   step rereads current state, validates ordering/ownership/funds, deducts Shards
   and saves once. Online uses the authoritative `ascendCharacter` operation.
   The finite black/white/crimson celebration and accessible static reduced-motion

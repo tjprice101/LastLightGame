@@ -1,3 +1,9 @@
+/**
+ * Calamitic Ascension on the interface kit (D-498, N10): one kit dialog in Calamity's crimson with a lit head, the
+ * Element-Bearer and their Shards, the four steps (Ascend, then three Imbues) with their exact effects and cost, and
+ * an inline confirmation (only one game dialog may be open). Each confirmed step rereads the account, saves once
+ * through `transact`, and only then plays its feedback. The Team panel's button (`data-calamitic-ascension`) opens it.
+ */
 import { type Starter } from '../content/starters';
 import { characterRarity, displayEvolution, type CharacterProgress } from '../content/progression';
 import { radiantBearerKits } from '../content/combat-kits';
@@ -9,21 +15,18 @@ import { abilityIcon } from './ability-icon';
 import { createGameDialog, escapeDialogText as escape, gameDialogPending } from './game-dialog';
 import { celebrateAscension } from './upgrade-celebration';
 import { isRadiantBearer } from './character-combat';
-import './calamitic-ascension.css';
+import { lusterSheen } from './luster';
 import { accentChannels } from '../ui-kit/accent';
-import { iconButton } from '../ui-kit/html';
+import { actionFx } from '../ui-kit/fx';
+import { bar, button, chip, dialogActions, dialogHead } from '../ui-kit/html';
+import '../ui-kit/screens/ascension.css';
 
 /** Calamity's crimson drives the dialog frame, pills and glow (D-498: the UI recolours to its context). */
-const calamityAccent = accentChannels('#a80f2d');
+const calamityColor = '#a80f2d';
+const calamityAccent = accentChannels(calamityColor);
 
 const steps = ['stats', 'skill1', 'skill2', 'lastFlare'] as const;
-const crown = '<span class="ascension-crown" aria-hidden="true">♛</span>';
-
-export function ascensionEntry(starter: Starter, account: Account | null, progress?: CharacterProgress): string {
-  if (!account || !progress || !isRadiantBearer(starter.id) || (!progress.ascension?.stats && !canAscendCharacter(starter.id, progress, 'stats'))) return '';
-  const count = steps.filter(step => progress.ascension?.[step]).length;
-  return `<button type="button" class="calamitic-ascension-entry" data-button-surface="art" data-calamitic-ascension="${starter.id}" aria-haspopup="dialog">${crown}<span><strong>Calamitic Ascension</strong><small>${count === 4 ? 'Ascended' : `${count}/4`}</small></span><span aria-hidden="true">↗</span></button>`;
-}
+const glyph = (symbol: string): string => `<span class="lk-ascension-glyph" aria-hidden="true">${symbol}</span>`;
 
 function stepName(starter: Starter, step: CalamiticAscensionStep): string {
   if (step === 'stats') return 'Ascend';
@@ -41,20 +44,44 @@ function stepDescription(starter: Starter, step: CalamiticAscensionStep): string
     : 'Add 50% of evolution- and rank-enhanced Convergent Light effect magnitudes; durations do not change.';
 }
 
+const stepLabel = (step: CalamiticAscensionStep): string =>
+  step === 'stats' ? 'Ascension' : step === 'skill1' ? 'Passive Skill' : step === 'skill2' ? 'Leader Skill' : 'Convergent Light';
+
+function stepIcon(starter: Starter, step: CalamiticAscensionStep): string {
+  if (step === 'stats') return glyph('♛');
+  if (step === 'skill2') return glyph('★');
+  return abilityIcon(starter.id, step === 'skill1' ? 'passive' : 'ultimate') || glyph('◆');
+}
+
 export function ascensionContents(starter: Starter, account: Account): string {
   const progress = ownedProgress(account, starter.id);
+  const ascended = progress.ascension?.stats === true;
   const shards = account.materials['shard-of-calamity'] ?? 0;
+  const done = steps.filter(step => progress.ascension?.[step]).length;
   const art = materialArt('shard-of-calamity');
-  return `<header class="ascension-hero"><div class="hub-portrait">${portrait(starter, progress.evolution, progress.ascension?.stats === true)}</div><div><p class="ascension-eyebrow">Calamitic Ascension</p><h2>${escape(characterName(starter.id, progress.evolution, progress.ascension?.stats === true))}</h2><p class="ascension-form">Evo. ${displayEvolution(starter.id, progress.evolution)} · ${characterRarity(starter.id, progress.evolution)}</p><div class="ascension-shards">${art ? `<img src="${assetUrl(`materials/${art}.png`)}" alt="" width="40" height="40">` : '<span class="ascension-shard-token" aria-hidden="true">◆</span>'}<span>Shards of Calamity <strong data-ascension-shards>${shards}</strong></span></div></div></header>
-    <div class="ascension-steps">${steps.filter(step => step === 'stats' || progress.ascension?.stats).map(step => {
-      const done = progress.ascension?.[step] === true;
-      const action = step === 'stats' ? 'Ascend' : 'Imbue';
-      const available = canAscendCharacter(starter.id, progress, step) && shards >= calamiticAscensionCost;
-      const icon = step === 'stats' ? crown : step === 'skill2' ? '<span aria-hidden="true">★</span>'
-        : abilityIcon(starter.id, step === 'skill1' ? 'passive' : 'ultimate') || '<span aria-hidden="true">◆</span>';
-      const label = step === 'stats' ? 'Ascension' : step === 'skill1' ? 'Passive Skill' : step === 'skill2' ? 'Leader Skill' : 'Convergent Light';
-      return `<article class="ascension-step${done ? ' is-done' : ''}" data-ascension-step="${step}"><div class="ascension-step-icon">${icon}</div><div class="ascension-step-copy"><small>${label}</small><h3>${escape(stepName(starter, step))}</h3><p>${escape(stepDescription(starter, step))}</p><small>${calamiticAscensionCost} Shards</small></div>${done ? '<strong class="ascension-done">✓ Done</strong>' : `<button type="button" class="ascension-action" data-button-surface="art" data-ascension-select="${step}"${available ? '' : ' disabled'}>${available ? action : 'Not enough Shards'}</button>`}</article>`;
-    }).join('')}</div>`;
+  const shardArt = art ? `<img src="${assetUrl(`materials/${art}.png`)}" alt="" width="40" height="40">` : glyph('◆');
+  const hero = `<header class="lk-ascension-hero">
+    <div class="lk-ascension-figure" data-ascension-portrait><span class="lk-ascension-halo" aria-hidden="true"></span>${portrait(starter, progress.evolution, ascended)}</div>
+    <div class="lk-ascension-identity">
+      <h3 class="lk-ascension-name" data-ascension-name>${escape(characterName(starter.id, progress.evolution, ascended))}</h3>
+      <p class="lk-copy">Evo. ${displayEvolution(starter.id, progress.evolution)} · ${characterRarity(starter.id, progress.evolution)}</p>
+      <div class="lk-ascension-shards">${shardArt}<span><strong data-ascension-shards>${shards}</strong><small>Shards of Calamity</small></span></div>
+      ${bar({ value: done, max: steps.length, ariaLabel: 'Ascension steps completed', label: `${done} / ${steps.length} steps` })}
+    </div></header>`;
+  const rows = steps.map(step => {
+    const complete = progress.ascension?.[step] === true;
+    const locked = step !== 'stats' && !ascended;
+    const affordable = shards >= calamiticAscensionCost;
+    const available = !locked && affordable && canAscendCharacter(starter.id, progress, step);
+    const label = locked ? 'Ascend first' : !affordable ? 'Not enough Shards' : step === 'stats' ? 'Ascend' : 'Imbue';
+    const action = complete ? chip('Done', { on: true })
+      : button({ label, variant: 'primary', disabled: !available, attrs: `data-ascension-select="${step}"` });
+    return `<li class="lk-ascension-step lk-frame" data-ascension-step="${step}"${complete ? ' data-done' : ''}${locked ? ' data-locked' : ''}>
+      <span class="lk-ascension-icon">${stepIcon(starter, step)}</span>
+      <div class="lk-ascension-copy"><p class="lk-eyebrow">${stepLabel(step)}</p><h4>${escape(stepName(starter, step))}</h4><p class="lk-copy">${escape(stepDescription(starter, step))}</p>${chip(`${calamiticAscensionCost} Shards`)}</div>
+      <div class="lk-ascension-action">${action}</div></li>`;
+  }).join('');
+  return `${hero}<ol class="lk-ascension-steps" aria-label="Ascension steps">${rows}</ol>`;
 }
 
 export function openCalamiticAscension(starter: Starter, readAccount: () => Account,
@@ -62,20 +89,23 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
   if (gameDialogPending()) return;
   const returnFocus = document.activeElement;
   const { dialog, dispose } = createGameDialog('Calamitic Ascension', 'md');
-  dialog.classList.add('calamitic-ascension-modal');
+  dialog.classList.add('lk-ascension');
   dialog.style.setProperty('--ui-accent', calamityAccent.accent);
   dialog.style.setProperty('--ui-accent-2', calamityAccent.accent2);
   dialog.style.setProperty('--ui-accent-glow', calamityAccent.glow);
-  dialog.innerHTML = `${iconButton({ icon: '<span aria-hidden="true">&times;</span>', label: 'Close Calamitic Ascension', attrs: 'data-ascension-close autofocus' })}<p class="ascension-result" role="status" aria-live="polite"></p><div data-ascension-content></div><div class="ascension-confirm" hidden></div>`;
+  dialog.innerHTML = `${dialogHead({ title: 'Calamitic Ascension', closeLabel: 'Calamitic Ascension', closeAttrs: 'data-ascension-close autofocus' })}
+    <div class="lk-dialog-body"><p class="lk-ascension-status" data-ascension-result role="status" aria-live="polite"></p><div data-ascension-content></div>
+    <div class="lk-ascension-confirm lk-frame" data-ascension-confirm-panel hidden></div></div>`;
   const content = dialog.querySelector<HTMLElement>('[data-ascension-content]')!;
-  const confirmation = dialog.querySelector<HTMLElement>('.ascension-confirm')!;
-  const status = dialog.querySelector<HTMLElement>('.ascension-result')!;
+  const confirmation = dialog.querySelector<HTMLElement>('[data-ascension-confirm-panel]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-ascension-result]')!;
   const render = (): void => { content.innerHTML = ascensionContents(starter, readAccount()); };
   let selected: CalamiticAscensionStep | undefined;
   let pending = false;
   let closed = false;
-  let clearCelebration: (() => void) | undefined;
-  const close = (): void => { if (closed) return; closed = true; clearCelebration?.(); dispose();
+  const feedback: Array<() => void> = [];
+  const clearFeedback = (): void => { feedback.splice(0).forEach(clear => clear()); };
+  const close = (): void => { if (closed) return; closed = true; clearFeedback(); dispose();
     if (!(returnFocus instanceof HTMLElement) || !returnFocus.isConnected) document.querySelector<HTMLButtonElement>(`[data-calamitic-ascension="${starter.id}"]`)?.focus({ preventScroll: true });
   };
   const cancelConfirmation = (): void => {
@@ -110,7 +140,10 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
     if (steps.includes(step as CalamiticAscensionStep)) {
       selected = step as CalamiticAscensionStep;
       status.textContent = '';
-      confirmation.innerHTML = `<p>${escape(selected === 'stats' ? 'Ascend' : `Imbue ${stepName(starter, selected)}`)} · ${calamiticAscensionCost} Shards?</p><div><button type="button" class="text-button" data-ascension-cancel>Cancel</button><button type="button" class="primary-button" data-ascension-confirm>Confirm</button></div>`;
+      confirmation.innerHTML = `<p class="lk-ascension-question">${escape(selected === 'stats' ? 'Ascend' : `Imbue ${stepName(starter, selected)}`)} · <b>${calamiticAscensionCost}</b> Shards of Calamity?</p>${dialogActions([
+        button({ label: 'Cancel', attrs: 'data-ascension-cancel' }),
+        button({ label: 'Confirm', variant: 'primary', attrs: 'data-ascension-confirm' }),
+      ])}`;
       confirmation.hidden = false;
       confirmation.querySelector<HTMLButtonElement>('[data-ascension-cancel]')!.focus();
       confirmation.scrollIntoView({ block: 'nearest' });
@@ -121,19 +154,24 @@ export function openCalamiticAscension(starter: Starter, readAccount: () => Acco
     const expected = ownedProgress(readAccount(), starter.id);
     pending = true;
     dialog.setAttribute('aria-busy', 'true');
-    dialog.querySelectorAll<HTMLButtonElement>('.ascension-step button, .ascension-confirm button').forEach(button => { button.disabled = true; });
+    dialog.querySelectorAll<HTMLButtonElement>('[data-ascension-step] button, [data-ascension-confirm-panel] button').forEach(button => { button.disabled = true; });
     let saved = false;
     try {
       await transact(chosen, expected);
       saved = true;
       refresh();
       if (closed) return;
-      clearCelebration?.();
+      clearFeedback();
       render();
       confirmation.hidden = true;
       selected = undefined;
       status.textContent = chosen === 'stats' ? 'Ascended' : `${stepName(starter, chosen)} imbued`;
-      clearCelebration = celebrateAscension(dialog, starter, chosen, ownedProgress(readAccount(), starter.id));
+      // Feedback only after the saved write: the portrait's crown burst, then light through the completed row.
+      // The confirmation scrolled the body down; bring the portrait back into view so the burst is seen.
+      dialog.scrollTop = 0;
+      feedback.push(celebrateAscension(dialog, starter, chosen, ownedProgress(readAccount(), starter.id)));
+      const row = dialog.querySelector<HTMLElement>(`[data-ascension-step="${chosen}"]`);
+      if (row) feedback.push(actionFx(row, { accent: calamityColor, kick: chosen === 'stats' ? .9 : .7 }), lusterSheen(row, 1100));
       dialog.querySelector<HTMLButtonElement>('[data-ascension-select]:not(:disabled), [data-ascension-close]')?.focus({ preventScroll: true });
     } catch (error) {
       if (!closed) {
