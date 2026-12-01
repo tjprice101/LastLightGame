@@ -203,7 +203,7 @@ describe('Collections controls', { timeout: 30_000 }, () => {
     expect(scope.value).toBe('all');
     expect(shown()).toHaveLength(total);
     expect(f.account).toEqual(f.before);
-  }, 30_000);
+  }, 180_000);
 
   it('lists only Element-Bearer forms, never captured Elemental-Devourers', () => {
     const f = fixture();

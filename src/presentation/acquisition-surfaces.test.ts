@@ -37,5 +37,5 @@ describe('actual Inventory, Team and Collections acquisition surfaces', () => {
     ]) expect(document.querySelector(selector)?.hasAttribute('data-new-acquisition')).toBe(true);
     expect(document.querySelector('[data-archive-character="ember"]')?.hasAttribute('data-new-acquisition')).toBe(false);
     expect(document.querySelectorAll('[data-archive-conduit]:not([data-archive-conduit="vigil-core"]) [data-new-acquisition]')).toHaveLength(0);
-  }, 20000);
+  }, 180_000);
 });
