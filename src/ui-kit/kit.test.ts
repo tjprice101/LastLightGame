@@ -30,8 +30,17 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
   it.each(kitCss)('%s only styles kit markup', (name) => {
     const selectors = withoutComments(read(name)).replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
       .split('}').map(rule => rule.split('{')[0]!.trim()).filter(selector => selector && !selector.startsWith('@'));
+    // Split each selector list on its top-level commas only, so `:is(a, b)` stays one part.
+    const parts = (selector: string) => {
+      const list = ['']; let depth = 0;
+      for (const char of selector) {
+        depth += char === '(' ? 1 : char === ')' ? -1 : 0;
+        if (char === ',' && depth === 0) list.push(''); else list[list.length - 1] += char;
+      }
+      return list;
+    };
     for (const selector of selectors)
-      for (const part of selector.split(',')) expect(part, part).toMatch(/\.lk-|\[data-accent/);
+      for (const part of parts(selector)) expect(part, part).toMatch(/\.lk-|\[data-accent/);
     expect(selectors.join(' ')).not.toMatch(/\.(sanctuary|ref|home|workspace|bubble|mono|hub)-/);
   });
   it('gives every interactive control a 44px target', () => {
@@ -44,6 +53,29 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     const rule = read('controls.css').split('.lk-button:disabled')[1]!.split('}')[0]!;
     expect(rule).toContain('background: var(--disabled-fill)');
     expect(rule).toContain('opacity: 1');
+  });
+  it('grays every unavailable button on a kit surface, outside the battle, with readable text (D-224)', () => {
+    const css = withoutComments(read('controls.css'));
+    const rule = css.split(':is(.lk-shell, .lk-opening, .lk-dialog) :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {')[1]!.split('}')[0]!;
+    for (const declaration of ['background: var(--disabled-fill)', 'color: var(--disabled-ink)', 'opacity: 1', 'cursor: not-allowed', 'box-shadow: none'])
+      expect(rule).toContain(declaration);
+    expect(css).toContain(':is(.lk-shell, .lk-opening, .lk-dialog) :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]) :is(img, svg, .currency-icon) { filter: grayscale(1) brightness(.75); }');
+    const tokens = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
+    const hex = (name: string) => new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(tokens)![1]!;
+    const luminance = (value: string) => [1, 3, 5].map(offset => parseInt(value.slice(offset, offset + 2), 16) / 255)
+      .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
+      .reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index]!, 0);
+    const lightest = /--disabled-fill: linear-gradient\(180deg, (#[0-9a-f]{6})/.exec(tokens)![1]!;
+    expect((luminance(hex('disabled-ink')) + .05) / (luminance(lightest) + .05)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('sets kit reading text and text fields from the kit base, not legacy sheets (N10)', () => {
+    const kit = withoutComments(read('kit.css')), controls = withoutComments(read('controls.css'));
+    // One ID and one element of weight (as the legacy `#app` rules had): `:where` keeps the kit roots weightless.
+    expect(kit).toContain('#app :where(.lk-shell, .lk-opening, .lk-battle, .lk-debug, .lk-dialog) :is(p, li, dt, dd, small, label, input, select, textarea), #app .lk-battle-status { line-height: 1.6; }');
+    expect(kit).toContain(':where(.lk-dialog) :is(h1, h2, h3, h4) { font-family: var(--ui-font); font-weight: 700; text-wrap: balance; }');
+    expect(controls).toMatch(/input\[type="search"\][^{]*\{[^}]*min-height: 44px;[^}]*background: var\(--input-fill\)/);
+    for (const legacy of ['style.css', 'presentation/reference-layout.css', 'presentation/bubble-ui.css'])
+      expect(readFileSync(join(process.cwd(), 'src', legacy), 'utf8'), legacy).not.toMatch(/#app :is\(p, li|input\[type="search"\]|data-button-surface/);
   });
   it('runs arrival only with full motion and settles in under 250 ms', () => {
     const css = read('motion.css');

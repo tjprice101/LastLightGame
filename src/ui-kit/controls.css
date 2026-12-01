@@ -66,6 +66,19 @@
   opacity: 1;
   cursor: not-allowed;
 }
+/* Every unavailable button on a kit surface reads the same gray (D-224), whatever its own fill or accent: no
+   glow, no lift, gray artwork. The battle keeps its own disabled states. */
+:is(.lk-shell, .lk-opening, .lk-dialog) :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+  border-color: var(--disabled-line);
+  background: var(--disabled-fill);
+  box-shadow: none;
+  color: var(--disabled-ink);
+  text-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+:is(.lk-shell, .lk-opening, .lk-dialog) :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]) :is(img, svg, .currency-icon) { filter: grayscale(1) brightness(.75); }
+:is(.lk-shell, .lk-opening, .lk-dialog) :is(button, [role="button"]):is(:disabled, [aria-disabled="true"]):hover { transform: none; }
 
 /* Icon button: round glass, and only ever for an icon. Text buttons use .lk-button. */
 .lk-icon-button {
@@ -176,6 +189,22 @@
 }
 .lk-input:focus, .lk-select:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px var(--accent-glow); }
 .lk-input::placeholder { color: var(--text-muted); }
+/* Every text field on a kit surface is the same sunken glass pill, lit by the accent while focused. */
+:is(.lk-shell, .lk-opening, .lk-dialog.game-dialog) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])) {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--input-edge));
+  border-radius: var(--radius-pill);
+  background: var(--input-fill);
+  box-shadow: var(--input-shadow), var(--input-lip);
+  color: var(--input-ink);
+  transition: border-color .3s, box-shadow .3s;
+}
+:is(.lk-shell, .lk-opening, .lk-dialog.game-dialog) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--input-shadow), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 9%, transparent);
+}
 
 /* Form parts (N8c): the sign-in, save-data and Master Chest forms. A caption sits over its input; a group of
    fields wraps to one column on narrow windows. */

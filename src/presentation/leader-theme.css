@@ -1,29 +1,7 @@
-:root { --ui-accent: #f4f4f5; --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 14%, transparent); }
-
-html[data-leader-element] body :is(.shell, .battle-screen, .online-account) :is(button, a, input, select, textarea, summary):focus-visible {
-  outline-color: var(--ui-accent);
-}
 html[data-leader-element] body :is(.shell, .game-dialog, .information-modal, .online-account, .reward-screen) :is(.primary-button, .game-confirm-button, .enter-button), html[data-leader-element] body .sanctuary-shell .ref-play .activity-categories a[aria-current], html[data-leader-element] body .selection-modal .selection-options button[aria-pressed="true"], html[data-leader-element] body .battle-screen .battle-speed-buttons button[aria-pressed="true"] {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: #0b0b0c;
-}
-html[data-leader-element] body .sanctuary-shell :is(.ref-member-row, .archive-card, .ref-collection-card)[aria-pressed="true"] {
-  border-color: var(--ui-accent);
-  box-shadow: 0 0 0 1px var(--ui-accent-soft);
-}
-html[data-leader-element] body .sanctuary-shell .brand-mark { color: var(--ui-accent); border-color: var(--ui-accent); }
-html[data-leader-element] body .sanctuary-shell .ref-go { background: var(--ui-accent); color: #0b0b0c; }
-html[data-leader-element] body .sanctuary-shell .ref-member-row.is-selected { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
-
-html[data-leader-element] body .battle-screen #battle-root .battle-menu .battle-actor-picker button[aria-pressed="true"] {
-  background: var(--ui-accent); border-color: var(--ui-accent); color: #0b0b0c;
-}
-html[data-leader-element] body :is(input, progress) { accent-color: var(--ui-accent); }
-@media (hover: hover) {
-  html[data-leader-element] body :is(.sanctuary-shell, .online-account) :is(button, a):hover:not(:disabled) {
-    border-color: var(--ui-accent);
-  }
 }
 .ambient-background:not([data-ambient-screen="battle"]) {
   background: linear-gradient(135deg, color-mix(in srgb, var(--ui-accent) 8%, transparent), color-mix(in srgb, var(--ui-accent) 3%, transparent));

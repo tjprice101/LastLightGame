@@ -3,13 +3,16 @@
 // Team tabs, Summon rates, Settings, Help, a confirmation, Calamitic Ascension (in-memory data) and a Training
 // battle, at 1672x857 and 390x844. After each step it records which rules of every non-kit stylesheet match the
 // DOM, and saves a still (Reduce motion, scene canvas hidden). Pair with compare_stills.mjs before/after a change.
-//   npm run dev, then: node tools/legacy_css_tour.mjs <outDir> [--no-shots]
+//   npm run dev, then: node tools/legacy_css_tour.mjs <outDir> [--no-shots] [--styles]
+// --styles also writes styles-<size>-<step>.json (resolved styles of every element and its ::before/::after) for
+// compare_styles.mjs, which catches cascade changes a still can hide. Hover and focus states are not captured.
 // coverage.json lists, per stylesheet, the rules that matched (hits) and never matched (dead). States the tour
 // does not reach (battle results, cut-ins, statuses, rewards, Max Level, toasts) are not measured.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const out = process.argv[2];
 const shots = !process.argv.includes('--no-shots');
+const styles = process.argv.includes('--styles');
 mkdirSync(out, { recursive: true });
 const base = 'http://127.0.0.1:5173/LastLightGame/';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
@@ -25,7 +28,20 @@ async function run(width, height, tag) {
   await page.waitForTimeout(1500);
   await page.evaluate(() => { document.documentElement.dataset.motion = 'reduced'; window.dispatchEvent(new Event('last-light-motion-change')); });
   await page.addStyleTag({ content: 'canvas { visibility: hidden !important; } *, *::before, *::after { animation-play-state: paused !important; caret-color: transparent !important; }' });
+  const dump = (name) => page.evaluate(() => {
+    const props = ['display', 'position', 'z-index', 'width', 'height', 'font-family', 'font-weight', 'font-size', 'line-height', 'letter-spacing', 'text-wrap',
+      'text-align', 'font-variant-numeric', 'color', 'background-color', 'background-image', 'border-top-color', 'border-top-width', 'border-top-style', 'border-radius',
+      'outline-style', 'opacity', 'cursor', 'padding', 'margin', 'min-height', 'min-width', 'box-shadow', 'text-shadow', 'filter', 'backdrop-filter',
+      'justify-content', 'accent-color', 'scale', 'transform', 'overflow', 'visibility', 'content', 'transition-property', 'box-sizing'];
+    const pick = (cs) => Object.fromEntries(props.map(p => [p, cs.getPropertyValue(p)]));
+    return [...document.body.querySelectorAll('*')].filter(el => !el.closest('svg') || el.tagName === 'svg').map((el, i) => {
+      const row = { k: `${i} ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`, s: pick(getComputedStyle(el)) };
+      for (const pseudo of ['::before', '::after']) { const cs = getComputedStyle(el, pseudo); if (cs.content !== 'none' && cs.content !== 'normal') row[pseudo] = pick(cs); }
+      return row;
+    });
+  }).then(rows => writeFileSync(`${out}/styles-${tag}-${name}.json`, JSON.stringify(rows)));
   const shot = async (name) => {
+    if (styles) { await page.waitForTimeout(450); await dump(name); }
     if (!shots) return;
     await page.waitForTimeout(450);
     await page.screenshot({ path: `${out}/${tag}-${name}.png`, animations: 'disabled' });

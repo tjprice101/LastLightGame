@@ -135,6 +135,6 @@ describe('Jewel & Gold tokens', () => {
     const luster = css('presentation/luster.css');
     expect(luster).toContain(':root[data-motion-effective="reduced"] .luster-sheen { display: none; }');
     expect(luster).toContain('pointer-events: none');
-    expect(css('presentation/button-style.css')).toContain('html[data-motion="reduced"] body [data-button-surface]:not(#battle-root *):active { scale: none; }');
+    expect(css('ui-kit/shell.css')).toContain(':root[data-motion-effective="full"] .lk-debug-action:active { scale: .97; }');
   });
 });

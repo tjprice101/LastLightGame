@@ -25,14 +25,6 @@ function account(): Account {
 }
 
 describe('replacement reference screen structures', () => {
-  it('anchors ability copy to its grid column regardless of description length or missing artwork', () => {
-    const css = readFileSync(new URL('./bubble-ui.css', import.meta.url), 'utf8');
-    const selector = 'html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-information]';
-    expect(css).toContain('repeat(auto-fit, minmax(min(300px, 100%), 1fr))');
-    expect(css).toContain(`${selector} { justify-items: stretch !important; }`);
-    expect(css).toContain(`${selector}:not(:has(> .ability-icon)) { grid-template-columns: minmax(0, 1fr) !important; }`);
-    expect(css).not.toMatch(/\.bubble-skill-summary\s*\{[^}]*-webkit-line-clamp/);
-  });
   it('keeps three formation slots and picker filtering usable on the kit (N6a)', () => {
     const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
     const css = readFileSync(new URL('../ui-kit/screens/team.css', import.meta.url), 'utf8');

@@ -124,8 +124,6 @@ import { bindCaptureTabs } from './presentation/team-devourers';
 import { teamScreen, teamSceneElement } from './presentation/team-screen';
 import './presentation/reference-layout.css';
 import './presentation/leader-theme.css';
-import './presentation/button-style.css';
-import { installButtonStyle } from './presentation/button-style';
 import { applyLeaderTheme, leaderElement } from './presentation/leader-theme';
 import { applyAccent } from './ui-kit/accent';
 import { button as kitButton, dialogHead, panel as kitPanel, screen as kitScreen } from './ui-kit/html';
@@ -134,7 +132,6 @@ import { actionFx, sceneKick, setSceneKick } from './ui-kit/fx';
 import { mountTitle, mountPlayerInfo, mountStarterSelection, unmountTitle, type OnlineSaveRequest } from './ui/mount';
 import type { OfflineChange } from './ui/offline-save-panel';
 import { DebugProfileStorage, bindDebugPhrase } from './game/debug-profile';
-import './presentation/debug-profile.css';
 import './presentation/status-toast.css';
 import './presentation/bubble-ui.css';
 import { celebrate, installBubbleUi, rarityPalette } from './presentation/bubble-ui';
@@ -191,7 +188,6 @@ void detectAvif();
 bindInformation(app);
 bindSelectionPanels(app);
 bindStageLoot(app, () => account);
-installButtonStyle(document.body);
 const disposeBubbleUi = installBubbleUi(app);
 import.meta.hot?.dispose(disposeBubbleUi);
 let characterCategory: TeamArea = 'squad';
@@ -719,7 +715,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
   // The living scene follows the screen and sleeps in battle, which frees the GPU for the battle effect layer (D-484, D-496).
   sceneContext.show(backgroundScreen, leader);
   // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content.
-  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
+  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status lk-battle-status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
     ${chrome.rail}
     <div class="lk-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
@@ -727,7 +723,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
   </div>` : `<div class="lk-opening" data-lk-page="${playerInfoOpen ? 'player-info' : journey.screen === 'selection' ? 'selection' : 'title'}">
     <div class="lk-opening-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
   </div>`;
-  if (gameStorage.active) app.insertAdjacentHTML('beforeend', `<aside class="debug-profile-banner" aria-label="Debug profile"><strong>${menuWorkspace ? 'LOCAL DESIGN WORKSPACE · Isolated test save · Online features unavailable' : 'DEBUG · Isolated test profile'}</strong><button type="button" class="text-button" data-exit-debug>${menuWorkspace ? 'Reset test save' : 'Exit debug'}</button></aside>`);
+  if (gameStorage.active) app.insertAdjacentHTML('beforeend', `<aside class="lk-debug" aria-label="Debug profile"><strong>${menuWorkspace ? 'LOCAL DESIGN WORKSPACE · Isolated test save · Online features unavailable' : 'DEBUG · Isolated test profile'}</strong><button type="button" class="lk-debug-action" data-exit-debug>${menuWorkspace ? 'Reset test save' : 'Exit debug'}</button></aside>`);
   if (sanctuary) formatMenuWorkspace(app);
   if (sanctuary && !battle && !viewedFriend && journey.profile && account) {
     const markerIdentity = playMode === 'online' ? playerProfile?.username : null;

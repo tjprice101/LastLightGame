@@ -24,6 +24,21 @@
 [data-accent="chaotic"] { --accent: var(--element-chaotic); }
 [data-accent="gild"] { --accent: var(--gild-mid); }
 
+/* Reading text on every kit surface: body copy, captions and fields at 1.6 line height, headings balanced.
+   Dialogs mounted outside the app take the reading face for plain headings at the lowest weight, so a kit title
+   (Cinzel) still wins. Checkboxes, sliders and meters follow the leader's accent once there is a leader.
+   Inside the app these weigh one ID and one element, as they always have, so a screen's own ID-weighted rule
+   (the battle's gesture help) still decides; `:where` keeps the kit roots from adding weight. */
+#app :where(.lk-shell, .lk-opening, .lk-battle, .lk-debug, .lk-dialog) :is(p, li, dt, dd, small, label, input, select, textarea), #app .lk-battle-status { line-height: 1.6; }
+#app :where(.lk-shell, .lk-opening, .lk-battle, .lk-debug, .lk-dialog) :is(h1, h2, h3, h4):where(:not(.lk-title-name)) { text-wrap: balance; }
+:where(.lk-dialog) :is(h1, h2, h3, h4) { font-family: var(--ui-font); font-weight: 700; text-wrap: balance; }
+/* Plain text elements in the opening frame and in dialogs keep the reading face even inside a Cinzel control
+   (button labels, the wordmark's second line), at the lowest weight so any kit class still decides. This keeps
+   the look the released game shows (N10 moved it from a legacy sheet unchanged; owner decision pending). */
+:where(.lk-opening, .lk-dialog) :is(button, input, select, textarea, h1, h2, h3, h4, p, small, span, strong, b, label, table) { font-family: var(--ui-font); }
+:where(.lk-dialog) :is(button, a, summary) { font-weight: 600; }
+:root[data-leader-element] :is(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) :is(input, progress) { accent-color: var(--ui-accent); }
+
 /* Screen: one title, one flavour line, one action group, then exactly one scrolling body. */
 .lk-screen {
   display: flex;

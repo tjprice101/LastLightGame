@@ -15,11 +15,67 @@
   overflow: hidden;
   color: var(--text-primary);
 }
-/* The isolated-profile banner is fixed at the top of the page; the shell starts below it. */
-#app:has(.debug-profile-banner) .lk-shell { top: 34px; }
-/* That banner (local workspace or a debug profile only) stays one 34px line at every width. */
-.lk-shell ~ .debug-profile-banner { box-sizing: border-box; height: 34px; overflow: hidden; }
-.lk-shell ~ .debug-profile-banner strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Isolated-profile banner (local workspace or a debug profile only): a dark plate in the corner; in the local
+   workspace a 34px line across the top, and the shell starts below it. One marked text action resets or exits. */
+.lk-debug {
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  max-width: calc(100vw - var(--space-6));
+  padding: 10px;
+  border: 2px solid var(--debug-ink);
+  border-radius: 10px;
+  background: var(--debug-fill);
+  color: var(--debug-ink);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: normal;
+}
+:root[data-menu-workspace] .lk-debug {
+  inset: 0 0 auto;
+  z-index: 1000;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: none;
+  min-height: 30px;
+  padding: 2px var(--space-3);
+  border-radius: 0;
+  font-size: 12px;
+}
+#app:has(.lk-debug) .lk-shell { top: 34px; }
+.lk-shell ~ .lk-debug { height: 34px; overflow: hidden; }
+.lk-shell ~ .lk-debug strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-debug-action {
+  justify-content: flex-start;
+  justify-items: start;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 2px 10px 2px var(--space-4);
+  border: 0;
+  background:
+    linear-gradient(var(--ui-accent), var(--ui-accent)) 0 50% / 3px 46% no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--ui-accent) 20%, transparent), color-mix(in srgb, var(--ui-accent) 5%, transparent) 42%, transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--debug-ink) 5%, transparent), var(--debug-shade));
+  color: var(--debug-action-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  transition: scale var(--motion-press) var(--ease-out);
+}
+#app .lk-debug-action { font-weight: 700; }
+.lk-debug-action:focus-visible { outline: 2px solid var(--debug-ink); outline-offset: 3px; }
+:root[data-motion-effective="full"] .lk-debug-action:active { scale: .97; }
 .lk-topbar { grid-column: 2; grid-row: 1; min-height: var(--topbar-h); box-sizing: border-box; }
 .lk-rail { grid-column: 1; grid-row: 1 / -1; }
 .lk-stage { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; container: stage / inline-size; }

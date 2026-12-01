@@ -76,6 +76,8 @@
 .lk-battle .lk-battle-tool:not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
 .lk-battle .lk-battle-tool:disabled { cursor: default; opacity: .5; }
 .lk-battle .lk-battle-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Focus rings in the battle and its drawers take the leader's accent. */
+.lk-battle :is(a, input, select, textarea, summary):focus-visible, #battle-root ~ .lk-dialog :is(button, a, input, select, textarea, summary):focus-visible { outline-color: var(--ui-accent); }
 
 /* Haul: Prismatica gathered this encounter (D-471); exact, never abbreviated. */
 .lk-battle .radiant-haul { display: flex; align-items: center; gap: var(--space-1); font-size: var(--ui-caption); line-height: 1.3; color: var(--text-secondary); white-space: nowrap; }

@@ -5,7 +5,6 @@ html[data-menu-workspace] {
   --workspace-text: #fff0cc;
 }
 html[data-menu-workspace] body #app .sanctuary-shell { background: #100e09 !important; color: var(--workspace-text); }
-html[data-menu-workspace] body #app:has(.debug-profile-banner) .sanctuary-shell { padding-top: 32px !important; }
 html[data-menu-workspace] body #app .sanctuary-content {
   background: radial-gradient(ellipse at 50% 20%, #8f6e1d1a, transparent 70%), repeating-radial-gradient(ellipse at 50% 100%, transparent 0 100px, #b9953920 102px 103px, transparent 106px 175px) !important;
   padding: 20px max(24px, calc((100vw - 1580px) / 2)) 150px !important;
@@ -20,12 +19,6 @@ html[data-menu-workspace] .workspace-command-divider svg { width: 28px; height: 
 
 html[data-menu-workspace] body #app :is(.ref-panel, .ref-character-header, .ref-character-panels) { border-color: var(--workspace-line) !important; }
 
-html[data-menu-workspace] body #app .debug-profile-banner {
-  top: 0; bottom: auto; left: 0; right: 0; width: 100%; max-width: none;
-  min-height: 30px; padding: 2px 12px; border-radius: 0; font-size: 12px;
-  display: flex; justify-content: center; gap: 20px; z-index: 1000;
-}
-html[data-menu-workspace] body #app .debug-profile-banner button { min-height: 26px; padding: 2px 10px; }
 
 @keyframes workspace-arrival { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
