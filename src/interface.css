@@ -123,6 +123,33 @@
   --debug-fill: #171717;
   --debug-action-ink: #f5f5f5;
   --debug-shade: #0003;
+  /* Quiet table lines and secondary figures (rates tables, sale notes). */
+  --line-quiet: #2d2d31;
+  --text-quiet: #a9a9ae;
+  /* Dark label on a leader-accent fill (the chosen selection-panel option). */
+  --pick-ink: #0b0b0c;
+  /* Upgrade celebration on a figure: white light, dark label shadow, Calamity crimson; the category box fill. */
+  --celebration-ink: #fff;
+  --celebration-shade: #000b;
+  --celebration-shade-soft: #0009;
+  --calamity-crimson: #a80f2d;
+  --category-fill: #ffffff03;
+  /* Neutral text ink the older text classes keep (eyebrows, quiet notes) and the faint tile fill. */
+  --text-neutral: #f5f5f5;
+  --text-neutral-muted: #bdbdbd;
+  --text-neutral-soft: #bbb;
+  --tile-faint: #ffffff08;
+  /* Combat role medal beside a name. */
+  --role-ink: #eee;
+  --role-shade: #0008;
+  --role-shade-soft: #0007;
+  --role-ring: #ffffff80;
+  --role-ring-soft: #ffffff30;
+  --role-medal-ink: #fff;
+  /* The plain "Loading…" notice while an activity opens. */
+  --notice-edge: #ffffff40;
+  --notice-fill: #111;
+  --notice-ink: #fff;
   --tile-tint: #ffffff0d;
   --tile-shade: #00000029;
   --well: #0000004d;

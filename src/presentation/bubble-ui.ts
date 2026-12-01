@@ -5,7 +5,7 @@
  * effect respects the explicit in-game Reduce motion setting.
  */
 import { reducedMotion } from './settings';
-import { isRarity, rarityColors } from '../content/rarity';
+import { type CinematicTier, type FxPalette } from './rarity-art';
 import '../bubble-battle.css';
 
 const glyphs = ['\u2726', '\u2727', '\u2736', '\u273A', '\u00B7'];
@@ -83,18 +83,6 @@ export function glyphBurst(x: number, y: number, count: number, reach: number, h
   }
 }
 
-/** Colour theme of the thing obtained: Calamitic is black/white/crimson, Omnic prismatic. */
-export type FxTheme = 'calamitic' | 'prismatic';
-export interface FxPalette { accent?: string; theme?: FxTheme }
-
-const calamiticCrimson = '#e8203f';
-
-export function rarityPalette(rarity: string | undefined, fallback?: string): FxPalette {
-  if (rarity === 'Calamitic') return { accent: calamiticCrimson, theme: 'calamitic' };
-  if (rarity === 'Omnic') return { accent: '#c9b3ff', theme: 'prismatic' };
-  return { accent: isRarity(rarity) ? rarityColors[rarity] : fallback };
-}
-
 function applyPalette(element: HTMLElement, palette: FxPalette | undefined): void {
   if (palette?.accent) { element.style.setProperty('--accent', palette.accent); element.style.setProperty('--ui-accent', palette.accent); }
   if (palette?.theme) element.classList.add(`fx-${palette.theme}`);
@@ -162,7 +150,6 @@ export function celebrate(message: string, options: FxPalette & { subtitle?: str
 }
 
 export type CinematicKind = 'level' | 'evolution' | 'summon' | 'conduit' | 'chest';
-export type CinematicTier = 'normal' | 'gold' | 'prismatic';
 export interface CinematicSpec {
   kind: CinematicKind; eyebrow: string; title: string; subtitle?: string;
   /** Full image URLs; never request missing artwork. */
@@ -174,20 +161,6 @@ const cinematicDuration: Record<CinematicKind, number> = { level: 2100, evolutio
 
 function escapeText(value: string): string {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
-}
-
-export function evolutionTier(evolution: number): CinematicTier {
-  return evolution >= 6 ? 'prismatic' : evolution >= 4 ? 'gold' : 'normal';
-}
-
-export function rarityTier(rarity: string | undefined): CinematicTier {
-  return rarity === 'Omnic' || rarity === 'Calamitic' ? 'prismatic' : rarity === 'Legendary' || rarity === 'Epic' ? 'gold' : 'normal';
-}
-
-/** First real image URL inside already-rendered artwork markup; pending art has none. */
-export function imageSource(markup: string): string | undefined {
-  const match = /<img\b[^>]*\bsrc="([^"]+)"/.exec(markup);
-  return match ? match[1].replace(/&amp;/g, '&') : undefined;
 }
 
 /**

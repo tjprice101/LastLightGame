@@ -26,7 +26,7 @@ async function enterActivity(enter: () => void | Promise<void>): Promise<void> {
   let status: HTMLElement | undefined;
   const timer = setTimeout(() => {
     status = document.createElement('div');
-    status.className = 'activity-transition';
+    status.className = 'activity-transition lk-loading';
     status.setAttribute('role', 'status');
     status.textContent = 'Loading\u2026';
     document.body.append(status);

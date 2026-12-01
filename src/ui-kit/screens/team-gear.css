@@ -370,3 +370,6 @@
 .lk-dialog .loadout-detail .conduit-upgrade-meter { --meter-square: 4px; --meter-gap: var(--space-1); padding: var(--space-1); }
 .lk-dialog .loadout-detail h3 { margin: var(--space-4) 0 var(--space-1); }
 .lk-dialog .loadout-detail li { padding-block: var(--space-1); }
+
+/* Local workspace only: an empty Conduit equip result takes no room (moved from menu-workspace.css, N10). */
+:root[data-menu-workspace] #conduit-equipment-result.lk-gear-result:empty { display: none; }

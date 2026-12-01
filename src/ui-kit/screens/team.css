@@ -361,3 +361,6 @@ button.lk-crumb { margin: 0; border: 0; background: none; cursor: pointer; }
   .lk-team-next { height: 116px; }
   .lk-team-next-figure img { width: 96px; height: 116px; }
 }
+
+/* Sale-protected note on a captured Elemental-Devourer (moved from reference-layout.css, N10). */
+.lk-sale-note { font-size: .74rem; color: var(--text-quiet); }

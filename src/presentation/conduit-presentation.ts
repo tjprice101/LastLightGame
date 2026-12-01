@@ -5,7 +5,7 @@ import { escapeDialogText } from './game-dialog';
 import { type RewardPresentation } from './reward-screen';
 import { conduitEffectHtml } from './effect-lines';
 import { elementAccents } from '../content/dungeon-art';
-import { imageSource, rarityPalette, rarityTier } from './bubble-ui';
+import { imageSource, rarityPalette, rarityTier } from './rarity-art';
 import { conduitElement } from './conduit-element';
 import { rarityColors, type Rarity } from '../content/rarity';
 import { actionFx } from '../ui-kit/fx';

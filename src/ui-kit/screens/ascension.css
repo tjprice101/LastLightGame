@@ -2,7 +2,7 @@
  * Calamitic Ascension on the kit (D-498, N10). The dialog frame, lit head and pills come from `overlay.css` and
  * `dialog.css`; Calamity's crimson arrives as the dialog's accent. This file lays out the hero (figure, name,
  * Shards, step bar), the four step rows and the inline confirmation. Tokens only; the celebration on the figure
- * keeps its rules in `character-screen.css` until the celebration styles move to the kit.
+ * is `screens/celebration.css`.
  */
 
 .lk-ascension .lk-dialog-body { display: grid; gap: var(--space-4); }

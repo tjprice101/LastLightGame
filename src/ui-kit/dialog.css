@@ -240,3 +240,19 @@
   border-bottom-color: color-mix(in srgb, var(--accent) 24%, var(--glass-edge));
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--tile-tint)), var(--tile-shade));
 }
+
+/* Information topics (moved from reference-layout.css, N10). */
+.information-modal:where(.lk-dialog) .information-topic-list[hidden], .information-modal:where(.lk-dialog) .information-topic[hidden] { display: none; }
+.information-modal:where(.lk-dialog) .information-topic { display: grid; gap: var(--space-2); }
+.information-modal:where(.lk-dialog) .information-topic h3 { font-size: var(--ui-section); margin: var(--space-1) 0 var(--space-1); }
+.information-modal:where(.lk-dialog) .information-topic h4 { font-size: var(--ui-section); margin: var(--space-2) 0 0; }
+.information-modal:where(.lk-dialog) .information-topic :is(p, ul) { margin: 0; }
+.information-modal:where(.lk-dialog) .information-topic ul { padding-left: var(--space-4); }
+
+/* With a leader, the chosen option in a selection panel is a flat leader-accent fill (moved from leader-theme.css, N10). */
+:root[data-leader-element] .selection-modal:where(.lk-dialog) .lk-pick-options .lk-pick-option[aria-pressed="true"] { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--pick-ink); }
+
+/* Max Level stat preview (moved from neutral-theme.css, N10). */
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .upgrade-stat-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .upgrade-stat-preview span { display: grid; padding: 8px; background: var(--tile-faint); border-radius: 8px; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .upgrade-stat-preview small { color: var(--text-neutral-soft); }

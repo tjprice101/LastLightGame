@@ -131,3 +131,31 @@
 
 /* Banner rates: the filter row above the rate tables (moved from the retired sanctuary-reference.css in N10). */
 .lk-dialog .banner-rate-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 18px 0; }
+
+/* Rates & Information (moved from reference-layout.css, N10): tier columns, drop tables and tier filters. */
+.lk-rate-scroll { min-height: 0; overflow: auto; flex: 1; }
+.lk-rate-columns { display: flex; gap: var(--space-4); min-height: 0; }
+.lk-rate-tier { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.lk-rate-tier h4 { font-size: var(--ui-section); padding-bottom: var(--space-1); }
+.lk-rate-tier table { width: 100%; font-size: var(--ui-label); border-collapse: collapse; }
+.lk-rate-tier caption { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.lk-rate-tier :is(th, td) { padding: var(--space-1) 0; border-bottom: 1px solid var(--line-quiet); }
+.lk-rate-tier tbody th { text-align: left; font-weight: 400; }
+.lk-rate-tier td:nth-child(2) { display: none; }
+.lk-rate-tier td:last-child { text-align: right; white-space: nowrap; padding-left: var(--space-2); color: var(--text-quiet); }
+@media (max-width: 960px) {
+  .lk-rate-columns { display: grid; grid-template-columns: 1fr 1fr; }
+  .lk-rate-tier .lk-rate-scroll { max-height: 15rem; }
+}
+#summon-information:where(.lk-dialog) { width: min(900px, calc(100vw - 32px)); }
+#summon-information:where(.lk-dialog) .summon-rates { margin-top: var(--space-6); min-width: 0; }
+#summon-information .lk-rate-columns { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+#summon-information .lk-rate-tier .lk-rate-scroll { overflow: visible; max-height: none; }
+#summon-information .lk-rate-tier h4 { font-size: var(--ui-section); margin: 0 0 var(--space-2); }
+#summon-information:where(.lk-dialog) .summon-drop-table { table-layout: fixed; font-size: var(--ui-label); }
+#summon-information:where(.lk-dialog) .summon-drop-table :is(th, td) { overflow-wrap: anywhere; white-space: normal; padding: var(--space-2) var(--space-2); }
+#summon-information:where(.lk-dialog) .summon-drop-table th { width: 48%; }
+#summon-information:where(.lk-dialog) .summon-drop-table td:nth-child(2) { display: table-cell; width: 22%; }
+#summon-information:where(.lk-dialog) .summon-drop-table td:nth-child(2) span { display: block; }
+#summon-information:where(.lk-dialog) .banner-rate-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+#summon-information:where(.lk-dialog) .banner-rate-filters button { min-height: 44px; }

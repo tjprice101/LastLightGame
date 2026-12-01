@@ -30,7 +30,7 @@ function choiceArt(id: string): string {
 /** Sale value plus Sell control(s). Multi-option offers render one button per payout; the player picks exactly one. */
 export function saleControls(sale: SaleOffer, id: string, buttonLabel = 'Sell copy'): string {
   const disabled = sale.reasons.length ? 'disabled' : '';
-  const protectedNote = sale.reasons.length ? `<p class="ref-growth-summary">Sale protected: ${sale.reasons.join(', ')}</p>` : '';
+  const protectedNote = sale.reasons.length ? `<p class="lk-sale-note">Sale protected: ${sale.reasons.join(', ')}</p>` : '';
   if (sale.options.length < 2) {
     return `${itemShowcase(saleItems(sale), 'Sale value')}<button class="text-button" data-sell-creature="${id}" ${disabled}>${buttonLabel}</button>${protectedNote}`;
   }

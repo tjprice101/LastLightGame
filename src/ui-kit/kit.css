@@ -39,6 +39,10 @@
 :where(.lk-dialog) :is(button, a, summary) { font-weight: 600; }
 :root[data-leader-element] :is(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) :is(input, progress) { accent-color: var(--ui-accent); }
 
+/* Older text classes still emitted inside kit markup keep their neutral ink (moved from neutral-theme.css, N10). */
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) footer, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .eyebrow, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .text-button { color: var(--text-neutral); }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .quiet, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .subtitle { color: var(--text-neutral-muted); }
+
 /* Screen: one title, one flavour line, one action group, then exactly one scrolling body. */
 .lk-screen {
   display: flex;

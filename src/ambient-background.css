@@ -100,3 +100,22 @@ html .battle-screen .battle-menu, html .battle-screen .battle-results {
   .ambient-drift { opacity: .45; }
 }
 html[data-motion="reduced"] .ambient-background > span { animation: none; }
+
+/* Leader-tinted wash and drifting bloom (moved from leader-theme.css, N10). */
+.ambient-background:not([data-ambient-screen="battle"]) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ui-accent) 8%, transparent), color-mix(in srgb, var(--ui-accent) 3%, transparent));
+}
+.ambient-bloom {
+  inset: -50%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ui-accent) 20%, transparent), color-mix(in srgb, var(--ui-accent) 9%, transparent) 45%, transparent 75%);
+  animation: ambient-bloom-drift 38s ease-in-out infinite alternate;
+}
+.battle-screen { isolation: isolate; }
+.battle-screen .ambient-background { z-index: 1; }
+.ambient-background[data-ambient-screen="battle"] .ambient-bloom { opacity: .45; }
+@keyframes ambient-bloom-drift {
+  0% { transform: translate3d(-8%, 4%, 0); }
+  50% { transform: translate3d(8%, 8%, 0); }
+  100% { transform: translate3d(12%, -8%, 0); }
+}
+html[data-motion="reduced"] .ambient-bloom { animation: none; transform: none; }

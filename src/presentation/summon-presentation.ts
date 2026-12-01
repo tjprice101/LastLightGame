@@ -15,7 +15,7 @@ import { materialArt, materialName } from '../content/dungeon-art';
 import { assetUrl } from './portrait';
 import { authoredBannerDuplicateMaterialAmount, bannerMaterialDefinition, bannerDuplicateMaterialAmount } from '../content/banner-materials';
 import { rarities, type Rarity } from '../content/rarity';
-import { type CinematicTier } from './bubble-ui';
+import { type CinematicTier } from './rarity-art';
 import { isNewEventId } from '../content/moon-sunshade-events';
 
 function summonTier(stars: number): CinematicTier {

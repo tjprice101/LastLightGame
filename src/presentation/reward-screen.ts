@@ -1,7 +1,8 @@
 import { createGameDialog, escapeDialogText } from './game-dialog';
 import { rarityFeedback, clearRarityFeedback, rarityMotionReduced } from './rarity-feedback';
 import { type Rarity, rarityColors, isRarity } from '../content/rarity';
-import { bubbleMotionAllowed, celebrate, cinematic, rarityPalette, type CinematicSpec } from './bubble-ui';
+import { bubbleMotionAllowed, celebrate, cinematic, type CinematicSpec } from './bubble-ui';
+import { rarityPalette } from './rarity-art';
 import { catalogInformation, type CatalogInformation } from './information-layout';
 import { lusterSheen, staggerIn } from './luster';
 import { button, dialogActions } from '../ui-kit/html';

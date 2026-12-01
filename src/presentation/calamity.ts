@@ -4,7 +4,7 @@ import { type Account, type openCalamityChest } from '../game/account';
 import { activityAccess, assertActivityAccess } from '../game/activity-access';
 import { informationDialog } from './information';
 import { button, info } from '../ui-kit/html';
-import { imageSource, rarityPalette } from './bubble-ui';
+import { imageSource, rarityPalette } from './rarity-art';
 import { escapeDialogText, gameConfirm, gameDialogPending } from './game-dialog';
 import { materialArt, materialName, materialRarity } from '../content/dungeon-art';
 import { getConduit, isConduitId } from '../content/conduits';

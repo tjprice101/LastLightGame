@@ -74,7 +74,7 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     expect(kit).toContain('#app :where(.lk-shell, .lk-opening, .lk-battle, .lk-debug, .lk-dialog) :is(p, li, dt, dd, small, label, input, select, textarea), #app .lk-battle-status { line-height: 1.6; }');
     expect(kit).toContain(':where(.lk-dialog) :is(h1, h2, h3, h4) { font-family: var(--ui-font); font-weight: 700; text-wrap: balance; }');
     expect(controls).toMatch(/input\[type="search"\][^{]*\{[^}]*min-height: 44px;[^}]*background: var\(--input-fill\)/);
-    for (const legacy of ['style.css', 'presentation/reference-layout.css', 'presentation/bubble-ui.css'])
+    for (const legacy of ['style.css', 'presentation/bubble-ui.css'])
       expect(readFileSync(join(process.cwd(), 'src', legacy), 'utf8'), legacy).not.toMatch(/#app :is\(p, li|input\[type="search"\]|data-button-surface/);
   });
   it('runs arrival only with full motion and settles in under 250 ms', () => {
@@ -138,8 +138,6 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     expect(tokens).toContain('--rail-w: 232px;');
     expect(tokens).not.toContain('--dock-h');
     for (const name of kitCss) expect(read(name), name).not.toContain('lk-dock');
-    const workspace = readFileSync(join(process.cwd(), 'src', 'presentation', 'menu-workspace.css'), 'utf8');
-    expect(workspace).not.toMatch(/body \{[^}]*min-width/);
   });
   it('draws every panel, card and frame tile in the luminous frame, travelling only with full motion (D-499)', () => {
     const css = withoutComments(read('kit.css'));
@@ -173,7 +171,9 @@ describe('interface tokens', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
     const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-dialog-pad', '--lk-toast-tone', '--reward-accent', '--reward-light', '--tier-a', '--tier-b', '--tier-c', '--angle', '--spark-index', '--spark-count', '--rarity-color', '--stat-delay', '--lk-i', '--lk-x', '--lk-y',
       // Battle (N9): set by the battle's code or inline style per card, bar, ray or letter.
-      '--radiant-drag', '--radiant-lift', '--radiant-unit-width', '--battle-speed', '--squad-columns', '--tick', '--hp', '--bar', '--outcome', '--result-pad', '--reward-color', '--ray', '--i', '--tilt']);
+      '--radiant-drag', '--radiant-lift', '--radiant-unit-width', '--battle-speed', '--squad-columns', '--tick', '--hp', '--bar', '--outcome', '--result-pad', '--reward-color', '--ray', '--i', '--tilt',
+      // Upgrade celebration (N10): the Element-Bearer's colour and each spark's delay, set inline by its code.
+      '--element', '--delay']);
     const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
     registered.add('--lk-edge-angle');
     for (const name of used)

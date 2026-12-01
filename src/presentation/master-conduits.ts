@@ -7,7 +7,7 @@ import { escapeDialogText } from './game-dialog';
 import type { RewardPresentation } from './reward-screen';
 import { conduitLore } from './conduit-store';
 import { conduitElementLabel, conduitElementTheme } from './conduit-element';
-import { imageSource } from './bubble-ui';
+import { imageSource } from './rarity-art';
 import { masterConduitArtRevisions } from '../content/master-conduit-art-revisions';
 import { isRadiantMaster, radiantMasterUnavailable } from './master-text';
 import { catalogInformation } from './information-layout';

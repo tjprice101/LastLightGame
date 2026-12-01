@@ -312,7 +312,7 @@ describe('replacement reference screen structures', () => {
     expect(html).not.toContain('banner-showcase-control');
     expect(html.match(/data-banner-entry=/g)).toHaveLength(28);
     expect(html.match(/id="summon-character"/g)).toHaveLength(1);
-    expect(html.match(/class="ref-rate-tier"/g)).toHaveLength(5);
+    expect(html.match(/class="lk-rate-tier"/g)).toHaveLength(5);
   });
 
   it('selects one real Store or restoration detail without losing catalog/owned entries', () => {

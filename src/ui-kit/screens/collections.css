@@ -147,3 +147,15 @@
   .lk-col-art { height: 88px; }
   .lk-col-art .conduit-icon-frame, .lk-col-art .master-art { width: 80px; height: 80px; }
 }
+
+/* Elemental-Devourer loot table and reward figures keep exact numbers inside their cells (moved from numeric-layout.css, N10). */
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .glossary-loot table { width: 100%; table-layout: fixed; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .glossary-loot th, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .glossary-loot td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .upgrade-stat-preview strong { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .currency-strip > span, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .currency-strip strong, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .currency-reward > span { min-width: 0; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .currency-strip strong, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .currency-reward strong { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Combat role and its medal beside a name (moved from neutral-theme.css, N10). */
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .character-role { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; margin-inline: 6px; vertical-align: middle; color: var(--role-ink); font-style: normal; font-variant: normal; font-weight: 600; font-size: 11px; line-height: 1.3; font-family: var(--ui-font); letter-spacing: .03em; text-transform: none; text-shadow: 0 1px 3px var(--role-shade), 0 0 9px var(--role-shade-soft); }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .role-medal { display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border: 1px solid var(--role-ring); border-radius: 50%; outline: 1px solid var(--role-ring-soft); outline-offset: 2px; color: var(--role-medal-ink); background: transparent; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .role-medal svg { width: 19px; height: 19px; }

@@ -45,3 +45,6 @@
 @media (max-width: 600px) {
   .lk-toast:not(:empty) { top: auto; bottom: var(--space-4); width: calc(100vw - var(--space-4)); }
 }
+
+/* "Loading…" notice while an activity opens (moved from neutral-theme.css, N10). */
+.lk-loading { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 10000; max-width: calc(100vw - 48px); padding: 12px 16px; border: 1px solid var(--notice-edge); border-radius: 8px; background: var(--notice-fill); color: var(--notice-ink); font-style: normal; font-variant: normal; font-weight: 600; font-size: 14px; line-height: 1.4; font-family: var(--ui-font); pointer-events: none; }
