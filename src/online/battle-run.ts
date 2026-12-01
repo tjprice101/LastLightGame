@@ -532,6 +532,11 @@ const eventFields = {
   // Signature bookkeeping (Step 2b, D-475 to D-478): journals of settled encounters carry it.
   signature: { text: ['bearerId', 'op'], number: ['amount'] },
 };
+function positiveTenth(value: unknown): boolean {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > Number.MAX_SAFE_INTEGER / 10) return false;
+  const tenths = value * 10;
+  return Math.round(tenths) >= 1 && Math.abs(tenths - Math.round(tenths)) < 1e-6;
+}
 function validSource(value: unknown): boolean {
   return record(value) && (value.kind === 'enemy' ? validId(value.enemyId) :
     ['normal', 'skill', 'flare', 'passive', 'role', 'master', 'leader'].includes(String(value.kind)) ? validId(value.bearerId) :
@@ -568,8 +573,10 @@ function validEvent(value: unknown): boolean {
     !value.boosts.every(boost => record(boost) && validSource(boost.source) && record(boost.source) &&
       ['gear', 'master', 'leader'].includes(String(boost.source.kind)) &&
       Number.isSafeInteger(boost.amount) && Number(boost.amount) > 0))) return false;
+  // Luminosity is kept in tenths and `gained` is a subtraction of two tenths values, so it can carry float noise
+  // (14.000000000000004) or a cap-clipped tenth (4.8). It is attribution only; accept any positive tenth.
   if (value.gained !== undefined && (value.type !== 'charge' || value.gearSource === undefined ||
-    !Number.isSafeInteger(value.gained) || Number(value.gained) < 1)) return false;
+    !positiveTenth(value.gained))) return false;
   return value.gearSource === undefined || validSource(value.gearSource);
 }
 export function validateRadiantRunResponse(value: unknown): RadiantRunResponse {
