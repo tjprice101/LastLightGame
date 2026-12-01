@@ -30,9 +30,10 @@ export function classifyButton(
   return text.length <= 2 || (height < 32 && width < height * 1.6) ? 'icon' : 'text';
 }
 
-/** Interface-kit controls (D-497) own their surfaces. A legacy screen hosted inside the kit shell is still tagged. */
+/** Interface-kit controls (D-497) own their surfaces: anything in the kit shell, the opening frame (N8c) or a kit
+ * dialog. A legacy screen hosted inside the kit shell is still tagged. */
 function kitControl(element: HTMLElement): boolean {
-  return element.matches('[class^="lk-"], [class*=" lk-"]') || (!!element.closest('.lk-shell') && !element.closest('.lk-legacy'));
+  return element.matches('[class^="lk-"], [class*=" lk-"]') || (!!element.closest('.lk-shell, .lk-opening, .lk-dialog, .lk-battle') && !element.closest('.lk-legacy'));
 }
 
 function tag(element: HTMLElement): void {

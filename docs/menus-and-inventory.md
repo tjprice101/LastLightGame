@@ -737,6 +737,139 @@ failures to exclude. Existing JSDOM canvas diagnostics and the Vite >500kB
 chunk advisory remain warnings, not failed gates. No authority deployment
 is required for these presentation-only changes.
 
+## Battle on the kit (D-498 step N9, 2026-12-01)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only; no
+authority, combat, timing, economy or save change. Mechanics, gestures,
+keys, the Haul, the skill fan's behaviour and every `data-radiant-*` hook are
+unchanged (`docs/battle-flurry-overhaul.md` still holds). Supersedes the look
+of D-469 (jewel frame, gold hairlines, red enemy Health) and D-392's chrome.
+
+- **Where:** the battle section carries `lk-battle` and `data-accent` set to
+  the squad leader's element. The look lives in `src/ui-kit/screens/battle.css`
+  (kit rules: `.lk-battle` scope, tokens, no `!important`).
+  `presentation/battle-screen.css` keeps only mechanics: field geometry and
+  ground anchors, unit art, the effects layer, numbers, combo, callouts,
+  cut-ins and rescue bursts (callouts now read the shared element tokens).
+- **Field:** the painted arena fills the field clean, with no coloured haze
+  above and no shade at the foot (owner, N10).
+- **Unit size (N10):** each unit's art box is one shared base (an ordinary
+  1.0 design) times its formation slot's depth scale times its design size.
+  Enemies use the reviewed size tiers in `presentation/battle-scale.ts` (0.65
+  small to 1.75 colossal); Element-Bearers and Elemental War portraits use
+  the evolution body scale, normalised so Evolution 4 equals 1.0 (Evolution 1
+  is 0.77, Evolution 6 is 1.27). Crowded formations cap the design size (1.75,
+  1.6, 1.45, 1.3, 1.2, 1.15 for one to six units) and no unit exceeds twice
+  the base, so a lone colossal boss stays under the HUD. Presentation only.
+- **HUD:** one glass plate top left (eyebrow, title, encounter and round,
+  Haul with the Prismatica icon and the exact amount). Glass tools top right:
+  speed and Exit are text pills; Skip and Settings are round icons. Every
+  tool is 44px.
+- **Dock:** one neutral dark glass panel at the foot (no context-coloured
+  wash, no glowing top line; owner, N10). It holds the enemy banner, the squad
+  and the footer (`.lk-battle-dock`). The battle chrome uses no backdrop blur.
+- **Enemy banner:** the name (display face), level, and a Health bar in the
+  enemy's own element (never red) with the exact figures. Statuses show as
+  chips.
+- **Squad cards:** each card is lit in its element and shows the portrait, the
+  Element-Bearer's own name with level and attunement (the full "Prefix, Name"
+  stays in its title and label), Health, and the Luminosity bar with its skill
+  ticks. Health is drawn from the exact fraction (`--hp`): green while ample,
+  amber at half, red when low. The native meter stays for screen readers.
+  Luminosity fills in the card's element; the second layer (form 4+) runs
+  white. Cards keep the hover lift and the .98 press. Acted and defeated cards
+  dim and desaturate. Ready Convergent Light arcs the frame, faster and
+  brighter per tier, and the hold, drag and release cues are unchanged.
+- **Skill fan:** wider than its card (600px; the outer cards' fans keep to the
+  window; one column on phones), glass in the card's element, with the icon,
+  slot, name and exact cost. Ready skills glow; a charged Convergent Light
+  arcs.
+- **Footer:** the gesture line, a quiet **Battle reference** pill and **End
+  Turn** as the primary kit pill. The opened reference is one glass panel
+  above the dock that scrolls inside itself.
+- **Results:** the D-462 anatomy on kit glass, recoloured to the accent
+  (victory) or muted (defeat, paused), with kit pills (primary for the
+  recommended action). The outcome word "Win!!" bursts in the context light
+  with a thin gold rim; stone "Defeat..." still cracks and crumbles. The
+  results overlay dims the battle without blurring it, and the word fades out
+  without blurring (owner, N10).
+- **Motion:** the battle reads `motionAllowed()` (the in-game setting or the
+  device's Reduce motion), as the menus do; the battle CSS keys on
+  `html[data-motion-effective]`. Ambient loops pause while Settings is open.
+  Under Reduce motion every loop and sweep is off and only static cues remain.
+  The shared luster helpers moved to the same hook.
+- **Narrow windows (620px and below):** three compact cards on one row
+  (portrait above the bars; the name moves to the label), the banner stacks,
+  and End Turn spans the row.
+
+## Title, sign-in, starter selection and the React dialogs on the kit (D-498 step N8c, D-502, 2026-11-26)
+
+Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only; no
+authority, economy or save change. Rendering, picking a starter and opening
+the dialogs never write; Begin saves the starter exactly as before.
+Supersedes the look of D-463 (gold title and starter pick).
+
+- **Opening frame** (`main.ts` `frame()`): the Title, starter selection and
+  Player info render in `.lk-opening` (fixed full window, no rail or top
+  bar, one stage, the shared `#status` toast) over the living scene. The old
+  masthead ("L · L LAST LIGHT PRELUDE 0.1") and footer are gone. Hosts keep
+  their ids (`#react-title`, `#react-starter-selection`,
+  `#react-player-info`).
+- **Accent (owner choice):** the Title and starter selection use starlight
+  (`#cfd6ff`, `interfaceAccent` in `scene-palettes.ts`) over the unchanged
+  violet `sanctuary` scene with its gold orbit rings. Gold is only the
+  wordmark's LIGHT and the emblem.
+- **Title** (`ui/title-screen.tsx`): the LAST LIGHT wordmark (Cinzel; LIGHT
+  breathes slowly under full motion), one flavour line ("Carry a spark into
+  the unknown."), and one glass plate with the two D-255 actions:
+  **Sign-in / Create Account** (primary, `#online-account-open`) and **Play
+  Offline** (`#enter`, light on press because entering saves nothing). The
+  kicker and the note line are removed. The any-key shortcut is unchanged.
+- **Sign-in** (`ui/online-account-dialog.tsx`): a small kit dialog (lit
+  head, "Close Online account"). Sign in / Create account / Recover are a
+  segmented control; fields are labelled kit inputs (one column on phones);
+  the submit sits in the action row. The signed-in state (Retry connection,
+  Sign out) and the password reset (`data-password-reset`) use the same
+  anatomy. Logic unchanged.
+- **Starter selection** (`ui/starter-selection.tsx`): a kit screen ("Choose
+  your Element-Bearer", flavour "Your choice becomes your squad leader.",
+  Player info offline only). Three large art cards (art, name, "Element ·
+  Role"; each lit in its own element, the picked one selected) beside one
+  panel: element and role, name, title, the shared rating, weapon, "Starts
+  at Lv.0", **Begin your journey** and the story disclosure. Picking a
+  starter moves the living scene and the accent to that element (the scene
+  follows the selection); restoring the choice does the same. Begin plays the
+  action light from the button only after the starter is saved.
+- **Player info** (`ui/player-save-data.tsx`): a kit screen (title, flavour,
+  Close, one body) with the Offline and Online save-data panels. The save
+  panels, import choice tiles (real radios), file picker and the save-code /
+  file-tools dialogs are on the kit; the same panels show inside Profile.
+- **Master Chest** (`ui/master-choice-dialog.tsx`): a large kit dialog with
+  the Element-Bearer select, Masters as kit cards in their element, the
+  selection list and the action row. Logic and the save path unchanged.
+- **Shared React parts** (`ui/components.tsx`): `Button`, `Panel`, `Status`,
+  `Dialog`, `DialogActions` and `Icon` render the same markup as `html.ts`.
+  New kit form parts in `controls.css`: `.lk-field`, `.lk-fields`,
+  `.lk-status`, `.lk-choices` / `.lk-choice`, `.lk-file`, `.lk-textarea`,
+  `.lk-icon`. Layouts in `ui-kit/screens/opening.css`.
+- **Hooks kept:** every id above, `[data-starter]`, `#begin`, form `name`s,
+  `[name=save-choice]`, the `ll-player-save-data` element and its events,
+  `#save-recovery`. Renamed for tests: `.lk-master-option`,
+  `.lk-master-selected`, `.lk-save-actions`, `.lk-starter-card`,
+  `.lk-starter-detail`, `.lk-starter-story`, `.lk-title-screen`,
+  `.lk-title-name`.
+- **Legacy bridge:** `button-style.ts` no longer tags buttons inside
+  `.lk-opening` or a `.lk-dialog`. The legacy `#app *` and `#app h1-h4` font
+  rules exempt only the wordmark (`:where`, no specificity change).
+- **Removed:** `src/styles/ui.css`, `src/styles/starter-selection.css`,
+  `src/ui/master-choice-dialog.css`, every `.ll-` rule in `bubble-ui.css`,
+  `conduit-element.css`, `interface.css` and `reference-layout.css`, and the
+  masthead / build-label rules. Budget ceilings 61 / 909 / 92.
+- **Known:** the legacy `#app *` font rule still sets Lora on every kit title
+  and button inside `#app` (the kit asks for Cinzel). Left for an owner
+  decision (one-line fix, visible on every screen).
+- **Still legacy:** the battle menu and battle toast (N9).
+
 ## Social, drawers and the Conduit Upgrade list on the kit (D-498 step N8b, D-500, D-502, 2026-11-26)
 
 Implemented on branch `ui-vfx-shader-kit`, unreleased. Client only; no
@@ -806,8 +939,8 @@ operations and save before any reward.
   and every `.settings-drawer` / `.settings-panel` / Help drawer rule in the
   legacy sheets. `settings-panel.css` keeps only the legacy battle menu's head
   and close button until N9. Budget ceilings 64 / 1,001 / 120.
-- **Still legacy:** the sign-in dialog and opening screens (N8c), the battle
-  menu and battle toast (N9).
+- **Still legacy at N8b:** the sign-in dialog and opening screens (rebuilt in
+  N8c, see above), the battle menu and battle toast (N9).
 
 ## Dialogs and the toast on the kit (D-498 step N8a, D-502, 2026-11-26)
 
@@ -866,8 +999,8 @@ after their save succeeds.
   test hooks. Calamitic Ascension's close is now `[data-ascension-close]`.
 - **Rebuilt in N8b:** the Settings and Help drawers, chat and group dialogs,
   Attendance & mail and the profile picture browser (see the N8b section
-  above). N8c: the sign-in dialog (React). N9: the battle menu and battle
-  toast.
+  above). N8c: the sign-in dialog and the other React dialogs (see the N8c
+  section). N9: the battle menu and battle toast.
 
 ## Conduit screen redesign and labelled effect lines (D-498 step N7d, D-501, 2026-11-26)
 
@@ -904,7 +1037,8 @@ other list screens). Rendering and selecting never write the account.
 - **Strip (`data-loadout-list`, the screen's one allowed second scroller):**
   every owned Conduit as a card (art, name, rarity and level, Omnic element,
   Equipped badge; dimmed when it cannot go into the target slot). Previous /
-  Next arrows (disabled at the ends), mouse wheel scrolls sideways, Left /
+  Next arrows (disabled at the ends), mouse wheel scrolls sideways at once
+  (line-mode wheels converted to pixels; no scroll snapping), Left /
   Right / Home / End move focus between cards, drag a card onto a slot.
   Short windows (780px of height or less) use compact sideways cards.
 - **Finding tools:** Search beside the strip; Rarity, Status and Sort in one

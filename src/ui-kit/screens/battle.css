@@ -1,0 +1,509 @@
+/*
+ * Battle (D-498 step N9). Kit rules apply: every selector is scoped to `.lk-battle`, tokens only, no `!important`.
+ * The Radiant battle keeps its `radiant-*` classes and `data-radiant-*` hooks as behaviour contracts; this sheet
+ * owns its look. The painted arena fills the window under a light atmosphere layer; the HUD floats over it in glass
+ * pills; the enemy banner, the squad cards and the footer sit in one see-through glass dock at the foot. The HUD
+ * follows the leader's element (`data-accent` on the battle), each card and enemy banner its own. Field geometry,
+ * effect layers, numbers and callouts stay in `presentation/battle-screen.css` (mechanics, not chrome).
+ * Every effect is finite or ambient-slow and pointer-transparent; Reduce motion leaves static feedback only.
+ */
+
+/* ---------- Frame ---------- */
+.battle-screen:has(.lk-battle) { height: 100dvh; min-height: 0; padding: 0; overflow: clip; background: var(--surface-inset); }
+.battle-screen:has(.lk-battle) #battle-root { display: block; height: 100%; min-width: 0; }
+.lk-battle {
+  --radiant-unit-height: clamp(150px, 15vw, 240px);
+  --radiant-unit-width: clamp(90px, 12vw, 170px);
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  font-family: var(--ui-font);
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+.lk-battle .radiant-battle-layout { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; min-width: 0; }
+
+/* ---------- Arena and atmosphere ---------- */
+/* The painted arena fills the field exactly (the ground anchors place units on its floor); the dock below sits on
+   the arena's own colours carried down in an accent-tinted backdrop. */
+.lk-battle .radiant-field { position: relative; isolation: isolate; container-type: size; display: block; min-height: 0; margin: 0; padding: 0;
+  /* Base box for an ordinary (1.0) design; each unit's --formation-scale multiplies it by its slot depth and design
+     size tier, so slimes stand small and colossal bosses large (N10). */
+  --radiant-unit-width: min(250px, 19cqw, 38cqh); --radiant-unit-height: var(--radiant-unit-width); }
+.lk-battle .radiant-arena { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.lk-battle .radiant-arena-art { position: relative; z-index: 0; }
+/* No atmosphere layer: the arena art shows clean, without a coloured haze above or a shade at its foot (owner, N10). */
+
+/* ---------- HUD ---------- */
+.lk-battle .radiant-hud { position: absolute; z-index: 8; inset: var(--space-3) var(--space-3) auto; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); pointer-events: none; }
+.lk-battle .radiant-hud > * { pointer-events: auto; }
+.lk-battle .radiant-hud-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--glass-edge));
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--glass-top)), var(--glass-bottom));
+  box-shadow: var(--glass-highlight), 0 6px 24px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.lk-battle .radiant-hud-title h2 { margin: 0; overflow: hidden; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .08em; line-height: 1.25; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.lk-battle .radiant-hud-title .radiant-eyebrow { margin-right: var(--space-1); font-size: var(--ui-caption); letter-spacing: .12em; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); }
+.lk-battle .radiant-hud-progress { display: block; font-size: var(--ui-caption); line-height: 1.3; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-hud-tools { display: flex; flex: none; gap: var(--space-2); }
+.lk-battle .lk-battle-tool {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--glass-edge));
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--glass-top)), var(--glass-bottom));
+  box-shadow: var(--glass-highlight);
+  font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; line-height: 1;
+  letter-spacing: .08em;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease, border-color var(--motion-nav) ease;
+}
+/* Icon-only tools are round; text tools (speed, Exit) stay pills. */
+.lk-battle .lk-battle-tool[data-radiant-skip], .lk-battle .lk-battle-tool[data-radiant-settings] { width: 44px; padding: 0; border-radius: 50%; font-size: 1.1rem; }
+.lk-battle .lk-battle-tool[data-radiant-speed] { font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .lk-battle-tool:not(:disabled):hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: var(--glass-highlight), 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+.lk-battle .lk-battle-tool:not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
+.lk-battle .lk-battle-tool:disabled { cursor: default; opacity: .5; }
+.lk-battle .lk-battle-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Haul: Prismatica gathered this encounter (D-471); exact, never abbreviated. */
+.lk-battle .radiant-haul { display: flex; align-items: center; gap: var(--space-1); font-size: var(--ui-caption); line-height: 1.3; color: var(--text-secondary); white-space: nowrap; }
+.lk-battle .radiant-haul-label { font-family: var(--display-font); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gild-light); }
+.lk-battle .radiant-haul-icon { display: inline-grid; width: 20px; height: 20px; }
+.lk-battle .radiant-haul-icon img, .lk-battle .radiant-haul-icon svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lk-battle .radiant-haul-amount { position: relative; display: inline-block; min-width: 1ch; font-size: var(--ui-label); font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; transition: color 200ms ease; }
+.lk-battle .radiant-haul-state { color: var(--text-muted); }
+.lk-battle .radiant-haul-state:empty { display: none; }
+
+/* ---------- Dock ---------- */
+/* Neutral dark glass: no context-coloured wash and no glowing top line (owner, N10); colour lives on the cards,
+   bars and buttons inside it. */
+.lk-battle .lk-battle-dock {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-top: 1px solid var(--glass-edge);
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--surface-inset);
+  box-shadow: 0 -18px 40px color-mix(in srgb, var(--surface-inset) 60%, transparent);
+}
+
+/* ---------- Health bars (enemy banner and cards) ---------- */
+.lk-battle .radiant-health { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-2); min-width: 0; }
+.lk-battle .lk-battle-bar { grid-area: 1 / 1; position: relative; display: block; height: 20px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-inset) 88%, transparent); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--surface-inset) 85%, transparent); }
+.lk-battle .lk-battle-bar > i { --bar: var(--tone-gain); position: absolute; inset: 0 auto 0 0; width: calc(var(--hp, 1) * 100%); border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bar) 55%, var(--text-primary)), var(--bar) 45%, color-mix(in srgb, var(--bar) 55%, var(--surface-inset)));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bar) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 45%, transparent); transition: width 280ms var(--ease-out); }
+/* Health is a resource: green while ample, amber at half, red when low (semantic colour only). */
+.lk-battle .radiant-health[data-hp-band="mid"] .lk-battle-bar > i { --bar: var(--prism-sun); }
+.lk-battle .radiant-health[data-hp-band="low"] .lk-battle-bar > i { --bar: var(--tone-loss); }
+:root[data-motion-effective="reduced"] .lk-battle .lk-battle-bar > i { transition: none; }
+.lk-battle .radiant-health [data-hp] { grid-area: 1 / 1; position: relative; z-index: 1; display: block; margin: 0; overflow: hidden; font-size: var(--ui-caption); font-weight: 700; line-height: 1; letter-spacing: .02em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums;
+  text-shadow: 0 1px 2px var(--surface-inset), 0 0 4px var(--surface-inset), 0 0 1px var(--surface-inset); pointer-events: none; }
+.lk-battle .radiant-health [data-shield] { grid-area: 1 / 2; display: block; margin: 0; font-size: var(--ui-caption); font-weight: 700; white-space: nowrap; color: var(--prism-sky); font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-health [data-shield]:empty { display: none; }
+.lk-battle .radiant-status-timing { grid-column: 1 / -1; font-size: var(--ui-caption); color: var(--text-secondary); }
+.lk-battle .radiant-status-timing:empty { display: none; }
+/* Statuses and Shields: one row of small chips. */
+.lk-battle .radiant-health .radiant-status-list, .lk-battle .radiant-health .radiant-shield-layers { grid-column: 1 / -1; display: flex; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; overflow-x: auto; overflow-y: hidden; list-style: none; scrollbar-width: none; }
+.lk-battle .radiant-health .radiant-status-list:empty, .lk-battle .radiant-health .radiant-shield-layers:empty { display: none; }
+.lk-battle .radiant-health li { display: flex; flex: none; align-items: center; gap: var(--space-1); margin: 0; padding: 1px var(--space-2) 1px 2px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-edge)); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--glass-strong) 90%, transparent); font-size: var(--ui-caption); line-height: 1.3; white-space: nowrap; }
+.lk-battle .radiant-health li strong, .lk-battle .radiant-health li small, .lk-battle .radiant-health li span { display: inline; color: inherit; }
+.lk-battle .radiant-health li small { color: var(--text-muted); }
+.lk-battle .status-icon { float: none; width: 18px; height: 18px; margin: 0; object-fit: contain; }
+
+/* ---------- Enemy banner ---------- */
+.lk-battle .radiant-enemy-banner { display: flex; min-width: 0; }
+.lk-battle .radiant-target-strip { flex: 1 1 auto; min-width: 0; }
+.lk-battle .radiant-target-strip p { margin: 0; }
+.lk-battle .radiant-target-detail:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--glass-strong) 60%, transparent) 40%);
+}
+.lk-battle .radiant-target-detail:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lk-battle .radiant-target-name { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; max-width: 340px; white-space: nowrap; }
+.lk-battle .radiant-target-name strong { min-width: 0; overflow: hidden; font-family: var(--display-font); font-size: var(--ui-body); font-weight: 700; letter-spacing: .05em; text-overflow: ellipsis; text-shadow: 0 0 14px var(--accent-glow); }
+.lk-battle .radiant-target-name span { flex: none; font-size: var(--ui-caption); font-weight: 700; color: color-mix(in srgb, var(--accent) 55%, var(--text-secondary)); }
+.lk-battle .radiant-target-state { display: block; font-size: var(--ui-caption); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 60%, var(--text-primary)); }
+.lk-battle .radiant-target-state:empty { display: none; }
+.lk-battle .radiant-target-detail > .radiant-health { grid-column: 2; grid-row: 1; }
+/* The enemy's Health burns in its own element, never red (D-491). */
+.lk-battle .radiant-target-detail .lk-battle-bar { height: 24px; }
+.lk-battle .radiant-target-detail .lk-battle-bar > i, .lk-battle .radiant-target-detail .radiant-health[data-hp-band] .lk-battle-bar > i { --bar: var(--accent); }
+.lk-battle .radiant-target-detail .radiant-health [data-hp] { font-size: var(--ui-label); }
+.lk-battle .radiant-charging-detail { grid-column: 1 / -1; font-size: var(--ui-caption); color: var(--text-secondary); }
+.lk-battle [data-radiant-no-target] { padding: var(--space-2) var(--space-3); font-size: var(--ui-label); color: var(--text-secondary); }
+
+/* ---------- Squad cards ---------- */
+.lk-battle .radiant-squad { display: grid; grid-template-columns: repeat(var(--squad-columns, 3), minmax(0, 1fr)); gap: var(--space-2); width: min(100%, calc(var(--squad-columns, 3) * 420px)); margin: 0 auto; padding: 0; }
+.lk-battle .radiant-squad:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.lk-battle .radiant-member {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-areas: "face head" "face hp" "face charge" "chips chips";
+  align-items: center;
+  gap: 3px var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--glass-edge));
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, var(--glass-top)), color-mix(in srgb, var(--glass-strong) 88%, transparent) 70%);
+  box-shadow: var(--glass-highlight), 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateY(calc(var(--radiant-drag, 0px) * .45));
+  transition: transform 160ms ease-out, box-shadow 200ms ease, border-color 200ms ease, filter 200ms ease;
+}
+.lk-battle .radiant-member img { -webkit-user-drag: none; }
+.lk-battle .radiant-member:has(.radiant-face:not(:disabled)) { cursor: pointer; }
+.lk-battle .radiant-member:has(.radiant-face:not(:disabled)):hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 75%, transparent); box-shadow: var(--glass-highlight), 0 10px 28px color-mix(in srgb, var(--accent) 34%, transparent); }
+.lk-battle .radiant-member:has(.radiant-face:not(:disabled)):active:not(.is-held) { transform: scale(.98); transition-duration: 60ms; }
+.lk-battle .radiant-member.has-acted, .lk-battle .radiant-member.is-defeated { filter: saturate(.35) brightness(.72); box-shadow: none; }
+.lk-battle .radiant-member.has-fan { z-index: 6; border-color: var(--accent); box-shadow: var(--glass-highlight), 0 0 26px var(--accent-glow); }
+/* D-493 B4 (G12): a member holding a borrowed skill keeps a gold frame until it is used or the turn ends. */
+.lk-battle .radiant-member.has-borrowed { box-shadow: 0 0 0 1px var(--gild-light), 0 0 16px -6px var(--gild-light); }
+
+.lk-battle .radiant-face { grid-area: face; position: relative; display: block; box-sizing: border-box; width: 64px; height: 64px; min-height: 44px; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--text-primary)); border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--accent) 50%, transparent), color-mix(in srgb, var(--surface-inset) 80%, transparent) 75%);
+  box-shadow: 0 0 12px var(--accent-glow); cursor: inherit; font: inherit; color: inherit; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lk-battle .radiant-face:disabled { opacity: 1; }
+.lk-battle .radiant-face:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lk-battle .radiant-face .compact-portrait { display: block; width: 100%; height: 100%; margin: 0; transform: translateY(calc(var(--radiant-drag, 0px) * .35)); transition: transform 140ms ease-out; }
+.lk-battle .radiant-face img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.lk-battle .radiant-face img[data-mirrored="true"] { scale: -1 1; }
+.lk-battle .radiant-face.is-held::after { content: ""; position: absolute; inset: 3px; border: 2px solid var(--text-primary); border-radius: var(--radius-sm); pointer-events: none; }
+
+.lk-battle .radiant-member-head { grid-area: head; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.lk-battle .radiant-member-head strong { min-width: 0; overflow: hidden; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .05em; text-overflow: ellipsis; white-space: nowrap; }
+/* The card names the Element-Bearer; the full "Prefix, Name" stays in its title and the label. */
+.lk-battle .radiant-name-title { display: none; }
+.lk-battle .radiant-identity { flex: none; margin: 0; font-size: var(--ui-caption); white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-member .radiant-health { grid-area: hp; }
+
+/* Luminosity: the card's own light fills it; the second layer (form 4+) runs white over it. */
+.lk-battle .radiant-member-charge { grid-area: charge; display: grid; min-width: 0; }
+.lk-battle .radiant-member-charge > * { grid-area: 1 / 1; }
+.lk-battle .radiant-charge-layers { position: relative; margin: 0; }
+.lk-battle .radiant-energy-track { position: relative; display: block; height: 12px; overflow: hidden; isolation: isolate; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--glass-edge)); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-inset) 88%, transparent); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--surface-inset) 80%, transparent); }
+.lk-battle .radiant-energy-liquid { position: absolute; inset: 0 auto 0 0; width: 0; overflow: hidden; border-radius: inherit;
+  background: linear-gradient(0deg, var(--accent-2), var(--accent) 45%, color-mix(in srgb, var(--accent) 45%, var(--text-primary)) 80%);
+  box-shadow: 0 0 10px var(--accent-glow); transition: width 280ms ease-out; }
+.lk-battle .radiant-energy-liquid::before { content: ""; position: absolute; inset: -9px -120px -9px 0;
+  background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--text-primary) 50%, transparent) 65%, var(--text-primary));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='32' viewBox='0 0 120 32'%3E%3Cpath fill='white' d='M0 30 Q7 18 12 4 Q13 20 24 24 Q30 8 38 0 Q33 20 48 28 Q56 12 65 4 Q60 24 76 27 Q85 12 92 0 Q90 24 104 26 Q112 14 120 3 V32 H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 32px;
+  opacity: .45; }
+.lk-battle .radiant-energy-liquid::after { content: ""; position: absolute; inset: 0 -120px 0 0; background: repeating-linear-gradient(110deg, transparent 0 26px, color-mix(in srgb, var(--text-primary) 35%, transparent) 29px, transparent 33px 60px); opacity: .4; }
+.lk-battle .radiant-energy-liquid[data-energy-layer="2"] { z-index: 1; background: linear-gradient(0deg, color-mix(in srgb, var(--accent) 40%, var(--surface-inset)), var(--text-primary) 40%, color-mix(in srgb, var(--accent) 30%, var(--text-primary)) 75%); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--text-primary) 50%, transparent); }
+.lk-battle .radiant-energy-liquid[data-energy-layer="2"]::before { opacity: .95; }
+.lk-battle .radiant-charge-layers.has-second-layer .radiant-energy-track { border-color: color-mix(in srgb, var(--text-primary) 75%, var(--accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--text-primary) 35%, transparent); }
+@keyframes lk-battle-energy-wave { 0% { transform: translateX(0) translateY(-2px); } 50% { transform: translateX(-60px) translateY(3px); } 100% { transform: translateX(-120px) translateY(-2px); } }
+@keyframes lk-battle-energy-stream { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::before { animation: lk-battle-energy-wave 3.2s linear infinite; }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::after { animation: lk-battle-energy-stream 2.4s linear infinite; }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge[data-energy-layer="2"]::before { animation-duration: 1.8s; animation-direction: reverse; }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge[data-energy-layer="2"]::after { animation-duration: 1.4s; }
+:root[data-motion-effective="reduced"] .lk-battle .radiant-energy-liquid { transition: none; }
+.lk-battle.is-settings-open .radiant-energy-liquid::before, .lk-battle.is-settings-open .radiant-energy-liquid::after { animation-play-state: paused; }
+.lk-battle .radiant-energy-tick { position: absolute; z-index: 2; top: 1px; bottom: 1px; left: var(--tick); width: 2px; margin-left: -1px; border-radius: 1px; background: color-mix(in srgb, var(--text-primary) 70%, transparent); box-shadow: 0 0 3px var(--surface-inset); pointer-events: none; }
+.lk-battle [data-radiant-charge-text] { position: relative; z-index: 1; margin: 0; overflow: hidden; font-size: var(--ui-caption); text-align: center; white-space: nowrap; pointer-events: none; }
+/* Electrified gauge: a finite crackle whenever Luminosity is gained. */
+@keyframes lk-battle-gauge-surge { 0%, 100% { filter: none; } 15%, 45% { filter: brightness(1.9) saturate(1.4); } 30%, 60% { filter: brightness(1.2); } 75% { filter: brightness(1.6); } }
+@keyframes lk-battle-gauge-crackle { 0% { opacity: 1; background-position: 0 50%; transform: scaleY(1); } 40% { opacity: .9; background-position: -37px 50%; transform: scaleY(-1); }
+  70% { opacity: .8; background-position: -71px 50%; transform: scaleY(1.2); } 100% { opacity: 0; background-position: -96px 50%; transform: scaleY(-.8); } }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-surging { animation: lk-battle-gauge-surge calc(560ms / var(--battle-speed, 1)) steps(7, end) 1; }
+:root[data-motion-effective="full"] .lk-battle .radiant-charge-layers.is-surging::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -9px; z-index: 2; height: 30px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'%3E%3Cpath d='M0 16 L9 9 L15 19 L24 6 L31 21 L40 11 L47 17 L56 4 L62 20 L71 10 L79 22 L87 8 L96 15' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='bevel'/%3E%3C/svg%3E") repeat-x 0 50% / 96px 30px;
+  filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 6px var(--accent));
+  animation: lk-battle-gauge-crackle calc(560ms / var(--battle-speed, 1)) steps(5, end) 1 both; }
+
+/* Signature counters and next-action bonuses. */
+.lk-battle .radiant-signature-chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; margin: 0; }
+.lk-battle .radiant-signature-chips:empty { display: none; }
+.lk-battle .radiant-signature-chip, .lk-battle .radiant-signature-tag { display: inline-flex; align-items: center; max-width: 100%; padding: 1px var(--space-2); overflow: hidden; border-radius: var(--radius-pill);
+  font-size: var(--ui-caption); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-signature-chip { border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 20%, var(--glass-strong)); color: var(--text-primary); }
+.lk-battle .radiant-signature-tag { border: 1px dashed color-mix(in srgb, var(--text-primary) 30%, transparent); background: color-mix(in srgb, var(--glass-strong) 85%, transparent); color: var(--text-secondary); }
+.lk-battle .radiant-status-list .radiant-signature-tag { margin: 2px 3px 2px 0; }
+.lk-battle .radiant-bonus-tag { position: relative; overflow: hidden; border: 1px solid var(--gild-line); color: var(--text-primary); box-shadow: var(--gild-inner); }
+@keyframes lk-battle-bonus-sheen { to { transform: translateX(120%); } }
+:root[data-motion-effective="full"] .lk-battle .radiant-bonus-tag.is-fresh::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--gild-light) 55%, transparent) 50%, transparent 70%); transform: translateX(-120%); animation: lk-battle-bonus-sheen 720ms ease-out 1 forwards; }
+
+/* Ready Convergent Light: the card's frame arcs with light, faster and brighter with each tier. */
+@keyframes lk-battle-ready-arc { 0%, 62%, 74%, 100% { opacity: .55; filter: none; } 64% { opacity: 1; filter: brightness(1.8); } 67% { opacity: .35; } 70% { opacity: 1; filter: brightness(1.5); } }
+@keyframes lk-battle-ready-sweep { 0%, 35% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.lk-battle .radiant-member[data-ready-tier]:not([data-ready-tier=""]) { border-color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-battle .radiant-member[data-ready-tier]:not([data-ready-tier=""])::after { content: ""; position: absolute; inset: -2px; z-index: 3; border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--text-primary)); border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent); opacity: .8; }
+.lk-battle .radiant-member[data-ready-tier]:not([data-ready-tier=""]) .radiant-face { background-image: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--text-primary) 30%, transparent) 46%, transparent 62%); background-size: 220% 100%; background-repeat: no-repeat; }
+:root[data-motion-effective="full"] .lk-battle .radiant-member[data-ready-tier]:not([data-ready-tier=""])::after { animation: lk-battle-ready-arc 2.2s steps(1, end) infinite; }
+:root[data-motion-effective="full"] .lk-battle .radiant-member[data-ready-tier]:not([data-ready-tier=""]) .radiant-face { animation: lk-battle-ready-sweep 2.6s ease-in-out infinite; }
+.lk-battle .radiant-member[data-ready-tier="glimmering"]::after { border-width: 2px; animation-duration: 1.6s; }
+.lk-battle .radiant-member[data-ready-tier="ultimate"]::after { border-width: 2px; border-color: var(--text-primary); animation-duration: 1.1s;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 80%, var(--text-primary)), inset 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+.lk-battle.is-settings-open .radiant-member::after, .lk-battle.is-settings-open .radiant-face { animation-play-state: paused; }
+
+/* Whole-card gesture (unchanged behaviour): hold arms the card, drag up primes Convergent Light, release casts it. */
+.lk-battle .radiant-member[data-radiant-card]::before { content: ""; position: absolute; top: -3px; left: var(--space-3); right: var(--space-3); height: 3px; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, var(--text-primary)), var(--text-primary)); transform: scaleX(0); transform-origin: left; }
+@keyframes lk-battle-card-arm { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lk-battle-card-hint { 0%, 100% { translate: -50% 0; } 50% { translate: -50% -4px; } }
+:root[data-motion-effective="full"] .lk-battle .radiant-member.is-arming::before { opacity: 1; animation: lk-battle-card-arm 350ms linear 70ms both; }
+.lk-battle .radiant-member.is-held::before { opacity: 1; transform: scaleX(1); box-shadow: 0 0 10px var(--accent); }
+.lk-battle .radiant-member.is-held, .lk-battle .radiant-member.is-dragging { z-index: 4; cursor: grabbing; transition-duration: 0ms, 200ms, 200ms, 200ms; }
+.lk-battle .radiant-member[data-radiant-card].is-held:not(.is-unready) { border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 calc(18px + 22px * var(--radiant-lift, 0)) color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 calc(10px + 20px * var(--radiant-lift, 0)) color-mix(in srgb, var(--accent) 30%, transparent); }
+.lk-battle .radiant-member.is-primed { filter: brightness(1.12) saturate(1.15); }
+.lk-battle .radiant-card-burst { position: absolute; inset: -8px; z-index: -1; border-radius: var(--radius-lg); opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--accent) 70%, var(--text-primary)) 0, color-mix(in srgb, var(--accent) 45%, transparent) 38%, transparent 70%); }
+.lk-battle .radiant-card-hint { position: absolute; top: var(--space-2); left: 50%; z-index: 5; padding: 3px var(--space-3); border-radius: var(--radius-pill); opacity: 0; pointer-events: none; translate: -50% 0; white-space: nowrap;
+  font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 75%, var(--text-primary)); box-shadow: 0 0 14px var(--accent); transition: opacity 140ms ease; }
+.lk-battle .radiant-card-hint::before { content: "↑ Drag up" / ""; }
+.lk-battle .radiant-member.is-held .radiant-card-hint { opacity: 1; }
+:root[data-motion-effective="full"] .lk-battle .radiant-member.is-held:not(.is-unready) .radiant-card-hint { animation: lk-battle-card-hint 900ms ease-in-out infinite; }
+.lk-battle .radiant-member.is-primed .radiant-card-hint { background: var(--text-primary); }
+.lk-battle .radiant-member.is-primed .radiant-card-hint::before { content: "Release ✦" / ""; }
+.lk-battle .radiant-member.is-unready .radiant-card-hint { background: var(--glass-raised); color: var(--text-secondary); box-shadow: none; }
+.lk-battle .radiant-member.is-unready .radiant-card-hint::before { content: "Convergent Light charging" / ""; }
+.lk-battle .radiant-target-warning { position: absolute; inset: -3px; z-index: 5; border: 2px solid var(--text-primary); border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px var(--gild-light), 0 0 18px 2px color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
+.lk-battle .radiant-impact-ring { position: absolute; top: calc(50% - 30px); left: calc(50% - 30px); width: 60px; height: 60px; border: 2px solid var(--text-primary); border-radius: 50%; opacity: 0; pointer-events: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--text-primary) 50%, transparent), inset 0 0 10px color-mix(in srgb, var(--text-primary) 30%, transparent); }
+:root[data-motion-effective="reduced"] .lk-battle .radiant-member[data-radiant-card], :root[data-motion-effective="reduced"] .lk-battle .radiant-face .compact-portrait { transform: none; transition: none; }
+
+/* ---------- Skill fan (D-479): Skill 1, Skill 2 and Convergent Light over the card ---------- */
+/* Wider than its card so every name reads; centred over it, the outer cards' fans keep to the window. */
+.lk-battle .radiant-skill-fan { position: absolute; z-index: 6; bottom: calc(100% + var(--space-2)); left: 50%; width: max(100%, 600px); max-width: calc(100vw - 2 * var(--space-3)); translate: -50% 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--glass-edge)); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, var(--glass-strong)), color-mix(in srgb, var(--glass-strong) 96%, transparent));
+  box-shadow: var(--glass-highlight), 0 16px 34px -12px color-mix(in srgb, var(--accent) 75%, transparent); }
+.lk-battle .radiant-skill-choice { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 0 var(--space-2); min-width: 0; min-height: 52px; margin: 0; padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--glass-edge)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--glass-strong) 90%, transparent);
+  font: inherit; font-size: var(--ui-caption); line-height: 1.2; text-align: left; color: var(--text-secondary); cursor: pointer;
+  transition: transform var(--motion-press) var(--ease-out-back), box-shadow var(--motion-nav) ease, border-color var(--motion-nav) ease; }
+.lk-battle .radiant-skill-choice .ability-icon { grid-row: 1 / 3; width: 32px; height: 32px; border-radius: var(--radius-sm); filter: grayscale(.7) brightness(.75); }
+.lk-battle .radiant-skill-label { display: flex; flex-direction: column; min-width: 0; }
+.lk-battle .radiant-squad > .radiant-member:first-child .radiant-skill-fan { left: 0; translate: 0 0; }
+.lk-battle .radiant-squad > .radiant-member:last-child:not(:first-child) .radiant-skill-fan { right: 0; left: auto; translate: 0 0; }
+.lk-battle .radiant-skill-label small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-caption); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.lk-battle .radiant-skill-label strong { min-width: 0; overflow: hidden; font-family: var(--display-font); font-weight: 700; letter-spacing: .03em; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+.lk-battle .radiant-skill-cost { grid-column: 2; font-size: var(--ui-caption); color: var(--text-muted); font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-skill-cost:not(:empty)::after { content: " Luminosity"; }
+.lk-battle .radiant-skill-choice[data-radiant-skill="flare"].is-ready .radiant-skill-cost::after { content: ""; }
+.lk-battle .radiant-skill-choice.is-ready { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, var(--glass-strong)), color-mix(in srgb, var(--glass-strong) 92%, transparent)); color: var(--text-primary);
+  box-shadow: var(--glass-highlight), 0 0 14px -4px var(--accent); }
+.lk-battle .radiant-skill-choice.is-ready .ability-icon { filter: none; }
+.lk-battle .radiant-skill-choice.is-ready .radiant-skill-cost { color: color-mix(in srgb, var(--accent) 45%, var(--text-primary)); }
+@keyframes lk-battle-skill-sheen { 0%, 55% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
+:root[data-motion-effective="full"] .lk-battle .radiant-skill-choice.is-ready::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--text-primary) 22%, transparent) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat; animation: lk-battle-skill-sheen 2.6s ease-in-out infinite; }
+.lk-battle .radiant-skill-choice.is-selected, .lk-battle .radiant-skill-choice:hover, .lk-battle .radiant-skill-choice:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, var(--text-primary)), 0 0 18px -2px var(--accent); }
+:root[data-motion-effective="full"] .lk-battle .radiant-skill-choice.is-selected, :root[data-motion-effective="full"] .lk-battle .radiant-skill-choice:hover, :root[data-motion-effective="full"] .lk-battle .radiant-skill-choice:focus-visible { transform: translateY(-2px); }
+.lk-battle .radiant-skill-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lk-battle .radiant-skill-choice[aria-disabled="true"] { cursor: not-allowed; }
+.lk-battle .radiant-skill-choice[aria-disabled="true"]:not(.is-ready) { opacity: .78; }
+/* Charged Convergent Light: the option itself arcs like the ready card. */
+@keyframes lk-battle-skill-charged { 0%, 100% { box-shadow: var(--glass-highlight), 0 0 8px -2px var(--accent); } 50% { box-shadow: inset 0 0 6px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 22px var(--accent); } }
+.lk-battle .radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier] { border-color: var(--text-primary); }
+:root[data-motion-effective="full"] .lk-battle .radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier] { animation: lk-battle-skill-charged 1.8s ease-in-out infinite; }
+.lk-battle .radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier="glimmering"] { animation-duration: 1.4s; }
+.lk-battle .radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier="ultimate"] { border-width: 2px; animation-duration: 1s; }
+
+/* ---------- Footer ---------- */
+.lk-battle .radiant-battle-footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; }
+.lk-battle #radiant-gesture-help { flex: 1 1 260px; order: 1; margin: 0; font-size: var(--ui-caption); line-height: 1.4; color: var(--text-muted); }
+.lk-battle .radiant-team-reference { order: 2; }
+.lk-battle .radiant-actions { display: flex; flex-wrap: wrap; order: 3; gap: var(--space-2); }
+.lk-battle .radiant-actions .lk-button { min-width: 0; }
+.lk-battle .radiant-end-turn { min-width: 168px; }
+.lk-battle .radiant-battle-footer > p:not(#radiant-gesture-help) { flex-basis: 100%; order: 4; margin: 0; font-size: var(--ui-label); }
+.lk-battle .radiant-battle-footer > p:empty { display: none; }
+.lk-battle [data-radiant-error] { color: var(--tone-loss); }
+.lk-battle [data-radiant-error]:empty { display: none; }
+/* Battle reference: a quiet pill; opened, its rules rise as one glass panel above the dock and scroll inside. */
+.lk-battle .radiant-team-reference > summary { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--glass-edge); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--glass-strong) 70%, transparent); font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); cursor: pointer; list-style: none; }
+.lk-battle .radiant-team-reference > summary::-webkit-details-marker { display: none; }
+.lk-battle .radiant-team-reference > summary:hover, .lk-battle .radiant-team-reference[open] > summary { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--text-primary); }
+.lk-battle .radiant-team-reference > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lk-battle .lk-battle-reference { position: absolute; right: 0; bottom: calc(100% + var(--space-3)); z-index: 9; display: grid; gap: var(--space-3); width: min(760px, 100%); max-height: 58dvh; padding: var(--space-4); overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--glass-edge)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--glass-strong) 96%, transparent);
+  box-shadow: var(--shadow-panel); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 60%, transparent) transparent; font-size: var(--ui-label); line-height: 1.55; color: var(--text-secondary); }
+.lk-battle .lk-battle-reference p { margin: 0; }
+.lk-battle .radiant-member-references { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-2); }
+.lk-battle .radiant-member-references section { padding: var(--space-2) var(--space-3); border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.lk-battle .radiant-member-references h3 { margin: 0 0 var(--space-1); font-family: var(--display-font); font-size: var(--ui-label); color: var(--text-primary); }
+.lk-battle .lk-battle-reference .radiant-status-list, .lk-battle .lk-battle-reference .radiant-shield-layers { margin: var(--space-1) 0; padding: 0; list-style: none; }
+.lk-battle .lk-battle-reference .radiant-status-list:empty, .lk-battle .lk-battle-reference .radiant-shield-layers:empty { display: none; }
+.lk-battle .lk-battle-reference li { margin: var(--space-1) 0; overflow-wrap: anywhere; }
+
+/* ---------- Results (D-462 anatomy on the kit) ---------- */
+.lk-battle [data-radiant-results] { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-3); overflow-y: auto;
+  background: color-mix(in srgb, var(--surface-inset) 62%, transparent); }
+.lk-battle .radiant-results {
+  --outcome: var(--accent);
+  --result-pad: clamp(16px, 3vw, 28px);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(820px, 100%);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: var(--result-pad);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--outcome) 55%, var(--glass-edge));
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--outcome) 24%, transparent), transparent 62%), linear-gradient(180deg, var(--glass-top), color-mix(in srgb, var(--glass-strong) 96%, transparent));
+  box-shadow: var(--shadow-panel), 0 0 48px color-mix(in srgb, var(--outcome) 22%, transparent);
+  color: var(--text-primary);
+}
+@keyframes lk-battle-result-arrival { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+:root[data-motion-effective="full"] .lk-battle .radiant-results { animation: lk-battle-result-arrival var(--motion-reveal) var(--ease-out) both; }
+.lk-battle .radiant-results[data-outcome="defeat"] { --outcome: var(--text-secondary); }
+.lk-battle .radiant-results[data-outcome="paused"] { --outcome: var(--text-muted); }
+.lk-battle .radiant-results header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.lk-battle .radiant-result-eyebrow { margin: 0 0 2px; font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--outcome) 60%, var(--text-secondary)); }
+.lk-battle .radiant-results h2 { position: relative; margin: 0; font-family: var(--display-font); font-size: clamp(30px, 5vw, 48px); font-weight: 700; letter-spacing: .06em; line-height: 1.1; color: var(--text-primary);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--outcome) 70%, transparent), 0 0 2px color-mix(in srgb, var(--outcome) 60%, transparent); }
+.lk-battle .radiant-results [data-radiant-result-heading]:focus-visible { outline: 2px solid var(--outcome); outline-offset: 4px; }
+.lk-battle .radiant-result-identity { margin: var(--space-3) 0 2px; font-size: var(--ui-body); color: var(--text-primary); }
+.lk-battle .radiant-result-note { margin: 0 0 var(--space-4); font-size: var(--ui-label); line-height: 1.5; color: var(--text-secondary); }
+.lk-battle .radiant-result-muted { margin: 0 0 var(--space-2); font-size: var(--ui-caption); line-height: 1.5; color: var(--text-muted); }
+.lk-battle .radiant-results .battle-result-rewards { padding-top: var(--space-3); border-top: 1px solid var(--glass-edge); }
+.lk-battle .radiant-results .battle-result-rewards h3 { margin: 0 0 2px; font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; color: var(--text-primary); }
+.lk-battle .radiant-results .battle-result-rewards ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--space-2); max-height: none; margin: 0; padding: 0; overflow: visible; list-style: none; }
+.lk-battle .radiant-results .battle-result-rewards li { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 56px; padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--reward-color, var(--accent)) 36%, var(--glass-edge)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--glass-strong) 80%, transparent); font-size: var(--ui-label); }
+.lk-battle .radiant-results .battle-result-rewards li > span:not(.result-reward-token) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lk-battle .radiant-results .battle-result-rewards li > strong { flex: 0 0 auto; margin-left: auto; white-space: nowrap; color: var(--reward-color, var(--text-primary)); font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-results .battle-result-rewards img, .lk-battle .radiant-results .battle-result-rewards .result-reward-token, .lk-battle .radiant-results .battle-result-rewards .conduit-icon-frame, .lk-battle .radiant-results .battle-result-rewards .component-art-pending { flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; }
+.lk-battle .radiant-results .battle-result-rewards li[data-rarity="Rare"] { box-shadow: var(--glow-rarity-rare); }
+.lk-battle .radiant-results .battle-result-rewards li[data-rarity="Epic"] { box-shadow: var(--glow-rarity-epic); }
+.lk-battle .radiant-results .battle-result-rewards li[data-rarity="Legendary"] { box-shadow: var(--glow-rarity-legendary); }
+.lk-battle .radiant-results .battle-result-rewards li[data-rarity="Omnic"] { box-shadow: var(--glow-rarity-omnic); }
+.lk-battle .radiant-results .battle-result-rewards li[data-rarity="Calamitic"] { box-shadow: var(--glow-rarity-calamitic); }
+.lk-battle .radiant-results .battle-result-rewards .quiet { font-size: var(--ui-label); color: var(--text-muted); }
+.lk-battle .radiant-result-details { margin-top: var(--space-4); border-top: 1px solid var(--glass-edge); font-size: var(--ui-label); line-height: 1.5; color: var(--text-secondary); }
+.lk-battle .radiant-result-details summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-family: var(--display-font); font-weight: 700; letter-spacing: .06em; color: var(--text-primary); list-style: none; cursor: pointer; }
+.lk-battle .radiant-result-details summary::-webkit-details-marker { display: none; }
+.lk-battle .radiant-result-details summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); transition: transform var(--motion-press) var(--ease-out); }
+.lk-battle .radiant-result-details[open] summary::before { transform: rotate(45deg); }
+.lk-battle .radiant-result-details p { margin: 0 0 var(--space-2); }
+/* D-492 Conduit contribution: per-bearer rows with exact totals. */
+.lk-battle .radiant-contribution-bearer { margin: var(--space-1) 0 var(--space-3); }
+.lk-battle .radiant-contribution-bearer h4 { margin: 0 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .04em; color: var(--text-primary); }
+.lk-battle .radiant-contribution-bearer ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.lk-battle .radiant-contribution-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-1) var(--space-2); border: 1px solid var(--glass-edge); border-radius: var(--radius-md); background: color-mix(in srgb, var(--glass-strong) 70%, transparent); }
+.lk-battle .radiant-contribution-row[data-idle] { opacity: .72; }
+.lk-battle .radiant-contribution-row .conduit-icon-frame { width: 44px; max-width: 44px; height: 44px; }
+.lk-battle .radiant-contribution-glyph { display: block; width: 36px; height: 36px; margin: 4px; border: 2px solid var(--accent); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 70%, var(--text-primary)) 0 18%, transparent 20%), var(--glass-raised); }
+.lk-battle .radiant-contribution-glyph[data-kind="leader"] { border-radius: var(--radius-sm); transform: rotate(45deg) scale(.82); }
+.lk-battle .radiant-contribution-name { margin: 0 0 2px; font-weight: 700; overflow-wrap: anywhere; color: var(--text-primary); }
+.lk-battle .radiant-contribution-facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; }
+.lk-battle .radiant-contribution-fact { white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.lk-battle .radiant-contribution-fact b { font-weight: 700; color: var(--text-primary); }
+.lk-battle .radiant-result-actions { position: sticky; bottom: calc(-1 * var(--result-pad)); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--space-3);
+  margin: var(--space-3) calc(-1 * var(--result-pad)) calc(-1 * var(--result-pad)); padding: var(--space-3) var(--result-pad);
+  border-top: 1px solid var(--glass-edge); background: color-mix(in srgb, var(--glass-strong) 96%, transparent); }
+.lk-battle .radiant-result-actions .lk-button { flex: 1 1 160px; padding-inline: var(--space-3); letter-spacing: .06em; }
+/* Light gathers once around the sheet as it arrives; nothing under Reduce motion. */
+.lk-battle .radiant-result-aura { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.lk-battle .radiant-result-aura span { position: absolute; top: 42px; left: calc(50% - 120px); width: 240px; height: 240px; border: 1px solid var(--outcome); border-radius: 50%; opacity: 0; }
+.lk-battle .radiant-result-aura i { position: absolute; top: 0; left: calc(10% + var(--ray) * 11%); width: 3px; height: 64px; opacity: 0; background: linear-gradient(transparent, var(--outcome), var(--text-primary), transparent); }
+@keyframes lk-battle-result-ring { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: .55; } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes lk-battle-result-rise { 0% { opacity: 0; transform: translateY(180px) scaleY(.5); } 25% { opacity: .8; } 100% { opacity: 0; transform: translateY(-80px) scaleY(1.4); } }
+@keyframes lk-battle-result-fall { 0% { opacity: 0; transform: translateY(-30px); } 25% { opacity: .35; } 100% { opacity: 0; transform: translateY(200px); } }
+:root[data-motion-effective="full"] .lk-battle .radiant-result-aura span { animation: lk-battle-result-ring 1000ms ease-out both; }
+:root[data-motion-effective="full"] .lk-battle .radiant-results[data-outcome="victory"] .radiant-result-aura i { animation: lk-battle-result-rise 1200ms calc(var(--ray) * 45ms) ease-out both; }
+:root[data-motion-effective="full"] .lk-battle .radiant-results:not([data-outcome="victory"]) .radiant-result-aura i { width: 2px; height: 48px; animation: lk-battle-result-fall 1800ms calc(var(--ray) * 70ms) ease-out both; }
+.lk-battle .radiant-results[data-outcome="defeat"] .radiant-result-aura span { animation-duration: 1600ms; }
+:root[data-motion-effective="reduced"] .lk-battle .radiant-result-aura { display: none; }
+
+/* Outcome word before the sheet: "Win!!" bursts in the context light with a thin gold rim and fades; stone
+   "Defeat..." cracks and crumbles. Absent under Reduce motion (the sheet shows at once). */
+.lk-battle [data-radiant-results].is-result-intro > .radiant-results { opacity: 0; pointer-events: none; animation: none; }
+.lk-battle [data-radiant-results].is-result-intro .radiant-result-aura * { animation: none; }
+.lk-battle .radiant-result-intro { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; cursor: pointer; }
+.lk-battle .radiant-result-intro-word { display: flex; align-items: baseline; font-family: var(--display-font); font-size: clamp(48px, 15vw, 176px); font-weight: 700; line-height: 1; white-space: nowrap; }
+.lk-battle .radiant-result-intro i { position: relative; display: inline-block; font-style: normal; }
+.lk-battle .radiant-result-intro[data-outcome="victory"]::before { content: ""; position: absolute; width: min(90vw, 760px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), color-mix(in srgb, var(--accent) 16%, transparent) 40%, transparent 68%); animation: lk-battle-win-halo 1300ms var(--ease-out) both; }
+.lk-battle .radiant-result-intro[data-outcome="victory"] i { background: linear-gradient(180deg, var(--text-primary) 20%, color-mix(in srgb, var(--accent) 45%, var(--text-primary)) 55%, var(--accent) 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--gild-mid) 70%, transparent);
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--accent-2) 70%, var(--surface-inset))) drop-shadow(0 0 24px var(--accent));
+  animation: lk-battle-win 1300ms var(--ease-out-back) calc(var(--i) * 45ms) both; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--surface-inset) 60%, transparent), transparent 70%); }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i { color: transparent; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i::before, .lk-battle .radiant-result-intro[data-outcome="defeat"] i::after { content: attr(data-ch); position: absolute; inset: 0;
+  background: linear-gradient(170deg, var(--text-secondary), var(--text-muted) 45%, var(--text-disabled)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px var(--surface-inset); filter: drop-shadow(0 4px 0 var(--surface-inset)); animation: 1700ms ease-in calc(var(--i) * 55ms) both; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i::before { clip-path: polygon(0 0, 100% 0, 100% 38%, 58% 52%, 30% 44%, 0 60%); animation-name: lk-battle-crumble-top; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i::after { clip-path: polygon(0 60%, 30% 44%, 58% 52%, 100% 38%, 100% 100%, 0 100%); animation-name: lk-battle-crumble-bottom; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i:nth-child(even)::before, .lk-battle .radiant-result-intro[data-outcome="defeat"] i:nth-child(odd)::after { --tilt: -1; }
+.lk-battle .radiant-result-intro[data-outcome="defeat"] i:nth-child(odd)::before, .lk-battle .radiant-result-intro[data-outcome="defeat"] i:nth-child(even)::after { --tilt: 1; }
+@keyframes lk-battle-win { 0% { opacity: 0; transform: translateY(24px) scale(.4); } 22% { opacity: 1; transform: translateY(0) scale(1.12); } 36% { transform: scale(1); } 72% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.14); } }
+@keyframes lk-battle-win-halo { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes lk-battle-crumble-top { 0% { opacity: 0; transform: translateY(-60px); } 14% { opacity: 1; transform: translateY(0); } 18% { transform: translateY(-4px); } 22%, 52% { opacity: 1; transform: translateY(0); }
+  56% { transform: translate(calc(var(--tilt) * 2px), -2px) rotate(calc(var(--tilt) * 3deg)); } 100% { opacity: 0; transform: translate(calc(var(--tilt) * 26px), 150px) rotate(calc(var(--tilt) * 28deg)); } }
+@keyframes lk-battle-crumble-bottom { 0% { opacity: 0; transform: translateY(-60px); } 14% { opacity: 1; transform: translateY(0); } 18% { transform: translateY(-4px); } 22%, 58% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translate(calc(var(--tilt) * 14px), 190px) rotate(calc(var(--tilt) * 14deg)); } }
+:root[data-motion-effective="reduced"] .lk-battle .radiant-result-intro { display: none; }
+:root[data-motion-effective="reduced"] .lk-battle [data-radiant-results].is-result-intro > .radiant-results { opacity: 1; pointer-events: auto; }
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 1000px) {
+  .lk-battle { --radiant-unit-height: clamp(90px, 16vw, 150px); --radiant-unit-width: clamp(64px, 15vw, 120px); }
+  .lk-battle .radiant-member { grid-template-columns: 52px minmax(0, 1fr); }
+  .lk-battle .radiant-face { width: 52px; height: 52px; }
+}
+@media (max-width: 620px) {
+  /* Portrait phones: the field is narrow and tall, so the base box follows height more than width. */
+  .lk-battle .radiant-field { --radiant-unit-width: min(200px, 30cqw, 34cqh); }
+  .lk-battle .radiant-hud { inset: var(--space-2) var(--space-2) auto; }
+  .lk-battle .radiant-hud-title { padding: var(--space-1) var(--space-3); }
+  .lk-battle .radiant-hud-title h2 .radiant-eyebrow { display: none; }
+  .lk-battle .radiant-hud-tools { gap: var(--space-1); }
+  .lk-battle .lk-battle-dock { gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-1); }
+  .lk-battle .radiant-target-detail:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .lk-battle .radiant-target-detail > .radiant-health { grid-column: 1; grid-row: auto; }
+  /* Three compact cards on one row: the portrait above the two bars; the name stays in the label. */
+  .lk-battle .radiant-squad { grid-template-columns: repeat(var(--squad-columns, 3), minmax(0, 1fr)); gap: var(--space-1); }
+  .lk-battle .radiant-member { grid-template-columns: minmax(0, 1fr); grid-template-areas: "face" "hp" "charge" "chips"; justify-items: stretch; gap: 3px; padding: var(--space-1); }
+  .lk-battle .radiant-face { justify-self: center; width: 52px; height: 52px; }
+  .lk-battle .radiant-member-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lk-battle .radiant-member .radiant-health [data-shield] { grid-area: 2 / 1; }
+  /* Exact Health always fits the compact card (numeric containment): smaller figures, no tracking. */
+  .lk-battle .radiant-member .radiant-health [data-hp] { font-size: calc(var(--ui-caption) * .86); letter-spacing: 0; overflow: visible; }
+  .lk-battle .radiant-skill-fan { width: min(calc(100vw - 2 * var(--space-2)), 380px); grid-template-columns: minmax(0, 1fr); }
+  .lk-battle .radiant-squad > .radiant-member:not(:first-child):not(:last-child) .radiant-skill-fan { left: 50%; translate: -50% 0; }
+  .lk-battle .radiant-end-turn { min-width: 0; flex: 1 1 auto; }
+  .lk-battle .radiant-actions { flex: 1 1 100%; }
+}

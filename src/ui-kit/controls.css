@@ -176,3 +176,43 @@
 }
 .lk-input:focus, .lk-select:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px var(--accent-glow); }
 .lk-input::placeholder { color: var(--text-muted); }
+
+/* Form parts (N8c): the sign-in, save-data and Master Chest forms. A caption sits over its input; a group of
+   fields wraps to one column on narrow windows. */
+.lk-icon { width: 22px; height: 22px; flex: none; }
+.lk-field { display: grid; gap: var(--space-1); min-width: 0; }
+.lk-field-label { font-family: var(--display-font); font-size: var(--ui-caption); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.lk-field .lk-input, .lk-field .lk-select { box-sizing: border-box; width: 100%; min-width: 0; }
+.lk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.lk-input.lk-textarea { min-height: 7rem; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); line-height: 1.5; resize: vertical; }
+
+/* Status line: the outcome of the last action in a panel or dialog. Red only when an action did not complete. */
+.lk-status { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--tile-tint); color: var(--text-secondary); font-size: var(--ui-label); line-height: 1.5; overflow-wrap: anywhere; }
+.lk-status:empty { display: none; }
+.lk-status[data-tone="error"] { border-left-color: var(--tone-loss); background: color-mix(in srgb, var(--tone-loss) 12%, var(--tile-tint)); color: var(--text-primary); }
+
+/* Choice tiles: real radio buttons drawn as glass pills; the checked one is lit with the accent. */
+.lk-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-2); min-width: 0; }
+.lk-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--tile-tint);
+  color: var(--text-secondary);
+  font-size: var(--ui-label);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--motion-nav) ease, background-color var(--motion-nav) ease, box-shadow var(--motion-nav) ease;
+}
+.lk-choice:has(:checked) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 22%, var(--tile-tint)); box-shadow: 0 0 16px var(--accent-glow); color: var(--text-primary); }
+.lk-choice:has(:focus-visible) { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-choice:has(:disabled) { border-color: var(--disabled-line); background: var(--disabled-fill); color: var(--text-disabled); box-shadow: none; cursor: not-allowed; }
+.lk-choice input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+/* File picker: the native control, its button drawn as a glass pill. */
+.lk-file { width: 100%; min-width: 0; color: var(--text-secondary); font-size: var(--ui-label); }
+.lk-file::file-selector-button { min-height: 44px; margin-right: var(--space-3); padding: 0 var(--space-4); border: 1px solid var(--glass-edge); border-radius: var(--radius-pill); background: var(--tile-tint); color: var(--text-primary); font: inherit; cursor: pointer; }

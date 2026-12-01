@@ -30,6 +30,11 @@ describe('button surface classification', () => {
       root.insertAdjacentHTML('beforeend', '<button>Cancel</button>');
       await Promise.resolve();
       expect(root.lastElementChild?.getAttribute('data-button-surface')).toBe('text');
+      // Kit markup owns its surfaces: unclassed buttons in the opening frame or a kit dialog are never tagged (N8c).
+      root.insertAdjacentHTML('beforeend', '<div class="lk-opening"><div class="lk-seg"><button>Sign in</button></div></div><dialog class="lk-dialog"><button>Recover</button></dialog>');
+      await Promise.resolve();
+      expect(root.querySelector('.lk-opening button')?.getAttribute('data-button-surface')).toBeNull();
+      expect(root.querySelector('.lk-dialog button')?.getAttribute('data-button-surface')).toBeNull();
     } finally {
       dispose();
       root.remove();

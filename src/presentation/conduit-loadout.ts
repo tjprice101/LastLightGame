@@ -188,6 +188,17 @@ function updateArrows(owned: HTMLElement): void {
   });
 }
 
+const pendingArrows = new Set<HTMLElement>();
+/** Updates the strip arrows on the next frame, so reading the strip's width never forces an extra layout mid-change. */
+function scheduleArrows(owned: HTMLElement): void {
+  if (pendingArrows.size === 0) requestAnimationFrame(() => {
+    const owners = Array.from(pendingArrows);
+    pendingArrows.clear();
+    for (const entry of owners) if (entry.isConnected) updateArrows(entry);
+  });
+  pendingArrows.add(owned);
+}
+
 /** Applies search, filters, sort and the equip target to every rendered loadout without account writes. */
 function applyLoadoutView(host: HTMLElement): void {
   host.querySelectorAll<HTMLElement>('[data-conduit-loadout]').forEach(loadout => {
@@ -216,12 +227,21 @@ function applyLoadoutView(host: HTMLElement): void {
           && (view.equipment === 'all' || (view.equipment === 'equipped') === equipped);
       }).sort((a, b) => compareRows(view.sort, target, a, b));
       const empty = owned.querySelector<HTMLElement>('[data-loadout-search-empty]');
-      if (list) [...matches, ...rows.filter(row => !matches.includes(row))].forEach(row => list.insertBefore(row, empty && empty.parentElement === list ? empty : null));
-      rows.forEach(row => { row.hidden = !matches.includes(row); });
+      const shown = new Set(matches);
+      if (list) {
+        // Move only the cards that are out of place: re-inserting every card re-laid out the whole strip on each
+        // refresh and made equipping stall (N10).
+        let cursor = list.firstElementChild;
+        for (const row of [...matches, ...rows.filter(row => !shown.has(row))]) {
+          if (row === cursor) { cursor = row.nextElementSibling; continue; }
+          list.insertBefore(row, cursor ?? (empty && empty.parentElement === list ? empty : null));
+        }
+      }
+      rows.forEach(row => { if (row.hidden === shown.has(row)) row.hidden = !shown.has(row); });
       const status = owned.querySelector<HTMLElement>('[data-loadout-search-status]');
       if (status) status.textContent = `Showing ${matches.length} of ${rows.length} Conduits`;
       if (empty) empty.hidden = matches.length > 0 || rows.length === 0;
-      updateArrows(owned);
+      scheduleArrows(owned);
     });
     applyTarget(loadout);
   });
@@ -344,7 +364,10 @@ export function bindConduitLoadout(host: HTMLElement, change?: (request: Conduit
     const list = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-loadout-list]') : null;
     if (!list || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || list.scrollWidth <= list.clientWidth) return;
     event.preventDefault();
-    list.scrollLeft += event.deltaY;
+    // Line and page wheels (Firefox, some mice) report small deltas; convert them to pixels. Instant, so quick
+    // consecutive steps add up instead of restarting a smooth animation.
+    const step = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? list.clientWidth : 1;
+    list.scrollLeft += event.deltaY * step;
   }, { passive: false });
   host.addEventListener('scroll', (event) => {
     const owned = event.target instanceof HTMLElement && event.target.matches('[data-loadout-list]') ? event.target.closest<HTMLElement>('[data-loadout-owned]') : null;
@@ -588,6 +611,21 @@ export function refreshConduitLoadout(host: HTMLElement, owner: string, name: st
   next.innerHTML = conduitLoadout(owner, name, element, account);
   const openDialogs = new Set(Array.from(current.querySelectorAll<HTMLDialogElement>('dialog[open]')).map(dialog => dialog.id));
   next.content.querySelectorAll<HTMLDialogElement>('dialog').forEach(dialog => { dialog.open = openDialogs.has(dialog.id); });
+  // Keep the strip's current order and visibility in the fresh markup, so the morph moves no cards and the view pass
+  // below moves only the ones whose sort position really changed (N10: moving every card made equipping stall).
+  const nextList = next.content.querySelector<HTMLElement>('[data-loadout-list]');
+  if (strip && nextList) {
+    const fresh = new Map(Array.from(nextList.querySelectorAll<HTMLElement>(':scope > [data-loadout-conduit]')).map(row => [row.dataset.loadoutConduit, row]));
+    const anchor = nextList.querySelector<HTMLElement>(':scope > [data-loadout-search-empty]');
+    strip.querySelectorAll<HTMLElement>(':scope > [data-loadout-conduit]').forEach(row => {
+      const twin = fresh.get(row.dataset.loadoutConduit);
+      if (!twin) return;
+      twin.hidden = row.hidden;
+      nextList.insertBefore(twin, anchor);
+    });
+    const liveEmpty = strip.querySelector<HTMLElement>(':scope > [data-loadout-search-empty]');
+    if (anchor && liveEmpty) anchor.hidden = liveEmpty.hidden;
+  }
   morphElement(current, next.innerHTML);
   current.querySelectorAll<HTMLDetailsElement>('[data-config-equipment]').forEach(details => {
     details.open = expandedConfigurations.includes(details.closest<HTMLElement>('[data-config-index]')?.dataset.configIndex);

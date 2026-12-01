@@ -6,7 +6,7 @@ import { formatStat } from '../content/combat';
 import { isRarity, type Rarity } from '../content/rarity';
 import { countUp, lusterSheen, staggerIn } from './luster';
 import { rarityFeedback } from './rarity-feedback';
-import { reducedMotion } from './settings';
+import { motionAllowed } from '../ui-kit/motion';
 import { bindConduitContribution, radiantConduitContributionMarkup } from './battle-conduit-contribution';
 
 const titleCase = (value: string) => value.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
@@ -64,13 +64,13 @@ export function radiantResultsMarkup(run: FrozenRadiantRun, canExit: boolean): s
       event.type === 'damage' ? event.healthLoss : event.type === 'heal' ? event.effective : event.amount : 0), 0);
   const incoming = run.journal.events.reduce((sum, event) =>
     sum + (event.type === 'damage' && event.source.kind === 'enemy' ? event.healthLoss : 0), 0);
-  const primary = (button: boolean) => button ? ' class="radiant-result-primary"' : '';
+  const primary = (button: boolean) => button ? ' class="lk-button radiant-result-primary" data-variant="primary"' : ' class="lk-button" data-variant="secondary"';
   return `<section class="radiant-results" data-outcome="${outcome}" role="dialog" aria-modal="true" aria-label="Saved battle results">
     ${run.quit ? '' : `<div class="radiant-result-aura" aria-hidden="true"><span></span>${Array.from({ length: 8 }, (_, index) =>
       `<i style="--ray:${index}"></i>`).join('')}</div>`}
     <header><div class="radiant-result-outcome"><p class="radiant-result-eyebrow">${identity.eyebrow}</p>
       <h2 data-radiant-result-heading tabindex="-1">${outcomeHeadings[outcome]}</h2></div>
-      <button type="button" data-radiant-result-dismiss>View battlefield</button></header>
+      <button type="button" class="lk-button" data-variant="quiet" data-radiant-result-dismiss>View battlefield</button></header>
     <p class="radiant-result-identity">${identity.title} · ${radiantEncounterLabel(run)}${complete ? ' · Activity complete' : ''}</p>
     <p class="radiant-result-note">${outcomeNotes[outcome]}${complete ? ' Every encounter in this activity is cleared.' : ''}</p>
     <div class="battle-result-rewards"><h3>Saved encounter rewards</h3>
@@ -97,7 +97,7 @@ const introWords: Record<Exclude<RadiantOutcome, 'paused'>, { text: string; dura
  * word ends naturally or is skipped; the returned cleanup removes it without revealing effects.
  */
 export function radiantResultIntro(results: HTMLElement, outcome: RadiantOutcome, onReveal: () => void): () => void {
-  if (outcome === 'paused' || reducedMotion() || !results.isConnected) { onReveal(); return () => {}; }
+  if (outcome === 'paused' || !motionAllowed() || !results.isConnected) { onReveal(); return () => {}; }
   const { text, durationMs } = introWords[outcome];
   const intro = document.createElement('div');
   intro.className = 'radiant-result-intro';
@@ -117,7 +117,7 @@ export function radiantResultIntro(results: HTMLElement, outcome: RadiantOutcome
     results.classList.remove('is-result-intro');
     if (reveal) onReveal();
   };
-  const motion = (): void => { if (reducedMotion()) end(true); };
+  const motion = (): void => { if (!motionAllowed()) end(true); };
   const timer = setTimeout(() => end(true), durationMs);
   intro.addEventListener('click', () => end(true));
   window.addEventListener('last-light-motion-change', motion);

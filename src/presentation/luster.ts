@@ -1,4 +1,4 @@
-import { reducedMotion } from './settings';
+import { motionAllowed } from '../ui-kit/motion';
 import './luster.css';
 
 /*
@@ -14,7 +14,7 @@ const noop = (): void => {};
 function watch(target: Element, cleanup: () => void): () => void {
   const observer = new MutationObserver(() => { if (!target.isConnected) cleanup(); });
   observer.observe(document.body, { childList: true, subtree: true });
-  const onMotion = (): void => { if (reducedMotion()) cleanup(); };
+  const onMotion = (): void => { if (!motionAllowed()) cleanup(); };
   window.addEventListener(MOTION_EVENT, onMotion);
   return () => { observer.disconnect(); window.removeEventListener(MOTION_EVENT, onMotion); };
 }
@@ -24,7 +24,7 @@ const sheens = new Map<HTMLElement, () => void>();
 /** A single gold sheen sweep across `target` (panel entry, primary-button hover, saved reward). */
 export function lusterSheen(target: HTMLElement, durationMs = 900): () => void {
   sheens.get(target)?.();
-  if (!target.isConnected || reducedMotion()) return noop;
+  if (!target.isConnected || !motionAllowed()) return noop;
   const sheen = document.createElement('span');
   sheen.className = 'luster-sheen';
   sheen.setAttribute('aria-hidden', 'true');
@@ -62,7 +62,7 @@ export function staggerIn(container: HTMLElement, selector?: string, options: St
   const items = selector
     ? Array.from(container.querySelectorAll<HTMLElement>(selector))
     : Array.from(container.children).filter((node): node is HTMLElement => node instanceof HTMLElement);
-  if (!container.isConnected || !items.length || reducedMotion()) return noop;
+  if (!container.isConnected || !items.length || !motionAllowed()) return noop;
   items.forEach((item, index) => {
     item.classList.add('luster-stagger-item');
     item.style.setProperty('--luster-index', String(Math.min(index, maxSteps)));
@@ -103,7 +103,7 @@ export function countUp(element: HTMLElement, options: CountUpOptions = {}): () 
   const { delayMs = 0, durationMs = 600 } = options;
   const final = element.textContent ?? '';
   const match = /^(\D*?)(\d{1,3}(?:,\d{3})+|\d+)(\D*)$/.exec(final);
-  if (!match || !element.isConnected || reducedMotion()) return noop;
+  if (!match || !element.isConnected || !motionAllowed()) return noop;
   const [, prefix, digits, suffix] = match;
   const target = Number(digits.replace(/,/g, ''));
   if (!Number.isSafeInteger(target) || target <= 0) return noop;

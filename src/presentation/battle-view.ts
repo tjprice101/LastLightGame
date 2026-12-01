@@ -14,16 +14,12 @@ import { type CharacterProgress } from '../content/progression';
 import { dungeonEncounter, type PlayableDungeon } from '../content/dungeons';
 import { commands, type Bindings, type Command } from '../game/hotkeys';
 import { attackFlair, attackPose } from './battle-effects';
-import './battle-cinematic.css';
 import { battleResults, celebrateBattleResults } from './battle-results';
 import { clearRarityFeedback } from './rarity-feedback';
-import './battle-results.css';
 import { portraitCue, portraitCutin } from './battle-cutin';
 import './battle-cutin.css';
-import './battle-ui.css';
-import './battle-focus.css';
 import { assetUrl } from './portrait';
-import { reducedMotion } from './settings';
+import { motionAllowed } from '../ui-kit/motion';
 import { battleSpeed } from './battle-speed';
 import { dragAction } from './battle-gesture';
 import { characterArt } from '../content/character-art';
@@ -46,7 +42,6 @@ import { type CapturedCharacter } from '../game/character-instances';
 import { machineRules, machineDropRatesText } from '../content/machines';
 import { warEncounter, warStageCount, warRulesText, type WarCharacterId } from '../content/elemental-war';
 import { storyEncounter, storyRules, storyRulesText } from '../content/story';
-import './battle-mono.css';
 import { buffSnapshot, type BattleBuffSnapshot } from '../game/battle-buffs';
 import { allyBuffs } from './ally-buffs';
 import { BattleVFXRunner } from '../vfx/battle-vfx-runner';
@@ -54,42 +49,8 @@ import { conduitRestartNotice, restartHistoricalConduitSession } from './conduit
 import { createAllyTargetPicker, nativeMarkerReadout, nativeStateReadout, needsAllyTarget } from './native-kit-presentation';
 import type { NativeView } from '../game/native-kits';
 
-export interface BattleSession { state: BattleState; log: string[]; runId: string; progress: CharacterProgress; teamProgress?: Partial<Record<StarterId, CharacterProgress>>; stageEvents: BattleEvent[]; entrancePending?: boolean; resultsVisible?: boolean }
-export interface BattleAuthorityResponse { session: BattleSession; result?: BattleResult }
-export interface BattleAuthority {
-  action(actorId: string, action: ActionId, targetId: string, cleanseChoice?: CleanseChoice): Promise<BattleAuthorityResponse>;
-  endTurn(): Promise<BattleAuthorityResponse>;
-  nextStage(): Promise<BattleAuthorityResponse>;
-  nextWave(): Promise<BattleAuthorityResponse>;
-  retry(): Promise<BattleAuthorityResponse>;
-}
-export function createSession(starterId: StarterId, progress: CharacterProgress = { level: 0, evolution: 1 }, dungeon?: { activity: CalamityActivityId; tier: CalamityTier } | { element: PlayableDungeon; stage: number } | { mode: InfusionModeId; stage: number } | { character: WarCharacterId; stage: number } | { storyStage: number } | { oblivionStage: number },
-  team?: { ids: readonly string[]; progress: Partial<Record<StarterId, CharacterProgress>>; equipment?: ConduitLoadouts; captures?: readonly CapturedCharacter[]; upgrades?: ConduitUpgrades; masters?: MasterLoadouts }): BattleSession {
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-  const ids = team?.ids ?? [starterId];
-  const teamProgress = structuredClone(team?.progress ?? { [starterId]: progress });
-  const equipment = structuredClone(team?.equipment ?? {});
-  const upgrades = structuredClone(team?.upgrades ?? {});
-  for (const id of ids) if (isStarterId(id) && !teamProgress[id]) throw new Error('Squad character progress is missing.');
-  return {
-    state: withMasterLoadouts(dungeon ? 'activity' in dungeon ? createCalamityBattle(dungeon.activity, dungeon.tier, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades)
-      : 'storyStage' in dungeon ? createStoryBattle(dungeon.storyStage, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades)
-      : 'character' in dungeon ? createWarBattle(dungeon.character, dungeon.stage, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades)
-      : 'mode' in dungeon ? createInfusionBattle(dungeon.mode, dungeon.stage, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades)
-      : 'oblivionStage' in dungeon ? createOblivionBattle(dungeon.oblivionStage, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades)
-      : createDungeonBattle(dungeon.element, dungeon.stage, seed, starterId, progress, ids, teamProgress, equipment, team?.captures, upgrades) : createBattle(seed, ids, teamProgress, equipment, team?.captures, upgrades), team?.masters),
-    runId: crypto.randomUUID(), progress: { ...progress }, teamProgress, stageEvents: [], entrancePending: true,
-    log: [dungeon && 'activity' in dungeon ? `Calamity EX+${dungeon.tier} ready. ${calamityEncounter(dungeon.activity, dungeon.tier).description} Victory grants one sealed chest; open it in Inventory.`
-      : dungeon && 'mode' in dungeon && dungeon.mode === 'machines' ? `Awaken the Machines ready. ${machineRules.stages} stages. ${machineDropRatesText} One enemy can drop multiple Conduits. Later stages drop more Broken Mechanical Components. Prismatica; no captures, evolution materials or Null-Prismatica.`
-      : dungeon && 'mode' in dungeon && dungeon.mode === 'treasury' ? 'Crownfall Treasury ready. Defeats grant Prismatica and roll 50% capture chance; no material or Null-Prismatica drops.'
-      : dungeon && 'mode' in dungeon && dungeon.mode === 'sanctuary' ? 'Rosethorn Sanctuary ready. Defeats grant Prismatica and Null-Prismatica, with a 50% capture chance; no materials.'
-      : dungeon && 'mode' in dungeon && dungeon.mode === 'roses' ? 'Passion of Crimson Roses ready. Rosethorn materials and Prismatica per kill; 50% captures only at enemy levels 120 or below. No Null-Prismatica or clear bonus.'
-      : dungeon && 'character' in dungeon ? `Elemental War ready. ${warRulesText}`
-      : dungeon && 'storyStage' in dungeon ? `Story ready. ${storyRulesText}`
-      : dungeon && 'oblivionStage' in dungeon ? 'Gates of Oblivion ready. Defeat constructs for Calamity materials and Fragment of Rise; no captures or Null-Prismatica.'
-      : dungeon ? 'Dungeon ready. Defeated enemies grant level-scaled Prismatica and materials.' : 'Squad Training ready at wave 1. Prismatica drops increase with enemy level.'],
-  };
-}
+export { createSession, type BattleSession, type BattleAuthority, type BattleAuthorityResponse } from './battle-session';
+import { createSession, type BattleSession, type BattleAuthority, type BattleAuthorityResponse } from './battle-session';
 
 function definition(unit: Combatant): { art: string | null; color: string } {
   if (unit.side === 'ally' && isStarterId(unit.definitionId)) {
@@ -127,7 +88,7 @@ export class BattleView {
     for (const animation of this.animations) animation.updatePlaybackRate(battleSpeed());
   };
   private onMotion = (): void => {
-    if (reducedMotion()) {
+    if (!motionAllowed()) {
       this.vfxRunner?.clear();
       for (const animation of this.animations) animation.cancel();
     }
@@ -176,7 +137,7 @@ export class BattleView {
       if (this.disposed) return;
       const units = Array.from(this.host.querySelectorAll<HTMLElement>('.battle-unit'));
       const frames = units.map((unit) => entranceFrames(unit.dataset.side ?? '', unit.getBoundingClientRect(), innerWidth));
-      if (!reducedMotion()) {
+      if (motionAllowed()) {
         // Start all animations before removing the pre-entry hiding class.
         const animations = units.map((unit, index) => this.play(unit, frames[index], 650 + index * 70));
         this.host.classList.remove('battle-entering');
@@ -456,7 +417,7 @@ export class BattleView {
             this.showTurnCue('Enemy turn');
             enemyCueShown = true;
           }
-          if (reducedMotion() && entry.kind !== 'reward') continue;
+          if (!motionAllowed() && entry.kind !== 'reward') continue;
           const impacts = entry.kind === 'attack' ? impactEvents(result.events, index) : [];
           const effectTargets = entry.kind === 'attack'
             ? attackEffectTargets(entry, impacts.map(index => result.events[index]),
@@ -508,7 +469,7 @@ export class BattleView {
     cue.setAttribute('role', 'status');
     cue.textContent = message;
     this.host.append(cue);
-    void this.play(cue, reducedMotion() ? [{ opacity: 1 }, { opacity: 1 }] : [
+    void this.play(cue, !motionAllowed() ? [{ opacity: 1 }, { opacity: 1 }] : [
       { opacity: 0, transform: 'translateY(-8px)' },
       { opacity: 1, transform: 'translateY(0)', offset: .15 },
       { opacity: 1, offset: .75 },
@@ -547,11 +508,11 @@ export class BattleView {
       burst.style.left = `${Math.max(Math.min(layout.spread, innerWidth / 2), Math.min(innerWidth - layout.spread, bounds.x + bounds.width / 2))}px`;
       burst.style.top = `${Math.max(Math.min(layout.top, innerHeight / 2), Math.min(innerHeight - layout.bottom, bounds.y + bounds.height * .8))}px`;
       try {
-        if (!reducedMotion()) await this.play(art, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px) scale(.95)' }], 280);
+        if (motionAllowed()) await this.play(art, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px) scale(.95)' }], 280);
         if (this.disposed) return;
         source.classList.add('fallen');
         this.host.append(burst);
-        if (reducedMotion()) await this.play(burst, [{ opacity: 1 }, { opacity: 1 }], 650);
+        if (!motionAllowed()) await this.play(burst, [{ opacity: 1 }, { opacity: 1 }], 650);
         else await Promise.all(Array.from(burst.children).map(async (drop) => {
           if (!(drop instanceof HTMLElement)) throw new Error('Loot stack element is invalid.');
           const duration = Number(drop.dataset.pickupDuration);
@@ -573,7 +534,7 @@ export class BattleView {
       const combatant = [...this.session.state.allies, ...this.session.state.enemies].find((unit) => unit.id === entry.source);
       if (!combatant) throw new Error('Attack effect combatant is missing.');
       const cue = portraitCue(combatant, entry);
-      if (cue && !reducedMotion()) {
+      if (cue && motionAllowed()) {
         const visual = definition(combatant);
         const panel = portraitCutin(combatant, cue, visual.art, visual.color);
         this.host.append(panel);
@@ -586,7 +547,7 @@ export class BattleView {
             { opacity: 0, transform: 'translateX(0) scale(1)' },
           ], cue.duration);
         } finally { panel.remove(); }
-        if (this.disposed || reducedMotion()) return;
+        if (this.disposed || !motionAllowed()) return;
       }
       const flair = attackFlair(combatant, entry.action, entry.enhancedAttack);
       const support = [...this.session.state.allies, ...this.session.state.enemies]
@@ -606,8 +567,8 @@ export class BattleView {
         { transform: 'translate(0,0) scale(1)' },
         { transform: pose },
       ], flair.windup);
-      if (this.disposed || reducedMotion()) return;
-      const vfxPromise = this.vfxRunner && !reducedMotion()
+      if (this.disposed || !motionAllowed()) return;
+      const vfxPromise = this.vfxRunner && motionAllowed()
         ? this.vfxRunner.playAttackVFX({
             combatantId: combatant.definitionId,
             element: combatant.element,

@@ -10,12 +10,19 @@
 .lk-sheet-lead strong { font-family: var(--display-font); letter-spacing: .04em; color: var(--text-primary); }
 
 /* Sections flow into a grid; the wrappers between them step aside. */
-.lk-sheet .info-character { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-2); }
+/* Short cards (Stats, Leader, Passive) share a row; dense flow lets them fill the holes beside one another, while the
+   wide sections (Skill stats, Skills, Convergent Light, Conduits, disclosures) take a whole row each, so no tier card
+   or value column is ever squeezed. */
+.lk-sheet { container: sheet / inline-size; }
+.lk-sheet .info-character { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); grid-auto-flow: row dense; align-items: start; gap: var(--space-2); }
 .lk-sheet .info-character > .info-sheet,
 .lk-sheet .info-character > .info-sheet > .info-sheet { display: contents; }
 .lk-sheet .info-section { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); }
 .lk-sheet .info-section > h2, .lk-sheet .info-section > h3 { margin: 0 0 var(--space-2); font-family: var(--display-font); font-size: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; }
 .lk-sheet [data-info-section="profile"],
+.lk-sheet [data-info-section="skill-stats"],
+.lk-sheet [data-info-section="skills"],
+.lk-sheet [data-info-section="flares"],
 .lk-sheet [data-info-section="equipment"],
 .lk-sheet .info-character > details { grid-column: 1 / -1; }
 
@@ -27,8 +34,19 @@
 .lk-sheet .info-profile { display: grid; gap: var(--space-1); }
 .lk-sheet .info-label { margin: 0; font-size: var(--ui-label); color: var(--text-secondary); }
 
-/* Label / value rows: tight, the value right-aligned. */
+/* Label / value rows: tight, the value right-aligned. Skill stats carry sentences, so their value reads left to
+   right beside a fixed label column. */
 .lk-sheet .info-stat-table > div { gap: var(--space-2); padding-block: var(--space-1); }
+.lk-sheet .radiant-skill-stats > div { grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); }
+.lk-sheet .radiant-skill-stats dd { text-align: left; }
+
+/* Skills side by side; the three Convergent Light tiers side by side, each wide enough for its text. */
+.lk-sheet [data-info-section="skills"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2); }
+.lk-sheet [data-info-section="skills"] > h3 { grid-column: 1 / -1; }
+.lk-sheet [data-info-section="skills"] article { margin: 0; }
+.lk-sheet .info-flare-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-2); }
+.lk-sheet .info-flare-grid article { margin: 0; }
+.lk-sheet .info-section .info-price { text-align: left; }
 .lk-sheet .info-stat-table dt { font-size: var(--ui-label); }
 .lk-sheet .info-stat-table dd { font-size: var(--ui-label); }
 

@@ -128,7 +128,7 @@
   :root { --ui-display: 26px; --ui-title: 21px; --ui-section: 17px; --ui-body: 15px; --card-padding: var(--space-3); }
 }
 body, button, input, select, textarea { font-family: var(--ui-font); font-weight: 600; font-variant-numeric: lining-nums; }
-:is(.game-dialog, .information-modal, .selection-modal, .reward-screen, .ll-dialog) h2 { font-family: var(--display-font); letter-spacing: .02em; }
+:is(.game-dialog, .information-modal, .selection-modal, .reward-screen) h2 { font-family: var(--display-font); letter-spacing: .02em; }
 
 .info-sheet, .info-catalog { display: grid; min-width: 0; gap: var(--space-4); }
 .info-catalog { text-align: left; }
@@ -273,7 +273,8 @@ select[data-selection-source] { display: none !important; }
 .captured-equipment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
 .captured-equipment h4 { grid-column: 1 / -1; }
 .battle-screen .battle-menu .battle-utilities > section { width: 100%; }
-#app *, #app #battle-root * {
+/* The kit wordmark (Title, N8c) keeps its display font; `:where` leaves the specificity unchanged. */
+#app *:where(:not(.lk-title-name, .lk-title-name *)), #app #battle-root * {
   font-family: var(--ui-font);
   font-weight: 600;
 }

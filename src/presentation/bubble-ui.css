@@ -342,42 +342,6 @@ html body :is(#app, .game-dialog, .online-account) :is(input[type="search"], inp
 html body :is(#app, .game-dialog, .online-account) :is(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input:not([type])):focus { outline: none !important; border-color: var(--accent, #ddd) !important; box-shadow: inset 0 2px 8px #0007, 0 0 0 3px color-mix(in srgb, var(--accent, #ddd) 30%, transparent), 0 0 22px var(--bubble-faint, #fff2) !important; }
 /* Help / Information drawers: transparent heading, uniform topic rows */
 html body :is(.information-modal) .drawer-heading { background: transparent !important; box-shadow: none !important; }
-/* Primary buttons: Jewel & Gold (D-463) */
-html body .shell .ll-button--primary:not(#_) { background: var(--gild-fill) !important; color: var(--gild-ink) !important; border: 1px solid var(--gild-light) !important; box-shadow: var(--gild-inner), inset 0 -6px 12px #5a3a0f40, var(--glow-gild), 0 10px 26px #0007 !important; animation: bubble-pearl-breathe 3.6s ease-in-out infinite; }
-html body .shell .ll-button--primary:not(#_)::before { background: linear-gradient(180deg, #ffffffd9, #ffffff00) !important; opacity: .7 !important; }
-html body .shell .ll-button--primary:not(#_):hover { box-shadow: var(--gild-inner), inset 0 -6px 12px #5a3a0f40, 0 0 0 1px var(--gild-light), 0 0 32px #f7e3a173, 0 12px 30px #0008 !important; }
-@keyframes bubble-pearl-breathe { 0%, 100% { filter: drop-shadow(0 0 0 #f7e3a100); } 50% { filter: drop-shadow(0 0 12px #f7e3a14d); } }
-html[data-motion="reduced"] .shell .ll-button--primary { animation: none !important; }
-/* Online account, Master chest and other React dialogs (.ll-dialog): Jewel & Gold glass (D-468). */
-html body dialog.ll-dialog:not(#_) { border-radius: var(--radius-lg) !important; border: 1px solid var(--gild-line) !important; background: radial-gradient(80% 60% at 20% 0%, #f7e3a114, transparent 60%), linear-gradient(160deg, var(--surface-raised), var(--surface-base) 70%) !important; box-shadow: var(--gild-inner), 0 30px 90px #000a, 0 0 60px #c9953b14 !important; backdrop-filter: blur(14px); }
-html body dialog.ll-dialog[open]:not(#_) { animation: bubble-dialog-pop .5s cubic-bezier(.2,1.4,.4,1) both; }
-@keyframes bubble-dialog-pop { from { opacity: 0; transform: scale(.9) translateY(14px); } }
-html[data-motion="reduced"] dialog.ll-dialog[open] { animation: none !important; }
-html body dialog.ll-dialog .ll-account-tabs:not(#_) { border-radius: 99px !important; padding: 4px !important; border: 1px solid var(--gild-hairline) !important; background: var(--surface-inset) !important; gap: 4px !important; }
-html body dialog.ll-dialog .ll-account-tabs .ll-button:not(#_) { border-radius: 99px !important; justify-content: center !important; justify-items: center !important; text-align: center !important; background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; color: var(--text-secondary) !important; padding-inline: 12px !important; }
-html body dialog.ll-dialog .ll-account-tabs .ll-button:not(#_)::before, html body dialog.ll-dialog .ll-account-tabs .ll-button:not(#_)::after { display: none !important; }
-html body dialog.ll-dialog .ll-account-tabs .ll-button[aria-pressed="true"]:not(#_) { background: #e0b45a24 !important; border-color: var(--gild-mid) !important; color: var(--gild-light) !important; box-shadow: var(--gild-inner) !important; }
-html body dialog.ll-dialog .ll-close:not(#_) { border-radius: 50% !important; }
-html body dialog.ll-dialog input:not(#_) { min-height: 44px; border-radius: 99px !important; padding: 0 18px !important; border: 1px solid var(--gild-line) !important; background: var(--surface-inset) !important; box-shadow: inset 0 2px 8px #0008 !important; color: var(--text-primary) !important; }
-html body dialog.ll-dialog input:not(#_):focus { outline: none !important; border-color: var(--gild-light) !important; box-shadow: inset 0 2px 8px #0008, 0 0 0 3px #f7e3a133, 0 0 20px #f7e3a11f !important; }
-html body dialog.ll-dialog .ll-button:not(.ll-button--primary):not(.ll-close):not(.ll-master-option):not(.ll-account-tabs > .ll-button):not(#_) { border-radius: 99px !important; border-color: var(--gild-line) !important; background: var(--glass-raised) !important; color: var(--text-primary) !important; }
-html body dialog.ll-dialog select:not(#_) { border: 1px solid var(--gild-line) !important; border-radius: 99px !important; background: var(--surface-inset) !important; color: var(--text-primary) !important; }
-html body dialog.ll-dialog .ll-button--primary:not(#_) { border-radius: 99px !important; justify-content: center !important; justify-items: center !important; text-align: center !important; background: var(--gild-fill) !important; color: var(--gild-ink) !important; border: 1px solid var(--gild-light) !important; box-shadow: var(--gild-inner), var(--glow-gild), 0 10px 26px #0007 !important; }
-/* Starter selection: element-tinted glass bubbles */
-/* Opening starter pick: Jewel & Gold (D-463). Element colour stays the accent. */
-html body .ll-starter-selection .ll-starter-card:not(#_) { border-radius: var(--radius-lg) !important; overflow: hidden; border: 1px solid var(--gild-line) !important; background: radial-gradient(70% 55% at 50% 42%, color-mix(in srgb, var(--element) 24%, transparent), transparent 70%), linear-gradient(160deg, var(--glass-raised), var(--glass-panel) 55%, #0000002e), var(--surface-base) !important; box-shadow: var(--shadow-panel) !important; animation: bubble-starter-bob 6s ease-in-out infinite; transition: transform var(--motion-nav) var(--ease-out-back), box-shadow var(--motion-nav), border-color var(--motion-nav) !important; }
-html body .ll-starter-selection .ll-starter-card:nth-child(2) { animation-delay: -2s; }
-html body .ll-starter-selection .ll-starter-card:nth-child(3) { animation-delay: -4s; }
-@keyframes bubble-starter-bob { 50% { translate: 0 -6px; } }
-html body .ll-starter-selection .ll-starter-card:not(#_):hover:not(:disabled) { transform: scale(1.03); border-color: var(--gild-mid) !important; box-shadow: var(--gild-inner), 0 0 36px color-mix(in srgb, var(--element) 35%, transparent), 0 24px 60px #0008 !important; }
-html body .ll-starter-selection .ll-starter-card[aria-pressed="true"]:not(#_) { border-color: var(--gild-light) !important; color: var(--text-primary) !important; -webkit-text-fill-color: currentColor; box-shadow: var(--gild-inner), 0 0 0 2px var(--gild-core), 0 0 54px color-mix(in srgb, var(--element) 45%, transparent), 0 24px 60px #0008 !important; background: radial-gradient(70% 55% at 50% 42%, color-mix(in srgb, var(--element) 34%, transparent), transparent 70%), linear-gradient(160deg, var(--glass-raised), var(--glass-panel) 55%, #0000002e), var(--surface-raised) !important; }
-html body .ll-starter-selection .ll-starter-card .ll-starter-mark:not(#_) { margin: 4px auto 14px !important; padding: 6px 22px !important; border: 1px solid var(--gild-line) !important; border-radius: var(--radius-pill) !important; background: color-mix(in srgb, var(--element) 14%, transparent) !important; width: max-content; }
-html body .ll-starter-selection .ll-starter-card[aria-pressed="true"] .ll-starter-mark:not(#_) { background: var(--gild-fill) !important; color: var(--gild-ink) !important; border-color: var(--gild-light) !important; box-shadow: var(--glow-gild); }
-html body .ll-starter-selection .ll-starter-detail:not(#_) { border-radius: var(--radius-lg) !important; border: 1px solid var(--gild-line) !important; border-top: 2px solid var(--gild-mid) !important; background: radial-gradient(80% 60% at 20% 0%, color-mix(in srgb, var(--element) 18%, transparent), transparent 65%), linear-gradient(160deg, var(--glass-raised), var(--glass-panel) 55%, #0000002e), var(--surface-base) !important; box-shadow: var(--shadow-panel) !important; transition: border-color var(--motion-reveal), background var(--motion-reveal); }
-html body .ll-starter-selection .ll-starter-detail .ll-button--primary:not(#_) { border-radius: var(--radius-pill) !important; justify-content: center !important; background: var(--gild-fill) !important; color: var(--gild-ink) !important; border: 1px solid var(--gild-light) !important; box-shadow: var(--gild-inner), var(--glow-gild), 0 10px 26px #0007 !important; }
-html body .ll-starter-selection .ll-starter-detail .ll-button--primary:disabled:not(#_) { opacity: .45; box-shadow: none !important; }
-html[data-motion="reduced"] .ll-starter-selection .ll-starter-card { animation: none !important; }
-html body .ll-starter-selection .ll-starter-card[aria-pressed="true"]:not(#_)::before, html body .ll-starter-selection .ll-starter-card:not(#_)::after { display: none !important; }
 /* Conduit Archive: single-row filters, compact rarity pills */
 @media (min-width: 961px) {
   html body #app .archive-conduit-filters { grid-template-columns: minmax(260px, 2.4fr) repeat(3, minmax(170px, 1fr)) auto !important; align-items: end !important; }
@@ -475,11 +439,11 @@ html body #app .sanctuary-shell .ref-ability-buttons:not(#_) > button[data-infor
 
 /* ---------- Close buttons: fixed hit box (polish) ---------- */
 /* Hover never moves or scales a close X, so its target always sits exactly under the visible circle. */
-html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_), html body .ll-ui .ll-close:not(#_) {
+html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_) {
   position: relative; z-index: 2; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
   padding: 0 !important; margin-block: 0 !important; display: grid !important; place-items: center !important; border-radius: 50% !important;
   font: 700 24px/1 var(--ui-font) !important; letter-spacing: 0 !important; text-indent: 0 !important; transform: none !important; translate: none !important; scale: none !important; }
-html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_):is(:hover, :active), html body .ll-ui .ll-close:not(#_):is(:hover, :active) { transform: none !important; filter: brightness(1.18); }
+html body :is(.information-modal, .selection-modal, .game-dialog, .battle-menu, #battle-root) .drawer-close:not(#_):is(:hover, :active) { transform: none !important; filter: brightness(1.18); }
 html body :is(.information-modal, .selection-modal, .game-dialog) .drawer-heading > :not(.drawer-close) { min-width: 0; }
 
 /* Squad member picker: art panel with the caption below it, never over the art (D-433 polish). */

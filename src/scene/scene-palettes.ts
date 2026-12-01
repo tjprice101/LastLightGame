@@ -36,16 +36,21 @@ interface ScreenScene {
   /** `scene`: the squad leader's element scene and colours replace this entry. `tint`: this scene keeps its
    * shapes and takes the leader element's colours. */
   leader?: 'scene' | 'tint';
+  /** The interface accent when it differs from the scene's light: the Title keeps its gold orbits while the
+   * interface takes starlight, because gold is only trim (D-498 step N8c). A focus still overrides it. */
+  interfaceAccent?: string;
 }
 const working = .25, hub = .45;
+/** Pale starlight, the accent of Home before a leader exists; the opening's interface accent (N8c). */
+const starlightAccent = '#cfd6ff';
 const sanctuary: ScreenScene = { scene: 'sanctuary', palette: sanctuaryPalette, intensity: hub };
 const vault: ScreenScene = { scene: 'vault', palette: scenePalette('#10143a', '#2f4396', '#e0b45a', '#8fd0ff'), intensity: working };
 const expanse: ScreenScene = { scene: 'expanse', palette: scenePalette('#0a1c4a', '#1f5f9c', '#a9dccb', '#c9a8ff'), intensity: working };
 
 /** `battle` has no entry: the backdrop sleeps while a battle owns the screen. */
 export const screenScenes: Readonly<Record<Exclude<AmbientScreen, 'battle'>, ScreenScene>> = {
-  title: sanctuary,
-  selection: sanctuary,
+  title: { ...sanctuary, interfaceAccent: starlightAccent },
+  selection: { ...sanctuary, interfaceAccent: starlightAccent },
   home: { scene: 'hub', palette: hubPalette, intensity: hub, leader: 'tint' },
   settings: { ...sanctuary, intensity: working },
   summon: { scene: 'astral', palette: scenePalette('#140c40', '#4a2fb0', '#c9b8ff', '#ff9de0'), intensity: hub },
@@ -91,5 +96,6 @@ function hexFromRgb(rgb: Rgb): string {
  */
 export function accentFor(screen: AmbientScreen, leader: ElementId | null, focus: SceneFocus | null = null): string {
   if (screen === 'battle') return leader ? elementAccents[leader] : neutralAccent;
-  return hexFromRgb(sceneFor(screen, leader, focus)!.palette.accent);
+  const own = focus ? undefined : screenScenes[screen].interfaceAccent;
+  return own ?? hexFromRgb(sceneFor(screen, leader, focus)!.palette.accent);
 }

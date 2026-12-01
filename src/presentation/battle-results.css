@@ -36,9 +36,9 @@
 }
 .battle-screen .battle-feedback > #battle-error:empty { display: none; }
 .battle-screen .battle-feedback > #battle-error.is-fading { opacity: 0; }
-html[data-motion="reduced"] .battle-feedback > #battle-error { transition: none; }
+:root[data-motion-effective="reduced"] .battle-feedback > #battle-error { transition: none; }
 @keyframes result-arrival { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-html[data-motion="reduced"] .battle-results { animation: none; }
+:root[data-motion-effective="reduced"] .battle-results { animation: none; }
 @media (max-width: 700px) {
   .battle-result-title { flex-wrap: wrap; gap: 4px; }
   .battle-result-actions { align-items: stretch; flex-direction: column; gap: 4px; }

@@ -31,4 +31,4 @@
   .radiant-client-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .radiant-client-tabs button { padding-inline: 8px; }
 }
-html[data-motion="reduced"] .radiant-client-heading, html[data-motion="reduced"] .radiant-client-panel { animation: none; }
+:root[data-motion-effective="reduced"] .radiant-client-heading, :root[data-motion-effective="reduced"] .radiant-client-panel { animation: none; }

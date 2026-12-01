@@ -224,4 +224,19 @@ describe('actual Radiant action-to-reward and progression authority', () => {
       expect(() => validateRadiantRunResponse(invalid)).toThrow();
     }
   });
+  it('reloads saved Conduit charge attribution kept in tenths, including float noise (owner lockout 2026-12-01)', () => {
+    const entry = step(fixture(), { kind: 'start', activity: { kind: 'story', stage: 1 },
+      calibration: 'radiant-pressure-v2' }).snapshot;
+    const run = entry.state.radiantStudy!;
+    const charge = (gained: unknown) => ({ type: 'charge', bearerId: 'ember', personal: 37.2, bonusRolls: 0, bonusOffered: 0,
+      gained, gearSource: { kind: 'gear', bearerId: 'ember', conduitId: 'twinpulse-bellows' } });
+    for (const gained of [14, 14.000000000000004, 4.8, 0.1]) {
+      const saved = structuredClone(run); saved.journal.events.push(charge(gained) as never);
+      expect(() => validateFrozenRadiantRun(saved)).not.toThrow();
+    }
+    for (const gained of [0, -1, 0.05, Number.NaN, Infinity, '14']) {
+      const saved = structuredClone(run); saved.journal.events.push(charge(gained) as never);
+      expect(() => validateFrozenRadiantRun(saved)).toThrow('Invalid saved Radiant encounter');
+    }
+  });
 });

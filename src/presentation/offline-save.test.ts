@@ -88,7 +88,7 @@ describe('offline save presentation', () => {
 
   it('retains all four explicit actions and an accessible status', () => {
     const html = renderToStaticMarkup(createElement(OfflineSavePanel, { onChanged: () => {} }));
-    for (const label of ['Save', 'Export Save File', 'Load Save File', 'Delete Save Data']) expect(html).toContain(`>${label}</button>`);
+    for (const label of ['Save', 'Export Save File', 'Load Save File', 'Delete Save Data']) expect(html).toContain(`>${label}</span></button>`);
     expect(html).toContain('role="status"');
   });
 });

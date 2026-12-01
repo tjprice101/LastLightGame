@@ -27,7 +27,7 @@ describe('Organized opening starter selection', () => {
     await act(async () => root.render(<StarterSelection {...callbacks} />));
     expect(host.querySelectorAll('[data-starter]')).toHaveLength(3);
     expect(host.querySelector<HTMLButtonElement>('#begin')?.disabled).toBe(true);
-    expect(host.querySelector('.ll-starter-story')).toBeNull();
+    expect(host.querySelector('.lk-starter-story')).toBeNull();
     expect(host.querySelectorAll('.character-rating')).toHaveLength(1);
     for (const starter of availableStarters) expect(host.textContent).toContain(starter.role);
     expect(localStorage.length).toBe(0);
@@ -60,10 +60,10 @@ describe('Organized opening starter selection', () => {
   it('cascades the cards on mount, sheens only on a player pick, and stays static under Reduce motion (D-463)', async () => {
     const callbacks = props();
     await act(async () => root.render(<StarterSelection {...callbacks} initialSelected="ember" />));
-    expect(host.querySelectorAll('.ll-starter-card.luster-stagger-item')).toHaveLength(3);
+    expect(host.querySelectorAll('.lk-starter-card.luster-stagger-item')).toHaveLength(3);
     expect(host.querySelector('.luster-sheen')).toBeNull();
     await act(async () => host.querySelector<HTMLButtonElement>('[data-starter="tide"]')!.click());
-    expect(host.querySelector('.ll-starter-detail .luster-sheen')?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.lk-starter-detail .luster-sheen')?.getAttribute('aria-hidden')).toBe('true');
     await act(async () => root.unmount());
     root = createRoot(host);
     document.documentElement.dataset.motion = 'reduced';
@@ -73,6 +73,25 @@ describe('Organized opening starter selection', () => {
       expect(host.querySelector('.luster-stagger-item')).toBeNull();
       expect(host.querySelector('.luster-sheen')).toBeNull();
     } finally { delete document.documentElement.dataset.motion; }
+  });
+
+  it('builds the kit screen: one heading, element-lit art cards and a detail panel that follows the pick (N8c)', async () => {
+    const callbacks = props();
+    await act(async () => root.render(<StarterSelection {...callbacks} />));
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+    expect(host.querySelector('.lk-screen .lk-screen-body .lk-starter-grid')).not.toBeNull();
+    for (const starter of availableStarters) {
+      const card = host.querySelector<HTMLElement>(`[data-starter="${starter.id}"]`)!;
+      expect(card.classList).toContain('lk-card');
+      expect(card.dataset.accent).toBe(starter.elementId);
+      expect(card.dataset.state).toBe('actionable');
+    }
+    expect(host.querySelector('.lk-starter-detail')?.hasAttribute('data-accent')).toBe(false);
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-starter="sprout"]')!.click());
+    expect(host.querySelector<HTMLElement>('[data-starter="sprout"]')!.dataset.state).toBe('selected');
+    expect(host.querySelector<HTMLElement>('.lk-starter-detail')!.dataset.accent).toBe('botanic');
+    expect(host.querySelector('#begin')?.getAttribute('data-variant')).toBe('primary');
+    expect(host.querySelector('[class^="ll-"], [class*=" ll-"]')).toBeNull();
   });
 
   it('restores the selected starter after Player info and invokes its navigation callback', async () => {

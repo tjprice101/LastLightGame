@@ -27,7 +27,7 @@ import { bindCreatureGlossary } from './presentation/creature-glossary';
 import { archives, bindArchives } from './presentation/archives';
 import { getStarter, isStarterId, type StarterId } from './content/starters';
 import { liveRadiantCalibrationId } from './content/enemy-calibration';
-import { characterCopyManagement, squadHub, bindSquadPreview, squadSelectionFromForm } from './presentation/roster';
+import { bindSquadPreview, squadSelectionFromForm } from './presentation/roster';
 import { summonHub, bindSummonRates } from './presentation/summon-screen';
 import { Journey } from './game/flow';
 import { SAVE_KEY } from './game/profile';
@@ -60,7 +60,7 @@ import { createSceneBackdrop } from './scene/scene-backdrop';
 import { createSceneContext } from './scene/scene-context';
 import { applyMotion, loadMotion, saveMotion, reducedMotion, type MotionPreference } from './presentation/settings';
 import { commands, defaultBindings, loadBindings, saveBindings, validateBindings } from './game/hotkeys';
-import { BattleView, createSession, type BattleSession, type BattleAuthority, type BattleAuthorityResponse } from './presentation/battle-view';
+import { createSession, type BattleSession, type BattleAuthority, type BattleAuthorityResponse } from './presentation/battle-session';
 import { RadiantSession, radiantLogStorage } from './online/battle-session';
 import { LocalRadiantTransport } from './online/battle-local';
 import { readRadiantStudy } from './online/battle-transport';
@@ -69,7 +69,7 @@ import { RadiantBattleView } from './presentation/battle-screen';
 import { GpuBattleEffects } from './vfx/gpu-effects';
 import { restartHistoricalConduitSession } from './presentation/conduit-compatibility';
 import { assertActivityAccess } from './game/activity-access';
-import { characterHub, characterInformation, homeHub, inventoryHub, isCharacterTab, updateCharacterTab, updateEvolutionSelection } from './presentation/hub';
+import { inventoryHub, isCharacterTab, updateCharacterTab, updateEvolutionSelection } from './presentation/hub';
 import { bindInventory, defaultInventorySections, defaultInventoryFilters, inventorySections, inventoryFilters, type InventoryFilters, type InventorySections, type InventoryTab } from './presentation/inventory';
 import { loadAccount, ownedProgress, equippedSquad, ownedCharacters, setSquad, summonCharacter, summonCharacters, multiSummonCount, purchaseExchangeMaterial, saveAccountRewards, unlockedStage, unlockedInfusionStage, unlockedOblivionStage, upgradeCharacter, evolutionFodderOptions, creatureSaleOffer, sellCurrencyCreature, type Account, type SummonDraw, ascendCharacter } from './game/account';
 import { getCreature } from './content/creatures';
@@ -86,7 +86,7 @@ import { bindEnemyStrength } from './presentation/enemy-strength';
 import { bindStoryNavigation } from './presentation/story';
 import { storyEncounter, storyRules } from './content/story';
 import { unlockedStoryStage } from './game/account';
-import { isMenuPage, sanctuaryHeader, sanctuaryContext, sanctuaryDestination, sanctuaryRail, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
+import { isMenuPage, sanctuaryHeader, sanctuaryDestination, sanctuaryRail, sanctuaryHelpDialog, type MenuPage, type TeamArea } from './presentation/sanctuary';
 import { MenuHistory } from './presentation/menu-history';
 import { gameChoose, gameConfirm, gameDialogPending, escapeDialogText } from './presentation/game-dialog';
 import { bindCreatureBulkSale } from './presentation/creature-bulk-sale';
@@ -177,6 +177,7 @@ import './ui-kit/screens/loot.css';
 import './ui-kit/screens/reward.css';
 import './ui-kit/screens/social.css';
 import './ui-kit/screens/settings.css';
+import './ui-kit/screens/opening.css';
 import './ui-kit/legacy-host.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
@@ -227,7 +228,6 @@ let bindings = { ...defaultBindings };
 let hotkeyError = '';
 let battleSession: BattleSession | null = null;
 let masterOpening = false;
-let battleView: BattleView | null = null;
 let fractalis: number | null = null;
 let account: Account | null = null;
 let walletError = '';
@@ -707,9 +707,8 @@ function showError(message: string, tone: ToastTone = 'error'): void {
   }
 }
 
-/** Shell chrome. `migrated` screens are kit markup and render straight into the stage; `legacyDialogs` are the
- * shared dialogs that are still legacy-styled (Settings, Help, Max Level), kept in a box-less legacy host. */
-interface ShellChrome { top: string; rail: string; migrated?: boolean; legacyDialogs?: string }
+/** Shell chrome: top bar, left rail and the shell's shared dialogs (Help, Settings, Max Level). */
+interface ShellChrome { top: string; rail: string; dialogs: string }
 
 function frame(body: string, battle = false, sanctuary = false, chrome: ShellChrome | null = null): void {
   disposeFriendChat?.();
@@ -732,28 +731,14 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
     : menuPage === 'conduit-store' || menuPage === 'conduit-upgrade' ? 'stores' : menuPage === 'archives' || menuPage === 'glossary' ? 'collections' : menuPage === 'special-banner-archive' ? 'summon' : menuPage === 'profile' ? 'home' : menuPage === 'team' ? characterCategory === 'squad' ? 'squad' : 'character' : menuPage;
   // The living scene follows the screen and sleeps in battle, which frees the GPU for the battle effect layer (D-484, D-496).
   sceneContext.show(backgroundScreen, leader);
-  // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content. A
-  // screen not yet rebuilt renders in the legacy host, where its old stylesheets still match; nothing outside
-  // `.lk-legacy` uses a legacy class.
-  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome?.migrated ? `<div class="lk-shell" data-lk-page="${menuPage}">
+  // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content.
+  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
     ${chrome.rail}
     <div class="lk-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
-    <div class="shell sanctuary-shell lk-legacy lk-legacy-dialogs">${chrome.legacyDialogs ?? ''}</div>
-  </div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
-    ${chrome.top}
-    ${chrome.rail}
-    <div class="lk-stage"><div class="shell sanctuary-shell lk-legacy">
-      ${ambientBackground(backgroundScreen)}
-      ${body}
-      <p id="status" class="status lk-toast" role="alert"></p>
-    </div></div>
-  </div>` : `<div class="shell ${sanctuary ? 'sanctuary-shell' : ''}">
-    ${ambientBackground(backgroundScreen)}
-    ${sanctuary ? '' : '<header class="masthead"><span class="brand-mark">L · L</span><span>LAST LIGHT</span><span class="build-label">PRELUDE &middot; 0.1</span></header>'}
-    ${body}
-    <p id="status" class="status lk-toast" role="alert"></p>
-    ${sanctuary ? '' : '<footer><span>AN ORIGINAL GACHA RPG</span><span>A WORLD WAITING TO AWAKEN</span></footer>'}
+    <div class="lk-shell-dialogs">${chrome.dialogs}</div>
+  </div>` : `<div class="lk-opening" data-lk-page="${playerInfoOpen ? 'player-info' : journey.screen === 'selection' ? 'selection' : 'title'}">
+    <div class="lk-opening-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
   </div>`;
   if (gameStorage.active) app.insertAdjacentHTML('beforeend', `<aside class="debug-profile-banner" aria-label="Debug profile"><strong>${menuWorkspace ? 'LOCAL DESIGN WORKSPACE · Isolated test save · Online features unavailable' : 'DEBUG · Isolated test profile'}</strong><button type="button" class="text-button" data-exit-debug>${menuWorkspace ? 'Reset test save' : 'Exit debug'}</button></aside>`);
   if (sanctuary) formatMenuWorkspace(app);
@@ -847,7 +832,7 @@ async function enter(): Promise<void> {
 
 function renderTitle(): void {
   checkUpdates();
-  frame('<div id="react-title"></div>');
+  frame('<div id="react-title" class="lk-opening-host"></div>');
   mountTitle(app.querySelector<HTMLElement>('#react-title')!, {
     onOffline: enter,
     onOnline: () => openOnlineAccount(() => enterOnline()),
@@ -921,7 +906,7 @@ function syncAutosave(): void {
 
 function renderPlayerInfo(): void {
   if (gameStorage.active) throw new Error('Real save-data management cannot open in the debug profile.');
-  frame('<div id="react-player-info"></div>');
+  frame('<div id="react-player-info" class="lk-opening-host"></div>');
   mountPlayerInfo(app.querySelector<HTMLElement>('#react-player-info')!, {
     onChanged: offlineSaveChanged,
     onReady: () => enterOnline(true),
@@ -934,12 +919,18 @@ function renderPlayerInfo(): void {
   });
 }
 
+/** The picked starter's element takes over the living scene and the accent (D-498, the scene follows the selection). */
+function focusStarterScene(id: StarterId | null): void {
+  sceneContext.focus(id && isStarterId(id) ? { element: getStarter(id).elementId } : null);
+}
+
 function renderSelection(): void {
   checkUpdates();
-  frame('<div id="react-starter-selection"></div>');
+  frame('<div id="react-starter-selection" class="lk-opening-host"></div>');
+  focusStarterScene(journey.selected ?? null);
   mountStarterSelection(app.querySelector<HTMLElement>('#react-starter-selection')!, {
     initialSelected: journey.selected ?? undefined,
-    onSelect: id => journey.select(id),
+    onSelect: id => { journey.select(id); focusStarterScene(id); },
     onPlayerInfo: playMode === 'online' ? undefined : () => { playerInfoOpen = true; renderPlayerInfo(); focusHeading(); },
     onBegin: async () => {
       try {
@@ -951,6 +942,9 @@ function renderSelection(): void {
           journey.profile = { version: 1, starterId: response.starterId };
           journey.screen = 'menu';
         } else journey.confirm(gameStorage);
+        // Saved: the Begin action's light plays from the button; the effects canvas outlives the screen swap (D-498).
+        const begin = app.querySelector('#begin');
+        if (begin) actionFx(begin, { kick: .8 });
         menuPage = 'story';
         renderMenu();
         focusHeading();
@@ -962,13 +956,9 @@ function renderSelection(): void {
   });
 }
 
-/** Screens rebuilt on the interface kit (D-497). Each G step adds its pages here. */
-const migratedPages: ReadonlySet<MenuPage> = new Set<MenuPage>(['home', 'gameplay', 'story', 'team', 'character', 'squad', 'summon', 'special-banner-archive', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'profile']);
 let lastRenderedPage: string | null = null;
 
 function renderMenu(): void {
-  battleView?.destroy();
-  battleView = null;
   radiantView?.dispose();
   radiantView = null;
   if (!journey.profile) throw new Error('The opening menu requires a saved Element-Bearer.');
@@ -990,9 +980,6 @@ function renderMenu(): void {
     walletError = errorMessage(error);
   }
   const homeLeader = account && menuPage === 'home' ? account.squad?.[0] ?? starter.id : starter.id;
-  const informationPage = ['team', 'character', 'squad', 'inventory', 'stores', 'conduit-store', 'conduit-upgrade', 'collections', 'archives', 'glossary', 'summon', 'special-banner-archive'].includes(menuPage);
-  // Rebuilt screens (D-497) render kit markup straight into the stage; the rest stay in the legacy host.
-  const migrated = migratedPages.has(menuPage);
   // The first run opens Story without a Play route; give it the current region's.
   if (menuPage === 'story' && playRouteFromHash(location.hash).category !== 'story') history.replaceState(null, '', `${location.pathname}${location.search}${storyEntryHash(account)}`);
   // A different Shop store counts as an arrival, so its offers settle in like a new screen's.
@@ -1005,7 +992,7 @@ function renderMenu(): void {
     <p id="settings-error" class="lk-set-error" role="alert"></p>
   </dialog>
   ${menuPage === 'battle' ? '' : `<dialog id="max-level-dialog" class="information-modal lk-dialog lk-dialog-lg" aria-labelledby="max-level-heading">${dialogHead({ title: 'Max Level', id: 'max-level-heading', closeLabel: 'Max Level', closeAttrs: 'data-close-information' })}<div data-max-level-content></div><p data-max-level-error role="alert"></p></dialog>`}`;
-  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', !migrated), rail: sanctuaryRail(menuPage), migrated, legacyDialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
+  const chrome = menuPage === 'battle' ? null : { top: sanctuaryHeader(menuPage, fractalis, account?.lycalis ?? null, '', false), rail: sanctuaryRail(menuPage), dialogs: `${sanctuaryHelpDialog(menuPage)}${dialogs}` };
   const walletAlert = walletError ? '<p class="status" id="wallet-error" role="alert"></p>' : '';
   const screenHtml = menuPage === 'home'
     ? homeScreen(isStarterId(homeLeader) ? getStarter(homeLeader) : starter, account, playMode === 'online' && !!playerProfile, arrive)
@@ -1022,12 +1009,8 @@ function renderMenu(): void {
                   : menuPage === 'collections' || menuPage === 'archives' || menuPage === 'glossary' ? archives(account, menuPage === 'glossary' ? 'creatures' : 'characters', arrive)
                     : menuPage === 'profile' ? profileScreen()
                       : '';
-  const sanctuary = migrated ? `${walletAlert}${screenHtml}` : `<section class="menu-screen sanctuary-content${informationPage ? ' info-surface' : ''}" data-menu-screen="${menuPage}">
-    ${walletAlert}
-    ${menuPage === 'home' ? screenHtml : menuContent(menuPage)}
-  </section>${sanctuaryHelpDialog(menuPage)}`;
   frame(menuPage === 'battle' ? `${walletAlert}
-    <div id="battle-root"></div>${dialogs}` : migrated ? sanctuary : `${sanctuary}${dialogs}`, menuPage === 'battle', menuPage !== 'battle', chrome);
+    <div id="battle-root"></div>${dialogs}` : `${walletAlert}${screenHtml}`, menuPage === 'battle', menuPage !== 'battle', chrome);
   pendingMaxLevel = null;
   bindSquadLoadouts(app);
   app.querySelector(`[data-character-category="${characterCategory}"]`)?.setAttribute('aria-current', 'page');
@@ -1417,7 +1400,8 @@ function renderMenu(): void {
           updateCharacterTab(app, getStarter(selectedCharacter ?? starter.id), tab, account);
           animateUnitWorkshop(app);
           if (matchMedia('(max-width: 1100px)').matches) {
-            app.querySelector('#upgrade-heading')?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+            // The section heading is visually hidden (absolutely placed), so scroll to the panel it labels.
+            (app.querySelector('[data-character-panel]') ?? app.querySelector('#upgrade-heading'))?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
           }
           return;
         }
@@ -1437,8 +1421,6 @@ function renderMenu(): void {
   if (!drawer) throw new Error('Settings drawer is missing.');
   app.querySelector('#open-settings')?.addEventListener('click', () => {
     if (activityTransitionPending() || app.querySelector('#battle-root')?.getAttribute('aria-busy') === 'true') return;
-    battleView?.destroy();
-    battleView = null;
     drawer.showModal();
     if (settingsError || hotkeyError) showError([settingsError, hotkeyError].filter(Boolean).join(' '));
   });
@@ -1726,8 +1708,6 @@ function renderMenu(): void {
     try {
       if (menuPage === 'battle' && !await exitRadiantRun(true)) return;
       disposeRadiantBattle();
-      battleView?.destroy();
-      battleView = null;
       battleSession = null;
       disposeRadiantBattle();
       drawer.close();
@@ -1768,13 +1748,6 @@ function profileScreen(): string {
     '<p>Real save-data management and online accounts are disabled here.</p><p>Exit debug or reload to return to your real progress.</p>', 'Exit debug');
   return viewedFriend ? friendProfileScreen(viewedFriend.account, { ...viewedFriend.profile, userId: viewedFriend.userId })
     : onlineProfile(account, playerProfile, socialDisplay, profileTab, friendRequestTab);
-}
-
-function menuContent(page: Exclude<MenuPage, 'home'> | 'settings'): string {
-  if (!journey.profile) throw new Error('A saved Element-Bearer is required.');
-  const starter = getStarter(journey.profile.starterId);
-  if (page === 'battle') return '<div id="battle-root"></div>';
-  return settingsPanel(motionPreference, bindings, speed, musicPreferences);
 }
 
 function render(): void {
@@ -2016,8 +1989,6 @@ function offlineSaveChanged(change: OfflineChange): void {
     return;
   }
   const fromMenu = journey.screen === 'menu';
-  battleView?.destroy();
-  battleView = null;
   battleSession = null;
   disposeRadiantBattle();
   journey.profile = null;
@@ -2197,8 +2168,6 @@ app.addEventListener('click', async event => {
       if (onlineBusy || onlinePending) throw new Error('Finish or retry the pending operation before signing out.');
       const { error } = await onlineClient().auth.signOut();
       if (error) throw new Error('Sign-out failed. Please retry.');
-      battleView?.destroy();
-      battleView = null;
       battleSession = null;
       disposeRadiantBattle();
       onlineWallet = null;
@@ -2742,8 +2711,6 @@ if (import.meta.env.DEV) bindDebugPhrase(document, () =>
   !document.querySelector('dialog[open]') && !gameDialogPending() && !activityTransitionPending(), () => {
     try {
       gameStorage.activate();
-      battleView?.destroy();
-      battleView = null;
       battleSession = null;
       disposeRadiantBattle();
       menuHistory.clear();

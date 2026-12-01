@@ -1,7 +1,7 @@
 import { createBattle, createCalamityBattle, createDungeonBattle, createInfusionBattle, createStoryBattle, createWarBattle, nextWave, withMasterLoadouts, type BattleState } from '../game/battle';
 import { conduitRulesVersion } from '../game/conduit-runtime';
 import { isStarterId } from '../content/starters';
-import type { BattleSession } from './battle-view';
+import type { BattleSession } from './battle-session';
 import { isCalamityActivityId, isCalamityTier } from '../content/calamity';
 
 export const conduitRestartNotice = 'Combat rules updated. This encounter restarted at the current stage with your original squad and equipment. All previously saved rewards are kept.';

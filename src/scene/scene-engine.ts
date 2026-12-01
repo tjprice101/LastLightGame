@@ -104,6 +104,14 @@ export class SceneEngine {
   private lastDraw = 0;
   private slowFrames = 0;
   private dead = false;
+  /** The canvas's CSS size, kept by a ResizeObserver so a frame never forces a layout to read it (N10). */
+  private cssSize: { width: number; height: number } | null = null;
+  private readonly sizeWatch: ResizeObserver | null = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => {
+      const box = entries[entries.length - 1]?.contentRect;
+      if (box) { this.cssSize = { width: box.width, height: box.height }; this.wake(); }
+    })
+    : null;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly options: SceneEngineOptions) {
     this.scale = sceneQuality[options.quality].scale;
@@ -115,6 +123,7 @@ export class SceneEngine {
     document.addEventListener('visibilitychange', this.wake);
     window.addEventListener('resize', this.refresh);
     window.addEventListener('pointermove', this.pointerMove, { passive: true });
+    this.sizeWatch?.observe(canvas);
   }
 
   get supported(): boolean { return !!this.gl && !this.dead; }
@@ -163,7 +172,7 @@ export class SceneEngine {
     if (active) this.wake(); else cancelAnimationFrame(this.raf);
   }
   /** Redraws after a resize or a motion-setting change. */
-  readonly refresh = (): void => { this.wake(); };
+  readonly refresh = (): void => { if (!this.sizeWatch) this.cssSize = null; this.wake(); };
 
   dispose(): void {
     this.active = false;
@@ -173,6 +182,7 @@ export class SceneEngine {
     document.removeEventListener('visibilitychange', this.wake);
     window.removeEventListener('resize', this.refresh);
     window.removeEventListener('pointermove', this.pointerMove);
+    this.sizeWatch?.disconnect();
     this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
     this.gl = null;
   }
@@ -287,8 +297,9 @@ export class SceneEngine {
 
   private resize(): void {
     const ratio = Math.min(window.devicePixelRatio || 1, sceneMaxPixelRatio) * this.scale;
-    const width = Math.max(1, Math.floor(this.canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.floor(this.canvas.clientHeight * ratio));
+    this.cssSize ??= { width: this.canvas.clientWidth, height: this.canvas.clientHeight };
+    const width = Math.max(1, Math.floor(this.cssSize.width * ratio));
+    const height = Math.max(1, Math.floor(this.cssSize.height * ratio));
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
   }

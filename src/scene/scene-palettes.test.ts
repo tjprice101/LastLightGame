@@ -60,7 +60,6 @@ describe('scene palettes', () => {
     expect(accentFor('battle', 'infernic', { element: 'oceanic' })).toBe(elementAccents.infernic);
   });
   it('the interface accent is the accent of the scene behind the screen', () => {
-    expect(accentFor('title', null)).toBe('#e0b45a');
     expect(accentFor('summon', 'botanic')).toBe('#c9b8ff');
     expect(accentFor('inventory', 'infernic')).toBe('#e0b45a');
     expect(accentFor('gameplay', null)).toBe('#a9dccb');
@@ -72,6 +71,14 @@ describe('scene palettes', () => {
       expect(accentFor('squad', element.id)).toBe(accent);
     }
     for (const screen of ambientScreens) expect(accentFor(screen, null)).toMatch(/^#[0-9a-f]{6}$/);
+  });
+  it('lights the opening in starlight over the gold-orbit scene, and lets a picked starter take over (N8c)', () => {
+    for (const screen of ['title', 'selection'] as const) {
+      expect(accentFor(screen, null)).toBe('#cfd6ff');
+      expect(sceneFor(screen, null)).toMatchObject({ scene: 'sanctuary', palette: sanctuaryPalette });
+    }
+    expect(sceneFor('selection', null, { element: 'oceanic' })).toMatchObject(elementScenes.oceanic);
+    expect(accentFor('selection', null, { element: 'oceanic' })).toBe(elementAccents.oceanic.toLowerCase());
   });
   it('battle has no scene and keeps the leader accent', () => {
     expect(accentFor('battle', 'oceanic')).toBe(elementAccents.oceanic);

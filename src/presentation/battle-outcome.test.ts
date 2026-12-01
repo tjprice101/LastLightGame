@@ -35,7 +35,7 @@ describe('saved Radiant result receipts', () => {
     expect(markup).toContain('Training · Wave 1');
     expect(markup).toContain('<details class="radiant-result-details"><summary>Battle summary</summary>');
     expect(markup.indexOf('Saved encounter rewards')).toBeLessThan(markup.indexOf('radiant-result-actions'));
-    expect(markup).toMatch(/class="radiant-result-primary" data-radiant-transition="continue"/);
+    expect(markup).toMatch(/class="lk-button radiant-result-primary" data-variant="primary" data-radiant-transition="continue"/);
     saved.state.phase = before.state.phase;
     expect(saved).toEqual(before);
   });
@@ -59,7 +59,7 @@ describe('saved Radiant result receipts', () => {
     expect(radiantResultsMarkup(saved, true)).toContain('data-outcome="defeat"');
     expect(radiantResultsMarkup(saved, true)).not.toContain('Victory');
     expect(radiantResultsMarkup(saved, true)).not.toContain('data-radiant-transition="continue"');
-    expect(radiantResultsMarkup(saved, true)).toMatch(/class="radiant-result-primary" data-radiant-transition="retry"/);
+    expect(radiantResultsMarkup(saved, true)).toMatch(/class="lk-button radiant-result-primary" data-variant="primary" data-radiant-transition="retry"/);
     saved.quit = true; saved.state.phase = 'player';
     expect(radiantResultsMarkup(saved, true)).toContain('Encounter paused');
     expect(radiantResultsMarkup(saved, true)).not.toContain('data-radiant-transition="continue"');

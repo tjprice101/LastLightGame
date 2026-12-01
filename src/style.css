@@ -20,10 +20,8 @@ h1:focus { outline: none; }
 html.scene-live .bubble-backdrop { display: none; }
 #app { position: relative; z-index: 1; }
 .shell { min-height: 100svh; max-width: 1440px; margin: auto; padding: 28px 5vw 20px; display: flex; flex-direction: column; }
-.masthead, footer { display: flex; align-items: center; gap: var(--space-3); font-size: 10px; letter-spacing: .2em; color: var(--muted); }
-.masthead { min-height: 34px; }
+footer { display: flex; align-items: center; gap: var(--space-3); font-size: 10px; letter-spacing: .2em; color: var(--muted); }
 .brand-mark { color: var(--gold); border: 1px solid #d9bc7f50; padding: 9px; letter-spacing: .08em; }
-.build-label { margin-left: auto; font-size: 9px; }
 footer { justify-content: space-between; margin-top: auto; padding-top: var(--space-6); font-size: 9px; }
 .eyebrow { color: var(--gold); font-size: 10px; font-weight: 500; letter-spacing: .25em; line-height: 1.8; }
 h1, h2, .game-title { font-family: var(--display-font); font-weight: 700; }
@@ -176,8 +174,6 @@ h1 { font-size: clamp(30px, 4vw, 46px); margin: 8px 0 14px; }
 .shell:has(.home-hub) > .status:empty { margin: 0; }
 @media (min-width: 1001px) {
   .shell:has(.home-hub), .shell:has(.character-hub) { padding-top: 14px; }
-  .shell:has(.home-hub) .masthead, .shell:has(.character-hub) .masthead { padding-right: 480px; min-height: 44px; }
-  .shell:has(.home-hub) .build-label, .shell:has(.character-hub) .build-label { display: none; }
   .menu-screen:has(.home-hub) .currency-strip, .menu-screen:has(.character-hub) .currency-strip { position: absolute; top: 14px; right: 5vw; margin: 0; }
   .menu-screen:has(.home-hub), .menu-screen:has(.character-hub) { padding-top: 8px; margin: 0; }
   .home-hub .hub-portrait { width: min(100%, 240px); }
@@ -339,7 +335,6 @@ html[data-motion="reduced"] .ultimate-ready .battle-art::after { display: none; 
 }
 @media (max-width: 700px) {
   .shell { padding: 18px 6vw; }
-  .build-label { letter-spacing: .07em; }
   .starter-grid { grid-template-columns: 1fr; gap: 16px; max-width: 380px; }
   .selection-screen { padding-top: 32px; }
   .menu-layout { grid-template-columns: 1fr; }

@@ -13,11 +13,21 @@ import { RadiantSession } from '../online/battle-session';
 import { type RadiantPlayerAction, type RadiantRunResponse, type FrozenRadiantRun, type RadiantTurnAction } from '../online/battle-run';
 import { lusterSheen } from './luster';
 import { compactPortrait } from './compact-portrait';
+import { currencyIcon } from './currency-icon';
 import { escapeDialogText as escape, gameConfirm } from './game-dialog';
-import { reducedMotion } from './settings';
+import { motionAllowed } from '../ui-kit/motion';
 import { applyBattleSpeed, battleSpeed, battleSpeeds } from './battle-speed';
 import { radiantImpactFrames, radiantReadout, type RadiantImpactFrame, type RadiantReadout } from './battle-impact-frames';
+// Shared battle-field layout and art sizing (arena grid, side formations, `--battle-art-base`, HUD bars). Loaded
+// here, ahead of the Radiant sheets, in the cascade order they had while main.ts pulled them in through battle-view.
+import './battle-cinematic.css';
+import './battle-results.css';
+import './battle-cutin.css';
+import './battle-ui.css';
+import './battle-focus.css';
+import './battle-mono.css';
 import './battle-screen.css';
+import '../ui-kit/screens/battle.css';
 import { radiantArenaArt, radiantEnemyArt, radiantAllyArt } from './battle-art';
 import { radiantStatusSnapshot, radiantStatusRows, radiantShieldRows } from './battle-timed-status';
 import { radiantConduitCallouts, type RadiantConduitCallout } from './battle-conduit-contribution';
@@ -29,6 +39,7 @@ import { characterChoreography } from './battle-effects';
 import { formatStat } from '../content/combat';
 import { lootArt, lootItems } from './battle-loot';
 import { radiantFormation, radiantFormationStyle } from './battle-formation';
+import { radiantBearerSize, radiantEnemySize } from './battle-scale';
 import { radiantEnemyCutin, radiantFlareCutin } from './battle-cutin';
 import './battle-cutin.css';
 import { radiantBearerKits, radiantFlareName, radiantKitSkill } from '../content/combat-kits';
@@ -230,7 +241,9 @@ export class RadiantBattleView {
     const allies = radiantFormation(run.state.bearers.length);
     const enemies = radiantFormation(run.enemies.length);
     const heading = radiantActivityTitle(run.anchor.activity);
-    this.host.innerHTML = `<section class="radiant-battle" aria-label="${escape(heading.title)} battle">
+    const leaderElement = getStarter(run.state.bearers[0].loadout.starter).elementId;
+    // N9 (D-498): the battle wears the kit; the HUD follows the leader's element, each card and enemy its own.
+    this.host.innerHTML = `<section class="radiant-battle lk-battle" data-accent="${leaderElement}" aria-label=""${escape(heading.title)} battle">
       <div class="radiant-battle-layout">
       <section class="radiant-field" aria-label="Battlefield">
         <div class="radiant-arena">${radiantArenaArt(run.anchor.activity)}</div>
@@ -238,16 +251,16 @@ export class RadiantBattleView {
           <div class="radiant-hud-title"><h2><small class="radiant-eyebrow">${escape(heading.eyebrow)}</small> ${escape(heading.title)}</h2>
             <span class="radiant-hud-progress"><span data-radiant-progress>${radiantEncounterLabel(run)}</span> · <span data-radiant-round></span></span>
             <span class="radiant-haul" data-radiant-haul title="Prismatica gathered this encounter. It is saved when the encounter ends; leaving early forfeits it.">
-              <span class="radiant-haul-label">Haul</span> <strong class="radiant-haul-amount" data-radiant-haul-amount>0</strong> <span>Prismatica</span>
+              <span class="radiant-haul-label">Haul</span> <span class="radiant-haul-icon" aria-hidden="true">${currencyIcon('fractalis')}</span><strong class="radiant-haul-amount" data-radiant-haul-amount>0</strong> <span>Prismatica</span>
               <span class="radiant-haul-state" data-radiant-haul-state></span></span></div>
-          <div class="radiant-hud-tools"><button type="button" class="radiant-speed" data-radiant-speed title="Battle speed">1x</button>
-          <button type="button" data-radiant-skip aria-label="Skip presentation" title="Skip presentation" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 5v14l11-7zM17 5h3v14h-3z"/></svg></button>
-          <button type="button" data-radiant-settings aria-label="Settings"><span aria-hidden="true">⚙</span></button>
-          ${this.onExit ? '<button type="button" data-radiant-leave aria-label="Exit battle, keeping saved rewards">Exit</button>' : ''}</div>
+          <div class="radiant-hud-tools"><button type="button" class="radiant-speed lk-battle-tool" data-radiant-speed title="Battle speed">1x</button>
+          <button type="button" class="lk-battle-tool" data-radiant-skip aria-label="Skip presentation" title="Skip presentation" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 5v14l11-7zM17 5h3v14h-3z"/></svg></button>
+          <button type="button" class="lk-battle-tool" data-radiant-settings aria-label="Settings"><span aria-hidden="true">⚙</span></button>
+          ${this.onExit ? '<button type="button" class="lk-battle-tool" data-radiant-leave aria-label="Exit battle, keeping saved rewards">Exit</button>' : ''}</div>
         </div>
         <div class="radiant-allies" aria-label="Allied field formation">${run.state.bearers.map((unit, index) =>
           `<div class="radiant-field-ally" data-radiant-field-unit="${escape(unit.loadout.id)}"
-            style="${radiantFormationStyle(allies[index], index, true)}">
+            style="${radiantFormationStyle(allies[index], index, true, radiantBearerSize(unit.loadout.form), allies.length)}">
             <div class="radiant-unit-motion" data-radiant-art="${escape(unit.loadout.id)}">
               <div class="radiant-unit-idle">${radiantAllyArt(unit.loadout)}</div>
             </div><span>${escape(getStarter(unit.loadout.starter).name)}</span>
@@ -256,15 +269,16 @@ export class RadiantBattleView {
         `<button type="button" class="radiant-enemy" data-radiant-target="${escape(enemy.id)}"
           data-radiant-field-unit="${escape(enemy.id)}" aria-pressed="false"
           aria-label="Target ${escape(enemy.name)}, level ${enemy.level}"
-          style="${radiantFormationStyle(enemies[index], index, false)}">
+          style="${radiantFormationStyle(enemies[index], index, false, radiantEnemySize(enemy.identity), enemies.length)}">
           <div class="radiant-unit-motion" data-radiant-art="${escape(enemy.id)}"><div class="radiant-unit-idle">${radiantEnemyArt(enemy)}</div></div>
           <span class="radiant-charging" data-radiant-charging="${escape(enemy.id)}" data-element="${escape(enemy.elementId)}" aria-hidden="true" hidden>
             <span class="radiant-charging-ring"></span><span class="radiant-charging-tag"></span></span>
         </button>`).join('')}</div>
       </section>
+      <div class="lk-battle-dock">
       <div class="radiant-enemy-banner">
         <div class="radiant-target-strip" role="region" aria-label="Selected enemy">
-          ${run.enemies.map(enemy => `<div class="radiant-target-detail" data-radiant-target-detail="${escape(enemy.id)}" tabindex="0" hidden>
+          ${run.enemies.map(enemy => `<div class="radiant-target-detail" data-radiant-target-detail="${escape(enemy.id)}" data-accent="${escape(enemy.elementId)}" tabindex="0" hidden>
             <div class="radiant-target-name"><strong>${escape(enemy.name)}</strong><span>Lv.${enemy.level}</span></div>
             <p class="radiant-charging-detail" data-radiant-charging-detail="${escape(enemy.id)}" hidden></p>
             ${this.healthMarkup(enemy.id)}</div>`).join('')}
@@ -274,14 +288,14 @@ export class RadiantBattleView {
       <div class="radiant-squad" role="group" aria-label="Squad portrait controls" tabindex="0"
         style="--squad-size:${run.state.bearers.length};--squad-columns:${Math.min(3, run.state.bearers.length)};--squad-phone-columns:${Math.min(2, run.state.bearers.length)}">${run.state.bearers.map((unit, index) => {
         const member = unit.loadout, starter = getStarter(member.starter);
-        return `<article class="radiant-member" data-radiant-card data-radiant-unit="${escape(member.id)}" data-element="${starter.elementId}">
+        return `<article class="radiant-member" data-radiant-card data-radiant-unit="${escape(member.id)}" data-element="${starter.elementId}" data-accent="${starter.elementId}">
           ${this.fanMarkup(member)}
           <span class="radiant-card-burst" aria-hidden="true"></span>
           <span class="radiant-card-hint" aria-hidden="true"></span>
           <button type="button" class="radiant-face" data-radiant-actor="${escape(member.id)}"
             aria-describedby="radiant-gesture-help" aria-label="${escape(characterName(member.starter, member.form))} · Normal Attack; hold, right click or press D for Skill 1, Skill 2 and Convergent Light">
             ${compactPortrait(starter, member.form)}<span class="radiant-visually-hidden">${index ? `Member ${index + 1}` : 'Leader'}</span></button>
-          <div class="radiant-member-head radiant-visually-hidden">${radiantCardName(characterName(member.starter, member.form))}
+          <div class="radiant-member-head">${radiantCardName(characterName(member.starter, member.form))}
             <span class="radiant-identity">Lv.${member.level} · ${escape(radiantAttunement(member).replace(/^./, letter => letter.toUpperCase()))}</span></div>
           ${this.healthMarkup(member.id, true)}
           <div class="radiant-member-charge">
@@ -304,13 +318,13 @@ export class RadiantBattleView {
       <p id="radiant-gesture-help">Tap a card to attack · Hold or right click for skills · Swipe up for Convergent Light.
         <span class="radiant-visually-hidden">Hold a card, then release on Skill 1, Skill 2 or Convergent Light; releasing in place keeps the choices open for a tap. Keyboard: Enter attacks, D or the context-menu key opens the skills (arrows move, Enter casts, Escape closes), F or Up Arrow releases ready Convergent Light.</span></p>
       <p class="radiant-visually-hidden" data-radiant-gesture-status role="status" aria-live="polite"></p>
-      <div class="radiant-actions"><button type="button" class="radiant-end-turn" data-radiant-end-turn
+      <div class="radiant-actions"><button type="button" class="radiant-end-turn lk-button" data-variant="primary" data-radiant-end-turn
         aria-keyshortcuts="E" title="End Turn: members who have not acted skip this round (E)">End Turn</button>
-        <button type="button" data-radiant-retry hidden>Retry pending request</button>
-        <button type="button" data-radiant-results-show hidden>View saved results</button></div>
+        <button type="button" class="lk-button" data-variant="secondary" data-radiant-retry hidden>Retry pending request</button>
+        <button type="button" class="lk-button" data-variant="secondary" data-radiant-results-show hidden>View saved results</button></div>
       <p class="radiant-visually-hidden" data-radiant-status role="status" aria-live="polite"></p>
       <p data-radiant-error role="alert"></p>
-      <details class="radiant-team-reference"><summary>Battle reference</summary>
+      <details class="radiant-team-reference"><summary>Battle reference</summary><div class="lk-battle-reference">
         <div data-radiant-leader-reference></div>
         <div class="radiant-member-references">${run.state.bearers.map(unit => `<section data-radiant-member-reference="${escape(unit.loadout.id)}">
           <h3>${escape(characterName(unit.loadout.starter, unit.loadout.form))}</h3>
@@ -331,14 +345,15 @@ export class RadiantBattleView {
         Defense halves direct enemy damage until the next round, with strongest reduction and gear enhancements; combined multiplier floor 20%.
         Shields absorb in creation order before HP.</p>
         <p>Defeated members are not replaced or promoted. Convergent Light ranks are individually saved for each Element-Bearer.</p>
-      </details>
-      </div></div>
+      </div></details>
+      </div></div></div>
       <div data-radiant-results hidden></div>
     </section>`;
     this.artworkCleanup = bindArtworkLoading(this.host);
   }
   private healthMarkup(id: string, compact = false): string {
-    return `<div class="radiant-health" data-radiant-health="${escape(id)}"><meter min="0" aria-label="HP"></meter>
+    return `<div class="radiant-health" data-radiant-health="${escape(id)}"><meter class="radiant-visually-hidden" min="0" aria-label="HP"></meter>
+      <span class="lk-battle-bar" aria-hidden="true"><i></i></span>
       <span data-hp></span><span data-shield></span>${compact ? '' : `<ul class="radiant-shield-layers" data-radiant-layers></ul>
       <ul class="radiant-status-list" data-radiant-effects></ul>`}</div>`;
   }
@@ -430,7 +445,7 @@ export class RadiantBattleView {
     fan.hidden = false;
     fan.closest('.radiant-member')?.classList.add('has-fan');
     this.renderFan(run, id);
-    if (!reducedMotion() && fan.animate) {
+    if (motionAllowed() && fan.animate) {
       const track = (animation: Animation): void => {
         this.animations.add(animation);
         void animation.finished.catch(() => {}).finally(() => this.animations.delete(animation));
@@ -549,7 +564,7 @@ export class RadiantBattleView {
   private selection(button: HTMLElement): void {
     this.selectionCleanup?.(); this.selectionCleanup = null;
     const art = button.querySelector<HTMLElement>('.radiant-unit-idle');
-    if (reducedMotion() || !art?.animate) return;
+    if (!motionAllowed() || !art?.animate) return;
     const animation = art.animate([
       { transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-6px) scale(1.04)', offset: .4 },
       { transform: 'translateY(0) scale(1)' },
@@ -586,6 +601,10 @@ export class RadiantBattleView {
       const value = this.displayed.units[unit.dataset.radiantHealth!];
       const meter = unit.querySelector<HTMLMeterElement>('meter')!;
       meter.max = value.maximum; meter.value = value.hp;
+      // The drawn bar (N9) reads the same exact fraction; the band only picks its colour.
+      const fraction = value.maximum > 0 ? Math.min(1, Math.max(0, value.hp / value.maximum)) : 0;
+      unit.style.setProperty('--hp', String(fraction));
+      unit.dataset.hpBand = fraction <= .25 ? 'low' : fraction <= .5 ? 'mid' : 'high';
       unit.querySelector<HTMLElement>('[data-hp]')!.textContent = `HP ${value.hp} / ${value.maximum}`;
       unit.querySelector<HTMLElement>('[data-shield]')!.textContent = `Shield ${value.shield}`;
       unit.querySelector<HTMLElement>('[data-shield]')!.hidden = value.shield === 0;
@@ -713,7 +732,7 @@ export class RadiantBattleView {
     if (amount.textContent !== text) {
       const gained = Number(amount.textContent?.replace(/,/g, '') ?? 0) < this.shownHaul;
       amount.textContent = text;
-      if (gained && !reducedMotion()) { this.haulSheen?.(); this.haulSheen = lusterSheen(amount, 600); }
+      if (gained && motionAllowed()) { this.haulSheen?.(); this.haulSheen = lusterSheen(amount, 600); }
     }
     const saved = this.session.view().saved.run;
     const settled = !!saved && (saved.state.phase === 'victory' || saved.state.phase === 'defeat');
@@ -1025,7 +1044,7 @@ export class RadiantBattleView {
       let combo: ComboPlate | null = null;
       const fx: Promise<void>[] = [], failures: unknown[] = [], played = new Set<number>();
       const track = (effect: Promise<void>) => { fx.push(effect.catch(error => { failures.push(error); })); };
-      if (!reducedMotion() && player && beats && tools) {
+      if (motionAllowed() && player && beats && tools) {
         if (tools.dim) {
           this.effects?.screen?.({ dim: { alpha: tools.dim, inMs: beats.windup * .5,
             holdMs: beats.windup * .5 + beats.travel + beats.impact, outMs: beats.aftermath } });
@@ -1051,11 +1070,11 @@ export class RadiantBattleView {
           this.enemyPhasePlaying++; enemyPhaseCounted = true; this.render(); // The charging markers clear as the phase starts.
         }
         const enemyHit = enemyPlans.get(frameIndex);
-        if (enemyHit && enemyHit.hitIndex === 0 && !reducedMotion()) {
+        if (enemyHit && enemyHit.hitIndex === 0 && motionAllowed()) {
           await this.enemyTelegraph(enemyHit.plan, track);
           if (!current()) break;
         }
-        if (!reducedMotion() && player && beats && beats.gather > 0 && tier === 'flare' && frameIndex === finisherFrame) {
+        if (motionAllowed() && player && beats && beats.gather > 0 && tier === 'flare' && frameIndex === finisherFrame) {
           // D-490: light gathers onto the targets, then the finisher lands.
           const targets = [...new Set(frame.events.filter(impactPacket).map(event => event.targetId))];
           await (this.effects?.gather ? this.effects.gather(player, structuredClone(before), targets, beats) : this.pause(beats.gather));
@@ -1066,10 +1085,10 @@ export class RadiantBattleView {
           this.displayed = structuredClone(frame.readout); this.statuses = structuredClone(frame.statuses);
         }
         // With motion, Prismatica reaches the Haul when its motes land.
-        if (reducedMotion()) this.shownHaul += frame.events.reduce((sum, event) => sum + (event.type === 'currency' ? event.amount : 0), 0);
+        if (!motionAllowed()) this.shownHaul += frame.events.reduce((sum, event) => sum + (event.type === 'currency' ? event.amount : 0), 0);
         this.render();
         const random = presentationRandom(`${response.revision}:${index}:${frameIndex}`);
-        if (reducedMotion()) {
+        if (!motionAllowed()) {
           // R6: one static element ring and the number per impact, 200 ms or less.
           if (enemyHit?.hitIndex === 0) this.staticEnemyCallout(enemyHit.plan.cue);
           this.staticImpact(frame, before, random);
@@ -1133,8 +1152,8 @@ export class RadiantBattleView {
           ? this.effects.impact(structuredClone(frame), enemyPhase ? null : player, structuredClone(before)) : this.impact(frame)]);
       }
       // Aftermath beat: lingering particles finish before the action counts as settled.
-      if (!reducedMotion() && current() && this.effects?.idle) track(this.effects.idle());
-      if (!reducedMotion() && current()) {
+      if (motionAllowed() && current() && this.effects?.idle) track(this.effects.idle());
+      if (motionAllowed() && current()) {
         track(this.lootDrops(response, played, null, presentationRandom(`${response.revision}:${index}:end`)));
         await Promise.all(fx);
         if (failures.length) throw failures[0];
@@ -1185,7 +1204,7 @@ export class RadiantBattleView {
     const terminal = !!saved && (saved.quit || saved.state.phase === 'victory' || saved.state.phase === 'defeat');
     if (loot && terminal && !this.lootPouring && !this.disposed) {
       this.settleLoot = null;
-      if (!reducedMotion() && loot.rewards.some(reward => reward.kind === 'reward')) {
+      if (motionAllowed() && loot.rewards.some(reward => reward.kind === 'reward')) {
         this.lootPouring = true; this.skipped = false; this.render();
         try { await this.lootDrops(loot, new Set(), null, presentationRandom(`${loot.revision}:settle`)); }
         catch (error) { this.report(error); }
@@ -1235,11 +1254,11 @@ export class RadiantBattleView {
       void this.revealSavedResult();
     }
   }
-  private motion = (): void => { if (reducedMotion()) this.skip(); };
+  private motion = (): void => { if (!motionAllowed()) this.skip(); };
   /** Immediate, finite card acknowledgement of an accepted input; the saved
    * action's field VFX follow separately. Static under Reduce motion. */
   private cardFeedback(id: string, kind: 'strike' | 'flare'): void {
-    if (this.disposed || reducedMotion()) return;
+    if (this.disposed || !motionAllowed()) return;
     const card = this.host.querySelector<HTMLElement>(`[data-radiant-card][data-radiant-unit="${id}"]`);
     const burst = card?.querySelector<HTMLElement>('.radiant-card-burst');
     if (!card?.animate || !burst) return;
@@ -1505,7 +1524,7 @@ export class RadiantBattleView {
   }
   /** Finite electrified crackle on a gauge that just gained Luminosity; static under Reduce motion. */
   private surge(energy: HTMLElement): void {
-    if (reducedMotion()) return;
+    if (!motionAllowed()) return;
     energy.classList.remove('is-surging');
     void energy.offsetWidth;
     energy.classList.add('is-surging');
@@ -1539,7 +1558,7 @@ export class RadiantBattleView {
   }
   private async animate(target: Element, frames: Keyframe[], duration: number,
     options: { easing?: string; delay?: number } = {}): Promise<void> {
-    if (this.disposed || this.skipped || reducedMotion() || !target.animate) return;
+    if (this.disposed || this.skipped || !motionAllowed() || !target.animate) return;
     const animation = target.animate(frames, { duration, easing: options.easing ?? 'ease-out', delay: options.delay ?? 0, fill: 'both' });
     animation.playbackRate = battleSpeed(); this.animations.add(animation);
     if (this.session.view().settingsOpen) animation.pause();
@@ -1548,7 +1567,7 @@ export class RadiantBattleView {
     finally { this.animations.delete(animation); animation.cancel(); }
   }
   private revealBattlefield(): (() => void) | null {
-    if (reducedMotion()) return null;
+    if (!motionAllowed()) return null;
     const field = this.element<HTMLElement>('.radiant-field');
     const bounds = field.getBoundingClientRect();
     const viewportHeight = window.visualViewport?.height || window.innerHeight;
@@ -1573,7 +1592,7 @@ export class RadiantBattleView {
    * light bloom for an Accord save. D-493 B4: a gold thread of light rising through each ally granted a borrowed skill by
    * Throne of Borrowed Tomorrows. Skipped under Reduce motion (numbers, callouts and the gold tag still show, static). */
   private async rescueBursts(frame: RadiantImpactFrame): Promise<void> {
-    if (reducedMotion() || this.disposed) return;
+    if (!motionAllowed() || this.disposed) return;
     const rescues = frame.events.flatMap(event => event.type === 'revive' ? [{ id: event.targetId, kind: 'revive' }]
       : event.type === 'signature' && event.op === 'accord-save' && event.holderId ? [{ id: event.holderId, kind: 'accord' }]
         : event.type === 'signature' && event.op === 'borrowed' && event.holderId ? [{ id: event.holderId, kind: 'borrowed' }] : []);
@@ -1778,7 +1797,7 @@ export class RadiantBattleView {
         const left = (this.numberStacks.get(targetId) ?? 1) - 1;
         if (left > 0) this.numberStacks.set(targetId, left); else this.numberStacks.delete(targetId);
       };
-      if (reducedMotion()) { node.classList.add('is-static'); this.staticCue(node, staticImpactMs, release); return; }
+      if (!motionAllowed()) { node.classList.add('is-static'); this.staticCue(node, staticImpactMs, release); return; }
       floats.push(this.animate(node, [
         { opacity: 0, transform: `translate(-50%, 8px) scale(${crit ? .4 : .6})`, easing: 'cubic-bezier(.2,.9,.3,1.3)' },
         { opacity: 1, transform: `translate(-50%, -10px) scale(${crit === 'elemental' ? 1.55 : crit ? 1.4 : 1.2})`, offset: .14, easing: 'ease-out' },
@@ -1810,7 +1829,7 @@ export class RadiantBattleView {
   }
   /** Flare cut-in during the windup: the bearer's portrait, tier and Flare name. */
   private async flareCutin(action: RadiantPlayerAction, before: RadiantCombatState, duration: number): Promise<void> {
-    if (action.type !== 'flare' || reducedMotion() || this.disposed) return;
+    if (action.type !== 'flare' || !motionAllowed() || this.disposed) return;
     const tier = radiantFlareReady(before, action.bearerId);
     const member = before.bearers.find(unit => unit.loadout.id === action.bearerId);
     if (!tier || !member) return;
@@ -1932,7 +1951,7 @@ export class RadiantBattleView {
   }
   /** Skill name callout over the caster's card during the windup (finite, pointer-transparent; none under Reduce motion). */
   private async skillCallout(action: RadiantPlayerAction, before: RadiantCombatState): Promise<void> {
-    if (action.type !== 'skill' || reducedMotion() || this.disposed) return;
+    if (action.type !== 'skill' || !motionAllowed() || this.disposed) return;
     const member = before.bearers.find(unit => unit.loadout.id === action.bearerId);
     const card = this.host.querySelector<HTMLElement>(`[data-radiant-card][data-radiant-unit="${action.bearerId}"]`);
     if (!member || !card) return;
@@ -1999,7 +2018,7 @@ export class RadiantBattleView {
   }
   /** R2 hit-stop: freezes every running animation and the GPU clocks; overlapping requests take the longest. */
   private hitStop(ms: number): void {
-    if (ms <= 0 || reducedMotion() || this.disposed) return;
+    if (ms <= 0 || !motionAllowed() || this.disposed) return;
     this.effects?.screen?.({ freeze: ms });
     const until = performance.now() + ms / battleSpeed();
     if (until <= this.hitStopUntil) return;

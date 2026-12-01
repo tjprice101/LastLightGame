@@ -3,7 +3,7 @@ import { deleteOfflineSave, loadOfflineSave, saveOfflineProgress } from '../game
 import { SAVE_KEY } from '../game/profile';
 import { exportOfflineSave, offlineSaveCode, readSaveCode, readSaveUpload } from '../presentation/offline-save';
 import { gameConfirm } from '../presentation/game-dialog';
-import { Button, Dialog, Icon, Panel, Status } from './components';
+import { Button, Dialog, DialogActions, Icon, Panel, Status } from './components';
 
 export type OfflineChange = 'loaded' | 'deleted';
 
@@ -41,9 +41,9 @@ export function OfflineSavePanel({ onChanged, compact = false, onSaveOnline }: {
     loadOfflineSave(localStorage, save);
     onChanged('loaded');
   };
-  return <Panel title={compact ? 'Save data' : 'Offline save data'} description={compact ? hasBrowserSave ? 'Offline browser backup · Keep it private.' : 'No offline save on this browser yet.' : 'Saved automatically on this browser. Keep a file backup to restore progress or bring it to a new online account.'} className={`ll-save-panel${compact ? ' ll-save-panel--compact' : ''}`}>
-    {compact && <div className="ll-save-file-tools"><Button disabled={busy} onClick={() => setFilesOpen(true)}>File tools</Button></div>}
-    <div className="ll-save-actions" aria-busy={busy}>
+  return <Panel title={compact ? 'Save data' : 'Offline save data'} description={compact ? hasBrowserSave ? 'Offline browser backup · Keep it private.' : 'No offline save on this browser yet.' : 'Saved automatically on this browser. Keep a file backup to restore progress or bring it to a new online account.'} className="lk-save-panel">
+    {compact && <div className="lk-save-file-tools"><Button disabled={busy} onClick={() => setFilesOpen(true)}>File tools</Button></div>}
+    <div className="lk-save-actions" aria-busy={busy}>
       <Button disabled={busy || !hasBrowserSave && !onSaveOnline} onClick={() => void run(async () => {
         if (onSaveOnline) { await onSaveOnline(); if (alive.current) setStatus({ message: 'Online progress saved.', error: false }); }
         else { saveOfflineProgress(localStorage); setStatus({ message: 'Offline progress saved on this browser.', error: false }); }
@@ -76,20 +76,20 @@ export function OfflineSavePanel({ onChanged, compact = false, onSaveOnline }: {
       }).finally(() => { picker.value = ''; });
     }} />
     <Status {...status} />
-    {filesOpen && <Dialog id="offline-file-tools" title="Offline save files" onClose={() => setFilesOpen(false)}>
-      <p>File backups affect only this browser&apos;s offline progress. They never replace an existing online account.</p>
-      <div className="ll-save-actions"><Button disabled={!hasBrowserSave} onClick={() => { setFilesOpen(false); void run(() => {
+    {filesOpen && <Dialog id="offline-file-tools" title="Offline save files" onClose={() => setFilesOpen(false)} size="sm">
+      <p className="lk-dialog-message">File backups affect only this browser&apos;s offline progress. They never replace an existing online account.</p>
+      <div className="lk-dialog-actions"><Button disabled={!hasBrowserSave} onClick={() => { setFilesOpen(false); void run(() => {
         exportOfflineSave(); setStatus({ message: 'Backup download requested. Keep the file somewhere safe.', error: false });
       }); }}>Export Save File</Button><Button onClick={() => { setFilesOpen(false); input.current!.click(); }}>Load Save File</Button></div>
     </Dialog>}
-    {codeOpen && <Dialog id="offline-save-code" title="Load offline save code" onClose={() => { if (!busy) setCodeOpen(false); }} busy={busy}>
-      <p>This replaces only this browser&apos;s offline save, never your online account. Keep your save code private.</p>
-      <label className="ll-field">Save code<textarea aria-label="Offline save code" value={code} onChange={event => setCode(event.currentTarget.value)} rows={5} disabled={busy} /></label>
-      <Button disabled={busy} onClick={() => void run(async () => {
+    {codeOpen && <Dialog id="offline-save-code" title="Load offline save code" onClose={() => { if (!busy) setCodeOpen(false); }} busy={busy} size="sm">
+      <p className="lk-dialog-message">This replaces only this browser&apos;s offline save, never your online account. Keep your save code private.</p>
+      <label className="lk-field"><span className="lk-field-label">Save code</span><textarea className="lk-input lk-textarea" aria-label="Offline save code" value={code} onChange={event => setCode(event.currentTarget.value)} rows={5} disabled={busy} /></label>
+      <DialogActions><Button disabled={busy} onClick={() => void run(async () => {
         const save = readSaveCode(code);
         setCodeOpen(false);
         await load(save);
-      })}>Review and load</Button>
+      })}>Review and load</Button></DialogActions>
       <Status {...status} />
     </Dialog>}
   </Panel>;

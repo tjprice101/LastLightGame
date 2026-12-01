@@ -40,7 +40,7 @@ describe('React Master chest choice', () => {
     expect(['ozriel', 'ilvaris', 'kaelith'].every(id => Array.from(select.options).some(option => option.value === id))).toBe(true);
     for (const starter of starters.filter(starter => characterReleased(starter.id) && masterConduits.some(entry => entry.character === starter.id))) {
       await act(async () => { select.value = starter.id; select.dispatchEvent(new Event('change', { bubbles: true })); });
-      const cards = document.querySelectorAll<HTMLElement>('.ll-master-option');
+      const cards = document.querySelectorAll<HTMLElement>('.lk-master-option');
       expect(cards).toHaveLength(3);
       cards.forEach((card, index) => {
         expect(card.dataset.conduitElement).toBe(starter.elementId);
@@ -63,12 +63,12 @@ describe('React Master chest choice', () => {
     const write = vi.spyOn(Storage.prototype, 'setItem');
     let result!: Promise<MasterConduitId | null>;
     await act(async () => { result = chooseMasterConduit(account); });
-    expect(document.querySelectorAll('.ll-master-option')).toHaveLength(3);
-    expect(document.querySelector<HTMLButtonElement>('.ll-master-option')!.disabled).toBe(true);
+    expect(document.querySelectorAll('.lk-master-option')).toHaveLength(3);
+    expect(document.querySelector<HTMLButtonElement>('.lk-master-option')!.disabled).toBe(true);
     const select = document.querySelector('select')!;
     await act(async () => { select.value = 'nerithe'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(document.querySelector('dialog')?.textContent).toContain('Shoreless Meridian Worldchart');
-    await act(async () => document.querySelector<HTMLButtonElement>('.ll-master-option')!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>('.lk-master-option')!.click());
     const confirm = Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Choose 1 Master')!;
     expect(confirm.disabled).toBe(false);
     await act(async () => confirm.click());
@@ -84,17 +84,17 @@ describe('React Master chest choice', () => {
     let result!: Promise<MasterConduitId[] | null>;
     await act(async () => { result = chooseMasterConduits(account); });
     const select = document.querySelector('select')!;
-    const first = document.querySelectorAll<HTMLButtonElement>('.ll-master-option')[0];
+    const first = document.querySelectorAll<HTMLButtonElement>('.lk-master-option')[0];
     await act(async () => first.click());
     await act(async () => { select.value = 'nerithe'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    const second = document.querySelectorAll<HTMLButtonElement>('.ll-master-option')[0];
+    const second = document.querySelectorAll<HTMLButtonElement>('.lk-master-option')[0];
     await act(async () => second.click());
-    expect(document.querySelector('.ll-master-selected')?.textContent).toContain('Selected 2 of 2');
-    expect(Array.from(document.querySelectorAll<HTMLButtonElement>('.ll-master-option')).every(button =>
+    expect(document.querySelector('.lk-master-selected')?.textContent).toContain('Selected 2 of 2');
+    expect(Array.from(document.querySelectorAll<HTMLButtonElement>('.lk-master-option')).every(button =>
       button.disabled || button.getAttribute('aria-pressed') === 'true')).toBe(true);
     await act(async () => { select.value = 'ember'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    expect(document.querySelector<HTMLButtonElement>('.ll-master-option')?.getAttribute('aria-pressed')).toBe('true');
-    await act(async () => document.querySelectorAll<HTMLButtonElement>('.ll-master-selected button')[1].click());
+    expect(document.querySelector<HTMLButtonElement>('.lk-master-option')?.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => document.querySelectorAll<HTMLButtonElement>('.lk-master-selected button')[1].click());
     const confirm = Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Choose 1 Master')!;
     await act(async () => confirm.click());
     expect(await result).toEqual(['master-ember-1']);
@@ -105,13 +105,13 @@ describe('React Master chest choice', () => {
     const account = { ...emptyAccount(), masterChests: 2 };
     let bulk!: Promise<MasterConduitId[] | null>;
     await act(async () => { bulk = chooseMasterConduits(account); });
-    await act(async () => document.querySelector<HTMLButtonElement>('.ll-master-option')!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>('.lk-master-option')!.click());
     await act(async () => document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true })));
     expect(await bulk).toBeNull();
     expect(account.masterChests).toBe(2);
     let single!: Promise<MasterConduitId | null>;
     await act(async () => { single = chooseMasterConduit({ ...account, masterChests: 1 }); });
-    await act(async () => document.querySelector<HTMLButtonElement>('.ll-master-option')!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>('.lk-master-option')!.click());
     await act(async () => Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Choose 1 Master')!.click());
     expect(await single).toBe('master-ember-1');
   });
@@ -120,7 +120,7 @@ describe('React Master chest choice', () => {
       masterConduits: Object.fromEntries(masterConduits.map(entry => [entry.id, 1])) };
     let result!: Promise<MasterConduitId | null>;
     await act(async () => { result = chooseMasterConduit(account); });
-    expect(Array.from(document.querySelectorAll<HTMLButtonElement>('.ll-master-option')).every(button => button.disabled)).toBe(true);
+    expect(Array.from(document.querySelectorAll<HTMLButtonElement>('.lk-master-option')).every(button => button.disabled)).toBe(true);
     expect(Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Choose Masters')?.disabled).toBe(true);
     await act(async () => { document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true })); });
     expect(await result).toBeNull();

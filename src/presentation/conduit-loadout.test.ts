@@ -338,6 +338,22 @@ describe('Conduit loadout (D-229)', () => {
     expect(host.querySelector('[data-loadout-list].lk-scroll')).toBeNull();
     expect(host.querySelector('[data-loadout-list]')?.classList.contains('lk-gear-strip')).toBe(true);
     expect(host.querySelectorAll('[data-loadout-scroll]')).toHaveLength(2);
+    // A vertical wheel moves the strip sideways at once; line-mode wheels are converted to pixels (N10).
+    const strip = host.querySelector<HTMLElement>('[data-loadout-list]')!;
+    Object.defineProperty(strip, 'scrollWidth', { configurable: true, value: 4000 });
+    Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 800 });
+    const wheel = (init: WheelEventInit) => {
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+      strip.querySelector('[data-loadout-pick]')!.dispatchEvent(event);
+      return event;
+    };
+    strip.scrollLeft = 0;
+    expect(wheel({ deltaY: 100 }).defaultPrevented).toBe(true);
+    expect(strip.scrollLeft).toBe(100);
+    wheel({ deltaY: 3, deltaMode: 1 });
+    expect(strip.scrollLeft).toBe(220);
+    expect(wheel({ deltaX: 50, deltaY: 10 }).defaultPrevented).toBe(false);
+    strip.scrollLeft = 0;
     expect(host.querySelector('[popovertarget^="loadout-filters-"]')?.textContent).toBe('Filter & sort');
     expect(host.querySelector('[popover] [data-loadout-filter="rarity"]')).not.toBeNull();
     const rows = host.querySelectorAll<HTMLElement>('[data-loadout-conduit]');

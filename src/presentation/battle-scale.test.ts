@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createBattle, createCalamityBattle, createDungeonBattle, createInfusionBattle, createStoryBattle, createWarBattle } from '../game/battle';
 import { calamityActivities } from '../content/calamity';
 import { playableDungeons } from '../content/dungeons';
-import { battleArtScale, enemyArtworkScales } from './battle-scale';
+import { battleArtScale, enemyArtworkScales, radiantBearerSize, radiantEnemySize } from './battle-scale';
 import { creatures } from '../content/creatures';
 import { starters } from '../content/starters';
 import { infusionModeStageCount } from '../content/activities';
@@ -95,5 +95,18 @@ describe('battlefield visual rank', () => {
     const state = createStoryBattle(1, 1729, 'ember', { level: 0, evolution: 1 });
     expect(battleArtScale(state, { ...state.enemies[0], art: undefined })).toBe(1);
     expect(() => battleArtScale(state, { ...state.enemies[0], art: 'unreviewed' })).toThrow('size is missing');
+  });
+});
+
+describe('Radiant field design size (N10)', () => {
+  it('reads the reviewed tier of every installed design by frozen identity', () => {
+    for (const creature of creatures) {
+      if (creature.art) expect(radiantEnemySize(creature.id)).toBe(enemyArtworkScales.get(creature.art));
+    }
+  });
+  it('normalises Element-Bearer forms so Evolution 4 matches an ordinary enemy, including Elemental War portraits', () => {
+    expect([1, 2, 3, 4, 5, 6].map(radiantBearerSize)).toEqual([.769, .831, .892, 1, 1.154, 1.269]);
+    expect(radiantBearerSize(Number.NaN)).toBe(.769);
+    expect(radiantEnemySize('war:ember:6')).toBe(1.269);
   });
 });

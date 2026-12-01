@@ -11,9 +11,14 @@
 - **Mailbox:** when rebuilt in N8b, the Attendance & mail letters show as one
   list that scrolls inside the dialog with an exact count line, not four per
   page (D-500's "no pages").
-- **Status:** accepted 2026-11-26; N8a and N8b implemented (see the handoff
-  and `docs/menus-and-inventory.md`, N8a and N8b sections; the Mailbox is one
-  scrolling list with an exact count line). N8c not started.
+- **N8c owner choices (2026-11-26):** the Title's interface accent is
+  starlight (`#cfd6ff`) over the unchanged violet scene with gold orbits;
+  gold stays only on the wordmark and emblem. N8c also moves the Player info
+  save screen and the Master Chest dialog to the kit, because they share the
+  React parts.
+- **Status:** accepted 2026-11-26; N8a, N8b and N8c implemented (see the
+  handoff and `docs/menus-and-inventory.md`, N8a, N8b and N8c sections; the
+  Mailbox is one scrolling list with an exact count line).
   Unchanged: everything D-498 to D-501 keep.
 
 ## Conduit screen: Loadout on top, a strip of Conduits, labelled effect lines, equip sparkle (D-501, 2026-11-26)

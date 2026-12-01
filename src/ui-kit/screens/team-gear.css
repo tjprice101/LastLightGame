@@ -156,16 +156,15 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--space-3);
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
   list-style: none;
   -webkit-mask-image: linear-gradient(to right, transparent, black var(--space-3), black calc(100% - var(--space-3)), transparent);
   mask-image: linear-gradient(to right, transparent, black var(--space-3), black calc(100% - var(--space-3)), transparent);
 }
-:root[data-motion-effective="full"] .lk-gear-strip { scroll-behavior: smooth; }
-.lk-gear-card { position: relative; flex: none; width: 156px; scroll-snap-align: start; }
+/* No scroll snapping and no CSS smooth scrolling: both swallowed mouse-wheel steps (N10). The arrows ask for a smooth
+   scroll themselves; the wheel moves the strip instantly, step by step. */
+.lk-gear-card { position: relative; flex: none; width: 156px; }
 .lk-gear-card[hidden] { display: none; }
 .lk-gear-pick {
   --lk-notch: var(--frame-notch-sm);

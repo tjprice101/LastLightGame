@@ -43,6 +43,16 @@ describe('grounded Radiant formations', () => {
     expect(radiantFormationStyle(slot, 0, true)).toContain('--formation-depth:84');
   });
 
+  it('multiplies the slot scale by the design size, capped for crowded formations and the field height (N10)', () => {
+    const lone = radiantFormation(1)[0];
+    expect(radiantFormationStyle(lone, 0, false)).toContain('--formation-scale:1.35;');
+    expect(radiantFormationStyle(lone, 0, false, .65, 1)).toContain('--formation-scale:0.878;');
+    expect(radiantFormationStyle(lone, 0, false, 1.75, 1)).toContain('--formation-scale:2;');
+    const crowded = radiantFormation(4)[0];
+    expect(radiantFormationStyle(crowded, 0, false, 1.5, 4)).toContain(`--formation-scale:${Math.round(crowded.scale * 1.3 * 1000) / 1000};`);
+    expect(radiantFormationStyle(crowded, 0, false, .85, 4)).toContain(`--formation-scale:${Math.round(crowded.scale * .85 * 1000) / 1000};`);
+  });
+
   it.each([0, 7, -1, 1.5, Number.NaN])('rejects invalid formation size %s', size => {
     expect(() => radiantFormation(size)).toThrow('one to six');
   });

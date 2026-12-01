@@ -1,0 +1,160 @@
+/*
+ * Opening screens on the kit (D-498 step N8c, D-502): the Title, starter selection, Player info, and the React
+ * dialogs (sign-in, save files, Master Chest). Kit rules apply: `lk-` markup only, tokens only, no `!important`,
+ * no guards. The opening has no rail or top bar: a fixed page over the living scene with one stage. The Title's
+ * accent is starlight; gold is only the wordmark's trim and its emblem.
+ */
+
+/* ---------- Opening frame ---------- */
+.lk-opening {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+#app:has(.debug-profile-banner) .lk-opening { top: 34px; }
+.lk-opening-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.lk-opening-host { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.lk-opening .lk-screen { box-sizing: border-box; width: 100%; max-width: 1280px; margin-inline: auto; }
+
+/* ---------- Title ---------- */
+@keyframes lk-title-breathe {
+  0%, 100% { text-shadow: 0 0 22px color-mix(in srgb, var(--gild-mid) 40%, transparent), 0 2px 0 var(--gild-deep); }
+  50% { text-shadow: 0 0 42px color-mix(in srgb, var(--gild-light) 70%, transparent), 0 2px 0 var(--gild-deep); }
+}
+.lk-title-screen {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-8);
+  min-height: 0;
+  padding: var(--space-6) var(--screen-pad);
+  overflow-y: auto;
+  text-align: center;
+}
+.lk-title-identity { display: grid; justify-items: center; gap: var(--space-3); }
+.lk-title-emblem { width: 20px; height: 40px; color: var(--gild-light); filter: drop-shadow(0 0 12px var(--gild-mid)); }
+.lk-title-name {
+  margin: 0 0 0 .14em;
+  font-family: var(--display-font);
+  font-size: clamp(48px, 7.5vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .14em;
+  color: var(--text-primary);
+  text-shadow: 0 0 40px var(--accent-glow), 0 2px 0 var(--surface-inset);
+}
+.lk-title-name:focus { outline: none; }
+.lk-title-name span {
+  display: block;
+  margin-top: .12em;
+  letter-spacing: .26em;
+  color: var(--gild-light);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--gild-mid) 40%, transparent), 0 2px 0 var(--gild-deep);
+}
+:root[data-motion-effective="full"] .lk-title-name span { animation: lk-title-breathe 6s ease-in-out infinite; }
+.lk-title-flavour { margin: 0; font-size: var(--ui-title); }
+.lk-panel.lk-title-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: min(42rem, 100%);
+  padding: var(--space-4);
+}
+.lk-title-actions .lk-button { min-height: 52px; padding-inline: var(--space-4); white-space: nowrap; }
+@media (max-width: 520px) { .lk-panel.lk-title-actions { grid-template-columns: minmax(0, 1fr); } }
+@media (max-height: 640px) {
+  .lk-title-screen { gap: var(--space-4); }
+  .lk-title-name { font-size: clamp(40px, 6vw, 64px); }
+}
+
+/* ---------- Starter selection: three large art cards and one detail panel ---------- */
+.lk-starter .lk-screen-body > .lk-starter-layout { flex: 1; }
+.lk-starter-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: var(--space-4); min-height: 0; }
+.lk-starter-choices { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lk-starter-grid { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-height: 0; max-height: 640px; }
+.lk-card.lk-starter-card {
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-height: 0;
+  padding-bottom: var(--space-4);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: center;
+}
+/* The Element-Bearer stands just above the name, in a pool of its element's light. */
+.lk-starter-portrait { position: relative; display: block; flex: 1 1 0; width: 100%; min-height: 200px; background: radial-gradient(60% 42% at 50% 88%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 72%); }
+.lk-starter-portrait .character-idle { position: absolute; inset: var(--space-3) var(--space-2) 0; display: block; }
+.lk-starter-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.lk-starter-card .lk-card-title { padding-inline: var(--space-3); font-size: var(--ui-title); }
+.lk-starter-line { padding-inline: var(--space-3); font-size: var(--ui-label); font-weight: 700; color: color-mix(in srgb, var(--accent) 65%, var(--text-primary)); }
+/* While the starter is being saved the cards are inert but keep their colour (no gray flash). */
+.lk-starter[aria-busy="true"] .lk-starter-card:disabled { filter: none; cursor: progress; }
+
+.lk-starter-detail { align-self: start; gap: var(--space-4); }
+.lk-starter-summary { display: grid; gap: var(--space-1); }
+.lk-starter-name { margin: 0; font-family: var(--display-font); font-size: var(--ui-title); font-weight: 700; letter-spacing: .06em; line-height: 1.2; text-shadow: 0 0 18px var(--accent-glow); }
+.lk-starter-summary .lk-copy { margin: 0; color: var(--text-secondary); }
+.lk-starter-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--ui-label); }
+.lk-starter-weapon { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--space-3); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--glass-edge)); border-radius: var(--radius-pill); background: var(--tile-tint); font-weight: 700; color: var(--text-primary); }
+.lk-starter-detail > .lk-button { width: 100%; min-height: 52px; }
+.lk-starter-story { border-top: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-edge)); }
+.lk-starter-story summary { display: flex; align-items: center; min-height: 44px; font-family: var(--display-font); font-size: var(--ui-label); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); cursor: pointer; }
+.lk-starter-story summary:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text-primary)); outline-offset: 2px; }
+.lk-starter-story p { margin: var(--space-2) 0 0; line-height: 1.6; color: var(--text-secondary); }
+.lk-starter-story blockquote { margin: var(--space-3) 0 0; padding-left: var(--space-3); border-left: 2px solid var(--accent); font-style: italic; line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .lk-starter-layout { grid-template-columns: minmax(0, 1fr); }
+  .lk-starter-grid { flex: none; }
+  .lk-starter-portrait { flex: none; height: clamp(150px, 34vw, 280px); min-height: 0; }
+  .lk-starter-detail { align-self: stretch; }
+}
+@media (max-width: 520px) {
+  .lk-starter-grid { gap: var(--space-2); }
+  .lk-starter-card .lk-card-title { padding-inline: var(--space-1); font-size: var(--ui-section); }
+  .lk-starter-line { padding-inline: var(--space-1); font-size: var(--ui-caption); }
+}
+
+/* ---------- Player info and the save-data panels (also embedded in Profile) ---------- */
+.lk-player-info .lk-screen-body > .lk-save-data { box-sizing: border-box; width: 100%; max-width: 820px; margin-inline: auto; }
+.lk-save-data { display: grid; gap: var(--space-4); min-width: 0; }
+.lk-save-data .lk-panel > .lk-button { align-self: flex-start; }
+.lk-panel-note { margin: 0; }
+.lk-save-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
+.lk-save-file-tools { display: flex; justify-content: flex-end; }
+.lk-save-online-note { margin: 0; font-size: var(--ui-label); }
+.lk-save-data .lk-copy { margin: 0; color: var(--text-secondary); line-height: 1.6; }
+
+/* ---------- Sign-in dialog ---------- */
+.lk-dialog-lead { margin: 0 0 var(--space-4); }
+.lk-seg.lk-account-tabs { display: flex; box-sizing: border-box; width: 100%; }
+.lk-account-tabs button { flex: 1 1 auto; }
+.lk-account-form { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.lk-account-form .lk-dialog-actions { margin-top: var(--space-2); }
+
+/* ---------- Master Chest dialog ---------- */
+.lk-master-layout { display: grid; gap: var(--space-4); min-width: 0; }
+.lk-master-picker { max-width: 24rem; }
+.lk-master-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }
+.lk-card.lk-master-option { align-items: stretch; padding: var(--space-4); color: var(--text-primary); font: inherit; text-align: left; }
+.lk-master-art { align-self: center; width: 112px; height: 112px; object-fit: contain; }
+.lk-master-option > * { min-width: 0; overflow-wrap: anywhere; }
+.lk-master-state { font-size: var(--ui-caption); color: var(--text-muted); }
+.lk-master-effect { font-size: var(--ui-label); line-height: 1.55; color: var(--text-secondary); }
+.lk-master-selected { padding: var(--space-3); border: 1px solid var(--glass-edge); border-radius: var(--radius-md); background: var(--tile-tint); }
+.lk-master-selected > strong { display: block; margin-bottom: var(--space-2); font-variant-numeric: tabular-nums lining-nums; }
+.lk-master-selected p { margin: 0; }
+.lk-master-selected ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.lk-master-selected li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.lk-master-selected li > span { min-width: 0; overflow-wrap: anywhere; }
+/* A plain block: the legacy bare `footer` rule (style.css, until N10) must not lay it out. */
+.lk-master-footer { display: grid; gap: var(--space-2); margin: 0; padding: 0; font-size: var(--ui-body); letter-spacing: normal; color: var(--text-primary); }
+.lk-master-footer .lk-status { margin: 0; }
+@media (max-width: 600px) { .lk-master-art { width: 80px; height: 80px; } }

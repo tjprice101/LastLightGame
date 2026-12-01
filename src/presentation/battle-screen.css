@@ -1,17 +1,4 @@
-.radiant-battle {
-  position: relative;
-  isolation: isolate;
-  font-family: var(--ui-font);
-  color: var(--text-primary);
-  background: radial-gradient(ellipse at 50% 70%, var(--surface-raised), var(--surface-inset) 75%);
-  padding: clamp(12px, 2vw, 28px);
-  border: 1px solid var(--gild-line);
-  border-radius: 20px;
-}
 .radiant-arena { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.radiant-arena::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#111216b8, #111216de); }
-.radiant-field .radiant-arena::after { background: linear-gradient(#10121b28, #10121b10 50%, #10121b85); }
-.radiant-field { position: relative; isolation: isolate; box-sizing: border-box; min-height: clamp(300px, 28vw, 400px); border: 1px solid #737984; border-radius: 18px; margin: 18px 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 4vw, 64px); align-items: end; padding: clamp(10px, 2vw, 24px); overflow: hidden; }
 .radiant-allies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 0; grid-column: 2; grid-row: 1; }
 .radiant-field-ally { min-width: 0; position: relative; text-align: center; transform: translateY(calc((var(--formation) - 2) * 3px)); }
 .radiant-field-ally > span { font-size: 12px; text-shadow: 0 2px 3px #000; }
@@ -25,24 +12,9 @@
 .radiant-field .radiant-enemy > strong { font-size: 13px; overflow-wrap: anywhere; }
 .radiant-field .is-defeated .radiant-unit-motion { opacity: .2; filter: grayscale(1); }
 .radiant-field .is-defeated .radiant-unit-idle { animation: none; }
-.radiant-frozen-stats { margin: 6px 0; font-size: 12px; }
-.radiant-frozen-stats div { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; }
-.radiant-frozen-stats dd { margin: 0; overflow-wrap: anywhere; }
-.radiant-face { touch-action: none; user-select: none; -webkit-user-select: none; }
-.radiant-face img { -webkit-user-drag: none; }
-.radiant-face .compact-portrait { transition: transform 140ms ease-out; transform: translateY(var(--radiant-drag, 0px)); }
-.radiant-face[data-ready-tier="sparkling"] { border-color: #b8daf8; box-shadow: inset 0 0 15px #b8daf822; }
-.radiant-face[data-ready-tier="glimmering"] { border-color: #dacdff; box-shadow: inset 0 0 18px #dacdff33; }
-.radiant-face[data-ready-tier="ultimate"] { border-color: #fff; box-shadow: inset 0 0 22px #ffffff44; }
-.radiant-face.is-held::after { content: ""; position: absolute; inset: 5px; border: 2px solid #fff; border-radius: 9px; pointer-events: none; }
-.radiant-member.has-acted .compact-portrait, .radiant-member.is-defeated .compact-portrait { filter: grayscale(1); }
-[data-radiant-readiness] { display: block; font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
-#radiant-gesture-help, [data-radiant-gesture-status] { font-size: 13px; line-height: 1.5; }
 @keyframes radiant-field-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
-html[data-motion="reduced"] .radiant-unit-idle { animation: none; }
-html[data-motion="reduced"] .radiant-face .compact-portrait { transition: none; }
+:root[data-motion-effective="reduced"] .radiant-unit-idle { animation: none; }
 @media (max-width: 520px) {
-  .radiant-field { padding: 8px; gap: 8px; min-height: 390px; grid-template-columns: 1fr 1fr; }
   .radiant-field .radiant-enemies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .radiant-field .radiant-enemy-art, .radiant-field .radiant-art-pending { height: 60px; }
   .radiant-allies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -54,11 +26,6 @@ html[data-motion="reduced"] .radiant-face .compact-portrait { transition: none; 
 .radiant-enemy-art, .radiant-art-pending { display: block; height: clamp(130px, 20vw, 260px); width: 100%; object-fit: contain; }
 .radiant-enemy-art[data-mirrored="true"] { scale: -1 1; }
 .radiant-art-pending { align-content: center; text-align: center; background: #17171c; color: #ccc; }
-.radiant-status-list, .radiant-shield-layers { list-style: none; padding: 0; margin: 6px 0; }
-.radiant-status-list li, .radiant-shield-layers li { overflow-wrap: anywhere; border-left: 2px solid #a2a7b4; padding: 4px 6px; margin: 4px 0; font-size: 12px; }
-.radiant-status-list li strong, .radiant-shield-layers li strong, .radiant-status-list small, .radiant-shield-layers small { display: block; }
-.radiant-battle .status-icon { width: 26px; height: 26px; object-fit: contain; float: left; margin-right: 6px; }
-.radiant-status-timing { font-size: 11px; color: #d8d8de; }
 .radiant-preview-heading { color: #eee; font-family: var(--ui-font); max-width: 1100px; margin: 20px auto; padding: 12px; }
 .radiant-preview-heading p { line-height: 1.5; }
 .radiant-preview-heading label { display: inline-block; padding: 12px; }
@@ -68,110 +35,11 @@ html[data-motion="reduced"] .radiant-face .compact-portrait { transition: none; 
 .radiant-preview-host-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
 body:has(#radiant-preview) { margin: 0; background: #0c0d11; }
 #radiant-preview { max-width: 1500px; margin: 0 auto; padding: 12px; }
-.radiant-battle-heading, .radiant-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.radiant-battle button, .radiant-battle summary {
-  font: inherit;
-  font-weight: 700;
-  min-height: 44px;
-  cursor: pointer;
-}
-.radiant-battle button { color: inherit; background: var(--glass-raised); border: 1px solid var(--gild-line); border-radius: 12px; padding: 10px; }
-.radiant-battle button:disabled { opacity: .55; cursor: default; }
-.radiant-battle button:focus-visible, .radiant-battle summary:focus-visible { outline: 3px solid var(--gild-light); outline-offset: 3px; }
 .radiant-enemies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin: 20px 0; }
 .radiant-enemy { text-align: left; position: relative; }
 .radiant-enemy > span, .radiant-enemy > strong { display: block; }
 .radiant-enemy[aria-pressed="true"] { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
-.radiant-squad { box-sizing: border-box; display: grid; grid-template-columns: repeat(var(--squad-size), minmax(0, 1fr)); width: min(100%, var(--squad-max-width)); margin: 24px auto; gap: 8px; align-items: start; }
-.radiant-member { min-width: 0; background: #1b1c22d9; border: 1px solid #646770; border-radius: 16px; padding: 8px; }
-.radiant-face { width: 100%; text-align: left; position: relative; overflow: hidden; }
-.radiant-face .compact-portrait { display: block; aspect-ratio: 1.25; width: 100%; max-width: 112px; margin-inline: auto; }
-.radiant-face img { width: 100%; height: 100%; object-fit: contain; }
-.radiant-face img[data-mirrored="true"] { scale: -1 1; }
-.radiant-face strong, .radiant-face > span:not(.compact-portrait), .radiant-identity { display: block; overflow-wrap: anywhere; }
-.radiant-face strong { font-size: clamp(12px, 1.2vw, 18px); }
-.radiant-identity { margin: 8px 0; text-transform: capitalize; }
-.radiant-health { position: relative; }
-.radiant-health span:not(.radiant-impact-ring), [data-radiant-charge-text] { display: block; overflow-wrap: anywhere; font-size: 13px; }
-.radiant-battle meter { width: 100%; height: 12px; accent-color: #ddd; }
-.radiant-battle meter::-webkit-meter-bar { background: #454650; border: 0; }
-.radiant-battle meter::-webkit-meter-optimum-value { background: #d8dde7; }
-.radiant-battle meter::-moz-meter-bar { background: #d8dde7; }
-.radiant-charge-layers { position: relative; margin-top: 10px; }
-.radiant-energy-track { display: block; position: relative; height: 16px; overflow: hidden; isolation: isolate;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, #40434f); border-radius: 999px;
-  background: linear-gradient(#090c14, #202532); box-shadow: inset 0 2px 5px #0008; }
-.radiant-energy-liquid { position: absolute; inset: 0 auto 0 0; width: 0; overflow: hidden; border-radius: inherit;
-  background: linear-gradient(0deg, #9d143c, #f13969 40%, #ff95b5 75%, #ffe1ec);
-  box-shadow: inset 0 -2px 4px #820b35, 0 0 9px #ff5c8c; transition: width 280ms ease-out; }
-.radiant-energy-liquid::before { content: ""; position: absolute; inset: -9px -120px -9px 0;
-  background: linear-gradient(0deg, transparent, #ffffff80 65%, #fff);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='32' viewBox='0 0 120 32'%3E%3Cpath fill='white' d='M0 30 Q7 18 12 4 Q13 20 24 24 Q30 8 38 0 Q33 20 48 28 Q56 12 65 4 Q60 24 76 27 Q85 12 92 0 Q90 24 104 26 Q112 14 120 3 V32 H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 32px;
-  opacity: .55; }
-.radiant-energy-liquid::after { content: ""; position: absolute; inset: 0 -120px 0 0;
-  background: repeating-linear-gradient(110deg, transparent 0 26px, #ffffff55 29px, transparent 33px 60px);
-  opacity: .4; }
-.radiant-energy-liquid[data-energy-layer="2"] { z-index: 1;
-  background: linear-gradient(0deg, #08090d, #fdfdff 38%, #9799a6 62%, #101117 83%, #fff);
-  box-shadow: inset 0 0 5px #fff9, 0 0 14px 3px #f4f3ff88; }
-.radiant-energy-liquid[data-energy-layer="2"]::before { opacity: .95; }
-.radiant-energy-liquid[data-energy-layer="2"]::after {
-  background: radial-gradient(ellipse at 12px 50%, #fff 0 1px, transparent 3px) 0 0 / 36px 12px,
-    repeating-linear-gradient(115deg, transparent 0 15px, #ffffffb0 18px, transparent 24px 45px); opacity: .8; }
-.radiant-charge-layers.has-second-layer .radiant-energy-track { border-color: #e8e7ed;
-  box-shadow: 0 0 12px #f0ecff66, inset 0 0 5px #fff5; }
-.radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::before { animation: radiant-energy-wave 3.2s linear infinite; }
-.radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::after { animation: radiant-energy-stream 2.4s linear infinite; }
-.radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge[data-energy-layer="2"]::before { animation-duration: 1.8s; animation-direction: reverse; }
-.radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge[data-energy-layer="2"]::after { animation-duration: 1.4s; }
-@keyframes radiant-energy-wave { 0% { transform: translateX(0) translateY(-2px); } 50% { transform: translateX(-60px) translateY(3px); } 100% { transform: translateX(-120px) translateY(-2px); } }
-@keyframes radiant-energy-stream { from { transform: translateX(0); } to { transform: translateX(-120px); } }
-html[data-motion="reduced"] .radiant-energy-liquid { transition: none; }
-html[data-motion="reduced"] .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::before,
-html[data-motion="reduced"] .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::after { animation: none; }
-.radiant-battle [hidden] { display: none !important; }
-.radiant-member details { margin-top: 10px; font-size: 13px; overflow-wrap: anywhere; }
-.radiant-member .radiant-status-list, .radiant-member .radiant-shield-layers { max-height: 108px; overflow-y: auto; scrollbar-width: thin; }
-.radiant-team-reference { padding: 12px; border: 1px solid #686c77; border-radius: 12px; margin-top: 16px; }
-.radiant-reference h3 { border-bottom: 1px solid #737782; padding-bottom: var(--space-2); }
-.radiant-reference section { border-left: 2px solid #969dad; padding: var(--card-padding); margin: 12px 0; }
-.radiant-reference li { margin: 8px 0; line-height: 1.5; }
-.radiant-member dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
-.radiant-member dd { margin: 0; overflow-wrap: anywhere; }
-.radiant-actions { justify-content: center; }
-[data-radiant-error] { color: #ffd4d4; }
-.radiant-impact-ring { position: absolute; opacity: 0; width: 60px; height: 60px; border: 2px solid #fff; border-radius: 50%; left: calc(50% - 30px); top: calc(50% - 30px); pointer-events: none; box-shadow: 0 0 12px #fff8, inset 0 0 10px #fff5; }
-.radiant-squad:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-@media (max-width: 1000px) {
-  .radiant-squad { display: flex; overflow-x: auto; align-items: flex-start; padding: 6px 2px 12px; scrollbar-width: thin; }
-  .radiant-member { flex: 0 0 clamp(160px, 35vw, 200px); box-sizing: border-box; }
-  .radiant-member button { font-size: 13px; }
-}
-
 /* Desktop presentation polish: free-standing field sprites, nameplates and a compact three-card squad dock. */
-.radiant-member { --accent: #c9ccd4; }
-.radiant-member[data-element="infernic"] { --accent: #ff8a5c; }
-.radiant-member[data-element="oceanic"] { --accent: #6cc4ff; }
-.radiant-member[data-element="botanic"] { --accent: #8fdc7a; }
-.radiant-member[data-element="atmospheric"] { --accent: #b9e6f2; }
-.radiant-member[data-element="tranquilitic"] { --accent: #f2a9c4; }
-.radiant-member[data-element="chaotic"] { --accent: #d48cff; }
-.radiant-battle-heading { align-items: flex-start; }
-.radiant-heading-title { flex: 1 1 auto; min-width: 0; }
-.radiant-heading-title h2 { margin: 2px 0 6px; font-size: clamp(22px, 2vw, 30px); letter-spacing: .02em; }
-.radiant-heading-title > span { color: #c9ccd4; }
-.radiant-eyebrow { display: block; text-transform: capitalize; letter-spacing: .14em; font-size: 12px; color: #a9adb8; }
-.radiant-heading-tools { display: flex; gap: 10px; flex-wrap: wrap; }
-.radiant-team-reference { padding: 4px 14px; background: #15161cb0; }
-.radiant-team-reference[open] { padding-bottom: 12px; }
-.radiant-field { min-height: clamp(380px, 31vw, 540px); box-shadow: inset 0 -60px 80px -40px #05060ab0, 0 18px 40px -24px #000; }
-.radiant-field::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, #05060a66); z-index: -1; pointer-events: none; }
 .radiant-field .radiant-enemy { background: none; border: 0; padding: 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .radiant-field .radiant-enemy:not(:disabled):hover .radiant-unit-motion { filter: brightness(1.08); }
 .radiant-field .radiant-enemy-art, .radiant-field .radiant-art-pending { height: clamp(150px, 15vw, 280px); filter: drop-shadow(0 10px 10px #0008); }
@@ -179,55 +47,15 @@ html[data-motion="reduced"] .radiant-charge-layers.is-flowing .radiant-energy-li
 .radiant-field .radiant-enemy .radiant-unit-motion::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -2px; height: 14px; border-radius: 50%; background: radial-gradient(#000a, transparent 70%); z-index: -1; }
 .radiant-field .radiant-enemy[aria-pressed="true"] { box-shadow: none; }
 .radiant-field .radiant-enemy[aria-pressed="true"] .radiant-unit-motion::after { background: radial-gradient(transparent 45%, #ffffffd0 52%, #ffffff40 62%, transparent 72%); height: 22px; bottom: -8px; animation: radiant-target-lock 300ms cubic-bezier(.2,.8,.2,1); }
-@keyframes radiant-target-lock { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: scale(1); } }
-html[data-motion="reduced"] .radiant-field .radiant-enemy[aria-pressed="true"] .radiant-unit-motion::after { animation: none; }
-.radiant-plate { box-sizing: border-box; width: min(100%, 240px); padding: 6px 10px 7px; border-radius: 10px; background: #0d0f15c7; border: 1px solid #ffffff26; backdrop-filter: blur(4px); text-align: left; }
-.radiant-enemy[aria-pressed="true"] .radiant-plate { border-color: #fff; box-shadow: 0 0 0 1px #fff4, 0 0 18px #ffffff30; }
-.radiant-plate-name { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; }
-.radiant-plate-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.radiant-plate-name span { color: #c9ccd4; font-size: 12px; flex: none; }
-.radiant-plate .radiant-health meter { height: 7px; margin-top: 4px; }
-.radiant-plate .radiant-health span:not(.radiant-impact-ring) { font-size: 11px; color: #d6d8de; display: inline; margin-right: 8px; }
+:root[data-motion-effective="reduced"] .radiant-field .radiant-enemy[aria-pressed="true"] .radiant-unit-motion::after { animation: none; }
 .radiant-allies { row-gap: 10px; }
 .radiant-ally-art { height: clamp(110px, 9.5vw, 170px); filter: drop-shadow(0 10px 10px #0008); }
 .radiant-field-ally > span { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: #0d0f15b0; border: 1px solid #ffffff1f; font-size: 12px; }
-.radiant-squad { gap: 10px; align-items: stretch; margin: 18px auto 14px; }
-.radiant-member { display: flex; flex-direction: column; padding: 10px; border-radius: 14px; background: linear-gradient(#1d1f27e8, #15161cf0); border-color: #4c4f59; border-top: 3px solid var(--accent); }
-.radiant-face { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 10px; align-items: start; padding: 6px; background: #0f1016; border-color: #3b3e47; }
-.radiant-face .compact-portrait { grid-row: 1 / 3; width: 64px; height: 64px; aspect-ratio: 1; max-width: none; margin: 0; border-radius: 10px; overflow: hidden; background: #1a1c24; }
-.radiant-face img { object-fit: cover; }
-.radiant-face > span:not(.compact-portrait) { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.radiant-face strong { font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.radiant-identity { margin: 8px 0 4px; font-size: 12px; color: #c9ccd4; text-transform: none; }
-.radiant-frozen-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
-.radiant-frozen-stats div { display: block; background: #0f1016; border-radius: 8px; padding: 4px 6px; text-align: center; }
-.radiant-frozen-stats dt { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #9a9ea9; }
-.radiant-frozen-stats dd { font-size: 13px; }
-.radiant-member .radiant-health meter { height: 8px; }
-.radiant-member .radiant-health span:not(.radiant-impact-ring) { display: inline; margin-right: 8px; font-size: 12px; }
-.radiant-member [data-radiant-charge-text] { font-size: 12px; color: #c9ccd4; margin-top: 4px; }
-[data-radiant-readiness] { margin-top: 2px; color: #e8e9ee; }
-#radiant-gesture-help { color: #b8bbc4; text-align: center; margin: 4px 0 10px; }
-.radiant-actions { gap: 10px; }
-.radiant-actions button { min-width: 150px; padding: 10px 20px; }
 @media (max-width: 1000px) {
   .radiant-field .radiant-enemy-art { height: clamp(90px, 18vw, 160px); }
 }
-html[data-motion="reduced"] .radiant-field .radiant-enemy:hover .radiant-unit-motion { filter: none; }
-.radiant-battle .radiant-status-list:empty, .radiant-battle .radiant-shield-layers:empty, .radiant-battle .radiant-status-timing:empty, .radiant-battle [data-radiant-gesture-status]:empty, .radiant-battle [data-radiant-error]:empty { display: none; }
-.radiant-identity { text-transform: capitalize; }
-.radiant-team-reference summary { line-height: 24px; padding: 10px 0; min-height: 0; }
-.radiant-field { min-height: clamp(360px, 28vw, 500px); }
-@media (max-width: 1599px) and (min-width: 1001px) {
-  .radiant-face { grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 6px; align-items: center; }
-  .radiant-face .compact-portrait { grid-row: 1; width: 52px; height: 52px; }
-  .radiant-face strong { grid-column: 1 / -1; font-size: 13px; -webkit-line-clamp: 3; }
-  .radiant-frozen-stats { grid-template-columns: 1fr; gap: 2px; }
-  .radiant-frozen-stats div { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 8px; text-align: left; }
-}
+:root[data-motion-effective="reduced"] .radiant-field .radiant-enemy:hover .radiant-unit-motion { filter: none; }
 /* Stable ground positions are chosen by formation size, not combat RNG. */
-.radiant-battle { --radiant-unit-height: clamp(150px, 15vw, 240px); --radiant-unit-width: clamp(90px, 12vw, 170px); }
-.radiant-field { display: block; min-height: clamp(360px, 28vw, 500px); padding: 0; }
 .radiant-field .radiant-allies, .radiant-field .radiant-enemies {
   position: absolute; display: block; top: 62px; bottom: 10px; width: 44%; margin: 0;
 }
@@ -246,28 +74,8 @@ html[data-motion="reduced"] .radiant-field .radiant-enemy:hover .radiant-unit-mo
   translate: 0 calc(var(--radiant-contact-gap, 0) * min(var(--radiant-unit-width), var(--radiant-unit-height)));
 }
 .radiant-field-ally .radiant-unit-motion::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: -2px; height: 14px; border-radius: 50%; background: radial-gradient(#000a, transparent 70%); z-index: -1; }
-.radiant-target-strip { display: flex; gap: 8px; flex: 1 1 240px; min-width: 0; max-width: 340px;
-  height: 106px; overflow: hidden; box-sizing: border-box; padding: 8px 12px; border: 1px solid #ffffff50;
-  border-radius: 11px; background: #10131bdc; box-shadow: 0 8px 24px #0005; }
-.radiant-target-detail:not([hidden]) { flex: 1 1 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
-.radiant-target-detail:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.radiant-target-name { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.radiant-target-state { display: block; color: #c9ccd4; font-size: 11px; }
-.radiant-target-state:empty { display: none; }
-.radiant-target-name strong { min-width: 0; overflow-wrap: anywhere; }
-.radiant-target-name span { flex: none; color: #c9ccd4; font-size: 12px; }
-.radiant-target-strip .radiant-health meter { height: 8px; }
-.radiant-target-strip .radiant-health span:not(.radiant-impact-ring) { display: inline; margin-right: 8px; font-size: 12px; }
-.radiant-target-strip p { margin: 0; }
-@media (max-width: 1000px) {
-  .radiant-battle { --radiant-unit-height: clamp(90px, 16vw, 150px); --radiant-unit-width: clamp(64px, 15vw, 120px); }
-}
 .radiant-field-ally > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; border: 0; }
 .radiant-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#radiant-gesture-help { font-size: 13px; letter-spacing: .02em; color: #9fa3ad; margin: 0 0 12px; }
-.radiant-battle-footer .radiant-team-reference { margin: 0; border: 0; border-top: 1px solid #ffffff1a; border-radius: 0; background: none; padding: 0 2px; color: #b8bbc4; }
-.radiant-battle-footer .radiant-team-reference summary { font-size: 12px; color: #9fa3ad; padding-block: 0; min-height: 44px; align-content: center; }
-.radiant-battle-footer .radiant-team-reference p { font-size: 13px; line-height: 1.55; max-width: 110ch; }
 .radiant-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; contain: strict; }
 .radiant-orb { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; will-change: transform, opacity; opacity: 0;
   background: radial-gradient(circle at 40% 35%, #fff 0 22%, color-mix(in srgb, var(--orb) 70%, #fff) 38%, var(--orb) 62%, transparent 72%);
@@ -280,7 +88,7 @@ html[data-motion="reduced"] .radiant-field .radiant-enemy:hover .radiant-unit-mo
 .radiant-loot b { position: relative; font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px #000; white-space: nowrap; }
 .radiant-loot[data-rarity="Legendary"] img, .radiant-loot[data-rarity="Omnic"] img, .radiant-loot[data-rarity="Calamitic"] img { width: 54px; height: 54px; }
 /* Reduce motion keeps only static cues (R6): one element ring and the number per impact. */
-html[data-motion="reduced"] .radiant-fx-layer > :not(.radiant-static-ring):not(.radiant-number.is-static):not(.radiant-combo.is-static):not(.radiant-enemy-callout.is-static):not(.radiant-conduit-callout.is-static) { display: none; }
+:root[data-motion-effective="reduced"] .radiant-fx-layer > :not(.radiant-static-ring):not(.radiant-number.is-static):not(.radiant-combo.is-static):not(.radiant-enemy-callout.is-static):not(.radiant-conduit-callout.is-static) { display: none; }
 .radiant-static-ring { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none;
   border: 3px solid var(--ring, #fff); box-shadow: 0 0 14px var(--ring, #fff), inset 0 0 10px var(--ring, #fff); }
 /* Battle Spectacle GPU layer (D-484): pointer-transparent, between the field and the DOM effects. */
@@ -289,427 +97,20 @@ html[data-motion="reduced"] .radiant-fx-layer > :not(.radiant-static-ring):not(.
 /* D-495 S1: a summon sequence lifts the shared layer over its dark backdrop (z-index 1000), under its text and Skip. */
 .radiant-gpu-layer[data-spectacle-owner="summon"] { z-index: 1001; }
 .radiant-battle .radiant-field .radiant-enemy:disabled, .radiant-battle .radiant-face:disabled { opacity: 1; }
-.radiant-battle .radiant-member.has-acted .radiant-face, .radiant-battle .radiant-member.is-defeated .radiant-face { opacity: .55; }
 /* D-493 B4 (G12): a member holding a borrowed skill keeps a gold frame until it is used or the turn ends. */
-.radiant-battle .radiant-member.has-borrowed { box-shadow: 0 0 0 1px var(--gild-light), 0 0 16px -6px var(--gild-light); }
 .radiant-field .is-defeated .radiant-unit-motion { opacity: .18; filter: grayscale(1) brightness(.6); transform: translateY(14px) scale(.96); transition: opacity .4s ease, transform .4s ease; }
 .radiant-field .radiant-enemy.is-defeated .radiant-unit-motion::after { display: none; }
-
 /* Whole-card controls: click attacks; hold anywhere, then drag upward to release the ready Flare. */
-.radiant-member[data-radiant-card] { position: relative; isolation: isolate; touch-action: pan-x; user-select: none; -webkit-user-select: none;
-  transform: translateY(calc(var(--radiant-drag, 0px) * .45)); transition: transform 160ms ease-out, box-shadow 200ms ease, border-color 200ms ease; }
-.radiant-member[data-radiant-card] img { -webkit-user-drag: none; }
-.radiant-member:has(.radiant-face:not(:disabled)) { cursor: pointer; }
-.radiant-member:has(.radiant-face:not(:disabled)):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 12px 26px -12px var(--accent); }
-.radiant-member:has(.radiant-face:not(:disabled)):active:not(.is-held) { transform: translateY(1px) scale(.985); transition-duration: 70ms; }
-.radiant-member.is-held, .radiant-member.is-dragging { cursor: grabbing; transition-duration: 0ms, 200ms, 200ms; z-index: 4; }
-.radiant-member .radiant-face .compact-portrait { transform: translateY(calc(var(--radiant-drag, 0px) * .35)); }
-.radiant-card-burst { position: absolute; inset: -8px; border-radius: 18px; pointer-events: none; opacity: 0; z-index: -1;
-  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--accent) 70%, #fff) 0, color-mix(in srgb, var(--accent) 45%, transparent) 38%, transparent 70%); }
-.radiant-member[data-radiant-card]::before { content: ""; position: absolute; left: 10px; right: 10px; top: -3px; height: 3px; border-radius: 3px; pointer-events: none;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, #fff), #fff); transform: scaleX(0); transform-origin: left; opacity: 0; }
-.radiant-member.is-arming::before { opacity: 1; animation: radiant-card-arm 350ms linear 70ms both; }
-.radiant-member.is-held::before { opacity: 1; transform: scaleX(1); box-shadow: 0 0 10px var(--accent); }
-.radiant-member[data-radiant-card].is-held:not(.is-unready) { border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), 0 0 calc(18px + 22px * var(--radiant-lift, 0)) color-mix(in srgb, var(--accent) 70%, transparent),
-    inset 0 0 calc(10px + 20px * var(--radiant-lift, 0)) color-mix(in srgb, var(--accent) 30%, transparent); }
-.radiant-member.is-primed { filter: brightness(1.12) saturate(1.15); }
-.radiant-card-hint { position: absolute; left: 50%; top: 8px; z-index: 5; translate: -50% 0; pointer-events: none; opacity: 0; white-space: nowrap;
-  padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: #111216; background: color-mix(in srgb, var(--accent) 75%, #fff); box-shadow: 0 0 14px var(--accent); transition: opacity 140ms ease; }
-.radiant-card-hint::before { content: "↑ Drag up" / ""; }
-.radiant-member.is-held .radiant-card-hint { opacity: 1; }
-.radiant-member.is-held:not(.is-unready) .radiant-card-hint { animation: radiant-card-hint 900ms ease-in-out infinite; }
-.radiant-member.is-primed .radiant-card-hint::before { content: "Release ✦" / ""; }
-.radiant-member.is-primed .radiant-card-hint { background: #fff; }
-.radiant-member.is-unready .radiant-card-hint { background: #3a3d46; color: #e4e6eb; box-shadow: none; }
-.radiant-member.is-unready .radiant-card-hint::before { content: "Convergent Light charging" / ""; }
-.radiant-member[data-ready-tier]:not([data-ready-tier=""]) { border-top-color: color-mix(in srgb, var(--accent) 65%, #fff); }
-.radiant-member[data-ready-tier]:not([data-ready-tier=""]) .radiant-face { background:
-  linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--accent) 22%, transparent) 46%, transparent 62%) -100% 0 / 220% 100% no-repeat, #0f1016; animation: radiant-card-ready 2.6s ease-in-out infinite; }
-@keyframes radiant-card-arm { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes radiant-card-hint { 0%, 100% { translate: -50% 0; } 50% { translate: -50% -4px; } }
-@keyframes radiant-card-ready { 0%, 35% { background-position: 120% 0, 0 0; } 100% { background-position: -120% 0, 0 0; } }
-html[data-motion="reduced"] .radiant-member[data-radiant-card] { transform: none; transition: none; }
-html[data-motion="reduced"] .radiant-member .radiant-face .compact-portrait { transform: none; }
-
 /* Jewel & Gold framing (D-469): gold hairlines keep the field and the saved portrait readouts distinct. */
-.radiant-battle {
-  border-color: #e0b45a66;
-  border-radius: 14px;
-  background: linear-gradient(155deg, var(--surface-raised), #0d1030f5 38%, var(--surface-inset));
-  box-shadow: var(--gild-inner), inset 0 0 0 3px #e0b45a0d, 0 18px 42px #0008;
-}
-.radiant-battle-heading { align-items: center; gap: 10px; }
-.radiant-heading-title h2 { margin: 1px 0 3px; }
-.radiant-field {
-  margin: 12px 0;
-  border: 2px solid #e0b45a73;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 2px #080a20a6, inset 0 -45px 70px -38px #05060ab0, 0 10px 24px #0007;
-}
-.radiant-target-strip {
-  border: 1px solid #e0b45a8c;
-  border-radius: 8px;
-  background: linear-gradient(165deg, #241d5cf2, #0d1030ed);
-  box-shadow: var(--gild-inner), 0 7px 18px #0008;
-}
-.radiant-squad { margin-block: 12px; }
-.radiant-member {
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 58%, var(--gild-light));
-  border-top: 3px solid var(--accent);
-  border-radius: 10px;
-  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 18%, var(--surface-raised)), var(--surface-base) 58%);
-  box-shadow: var(--gild-inner), inset 0 0 0 2px #0d1030, 0 7px 18px #0007;
-}
-.radiant-face {
-  grid-template-columns: 58px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  gap: 4px 8px;
-  align-items: center;
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--gild-light));
-  border-radius: 7px;
-  background: linear-gradient(130deg, color-mix(in srgb, var(--accent) 18%, var(--surface-raised)), var(--surface-base) 72%);
-  box-shadow: inset 0 1px #ffffff35;
-}
-.radiant-face .compact-portrait {
-  grid-row: 1 / 3;
-  width: 58px;
-  height: 58px;
-  border: 1px solid color-mix(in srgb, var(--accent) 75%, #fff);
-  border-radius: 6px;
-  box-sizing: border-box;
-}
-.radiant-face strong {
-  display: block;
-  grid-column: 2;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  -webkit-line-clamp: unset;
-}
-.radiant-identity { margin: 6px 0 4px; }
-.radiant-frozen-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-.radiant-frozen-stats div {
-  display: block;
-  min-width: 0;
-  padding: 4px 3px;
-  border: 1px solid var(--gild-hairline);
-  border-radius: 4px;
-  background: #080a20c9;
-  text-align: center;
-}
-.radiant-frozen-stats dd { font-size: 12px; }
-.radiant-member .radiant-health meter {
-  display: block;
-  height: 10px;
-  appearance: none;
-}
-.radiant-member .radiant-health meter::-webkit-meter-bar {
-  height: 100%;
-  box-sizing: border-box;
-  border: 1px solid #e0b45a4d;
-  border-radius: 999px;
-  background: var(--surface-inset);
-}
-.radiant-member .radiant-health meter::-webkit-meter-optimum-value {
-  border-radius: 999px;
-  background: linear-gradient(#e7ffe6, #79d885 45%, #288948);
-}
-.radiant-member .radiant-health meter::-moz-meter-bar {
-  border-radius: 999px;
-  background: linear-gradient(#e7ffe6, #79d885 45%, #288948);
-}
-.radiant-member .radiant-energy-track { height: 12px; }
-.radiant-member .radiant-charge-layers { margin-top: 6px; }
-
-@media (max-width: 1000px) {
-  .radiant-face { grid-template-columns: 50px minmax(0, 1fr); }
-  .radiant-face .compact-portrait { width: 50px; height: 50px; }
-}
-html[data-motion="reduced"] .radiant-member.is-arming::before { animation: none; opacity: 0; }
-html[data-motion="reduced"] .radiant-member .radiant-card-hint, html[data-motion="reduced"] .radiant-member .radiant-face { animation: none !important; }
-
 /* The live Radiant surface must not inherit the legacy three-row viewport clip. */
-html body .battle-screen:has(.radiant-battle) { height: auto; min-height: 100dvh; overflow: visible; }
-html body .battle-screen #battle-root:has(.radiant-battle) { display: block; height: auto; min-width: 0; }
-.radiant-battle { padding: 6px; line-height: 1.3; }
 /* Compact battle HUD: no top bar; arena first, then a long enemy banner and dense squad tiles. */
-.radiant-battle-layout {
-  display: grid;
-  grid-template-rows: minmax(200px, 1fr) auto auto auto;
-  gap: 5px;
-  min-height: calc(100dvh - 14px);
-  min-width: 0;
-}
-.radiant-field {
-  container-type: size;
-  min-height: 0;
-  margin: 0;
-  --radiant-unit-width: min(400px, 30cqw, 62cqh);
-  --radiant-unit-height: var(--radiant-unit-width);
-}
 .radiant-field .radiant-allies, .radiant-field .radiant-enemies { top: 40px; bottom: 6px; }
-.radiant-hud { position: absolute; z-index: 8; inset: 5px 5px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
-.radiant-hud > * { pointer-events: auto; }
-.radiant-hud-title { min-width: 0; padding: 3px 10px; border: 1px solid var(--gild-line); border-radius: 7px; background: #0d1030b8; backdrop-filter: blur(3px); box-shadow: var(--gild-inner); }
-.radiant-hud-title h2 { margin: 0; font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.radiant-hud-title .radiant-eyebrow { display: inline; font-size: 10px; letter-spacing: .08em; color: var(--gild-light); }
-.radiant-hud-progress { display: block; font-size: 11px; line-height: 1.25; color: var(--text-secondary); white-space: nowrap; }
-.radiant-hud-tools { display: flex; gap: 6px; flex: none; }
-.radiant-battle .radiant-hud-tools button { position: relative; box-sizing: border-box; flex: none; width: 40px; height: 32px; min-height: 32px; min-width: 40px; padding: 4px 12px; font-size: 12px; line-height: 1; white-space: nowrap; overflow-wrap: normal;
-  border-radius: 7px; border-color: var(--gild-line); background: #0d1030c7; backdrop-filter: blur(3px); }
 /* The shared text-button marker painted a leader-colour bar on Exit; HUD tools carry no marker. */
-.radiant-battle .radiant-hud-tools button[data-button-surface] { background-image: none !important; }
 /* Keeps a 44px touch target around the visually small controls. */
-.radiant-battle .radiant-hud-tools button::after { content: ""; position: absolute; inset: -6px -2px; }
-.radiant-battle .radiant-hud-tools [data-radiant-settings] { font-size: 16px; padding-inline: 10px; }
-.radiant-battle .radiant-hud-tools [data-radiant-skip] { display: grid; place-items: center; padding-inline: 10px; }
-.radiant-battle .radiant-hud-tools [data-radiant-leave] { width: 64px; }
-.radiant-battle .radiant-hud-tools button:not(:disabled):hover { background: #1a1440eb; border-color: var(--gild-mid); }
-
-.radiant-enemy-banner { display: flex; gap: 5px; align-items: stretch; min-width: 0; }
-.radiant-target-strip { flex: 1 1 auto; width: auto; max-width: none; height: auto; max-height: none; min-width: 0; overflow: visible;
-  padding: 4px 12px; border-radius: 6px; border-left: 3px solid #ff8f8f; }
-.radiant-target-detail:not([hidden]) { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); align-items: center; gap: 2px 12px; overflow: visible; }
-.radiant-target-name { grid-column: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 320px; font-size: 13px; white-space: nowrap; }
-.radiant-target-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
-.radiant-target-state { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #ffd0a8; }
-.radiant-target-detail > .radiant-health { grid-column: 2; grid-row: 1; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
-.radiant-battle .radiant-health meter { grid-area: 1 / 1; display: block; appearance: none; height: 12px; }
-.radiant-battle .radiant-health meter::-webkit-meter-bar { height: 100%; box-sizing: border-box; border: 1px solid #e0b45a4d; border-radius: 999px; background: var(--surface-inset); }
-.radiant-target-strip .radiant-health meter { height: 14px; }
-.radiant-target-strip .radiant-health meter::-webkit-meter-optimum-value, .radiant-target-strip .radiant-health meter::-webkit-meter-suboptimum-value { border-radius: 999px; background: linear-gradient(#ffe2d6, #f0605a 45%, #9b1f2a); }
-.radiant-target-strip .radiant-health meter::-moz-meter-bar { border-radius: 999px; background: linear-gradient(#ffe2d6, #f0605a 45%, #9b1f2a); }
-.radiant-battle .radiant-health [data-hp] { grid-area: 1 / 1; z-index: 1; position: relative; display: block; margin: 0; text-align: center; font-size: 10px; line-height: 1;
-  white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 1px #000; pointer-events: none; }
-.radiant-target-strip .radiant-health [data-hp] { font-size: 11px; }
-.radiant-battle .radiant-health [data-shield] { grid-area: 1 / 2; display: block; margin: 0; font-size: 10px; color: #bfe3ff; white-space: nowrap; }
-.radiant-battle .radiant-health .radiant-status-timing { grid-column: 1 / -1; font-size: 9px; }
-.radiant-battle .radiant-health .radiant-status-list, .radiant-battle .radiant-health .radiant-shield-layers {
-  grid-column: 1 / -1; display: flex; gap: 4px; margin: 2px 0 0; max-height: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.radiant-battle .radiant-health li { flex: none; display: flex; align-items: center; gap: 4px; margin: 0; padding: 1px 7px 1px 2px; border: 1px solid #ffffff2a;
-  border-radius: 999px; background: #0d1030d9; font-size: 10px; line-height: 1.3; white-space: nowrap; }
-.radiant-battle .radiant-health li .status-icon { float: none; width: 16px; height: 16px; margin: 0; }
-.radiant-battle .radiant-health li strong, .radiant-battle .radiant-health li small, .radiant-battle .radiant-health li span { display: inline; color: inherit; }
-.radiant-battle .radiant-health li small { color: var(--text-muted); }
-
-.radiant-squad { display: grid; grid-template-columns: repeat(var(--squad-columns, 3), minmax(0, 1fr)); width: min(100%, calc(var(--squad-columns, 3) * 380px));
-  margin: 0 auto; padding: 0; gap: 5px; overflow: visible; align-items: stretch; }
-.radiant-squad .radiant-member { display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-template-areas: "face hp" "face charge";
-  align-items: center; gap: 2px 8px; padding: 5px 8px 4px 5px; min-width: 0; flex: none; }
-.radiant-squad .radiant-face { grid-area: face; align-self: start; display: block; box-sizing: border-box; width: 54px; height: 54px; min-height: 44px; padding: 0; border-radius: 8px; overflow: hidden; }
-.radiant-squad .radiant-face .compact-portrait { width: 100%; height: 100%; margin: 0; border: 0; border-radius: inherit; }
-.radiant-squad .radiant-face > span:not(.compact-portrait) { position: absolute; inset: auto 0 0; padding: 1px 0; font-size: 8px; line-height: 1.2; letter-spacing: .06em; text-align: center; background: #000b; color: var(--accent); }
-.radiant-member-head { grid-area: head; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
-.radiant-member-head strong { display: flex; gap: .3em; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; }
-.radiant-name-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.radiant-name-own { flex: none; }
-.radiant-squad .radiant-identity { flex: none; margin: 0; font-size: 10px; white-space: nowrap; color: var(--text-secondary); }
-.radiant-squad .radiant-member .radiant-health { grid-area: hp; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; height: 30px; }
-.radiant-squad .radiant-member .radiant-health [data-hp] { font-size: 12px; line-height: 14px; }
-.radiant-squad .radiant-member .radiant-health [data-shield] { position: absolute; top: 16px; right: 2px; font-size: 11px; line-height: 12px; }
-.radiant-member-references { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.radiant-member-references h3 { margin: 4px 0; font-size: 14px; }
-.radiant-battle.is-settings-open .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::before,
-.radiant-battle.is-settings-open .radiant-charge-layers.is-flowing .radiant-energy-liquid.has-charge::after { animation-play-state: paused; }
-.radiant-squad .radiant-member .radiant-health meter { height: 13px; }
-.radiant-member-charge { grid-area: charge; display: grid; min-width: 0; }
-.radiant-member-charge > * { grid-area: 1 / 1; }
-.radiant-squad .radiant-member .radiant-charge-layers { margin: 0; }
-.radiant-squad .radiant-member .radiant-energy-track { height: 14px; border-color: #e46c91; }
-.radiant-squad .radiant-member [data-radiant-charge-text] { position: relative; z-index: 1; margin: 0; text-align: center; font-size: 9px; line-height: 11px; color: #fff;
-  white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000, 0 0 3px #000; pointer-events: none; }
-.radiant-member-foot { grid-area: foot; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; min-width: 0; font-size: 10px; }
-.radiant-squad [data-radiant-readiness] { margin: 0; font-size: 10px; white-space: nowrap; color: #e8e9ee; }
-.radiant-squad .radiant-member[data-ready-tier]:not([data-ready-tier=""]) [data-radiant-readiness] { color: color-mix(in srgb, var(--accent) 55%, #fff); font-weight: 700; }
-.radiant-squad .radiant-frozen-stats { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0; }
-.radiant-squad .radiant-frozen-stats div { display: flex; gap: 3px; padding: 0; border: 0; background: none; }
-.radiant-squad .radiant-frozen-stats dt { font-size: 9px; letter-spacing: .04em; white-space: nowrap; color: var(--text-muted); }
-.radiant-squad .radiant-frozen-stats dd { font-size: 10px; white-space: nowrap; }
-
-.radiant-battle-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-width: 0; }
-.radiant-battle-footer #radiant-gesture-help { margin: 0; text-align: left; font-size: 11px; color: var(--text-muted); }
-.radiant-battle-footer .radiant-team-reference { grid-column: 2; grid-row: 1 / span 4; max-width: 240px; border: 0; }
-.radiant-battle-footer .radiant-team-reference[open] { grid-column: 1 / -1; grid-row: auto; max-width: none; }
-.radiant-battle-footer .radiant-team-reference summary { min-height: 32px; font-size: 11px; color: var(--gild-light); }
-.radiant-battle-footer > p { margin: 1px 0; font-size: 11px; }
-.radiant-battle-footer > p:empty { display: none; }
-.radiant-battle-footer .radiant-actions { justify-content: flex-start; }
-.radiant-battle-footer .radiant-actions:has(> button:not([hidden])) { margin-block: 4px; }
-.radiant-battle-footer .radiant-actions button { padding: 6px 12px; font-size: 12px; }
-@media (max-width: 620px) {
-  .radiant-battle { padding: 4px; }
-  .radiant-battle-layout { min-height: calc(100dvh - 10px); gap: 4px; }
-  .radiant-hud-title h2 .radiant-eyebrow { display: none; }
-  .radiant-enemy-banner { flex-wrap: wrap; }
-  .radiant-target-strip { padding: 3px 8px; }
-  .radiant-target-detail:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
-  .radiant-target-detail > .radiant-health { grid-column: 1; grid-row: auto; }
-  .radiant-squad { grid-template-columns: repeat(var(--squad-phone-columns, 2), minmax(0, 1fr)); width: 100%; gap: 4px; }
-  .radiant-squad .radiant-member { grid-template-columns: 46px minmax(0, 1fr); gap: 2px 6px; padding: 4px 6px 3px 4px; }
-  .radiant-squad .radiant-face { width: 46px; height: 46px; }
-  .radiant-member-head { flex-wrap: wrap; gap: 0 6px; }
-  .radiant-squad .radiant-frozen-stats { gap: 0 5px; }
-  .radiant-squad .radiant-frozen-stats dt { font-size: 8px; }
-  .radiant-battle-footer { grid-template-columns: minmax(0, 1fr); }
-  .radiant-battle-footer .radiant-team-reference { grid-column: 1; grid-row: auto; max-width: none; }
-}
-
-.radiant-battle [data-radiant-results] {
-  position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
-  padding: 12px; overflow-y: auto; background: #070a12b8; backdrop-filter: blur(6px);
-}
 /* Saved battle results (Jewel & Gold, D-462): outcome, encounter, saved rewards, actions, details. */
-.radiant-results {
-  --outcome-color: #c3cbd9;
-  --outcome-glow: 0 0 32px #8fa3c426;
-  --result-pad: clamp(16px, 3vw, 28px);
-  box-sizing: border-box; position: relative; isolation: isolate; width: min(800px, 100%); max-height: calc(100dvh - 24px);
-  margin: auto; overflow: auto; overflow-wrap: anywhere; padding: var(--result-pad);
-  border: 1px solid color-mix(in srgb, var(--outcome-color) 45%, var(--gild-line));
-  border-radius: var(--radius-lg); color: var(--text-primary);
-  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--outcome-color) 14%, transparent), transparent 62%),
-    linear-gradient(180deg, var(--surface-raised), var(--surface-base));
-  box-shadow: var(--shadow-panel), var(--outcome-glow);
-  animation: radiant-result-arrival var(--motion-reveal) var(--ease-out) both;
-}
-.radiant-results[data-outcome="victory"] { --outcome-color: var(--gild-light); --outcome-glow: var(--glow-gild), 0 0 48px #f7e3a124; border-color: var(--gild-mid); }
-.radiant-results[data-outcome="paused"] { --outcome-color: var(--text-secondary); --outcome-glow: 0 0 0 transparent; }
-.radiant-results header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.radiant-result-eyebrow { margin: 0 0 2px; color: var(--text-muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-.radiant-results h2 { position: relative; margin: 0; color: var(--outcome-color); font-size: clamp(30px, 5vw, 48px); line-height: 1.1; }
-.radiant-results[data-outcome="victory"] h2 { background: var(--gild-fill); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px #f7e3a140); }
-.radiant-results [data-radiant-result-heading]:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.radiant-results header > button { color: var(--text-secondary); background: var(--glass-panel); border-color: var(--gild-line); font-size: 13px; }
-.radiant-result-identity { margin: 14px 0 2px; color: var(--text-primary); font-size: 16px; }
-.radiant-result-note { margin: 0 0 16px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.radiant-result-muted { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
-.radiant-results .battle-result-rewards { padding-top: 12px; border-top: 1px solid var(--gild-line); }
-.radiant-results .battle-result-rewards h3 { margin: 0 0 2px; font-size: 15px; color: var(--text-primary); }
-.radiant-results .battle-result-rewards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); max-height: none; overflow: visible; }
-.radiant-results .battle-result-rewards li {
-  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--reward-color, #fff) 32%, transparent); border-radius: var(--radius-md);
-  background: var(--glass-panel); font-size: 13px;
-}
-.radiant-results .battle-result-rewards li > span:not(.result-reward-token) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.radiant-results .battle-result-rewards li > strong { margin-left: auto; flex: 0 0 auto; color: var(--reward-color, var(--text-primary)); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.radiant-results .battle-result-rewards :is(img, .result-reward-token, .conduit-icon-frame, .component-art-pending) { width: 48px; height: 48px; flex: 0 0 48px; object-fit: contain; }
-.radiant-results .battle-result-rewards li[data-rarity="Rare"] { box-shadow: var(--glow-rarity-rare); }
-.radiant-results .battle-result-rewards li[data-rarity="Epic"] { box-shadow: var(--glow-rarity-epic); }
-.radiant-results .battle-result-rewards li[data-rarity="Legendary"] { box-shadow: var(--glow-rarity-legendary); }
-.radiant-results .battle-result-rewards li[data-rarity="Omnic"] { box-shadow: var(--glow-rarity-omnic); }
-.radiant-results .battle-result-rewards li[data-rarity="Calamitic"] { box-shadow: var(--glow-rarity-calamitic); }
-.radiant-results .battle-result-rewards .quiet { color: var(--text-muted); font-size: 13px; }
-.radiant-result-details { margin-top: 14px; border-top: 1px solid var(--gild-line); color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.radiant-result-details summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-primary); list-style: none; }
-.radiant-result-details summary::-webkit-details-marker { display: none; }
-.radiant-result-details summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--gild-mid); border-bottom: 2px solid var(--gild-mid); transform: rotate(-45deg); transition: transform var(--motion-press) var(--ease-out); }
-.radiant-result-details[open] summary::before { transform: rotate(45deg); }
-.radiant-result-details p { margin: 0 0 8px; }
 /* D-492 Conduit contribution: per-bearer rows, exact totals, neutral text on jewel glass with gold rules. */
-.radiant-contribution-bearer { margin: 4px 0 12px; }
-.radiant-contribution-bearer h4 { margin: 0 0 6px; font-family: var(--display-font); font-weight: 700; font-size: 13px; letter-spacing: .04em; color: var(--text-primary); }
-.radiant-contribution-bearer ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.radiant-contribution-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--gild-line); border-radius: 10px; background: var(--glass-raised); }
-.radiant-contribution-row[data-idle] { opacity: .72; }
-.radiant-contribution-row .conduit-icon-frame { width: 44px; height: 44px; max-width: 44px; }
-.radiant-contribution-glyph { display: block; width: 36px; height: 36px; margin: 4px; border-radius: 50%; border: 2px solid var(--gild-mid); background: radial-gradient(circle, var(--gild-light) 0 18%, transparent 20%), var(--surface-raised); }
-.radiant-contribution-glyph[data-kind='leader'] { border-radius: 8px; transform: rotate(45deg) scale(.82); }
-.radiant-contribution-name { margin: 0 0 2px !important; color: var(--text-primary); font-weight: 700; overflow-wrap: anywhere; }
-.radiant-contribution-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 !important; }
-.radiant-contribution-fact { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.radiant-contribution-fact b { color: var(--text-primary); font-weight: 700; }
-.radiant-result-actions {
-  position: sticky; bottom: calc(-1 * var(--result-pad)); z-index: 2; display: flex; flex-wrap: wrap; gap: 12px;
-  margin: 12px calc(-1 * var(--result-pad)) calc(-1 * var(--result-pad)); padding: 12px var(--result-pad);
-  border-top: 1px solid var(--gild-line); background: var(--surface-base);
-}
-.radiant-result-actions button { flex: 1 1 150px; background: var(--glass-raised); border-color: var(--gild-line); color: var(--text-primary); }
-.radiant-result-actions button.radiant-result-primary { background: var(--gild-fill); border-color: var(--gild-light); color: var(--gild-ink); box-shadow: var(--gild-inner); }
-.radiant-result-actions button:not(:disabled):active { transform: scale(.97); transition: transform var(--motion-press) var(--ease-out); }
-.radiant-result-aura { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.radiant-result-aura span { position: absolute; top: 42px; left: calc(50% - 120px); width: 240px; height: 240px; border: 1px solid var(--outcome-color); border-radius: 50%; opacity: 0; animation: radiant-result-ring 1000ms ease-out both; }
-.radiant-result-aura i { position: absolute; top: 0; left: calc(10% + var(--ray) * 11%); width: 2px; height: 48px; background: linear-gradient(transparent, var(--outcome-color), transparent); opacity: 0; animation: radiant-result-fall 1800ms calc(var(--ray) * 70ms) ease-out both; }
-.radiant-results[data-outcome="defeat"] .radiant-result-aura span { animation-duration: 1600ms; }
-.radiant-results[data-outcome="victory"] .radiant-result-aura i { width: 3px; height: 64px; background: linear-gradient(transparent, var(--gild-light), var(--gild-core), transparent); animation: radiant-result-rise 1200ms calc(var(--ray) * 45ms) ease-out both; }
-@keyframes radiant-result-arrival { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes radiant-result-ring { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: .5; } 100% { opacity: 0; transform: scale(2.4); } }
-@keyframes radiant-result-fall { 0% { opacity: 0; transform: translateY(-30px); } 25% { opacity: .35; } 100% { opacity: 0; transform: translateY(200px); } }
-@keyframes radiant-result-rise { 0% { opacity: 0; transform: translateY(180px) scaleY(.5); } 25% { opacity: .8; } 100% { opacity: 0; transform: translateY(-80px) scaleY(1.4); } }
 /* Outcome word before the sheet (D-462): gold "Win!!" fades; stone "Defeat..." cracks and crumbles. */
-[data-radiant-results].is-result-intro > .radiant-results { opacity: 0; pointer-events: none; animation: none; }
-[data-radiant-results].is-result-intro .radiant-result-aura * { animation: none; }
-.radiant-result-intro { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; cursor: pointer; overflow: hidden; }
-.radiant-result-intro-word { display: flex; align-items: baseline; font-family: var(--display-font); font-weight: 700; font-size: clamp(48px, 15vw, 176px); line-height: 1; white-space: nowrap; }
-.radiant-result-intro i { position: relative; display: inline-block; font-style: normal; }
-.radiant-result-intro[data-outcome="victory"]::before {
-  content: ''; position: absolute; width: min(90vw, 760px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, #f7e3a155, #c9953b22 40%, transparent 68%);
-  animation: intro-win-halo 1300ms var(--ease-out) both;
-}
-.radiant-result-intro[data-outcome="victory"] i {
-  background: linear-gradient(180deg, #fff6d6, var(--gild-light) 30%, var(--gild-mid) 60%, var(--gild-core) 82%, var(--gild-deep));
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px #8a5a1f88;
-  filter: drop-shadow(0 4px 0 #5a3a12) drop-shadow(0 0 22px #f7e3a170);
-  animation: intro-win 1300ms var(--ease-out-back) calc(var(--i) * 45ms) both;
-}
-.radiant-result-intro[data-outcome="defeat"] { background: radial-gradient(ellipse at center, #05060c99, transparent 70%); }
-.radiant-result-intro[data-outcome="defeat"] i { color: transparent; }
-.radiant-result-intro[data-outcome="defeat"] i::before, .radiant-result-intro[data-outcome="defeat"] i::after {
-  content: attr(data-ch); position: absolute; inset: 0;
-  background: linear-gradient(170deg, #d4d6db, #9a9da5 35%, #6d7078 62%, #44464d);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px #2b2c31;
-  filter: drop-shadow(0 4px 0 #1d1e22);
-  animation: 1700ms ease-in calc(var(--i) * 55ms) both;
-}
-.radiant-result-intro[data-outcome="defeat"] i::before { clip-path: polygon(0 0, 100% 0, 100% 38%, 58% 52%, 30% 44%, 0 60%); animation-name: intro-crumble-top; }
-.radiant-result-intro[data-outcome="defeat"] i::after { clip-path: polygon(0 60%, 30% 44%, 58% 52%, 100% 38%, 100% 100%, 0 100%); animation-name: intro-crumble-bottom; }
-.radiant-result-intro[data-outcome="defeat"] i:nth-child(even)::before { --tilt: -1; }
-.radiant-result-intro[data-outcome="defeat"] i:nth-child(odd)::before { --tilt: 1; }
-.radiant-result-intro[data-outcome="defeat"] i:nth-child(even)::after { --tilt: 1; }
-.radiant-result-intro[data-outcome="defeat"] i:nth-child(odd)::after { --tilt: -1; }
-@keyframes intro-win {
-  0% { opacity: 0; transform: translateY(24px) scale(.4); }
-  22% { opacity: 1; transform: translateY(0) scale(1.12); }
-  36% { transform: scale(1); }
-  72% { opacity: 1; transform: scale(1.02); filter: drop-shadow(0 4px 0 #5a3a12) drop-shadow(0 0 30px #f7e3a1aa); }
-  100% { opacity: 0; transform: scale(1.14); filter: drop-shadow(0 4px 0 #5a3a1200) drop-shadow(0 0 40px #f7e3a100) blur(3px); }
-}
-@keyframes intro-win-halo { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes intro-crumble-top {
-  0% { opacity: 0; transform: translateY(-60px); }
-  14% { opacity: 1; transform: translateY(0); }
-  18% { transform: translateY(-4px); }
-  22%, 52% { opacity: 1; transform: translateY(0); }
-  56% { transform: translate(calc(var(--tilt) * 2px), -2px) rotate(calc(var(--tilt) * 3deg)); }
-  100% { opacity: 0; transform: translate(calc(var(--tilt) * 26px), 150px) rotate(calc(var(--tilt) * 28deg)); }
-}
-@keyframes intro-crumble-bottom {
-  0% { opacity: 0; transform: translateY(-60px); }
-  14% { opacity: 1; transform: translateY(0); }
-  18% { transform: translateY(-4px); }
-  22%, 58% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translate(calc(var(--tilt) * 14px), 190px) rotate(calc(var(--tilt) * 14deg)); }
-}
-html[data-motion="reduced"] .radiant-result-intro { display: none; }
-html[data-motion="reduced"] [data-radiant-results].is-result-intro > .radiant-results { opacity: 1; pointer-events: auto; }
-html[data-motion="reduced"] .radiant-results, html[data-motion="reduced"] .radiant-result-aura * { animation: none; }
-html[data-motion="reduced"] .radiant-result-aura { display: none; }
-@media (max-width: 700px) {
-  .radiant-result-actions { flex-direction: column; gap: 8px; }
-  .radiant-result-actions button { flex: 0 0 auto; width: 100%; }
-}
-
 /* D-471 Haul: Prismatica gathered this encounter, saved at its end. Exact numbers, never abbreviated. */
-.radiant-haul { display: flex; align-items: baseline; gap: 4px; font-size: 11px; line-height: 1.3; color: var(--text-secondary); white-space: nowrap; }
-.radiant-haul-label { color: var(--gild-light); letter-spacing: .06em; text-transform: uppercase; font-size: 10px; }
-.radiant-haul-amount { position: relative; display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; color: #fff; font-weight: 700; }
-.radiant-haul-state { color: var(--text-muted); font-size: 10px; }
-.radiant-haul-state:empty { display: none; }
-.radiant-actions .radiant-end-turn { min-height: 44px; border-color: var(--gild-line); }
-
 /* D-472 Battle Flurry presentation: overlapping hits, number stream, drop pour, electrified gauges.
    Every effect is finite, pointer-transparent (inside .radiant-fx-layer) and absent under Reduce motion. */
 .radiant-number { position: absolute; display: grid; justify-items: center; gap: 0; white-space: nowrap; opacity: 0;
@@ -747,104 +148,19 @@ html[data-motion="reduced"] .radiant-result-aura { display: none; }
 .radiant-combo.is-final .radiant-combo-total { font-size: clamp(22px, 2.6vw, 34px); color: #fff8e6;
   text-shadow: 0 2px 2px #000, 0 0 12px color-mix(in srgb, var(--gild-light) 70%, transparent), 0 0 24px color-mix(in srgb, var(--gild-mid) 50%, transparent); }
 .radiant-combo.is-static { opacity: 1; scale: 1; }
-
 /* Prismatica motes flying to the Haul: prismatic white, distinct from element-coloured Gauge orbs. */
 .radiant-prism-mote { width: 12px; height: 12px; margin: -6px 0 0 -6px;
   background: conic-gradient(from 30deg, #fff, #ffd6f2, #c9e6ff, #fff4c4, #fff);
   box-shadow: 0 0 8px 2px #ffffffb0, 0 0 20px 5px #e6d6ff55; }
 .radiant-prism-mote::after { border-color: #ffffff70; }
-.radiant-haul-amount { transition: color 200ms ease; }
-
 /* Electrified gauge: a finite crackle whenever Luminosity is gained. */
-.radiant-charge-layers.is-surging { animation: radiant-gauge-surge calc(560ms / var(--battle-speed, 1)) steps(7, end) 1; }
-.radiant-charge-layers.is-surging::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: -7px; height: 30px; pointer-events: none; z-index: 2;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'%3E%3Cpath d='M0 16 L9 9 L15 19 L24 6 L31 21 L40 11 L47 17 L56 4 L62 20 L71 10 L79 22 L87 8 L96 15' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='bevel'/%3E%3C/svg%3E") repeat-x 0 50% / 96px 30px;
-  filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 6px var(--accent));
-  animation: radiant-gauge-crackle calc(560ms / var(--battle-speed, 1)) steps(5, end) 1 both; }
-@keyframes radiant-gauge-surge { 0%, 100% { filter: none; } 15%, 45% { filter: brightness(1.9) saturate(1.4); } 30%, 60% { filter: brightness(1.2); } 75% { filter: brightness(1.6); } }
-@keyframes radiant-gauge-crackle { 0% { opacity: 1; background-position: 0 50%; transform: scaleY(1); }
-  40% { opacity: .9; background-position: -37px 50%; transform: scaleY(-1); }
-  70% { opacity: .8; background-position: -71px 50%; transform: scaleY(1.2); }
-  100% { opacity: 0; background-position: -96px 50%; transform: scaleY(-.8); } }
-
 /* Ready Convergent Light: a slow arc crackle on the card frame that escalates with tier. */
-.radiant-member[data-ready-tier]:not([data-ready-tier=""])::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; z-index: 3;
-  border: 1px solid color-mix(in srgb, var(--accent) 70%, #fff);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
-  animation: radiant-ready-arc 2.2s steps(1, end) infinite; }
-.radiant-member[data-ready-tier="glimmering"]::after { animation-duration: 1.6s; border-width: 2px; }
-.radiant-member[data-ready-tier="ultimate"]::after { animation-duration: 1.1s; border-width: 2px; border-color: #fff;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 80%, #fff), inset 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent); }
-@keyframes radiant-ready-arc { 0%, 62%, 74%, 100% { opacity: .55; filter: none; } 64% { opacity: 1; filter: brightness(1.8); } 67% { opacity: .35; } 70% { opacity: 1; filter: brightness(1.5); } }
-html[data-motion="reduced"] .radiant-charge-layers.is-surging, html[data-motion="reduced"] .radiant-charge-layers.is-surging::after { animation: none; }
-html[data-motion="reduced"] .radiant-charge-layers.is-surging::after { display: none; }
-html[data-motion="reduced"] .radiant-member[data-ready-tier]:not([data-ready-tier=""])::after { animation: none; opacity: .8; }
-
 /* Flare cut-in reuses the shared portrait panel; Radiant ally art fills its portrait slot. */
 .radiant-fx-layer .cutin-radiant .cutin-portrait .radiant-ally-art { width: 100%; height: 100%; object-fit: contain; object-position: center 15%; }
-
 /* In-battle speed: one cycling text control in the HUD tools. */
-.radiant-battle .radiant-hud-tools [data-radiant-speed] { font-variant-numeric: tabular-nums; font-weight: 700; padding-inline: 6px; }
-.radiant-battle.is-settings-open .radiant-member::after { animation-play-state: paused; }
-
 /* Phase 3 Step 3 (D-479): Skill 1 / Skill 2 / Flare fan, gauge skill thresholds, signature counters and skill callouts. */
-.radiant-skill-fan { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(100% + 6px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px; padding: 5px; border: 1px solid var(--gild-line); border-radius: 12px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, #14151cf2), #0e0f15f5);
-  box-shadow: 0 0 0 1px #0008, 0 14px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
-.radiant-skill-fan[hidden] { display: none; }
-.radiant-battle .radiant-skill-choice { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center;
-  gap: 0 5px; min-width: 0; min-height: 44px; padding: 4px 6px; border-radius: 9px; text-align: left; font-size: 11px; line-height: 1.2;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, #3a3d48); background: #1a1c25; color: var(--text-secondary, #c9ccd4); cursor: pointer; }
-.radiant-skill-choice .ability-icon { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 6px; filter: grayscale(.7) brightness(.75); }
-.radiant-skill-label { min-width: 0; display: flex; flex-direction: column; }
-.radiant-skill-label small { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted, #9a9daa); }
-.radiant-skill-label strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: inherit; }
-.radiant-skill-cost { grid-column: 2; font-size: 10px; font-variant-numeric: tabular-nums; color: var(--text-muted, #9a9daa); }
-.radiant-skill-cost:not(:empty)::after { content: " Luminosity"; }
-.radiant-skill-choice[data-radiant-skill="flare"].is-ready .radiant-skill-cost::after { content: ""; }
-.radiant-battle .radiant-skill-choice.is-ready { color: #f4f4f7; border-color: color-mix(in srgb, var(--accent) 70%, var(--gild-light));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, #1d1f2a), #15161e);
-  box-shadow: inset 0 0 0 1px #fff2, 0 0 14px -4px var(--accent); }
-.radiant-skill-choice.is-ready .ability-icon { filter: none; }
-.radiant-skill-choice.is-ready .radiant-skill-cost { color: color-mix(in srgb, var(--accent) 45%, #fff); }
-.radiant-skill-choice.is-ready::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, #ffffff30 50%, transparent 65%) 200% 0 / 250% 100% no-repeat; animation: radiant-skill-sheen 2.6s ease-in-out infinite; }
-.radiant-battle .radiant-skill-choice.is-selected, .radiant-battle .radiant-skill-choice:hover, .radiant-battle .radiant-skill-choice:focus-visible { transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--gild-light)); box-shadow: 0 0 0 1px var(--gild-light), 0 0 16px -2px var(--accent); }
-.radiant-battle .radiant-skill-choice[aria-disabled="true"]:not(.is-ready) { opacity: .78; }
 /* Charged Convergent Light: the option itself arcs like the ready card, escalating with tier. */
-.radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier] { border-color: #fff; animation: radiant-skill-charged 1.8s ease-in-out infinite; }
-.radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier="glimmering"] { animation-duration: 1.4s; }
-.radiant-skill-choice[data-radiant-skill="flare"][data-ready-tier="ultimate"] { animation-duration: 1s; border-width: 2px; }
-@keyframes radiant-skill-charged { 0%, 100% { box-shadow: inset 0 0 0 1px #fff2, 0 0 8px -2px var(--accent); } 50% { box-shadow: inset 0 0 6px 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 0 20px 0 var(--accent); } }
-.radiant-battle .radiant-skill-choice[aria-disabled="true"] { cursor: not-allowed; }
-@keyframes radiant-skill-sheen { 0%, 55% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
-html[data-motion="reduced"] .radiant-skill-choice.is-ready::after { animation: none; background: none; }
-html[data-motion="reduced"] .radiant-battle .radiant-skill-choice.is-selected, html[data-motion="reduced"] .radiant-battle .radiant-skill-choice:hover, html[data-motion="reduced"] .radiant-battle .radiant-skill-choice:focus-visible { transform: none; }
-html[data-motion="reduced"] .radiant-skill-choice[data-ready-tier] { animation: none; }
-.radiant-member.has-fan { z-index: 5; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
-
-.radiant-energy-tick { position: absolute; z-index: 2; top: 1px; bottom: 1px; left: var(--tick); width: 2px; margin-left: -1px; border-radius: 1px;
-  background: #ffffffa6; box-shadow: 0 0 3px #0009; pointer-events: none; }
-
-.radiant-signature-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; min-width: 0; }
-.radiant-signature-chips[hidden], .radiant-signature-chips:empty { display: none; }
-.radiant-squad .radiant-member { grid-template-areas: "face hp" "face charge" "chips chips"; }
-.radiant-squad .radiant-signature-chips { grid-area: chips; margin-top: 1px; }
-.radiant-signature-chip, .radiant-signature-tag { display: inline-flex; align-items: center; max-width: 100%; padding: 1px 7px; border-radius: 999px;
-  font-size: 10px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.radiant-signature-chip { color: #f4f4f7; border: 1px solid color-mix(in srgb, var(--accent, #c9ccd4) 55%, var(--gild-line));
-  background: color-mix(in srgb, var(--accent, #c9ccd4) 18%, #12131a); }
-.radiant-signature-tag { color: var(--text-secondary, #c9ccd4); border: 1px dashed #ffffff40; background: #0d0f18d9; }
-.radiant-battle .radiant-status-list .radiant-signature-tag { display: inline-flex; margin: 2px 3px 2px 0; border-left: 1px dashed #ffffff40; }
 /* D-493 B3b next-action bonuses: gold-framed tags; a newly granted one plays one luster sweep. */
-.radiant-bonus-tag { position: relative; overflow: hidden; color: #f4f4f7; border: 1px solid var(--gild-line); box-shadow: var(--gild-inner); }
-.radiant-bonus-tag.is-fresh::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--gild-light) 55%, transparent) 50%, transparent 70%);
-  transform: translateX(-120%); animation: radiant-bonus-sheen 720ms ease-out 1 forwards; }
-@keyframes radiant-bonus-sheen { to { transform: translateX(120%); } }
-html[data-motion="reduced"] .radiant-bonus-tag.is-fresh::after { animation: none; display: none; }
 /* D-493 B3c rescue bursts: Phoenix Reactor embers rise from the revived bearer; Accord blooms soft light. Finite, never hit-testable. */
 .radiant-rescue-burst { position: absolute; inset: 10% 15%; pointer-events: none; opacity: 0; border-radius: 50%; z-index: 4; }
 .radiant-rescue-burst.is-revive { background: radial-gradient(circle at 50% 70%, #ffd29a 0, #ff8a5c99 30%, transparent 68%);
@@ -859,21 +175,19 @@ html[data-motion="reduced"] .radiant-bonus-tag.is-fresh::after { animation: none
   background: linear-gradient(0deg, transparent, var(--gild-light), #fff); animation: radiant-borrowed-thread 820ms ease-out var(--d) 1 both; }
 @keyframes radiant-borrowed-thread { from { transform: translateY(14px) scaleY(.2); opacity: 0; } 40% { opacity: 1; }
   to { transform: translateY(-34px) scaleY(1); opacity: 0; } }
-html[data-motion="reduced"] .radiant-rescue-burst { display: none; }
-
+:root[data-motion-effective="reduced"] .radiant-rescue-burst { display: none; }
 .radiant-skill-callout { position: absolute; z-index: 7; left: 50%; bottom: calc(100% + 4px); padding: 3px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
   font-family: var(--display-font); font-weight: 700; font-size: 13px; letter-spacing: .04em; color: #fff; transform: translate(-50%, 0);
   border: 1px solid var(--gild-light); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 45%, #1b1c24), #14151c);
   box-shadow: 0 0 18px -4px var(--accent); text-shadow: 0 1px 2px #000a; }
-
 /* D-491 Spectacle step 6: enemy attacks. Element accents follow the enemy; the frame metal is gold; no red. */
 .radiant-charging, .radiant-enemy-callout { --accent: #c9ccd4; }
-.radiant-charging[data-element="infernic"], .radiant-enemy-callout[data-element="infernic"] { --accent: #ff8a5c; }
-.radiant-charging[data-element="oceanic"], .radiant-enemy-callout[data-element="oceanic"] { --accent: #6cc4ff; }
-.radiant-charging[data-element="botanic"], .radiant-enemy-callout[data-element="botanic"] { --accent: #8fdc7a; }
-.radiant-charging[data-element="atmospheric"], .radiant-enemy-callout[data-element="atmospheric"] { --accent: #b9e6f2; }
-.radiant-charging[data-element="tranquilitic"], .radiant-enemy-callout[data-element="tranquilitic"] { --accent: #f2a9c4; }
-.radiant-charging[data-element="chaotic"], .radiant-enemy-callout[data-element="chaotic"] { --accent: #d48cff; }
+.radiant-charging[data-element="infernic"], .radiant-enemy-callout[data-element="infernic"] { --accent: var(--element-infernic); }
+.radiant-charging[data-element="oceanic"], .radiant-enemy-callout[data-element="oceanic"] { --accent: var(--element-oceanic); }
+.radiant-charging[data-element="botanic"], .radiant-enemy-callout[data-element="botanic"] { --accent: var(--element-botanic); }
+.radiant-charging[data-element="atmospheric"], .radiant-enemy-callout[data-element="atmospheric"] { --accent: var(--element-atmospheric); }
+.radiant-charging[data-element="tranquilitic"], .radiant-enemy-callout[data-element="tranquilitic"] { --accent: var(--element-tranquilitic); }
+.radiant-charging[data-element="chaotic"], .radiant-enemy-callout[data-element="chaotic"] { --accent: var(--element-chaotic); }
 /* E4 pre-turn warning: a slow pulsing element ring behind the enemy and a short gilded tag above it. */
 .radiant-charging { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; justify-items: center; align-content: end; padding-bottom: 6px; }
 .radiant-charging[hidden] { display: none; }
@@ -887,7 +201,7 @@ html[data-motion="reduced"] .radiant-rescue-burst { display: none; }
   border: 1px solid var(--gild-light); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 40%, #1b1c24), #14151c);
   box-shadow: 0 0 14px -4px var(--accent); }
 @keyframes radiant-charging-pulse { 0%, 100% { opacity: .55; scale: .96; } 50% { opacity: 1; scale: 1.04; } }
-html[data-motion="reduced"] .radiant-charging-ring { animation: none; opacity: .85; }
+:root[data-motion-effective="reduced"] .radiant-charging-ring { animation: none; opacity: .85; }
 .radiant-battle.is-settings-open .radiant-charging-ring { animation-play-state: paused; }
 .radiant-charging-detail { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary, #c9ccd4); }
 /* Strike and Overdrive name pill over the enemy (inside the effects layer). */
@@ -907,15 +221,13 @@ html[data-motion="reduced"] .radiant-charging-ring { animation: none; opacity: .
   font-family: var(--display-font); font-weight: 700; font-size: 11px; letter-spacing: .04em; color: var(--gild-light); }
 .radiant-conduit-callout span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .radiant-conduit-callout.is-static { transform: translate(-50%, -8px); }
-.radiant-conduit-callout[data-element="infernic"] { --accent: #ff8a5c; }
-.radiant-conduit-callout[data-element="oceanic"] { --accent: #6cc4ff; }
-.radiant-conduit-callout[data-element="botanic"] { --accent: #8fdc7a; }
-.radiant-conduit-callout[data-element="atmospheric"] { --accent: #b9e6f2; }
-.radiant-conduit-callout[data-element="tranquilitic"] { --accent: #f2a9c4; }
-.radiant-conduit-callout[data-element="chaotic"] { --accent: #d48cff; }
+.radiant-conduit-callout[data-element="infernic"] { --accent: var(--element-infernic); }
+.radiant-conduit-callout[data-element="oceanic"] { --accent: var(--element-oceanic); }
+.radiant-conduit-callout[data-element="botanic"] { --accent: var(--element-botanic); }
+.radiant-conduit-callout[data-element="atmospheric"] { --accent: var(--element-atmospheric); }
+.radiant-conduit-callout[data-element="tranquilitic"] { --accent: var(--element-tranquilitic); }
+.radiant-conduit-callout[data-element="chaotic"] { --accent: var(--element-chaotic); }
 /* Overdrive and boss special: a warning ring on each struck bearer's card through the telegraph. */
-.radiant-target-warning { position: absolute; inset: -3px; z-index: 5; border-radius: inherit; pointer-events: none;
-  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--gild-light), 0 0 18px 2px color-mix(in srgb, var(--accent, #fff) 70%, #fff); }
 /* Boss special band: mirrored enemy band at Glimmering weight with gold edges. */
 .radiant-fx-layer .cutin-enemy-special .cutin-portrait .radiant-enemy-art,
 .radiant-fx-layer .cutin-enemy-special .cutin-portrait .radiant-art-pending { width: 100%; height: 100%; object-fit: contain; object-position: center 15%; }
@@ -924,3 +236,5 @@ html[data-motion="reduced"] .radiant-charging-ring { animation: none; opacity: .
     linear-gradient(250deg, #0c0c16fa, color-mix(in srgb, var(--element) 28%, #10101b) 42%, #10101bfa 76%); }
 .cutin-enemy-special .cutin-edge { height: 2px; background: linear-gradient(90deg, transparent, var(--gild-mid), #fff, var(--gild-mid), transparent); }
 .cutin-enemy-special .cutin-divider { background: linear-gradient(270deg, var(--gild-mid), var(--gild-light), transparent); }
+/* Hidden battle parts stay hidden whatever display a kit rule gives them. */
+.radiant-battle [hidden] { display: none !important; }

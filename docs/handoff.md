@@ -1,5 +1,216 @@
 # Current state and handoff
 
+## UI rework step N10, part 1: battle frame, unit size tiers, Conduit wheel and equip lag (D-498, 2026-12-01)
+
+**Implemented on branch `ui-vfx-shader-kit`, local and unreleased (not
+committed; see Not done).** Client only; no authority, combat, economy or
+save change. Spec: `docs/menus-and-inventory.md` (N9 battle section, strip).
+
+**What changed:**
+- **Battle frame (owner report and choice):** no coloured haze over the top of
+  the arena and no shade at its foot (the atmosphere layer and light shafts
+  are gone); the dock is neutral dark glass with no rose wash or glowing top
+  line. Six invalid `blur(var(--glass-blur))` rules removed (they drew
+  nothing).
+- **"Win!!" blur:** the results overlay dimmed and blurred the whole battle
+  (6px) while the word showed, and the letters blurred as they faded. Both
+  removed.
+- **Unit size by design:** the Radiant field now uses the reviewed enemy size
+  tiers in `battle-scale.ts` (0.65 to 1.75) and the evolution body scale for
+  Element-Bearers (normalised to Evolution 4 = 1.0). Smaller shared base
+  (`min(250px, 19cqw, 38cqh)`; phones `min(200px, 30cqw, 34cqh)`), crowd caps
+  per formation size, and a 2x ceiling. New `radiantEnemySize`,
+  `radiantBearerSize`; `radiantFormationStyle` takes size and count.
+- **Conduit strip wheel:** scroll snapping and CSS smooth scrolling swallowed
+  wheel steps; removed. The wheel now moves the strip instantly and converts
+  line-mode deltas.
+- **Equip lag (measured):** an equip froze the page for about 710 ms, then
+  stalled 50-130 ms frames through the sparkle. Causes and fixes:
+  - +5 upgrade meters ran two `background-position` animations per square
+    (10 per card, every card in the strip): now one transform sweep per
+    meter; the prism squares stay, static.
+  - Every refresh re-inserted all strip cards (and the morph reordered them
+    first): the refresh keeps the live order and visibility, and the view
+    pass moves only cards that changed place.
+  - The strip arrows forced a layout mid-change: deferred to the next frame.
+  - The living scene read the canvas size every frame: now a ResizeObserver.
+  - Result in headless Chromium (slower than a real GPU): click freeze
+    about 230-300 ms, the trailing stalls gone (frames over 20 ms: 46 to
+    5-12).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors.
+- `npx vitest run src/presentation/battle src/presentation/conduit
+  src/presentation/equip-sparkle.test.ts src/scene src/ui-kit
+  src/presentation/luster.test.ts src/presentation/team`: 59 files, 1,092 /
+  1,092 passed. New tests: no blur or atmosphere in `battle.css`, design
+  size and crowd caps, every installed design's tier by identity, bearer
+  normalisation, wheel conversion.
+- Playwright against the dev server: Story Stage 120 at 1672x857 and 390x844
+  (clean arena, neutral dock, boss at 1.75, squad smaller), Victory on
+  `battle-preview.html` (no blur), Conduit page equip (sparkle intact),
+  wheel +600 px, +5 meter unchanged in look. No console errors. Performance
+  numbers from a CDP profile and trace of the equip.
+
+**Not done / known:**
+- Not committed: N8c, N9, the earlier N10 cleanup and this part all sit in
+  the working tree (the auto-mode check blocks `git add`). Commit from VS
+  Code's Source Control, leaving out
+  `docs/Future Plans/living-world-ui-audit-plan.md`, or allow `git add` /
+  `git commit` for the agent.
+- A crowded large-enemy fight (Gates of Oblivion) was not seen on screen; by
+  the numbers, six large designs now draw at about 240 px instead of 345 px.
+- `battle-focus.css` still carries a 5px blur on the legacy `.battle-menu`
+  backdrop (not used by the Radiant battle); it goes with the legacy cleanup.
+- Remaining N10: Calamitic Ascension rebuild (Plan mode first), legacy CSS
+  cleanup and performance pass (plan file from the earlier session), docs,
+  full verification.
+
+**Next:** owner check in `npm run dev` (any battle, a Victory, the Conduit
+page equip and wheel). Then Calamitic Ascension in Plan mode (Opus).
+
+## UI rework step N9: the battle on the kit, and Team detail display fixes (D-498, 2026-12-01)
+
+**Implemented on branch `ui-vfx-shader-kit`, local and unreleased (not
+committed or pushed; see Not done).** Client only; no authority, combat,
+timing, economy or save change. Spec: `docs/menus-and-inventory.md` (N9
+section).
+
+**What changed:**
+- **Battle look:** a full-field arena with an atmosphere layer. The HUD is
+  glass plates and pills in the leader's element. One glass dock holds the
+  enemy banner (Health in the enemy's element), element-lit squad cards (name
+  and level now visible; drawn Health bar green, then amber, then red), the
+  footer (End Turn as the primary kit pill, Battle reference as a panel that
+  scrolls inside itself) and a wider skill fan. Results and the outcome word
+  are on kit glass and accent.
+- New `src/ui-kit/screens/battle.css`. `presentation/battle-screen.css`
+  shrank from 926 to 240 lines (mechanics only). `!important` ceiling 909
+  lowered to 905.
+- **Motion:** the battle and the shared luster helpers read `motionAllowed()`;
+  the battle CSS keys on `data-motion-effective`.
+- **Team detail fixes (owner report):**
+  - Full character information: sections no longer squeeze. The Convergent
+    Light tiers sit side by side and are readable (they had broken one letter
+    per line), skill stats read on one line, and the short cards share a row.
+  - Plate: the stats go two by two when the plate is narrow (labels had
+    spilled out at 1280 wide). Calamitic Element-Bearers show 7 evolution
+    pips to match "Evolution 7 / 7".
+  - Level and Evolve: the four stat changes are four across or two by two
+    (never three and one), and the Evolve copy cards are wider.
+  - Phones: a tab press no longer scrolls the panel heading under the tabs.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- Full `npx vitest run`: 26 failures, none in files this step touched.
+  - Rose date gate: Roses Under Sunny Skies closed 2026-11-30 8 PM New York
+    time, so tests that still expect open Rose draws and stages now get "has
+    ended". That is 7 in `server-game.test.ts` and 10 in
+    `play-entries.test.ts` (reproduced alone), plus the other Rose cases.
+    These need date-independent fixtures in a follow-up.
+  - The rest are the known load timeouts (`acquisition-surfaces`,
+    `archives-controls`, collections), which pass when run alone.
+- Targeted: `npx vitest run src/presentation/battle src/ui-kit
+  src/presentation/button-style.test.ts src/presentation/luster.test.ts
+  src/presentation/phase-zero src/presentation/upgrade-reference.test.ts
+  src/presentation/team`: 45 files, 761 / 761 passed.
+- Playwright against the dev server (`?workspace=menu`, Story Stage 120) at
+  1672x857, 1280x720, and 390x844 with Reduce motion: the battle rendered,
+  the skill fan opened (right click), a Normal Attack played with its numbers,
+  the reference opened, and End Turn ran to Defeat (outcome word and results).
+  Victory (word and results) was checked on `battle-preview.html`. No page
+  scroll, no sideways overflow, no control under 44px, no console errors.
+  Team detail (Ember, Ilvaris) Kit, Level, Evolve and the full sheet at
+  1672, 1280 and 390. Pixels reviewed.
+
+**Not done / known:**
+- **Not committed:** the auto-mode safety check refused my local commit of
+  N8c, so N8c and N9 sit uncommitted together in the working tree. Commit them
+  as two commits (N8c first; never stage
+  `docs/Future Plans/living-world-ui-audit-plan.md`).
+- Signature chips, Overdrive warnings, next-action bonuses and rescue bursts
+  were restyled but not seen live (the test squad does not trigger them).
+  Their markup and timing are unchanged and covered by unit tests.
+- The arena cannot run under the dock: the field's size container pins the
+  art to the ground anchors. The dock sits on an accent-tinted backdrop
+  instead.
+- Owner decisions still open: the `#app *` Lora rule (the battle's display
+  titles render in Lora too), and the N5b scene dissolve under Reduce motion.
+
+**Next:** owner check in the local game (`npm run dev`: enter any battle; Team
+detail, the full sheet, Level and Evolve). Then the Final review and N10
+cleanup (Opus, fresh session, Plan mode).
+
+## UI rework step N8c: Title, sign-in, starter selection, Player info and the Master Chest on the kit (D-498, D-502, 2026-11-26)
+
+**Implemented on branch `ui-vfx-shader-kit`, local and unreleased (not
+pushed).** Client only; no authority change. Spec:
+`docs/menus-and-inventory.md` (N8c section). Owner choices this session
+(recorded in D-502): the Title's accent is starlight; Player info and the
+Master Chest dialog are included.
+
+**What changed:**
+- **Opening frame:** the Title, starter selection and Player info render in
+  `.lk-opening` (fixed window, one stage, the toast) over the living scene;
+  the masthead and footer are gone.
+- **Title:** LAST LIGHT wordmark (Cinzel, gold LIGHT that breathes slowly),
+  one flavour line, a glass plate with Sign-in / Create Account (primary) and
+  Play Offline (light on press). Starlight accent over the unchanged violet
+  scene and gold orbit rings.
+- **Sign-in:** small kit dialog, segmented Sign in / Create account /
+  Recover, labelled kit fields, submit in the action row.
+- **Starter selection:** kit screen; three large art cards, each lit in its
+  element, beside one panel (rating, weapon, Lv.0, Begin, story). Picking a
+  starter moves the living scene and accent to its element. Begin's light
+  plays only after the starter is saved.
+- **Player info and Master Chest:** kit screen and large kit dialog; the save
+  panels (also in Profile), import choice tiles and save-code dialogs moved
+  with them.
+- Shared React parts (`components.tsx`) render the kit markup; new kit form
+  parts in `controls.css`; layouts in `ui-kit/screens/opening.css`.
+  `button-style.ts` skips buttons in `.lk-opening` and `.lk-dialog`.
+- Removed `src/styles/ui.css`, `src/styles/starter-selection.css`,
+  `src/ui/master-choice-dialog.css` and every `.ll-` legacy rule. Budget
+  ceilings 61 / 909 / 92 (were 64 / 1,001 / 120).
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds (chunk size
+  warning only).
+- `npx vitest run` (full): 11,366 of 11,371. The 5 failures are the known
+  load timeouts (`acquisition-surfaces`, `archives-controls` ×3,
+  `creature-loot-dialog`); those files pass when run alone (146 / 146 with
+  the kit and button-style tests). New tests: Title, sign-in and starter kit
+  anatomy, Player info screen, starlight accent and the picked-starter scene,
+  button-style skipping kit markup.
+- Playwright against the dev server in a fresh browser context (empty
+  storage) at 1672x857, 1280x720, 390x844, and 390x844 / 1000x760 with
+  Reduce motion: Title, sign-in (tabs switched, closed, focus back on the
+  opener), Play Offline into starter selection, all three starters picked
+  (accent settles on each element; instant under Reduce motion), Player info
+  and back (choice kept). One `<h1>`, no sideways overflow, no scroll body
+  overflowing, no control under 44px, no console errors, no `ll-` class left,
+  no storage written. Master Chest rendered from the dev module with an
+  in-memory account (two chests) at three sizes, one Master picked, then
+  cancelled; storage unchanged. Pixels reviewed.
+
+**Not done / known:**
+- Begin was not clicked in the browser (it saves a starter); covered by unit
+  tests. Real sign-in, registration and online bootstrap need the hosted
+  backend; covered by unit tests only.
+- **Owner decision:** the legacy `#app *` font rule in `interface.css` sets
+  Lora on every kit title and button inside `#app`, though the kit asks for
+  Cinzel (D-467). N8c exempts only the wordmark. Removing the rule's reach
+  over kit markup is a one-line change, visible on every screen.
+- Starter cards fill the stage height; the art stands at the foot of each
+  card in its element's light, with tinted glass above.
+- Owner decision still open from N5b: keep the scene dissolve under Reduce
+  motion, or return it to an instant swap.
+
+**Next:** owner check in the local game (`npm run dev`: Title, Sign-in,
+Play Offline into starter selection, Player info). Then N9 (Opus, fresh
+session, Plan mode): the battle UI.
+
 ## UI rework step N8b: Social, Attendance & mail, drawers and the Conduit Upgrade list on the kit (D-498, D-500, D-502, 2026-11-26)
 
 **Implemented on branch `ui-vfx-shader-kit` in three local commits; not

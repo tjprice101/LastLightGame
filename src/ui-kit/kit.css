@@ -7,7 +7,7 @@
 
 /* Accent: the context accent fills the kit; a card, panel or chip may carry its own element and everything
    inside follows it. A local accent derives its own deeper shade and halo. */
-.lk-shell, .lk-dialog, .lk-fx-root {
+.lk-shell, .lk-opening, .lk-dialog, .lk-fx-root, .lk-battle {
   --accent: var(--ui-accent);
   --accent-2: var(--ui-accent-2);
   --accent-glow: var(--ui-accent-glow);

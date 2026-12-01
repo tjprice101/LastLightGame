@@ -386,7 +386,7 @@ export function updateCharacterTab(host: HTMLElement, starter: Starter, selected
     const portraitStats = host.querySelector('[data-portrait-stats]');
     if (portraitStats && radiant) portraitStats.innerHTML = teamHeroStats(radiant.loadout);
     if (attunement && radiant) attunement.textContent = radiantAttunementName(radiant.loadout);
-    host.querySelectorAll('[data-reference-pips] i').forEach((pip, index) => pip.toggleAttribute('data-filled', index < progress.evolution));
+    host.querySelectorAll('[data-reference-pips] i').forEach((pip, index) => pip.toggleAttribute('data-filled', index < displayEvolution(starter.id, progress.evolution)));
     host.querySelectorAll<HTMLElement>(`[data-reference-member="${starter.id}"]`).forEach(member => {
       const label = member.querySelector('b');
       const image = member.querySelector('img');

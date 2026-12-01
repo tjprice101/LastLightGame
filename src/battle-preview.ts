@@ -1,5 +1,8 @@
 import './interface.css';
 import './presentation/battle-screen.css';
+// The battle wears the kit (N9); the game loads these with every screen, this dev page loads them here.
+import './ui-kit/kit.css';
+import './ui-kit/controls.css';
 import { RadiantSession } from './online/battle-session';
 import { resolveRadiantRun, type RadiantRunRequest, type RadiantRunResponse, type RadiantRunSnapshot } from './online/battle-run';
 import { RadiantBattleView } from './presentation/battle-screen';

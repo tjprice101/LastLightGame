@@ -25,10 +25,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
-        animationPreview: 'animation-preview.html',
         vfxPreview: 'vfx-preview.html',
-        bubblePreview: 'bubble-preview.html',
-        bubbleBattle: 'bubble-battle.html',
         battlePreview: 'battle-preview.html',
       },
     },

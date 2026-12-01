@@ -44,7 +44,7 @@ describe('React and retained game-screen boundary', () => {
     await act(async () => mountStarterSelection(host, {
       initialSelected: 'tide', onSelect: selected, onBegin: vi.fn().mockResolvedValue(undefined), onPlayerInfo: vi.fn(),
     }));
-    expect(host.querySelector('.ll-title')).toBeNull();
+    expect(host.querySelector('.lk-title-screen')).toBeNull();
     expect(host.querySelectorAll('[data-starter]')).toHaveLength(3);
     expect(host.querySelector('[data-starter="tide"]')?.getAttribute('aria-pressed')).toBe('true');
     await act(async () => host.querySelector<HTMLButtonElement>('[data-starter="ember"]')!.click());
@@ -75,15 +75,15 @@ describe('React and retained game-screen boundary', () => {
     const changed = vi.fn();
     host.addEventListener('offline-save-changed', changed);
     await act(async () => { document.body.append(host); host.innerHTML = '<ll-player-save-data></ll-player-save-data>'; });
-    expect(host.querySelectorAll('.ll-save-actions .ll-button')).toHaveLength(4);
+    expect(host.querySelectorAll('.lk-save-actions .lk-button')).toHaveLength(4);
     const panel = host.querySelector('ll-player-save-data')!;
     await act(async () => { host.append(panel); await Promise.resolve(); });
-    expect(host.querySelectorAll('.ll-save-actions .ll-button')).toHaveLength(4);
+    expect(host.querySelectorAll('.lk-save-actions .lk-button')).toHaveLength(4);
     const deleteButton = Array.from(host.querySelectorAll('button')).find(button => button.textContent === 'Delete Save Data')!;
     await act(async () => deleteButton.click());
     expect(changed).toHaveBeenCalledOnce();
     expect((changed.mock.calls[0][0] as CustomEvent).detail).toBe('deleted');
     await act(async () => { host.innerHTML = '<ll-player-save-data></ll-player-save-data>'; await Promise.resolve(); });
-    expect(host.querySelectorAll('.ll-save-actions .ll-button')).toHaveLength(4);
+    expect(host.querySelectorAll('.lk-save-actions .lk-button')).toHaveLength(4);
   });
 });

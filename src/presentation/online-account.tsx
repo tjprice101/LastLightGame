@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { OnlineAccountDialog } from '../ui/online-account-dialog';
-import '../styles/ui.css';
 
 export function openOnlineAccount(onPlay?: () => Promise<void>): void {
   if (document.querySelector('#online-account')) return;

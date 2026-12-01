@@ -23,11 +23,11 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--conduit-element-accent) 25%, #121216), #121216 70%);
 }
 
-html body :is(#app, dialog) :is(.archive-card, .loadout-owned-row, .ref-member-row, .ll-master-option, .stage-loot-item, .machine-focus-grid > li, .conduit-owned-list > li, .battle-result-rewards li)[data-conduit-element] {
+html body :is(#app, dialog) :is(.archive-card, .loadout-owned-row, .ref-member-row, .stage-loot-item, .machine-focus-grid > li, .conduit-owned-list > li, .battle-result-rewards li)[data-conduit-element] {
   border-color: var(--conduit-element-accent);
   background-image: linear-gradient(120deg, color-mix(in srgb, var(--conduit-element-accent) 16%, transparent), #0d1030d9);
 }
 
 .loot-drop > .conduit-element-label { position: absolute; top: -1.25rem; left: 50%; transform: translateX(-50%); max-width: none; white-space: nowrap; }
 .conduit-identity-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem; min-width: 0; max-width: 100%; }
-html body :is(#app, dialog) :is(.ref-member-row, .ll-master-option)[data-conduit-element][aria-pressed="true"] { box-shadow: inset 0 0 0 1px #fff; }
+html body :is(#app, dialog) .ref-member-row[data-conduit-element][aria-pressed="true"] { box-shadow: inset 0 0 0 1px #fff; }

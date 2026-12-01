@@ -163,7 +163,7 @@ function detail(account: Account, id: StarterId, tab: string): { title: string; 
     <div class="lk-team-growth">
       <div data-reference-level-bar>${bar({ value: progress.level, max: cap, ariaLabel: 'Level', label: `Level <b data-reference-level>${formatStat(progress.level)} / ${cap}</b>` })}</div>
       <div class="lk-team-evolution"><span class="lk-bar-label" data-reference-evolution>Evolution ${displayEvolution(id, progress.evolution)} / ${finalForm}</span>
-        <span class="lk-team-pips" data-reference-pips aria-hidden="true">${Array.from({ length: 6 }, (_, index) => `<i${index < progress.evolution ? ' data-filled' : ''}></i>`).join('')}</span></div>
+        <span class="lk-team-pips" data-reference-pips aria-hidden="true">${Array.from({ length: finalForm }, (_, index) => `<i${index < displayEvolution(id, progress.evolution) ? ' data-filled' : ''}></i>`).join('')}</span></div>
     </div>
     <div data-portrait-stats>${radiant ? teamHeroStats(radiant.loadout) : ''}</div>
     ${leader}

@@ -18,17 +18,19 @@ describe('canonical Radiant battlefield artwork', () => {
       'translate: 0 calc(var(--radiant-contact-gap, 0) * min(var(--radiant-unit-width), var(--radiant-unit-height)));',
     );
   });
-  it('keeps compact squad stat labels and values on one line, never breaking mid-word', () => {
-    const css = readFileSync(new URL('./battle-screen.css', import.meta.url), 'utf8');
-    expect(css).toContain('.radiant-squad .radiant-frozen-stats dt { font-size: 9px; letter-spacing: .04em; white-space: nowrap; color: var(--text-muted); }');
-    expect(css).toContain('.radiant-squad .radiant-frozen-stats dd { font-size: 10px; white-space: nowrap; }');
-    expect(css).not.toMatch(/\.radiant-frozen-stats dt \{[^}]*overflow-wrap: anywhere/);
+  it('keeps the exact frozen stats in the card foot for assistive technology, never painted over the card (N9)', () => {
+    const css = readFileSync(new URL('../ui-kit/screens/battle.css', import.meta.url), 'utf8');
+    expect(css).not.toContain('.radiant-frozen-stats');
+    expect(css).toContain('grid-template-areas: "face head" "face hp" "face charge" "chips chips";');
   });
-  it('replaces the battle top bar with small arena controls that keep a 44px touch target', () => {
-    const css = readFileSync(new URL('./battle-screen.css', import.meta.url), 'utf8');
-    expect(css).toContain('grid-template-rows: minmax(200px, 1fr) auto auto auto;');
-    expect(css).toContain('.radiant-battle .radiant-hud-tools button::after { content: ""; position: absolute; inset: -6px -2px; }');
-    expect(css).toMatch(/\.radiant-battle \.radiant-hud-tools button \{[^}]*min-height: 32px;/);
+  it('floats 44px glass tools over the arena above one dock for the banner, squad and footer (N9)', () => {
+    const css = readFileSync(new URL('../ui-kit/screens/battle.css', import.meta.url), 'utf8');
+    expect(css).toContain('.lk-battle .radiant-battle-layout { display: grid; grid-template-rows: minmax(0, 1fr) auto;');
+    expect(css).toMatch(/\.lk-battle \.lk-battle-tool \{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
+    expect(css).toMatch(/\.lk-battle \.lk-battle-dock \{[^}]*border-top: 1px solid var\(--glass-edge\);/);
+    // No blur anywhere in the battle chrome, and no coloured atmosphere over the arena (owner, N10).
+    expect(css).not.toMatch(/blur\(/);
+    expect(css).not.toContain('.radiant-arena::after');
   });
   it('resolves an alpha-derived contact offset for each available bearer form', () => {
     for (const starter of starters) {

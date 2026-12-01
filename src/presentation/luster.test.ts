@@ -138,7 +138,7 @@ describe('Jewel & Gold tokens', () => {
 
   it('disables luster motion under the single Reduce motion hook', () => {
     const luster = css('presentation/luster.css');
-    expect(luster).toContain('html[data-motion="reduced"] .luster-sheen { display: none; }');
+    expect(luster).toContain(':root[data-motion-effective="reduced"] .luster-sheen { display: none; }');
     expect(luster).toContain('pointer-events: none');
     expect(css('presentation/button-style.css')).toContain('html[data-motion="reduced"] body [data-button-surface]:not(#battle-root *):active { scale: none; }');
   });

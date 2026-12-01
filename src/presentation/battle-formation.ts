@@ -22,8 +22,19 @@ export function radiantFormation(size: number): readonly RadiantFormationSlot[] 
   return formations[size - 1];
 }
 
-export function radiantFormationStyle(slot: RadiantFormationSlot, index: number, ally: boolean): string {
+/** Largest design size each formation size can hold before neighbours overlap (one to six units). */
+const crowdLimits = [1.75, 1.6, 1.45, 1.3, 1.2, 1.15] as const;
+/** Largest final scale (slot times design size) so a lone colossal boss still fits under the HUD. */
+const maxFieldScale = 2;
+
+/**
+ * Field placement for one unit. `size` is the unit's design size (`radiantEnemySize` / `radiantBearerSize`), capped
+ * for crowded formations; the final `--formation-scale` is the slot's depth scale times that size.
+ */
+export function radiantFormationStyle(slot: RadiantFormationSlot, index: number, ally: boolean, size = 1, count = 1): string {
   const x = ally ? 100 - slot.x : slot.x;
+  const limit = crowdLimits[Math.min(crowdLimits.length, Math.max(1, count)) - 1];
+  const scale = Math.round(Math.min(maxFieldScale, slot.scale * Math.min(size, limit)) * 1000) / 1000;
   return `--formation:${index};--formation-x:${x}%;--formation-y:${slot.y}%;` +
-    `--formation-scale:${slot.scale};--formation-depth:${slot.y}`;
+    `--formation-scale:${scale};--formation-depth:${slot.y}`;
 }

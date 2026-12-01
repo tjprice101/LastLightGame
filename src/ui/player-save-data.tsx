@@ -67,11 +67,11 @@ export function PlayerSaveData({ onChanged, onReady, onAccount, compact = false,
     return () => { alive.current = false; };
   }, []);
 
-  if (compact && onlineUser) return <div className="ll-player-save-data ll-player-save-data--compact">
+  if (compact && onlineUser) return <div className="lk-save-data" data-compact="">
     <OfflineSavePanel onChanged={onChanged} compact onSaveOnline={onSaveOnline} />
-    <p className="profile-online-save">Online connected · Auto-saves every minute</p>
+    <p className="lk-muted lk-save-online-note">Online connected · Auto-saves every minute</p>
   </div>;
-  return <div className="ll-player-save-data">
+  return <div className="lk-save-data">
     <OfflineSavePanel onChanged={onChanged} />
     <Panel title="Online save data" description={username ? `Signed in as ${username}. Online progress saves automatically to your account.` : 'Sign in or create an account to bring your offline progress online.'}>
       {!username && <Button disabled={busy} onClick={() => void run(async () => {
@@ -82,14 +82,14 @@ export function PlayerSaveData({ onChanged, onReady, onAccount, compact = false,
         if (alive.current) onAccount();
       })}>Sign in / Create account<Icon name="arrow" /></Button>}
       {username && <Button disabled={busy} onClick={onAccount}>Online account<Icon name="arrow" /></Button>}
-      {username && eligible === false && <p className="ll-account-copy">This account has already started. A save file cannot replace its progress. The controls above manage only this browser&apos;s offline save.</p>}
+      {username && eligible === false && <p className="lk-copy">This account has already started. A save file cannot replace its progress. The controls above manage only this browser&apos;s offline save.</p>}
       {username && eligible && <>
-        <p className="ll-account-copy">Import a save once, or start fresh. Starting this account closes the import option.</p>
-        <div className="ll-import-options" role="group" aria-label="New account progress">
-          <label className="ll-import-option"><input type="radio" name="save-choice" checked={choice === 'fresh'} disabled={busy} onChange={() => setChoice('fresh')} value="fresh" />Start fresh</label>
-          <label className="ll-import-option"><input type="radio" name="save-choice" checked={choice === 'import'} disabled={busy} onChange={() => setChoice('import')} value="import" />Import Save File</label>
+        <p className="lk-copy">Import a save once, or start fresh. Starting this account closes the import option.</p>
+        <div className="lk-choices" role="group" aria-label="New account progress">
+          <label className="lk-choice"><input type="radio" name="save-choice" checked={choice === 'fresh'} disabled={busy} onChange={() => setChoice('fresh')} value="fresh" />Start fresh</label>
+          <label className="lk-choice"><input type="radio" name="save-choice" checked={choice === 'import'} disabled={busy} onChange={() => setChoice('import')} value="import" />Import Save File</label>
         </div>
-        {choice === 'import' && <input className="ll-file" type="file" accept=".json,application/json" aria-label="Choose online import save file" disabled={busy} onChange={event => {
+        {choice === 'import' && <input className="lk-file" type="file" accept=".json,application/json" aria-label="Choose online import save file" disabled={busy} onChange={event => {
           const file = event.currentTarget.files?.[0];
           if (!file) return;
           void run(async () => {
@@ -125,8 +125,12 @@ export function PlayerSaveData({ onChanged, onReady, onAccount, compact = false,
 }
 
 export function PlayerInfoScreen({ onClose, ...props }: Parameters<typeof PlayerSaveData>[0] & { onClose: () => void }) {
-  return <section className="ll-ui ll-player-info" aria-label="Player info">
-    <header><div><p className="ll-kicker">LAST LIGHT</p><h1 tabIndex={-1}>Player info</h1></div><Button onClick={onClose}>Close</Button></header>
-    <PlayerSaveData {...props} />
+  return <section className="lk-screen lk-player-info" data-menu-screen="player-info" aria-label="Player info">
+    <header className="lk-screen-head">
+      <div className="lk-screen-heading"><h1 className="lk-title" tabIndex={-1}>Player info</h1>
+        <p className="lk-flavour">Your saves on this browser and online.</p></div>
+      <div className="lk-screen-actions"><Button onClick={onClose}>Close</Button></div>
+    </header>
+    <div className="lk-screen-body"><PlayerSaveData {...props} /></div>
   </section>;
 }

@@ -3,7 +3,6 @@ import { flushSync } from 'react-dom';
 import { TitleScreen } from './title-screen';
 import { PlayerInfoScreen, PlayerSaveData } from './player-save-data';
 import { StarterSelection } from './starter-selection';
-import '../styles/ui.css';
 
 let titleRoot: Root | undefined;
 
@@ -39,7 +38,6 @@ class PlayerSaveElement extends HTMLElement {
   connectedCallback(): void {
     if (this.root) return;
     this.root = createRoot(this);
-    this.classList.add('ll-ui');
     flushSync(() => this.root!.render(<PlayerSaveData
       compact={this.hasAttribute('compact')} onlineUser={this.getAttribute('online-user') ?? undefined}
       onSaveOnline={this.hasAttribute('compact') ? () => new Promise<void>((resolve, reject) => {

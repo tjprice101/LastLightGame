@@ -1,7 +1,7 @@
 /* Shared base chrome. Gold frame/luster metal comes from interface.css --gild-* (D-461); elements and artwork supply accents. */
 :root { color-scheme: dark; color: #f5f5f5; background: #090909; --muted: #bdbdbd; }
 .sanctuary-shell { --muted: #bdbdbd; --line: #454545; --ink: #090909; --panel: #181818ed; color: #f5f5f5; background: radial-gradient(ellipse at 50% 65%, #ffffff09, transparent 60%), #0b0b0bf5; }
-.brand-mark, .masthead, footer, .eyebrow, .game-title span, .enter-button, .text-button { color: #f5f5f5; }
+.brand-mark, footer, .eyebrow, .game-title span, .enter-button, .text-button { color: #f5f5f5; }
 .brand-mark { border-color: #ffffff66; }
 .ornament { background: linear-gradient(90deg, transparent, #fff, transparent); }
 .title-emblem span { background: linear-gradient(#fff, #888); filter: drop-shadow(0 0 20px #ffffff55); }

@@ -140,7 +140,9 @@ describe('interface tokens', () => {
   });
   it('defines every token the kit reads', () => {
     const used = new Set(kitCss.flatMap(name => [...read(name).matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]!)));
-    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-dialog-pad', '--lk-toast-tone', '--reward-accent', '--reward-light', '--tier-a', '--tier-b', '--tier-c', '--angle', '--spark-index', '--spark-count', '--rarity-color', '--stat-delay', '--lk-i', '--lk-x', '--lk-y']);
+    const local = new Set(['--accent', '--accent-2', '--accent-glow', '--lk-min', '--lk-fill', '--lk-notch', '--lk-edge-w', '--lk-edge-base', '--lk-edge-hot', '--lk-edge-speed', '--lk-edge-size', '--lk-dialog-edge', '--lk-dialog-hot', '--lk-dialog-pad', '--lk-toast-tone', '--reward-accent', '--reward-light', '--tier-a', '--tier-b', '--tier-c', '--angle', '--spark-index', '--spark-count', '--rarity-color', '--stat-delay', '--lk-i', '--lk-x', '--lk-y',
+      // Battle (N9): set by the battle's code or inline style per card, bar, ray or letter.
+      '--radiant-drag', '--radiant-lift', '--radiant-unit-width', '--battle-speed', '--squad-columns', '--tick', '--hp', '--bar', '--outcome', '--result-pad', '--reward-color', '--ray', '--i', '--tilt']);
     const registered = new Set(['--ui-accent', '--ui-accent-2', '--ui-accent-glow']);
     registered.add('--lk-edge-angle');
     for (const name of used)

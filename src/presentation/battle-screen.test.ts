@@ -77,8 +77,9 @@ describe('device-run three-member Radiant battle surface', () => {
   it('keeps the arena and complete squad in one viewport layout, with results outside its sizing', () => {
     const { host } = fixture();
     const layout = host.querySelector('.radiant-battle-layout')!;
-    expect(Array.from(layout.children).map(child => child.className)).toEqual([
-      'radiant-field', 'radiant-enemy-banner', 'radiant-squad', 'radiant-battle-footer',
+    expect(Array.from(layout.children).map(child => child.className)).toEqual(['radiant-field', 'lk-battle-dock']);
+    expect(Array.from(layout.querySelector('.lk-battle-dock')!.children).map(child => child.className)).toEqual([
+      'radiant-enemy-banner', 'radiant-squad', 'radiant-battle-footer',
     ]);
     expect(host.querySelector('.radiant-battle-heading')).toBeNull();
     expect(host.querySelector('.radiant-field .radiant-hud [data-radiant-settings]')!.getAttribute('aria-label')).toBe('Settings');
@@ -279,7 +280,8 @@ describe('device-run three-member Radiant battle surface', () => {
     // D-493 crit step: critical hits are back; retired legacy stats stay out.
     expect(host.textContent).not.toMatch(/Critical Damage Multiplier|Shatter Damage|Elemental Damage/);
     expect(host.querySelector('[data-radiant-shared]')).toBeNull();
-    expect(host.querySelectorAll('.radiant-member-head.radiant-visually-hidden, .radiant-member-foot.radiant-visually-hidden')).toHaveLength(6);
+    expect(host.querySelectorAll('.radiant-member-foot.radiant-visually-hidden')).toHaveLength(3);
+    expect(host.querySelectorAll('.radiant-member-head:not(.radiant-visually-hidden)')).toHaveLength(3);
     expect(host.getAttribute('aria-busy')).toBe('false');
     const image = host.querySelector('.compact-portrait img');
     const enemyImage = host.querySelector('.radiant-enemy-art');

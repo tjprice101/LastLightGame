@@ -6,15 +6,13 @@ import { characterReleased } from '../content/release-visibility';
 const masterConduits = allMasters.filter(master => characterReleased(master.character));
 import { starters, getStarter, type StarterId } from '../content/starters';
 import type { Account } from '../game/account';
-import { Button, Dialog, Status } from './components';
+import { Button, Dialog, DialogActions, Status } from './components';
 import { masterArtUrl } from '../presentation/master-conduits';
 import { readableEffect } from '../presentation/effect-copy';
 import { radiantMasterEffect } from '../presentation/master-text';
-import '../styles/ui.css';
 import { getElement } from '../content/activities';
 import { elementAccents } from '../content/dungeon-art';
 import '../presentation/conduit-element.css';
-import './master-choice-dialog.css';
 import { rarityFeedback } from '../presentation/rarity-feedback';
 const masterCharacters = starters.filter(starter => masterConduits.some(entry => entry.character === starter.id));
 
@@ -34,43 +32,49 @@ export function MasterChoiceDialog({ account, onChoose, onClose }: {
   const elementStyle: CSSProperties & { '--conduit-element-accent': string } = {
     '--conduit-element-accent': elementAccents[element],
   };
-  return <Dialog id="master-choice" title={masterChest.name}
+  return <Dialog id="master-choice" title={masterChest.name} size="lg"
     subtitle={`Owned ${availableChests} · Select up to ${maximum} unowned Masters across any Element-Bearer.`} onClose={onClose}>
-    <div className="ll-master-layout">
-    <label className="ll-field">Element-Bearer<select value={character} onChange={event => {
+    <div className="lk-master-layout">
+    <label className="lk-field lk-master-picker"><span className="lk-field-label">Element-Bearer</span><select className="lk-select" value={character} onChange={event => {
       const choice = starters.find(starter => starter.id === event.target.value);
       if (!choice) throw new Error('Unknown Master character selection.');
       setCharacter(choice.id);
     }}>{masterCharacters.map(starter => <option key={starter.id} value={starter.id}>{starter.name}{account.characters[starter.id] ? '' : ' · Not yet owned'}</option>)}</select></label>
-    <div className="ll-master-options" role="group" aria-label={`${getStarter(character).name} Masters`}>
-      {masterConduits.filter(entry => entry.character === character).map(entry => <Button key={entry.id}
-        disabled={account.masterConduits?.[entry.id] === 1 || (!selected.includes(entry.id) && selected.length >= maximum)}
-        aria-pressed={selected.includes(entry.id)}
-        className="ll-master-option" data-rarity="Omnic" data-conduit-element={element} style={elementStyle} onClick={event => {
-          const wasSelected = selected.includes(entry.id);
-          if (!wasSelected) rarityFeedback(event.currentTarget, 'Omnic');
-          setSelected(current => current.includes(entry.id)
-            ? current.filter(id => id !== entry.id)
-            : current.length < maximum ? [...current, entry.id] : current);
-        }}>
-        <img className="ll-master-art master-element-art" draggable={false} src={masterArtUrl(entry.id)} alt="" width={256} height={256} /><strong>{entry.name}</strong>
-        <strong className="conduit-element-label" data-conduit-element={element}>{getElement(element).name}</strong>
-        <small>Omnic Master{account.masterConduits?.[entry.id] === 1 ? ' · Owned' : selected.includes(entry.id) ? ' · Selected' : ''}</small><span>{readableEffect(radiantMasterEffect(entry.id))}</span>
-      </Button>)}
+    <div className="lk-master-options" role="group" aria-label={`${getStarter(character).name} Masters`}>
+      {masterConduits.filter(entry => entry.character === character).map(entry => {
+        const owned = account.masterConduits?.[entry.id] === 1;
+        const chosen = selected.includes(entry.id);
+        return <button key={entry.id} type="button" className="lk-card lk-master-option"
+          data-state={owned ? 'locked' : chosen ? 'selected' : 'actionable'}
+          disabled={owned || (!chosen && selected.length >= maximum)}
+          aria-pressed={chosen}
+          data-rarity="Omnic" data-conduit-element={element} data-accent={element} style={elementStyle} onClick={event => {
+            if (!chosen) rarityFeedback(event.currentTarget, 'Omnic');
+            setSelected(current => current.includes(entry.id)
+              ? current.filter(id => id !== entry.id)
+              : current.length < maximum ? [...current, entry.id] : current);
+          }}>
+          <img className="lk-master-art" draggable={false} src={masterArtUrl(entry.id)} alt="" width={256} height={256} />
+          <strong className="lk-card-title">{entry.name}</strong>
+          <strong className="conduit-element-label lk-master-element" data-conduit-element={element}>{getElement(element).name}</strong>
+          <small className="lk-master-state">Omnic Master{owned ? ' · Owned' : chosen ? ' · Selected' : ''}</small>
+          <span className="lk-master-effect">{readableEffect(radiantMasterEffect(entry.id))}</span>
+        </button>;
+      })}
     </div>
-    <section className="ll-master-selected" aria-label="Selected Masters">
+    <section className="lk-master-selected" aria-label="Selected Masters">
       <strong>Selected {selected.length} of {maximum}</strong>
       {entries.length ? <ul>{entries.map(entry => <li key={entry.id}>
         <span>{getStarter(entry.character).name} · {entry.name}</span>
-        <Button aria-label={`Remove ${entry.name} from selection`} onClick={() => setSelected(current => current.filter(id => id !== entry.id))}>Remove</Button>
-      </li>)}</ul> : <p>No Masters selected. You can change characters without losing your selection.</p>}
+        <Button tone="quiet" aria-label={`Remove ${entry.name} from selection`} onClick={() => setSelected(current => current.filter(id => id !== entry.id))}>Remove</Button>
+      </li>)}</ul> : <p className="lk-muted">No Masters selected. You can change characters without losing your selection.</p>}
     </section>
-    <footer className="ll-master-footer">
+    <footer className="lk-master-footer">
     <Status message={selected.length ? `${selected.length} chest${selected.length === 1 ? '' : 's'} will be spent only after one confirmation.` : emptyStatus} />
-    <div className="ll-account-actions"><Button onClick={onClose}>Cancel</Button>
+    <DialogActions><Button onClick={onClose}>Cancel</Button>
       <Button tone="primary" disabled={!selected.length} onClick={() => { if (selected.length) onChoose(selected); }}>
         {selected.length ? `Choose ${selected.length} Master${selected.length === 1 ? '' : 's'}` : 'Choose Masters'}
-      </Button></div>
+      </Button></DialogActions>
     </footer></div>
   </Dialog>;
 }

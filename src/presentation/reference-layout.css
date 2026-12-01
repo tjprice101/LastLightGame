@@ -234,18 +234,18 @@ html body {
   --menu-surface-raised: #202024;
   color: var(--menu-text);
 }
-#app :is(p, li, dt, dd, small, label, input, select, textarea),
-html body :is(.ll-ui) :is(p, li, dt, dd, small, label, input, select, textarea) {
+#app :is(p, li, dt, dd, small, label, input, select, textarea) {
   font-weight: 600;
   line-height: 1.6;
 }
-#app :is(h1, h2, h3, h4), html body :is(dialog, .ll-ui) :is(h1, h2, h3, h4) {
+/* The kit wordmark (Title, N8c) keeps its display font; `:where` leaves the specificity unchanged. */
+#app :is(h1, h2, h3, h4):where(:not(.lk-title-name)), html body dialog :is(h1, h2, h3, h4) {
   font-family: var(--ui-font);
   font-weight: 700;
   text-wrap: balance;
 }
 #app :is(button, a, summary), html body dialog :is(button, a, summary) { font-weight: 600; }
-html body :is(.sanctuary-shell, .ll-ui) {
+html body .sanctuary-shell {
   font-variant-numeric: lining-nums tabular-nums;
 }
 html body .sanctuary-shell {

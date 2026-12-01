@@ -103,3 +103,22 @@ export function battleArtScale(_state: BattleState, unit: Combatant): number {
   if (scale === undefined) throw new Error(`Battle artwork size is missing: ${art}.`);
   return scale;
 }
+
+/**
+ * Radiant field size for an Element-Bearer form: the shared evolution body scale, normalised so Evolution 4 matches an
+ * ordinary (1.0) enemy design. Evolution 1 is 0.77, Evolution 6 is 1.27.
+ */
+export function radiantBearerSize(form: number): number {
+  const index = Math.min(characterScales.length, Math.max(1, Math.trunc(form) || 1)) - 1;
+  return Math.round(characterScales[index] / characterScales[3] * 1000) / 1000;
+}
+
+/**
+ * Radiant field size for a frozen enemy identity: its design's reviewed size tier (0.65 small to 1.75 colossal), or the
+ * Element-Bearer body scale for an Elemental War portrait (`war:<character>:<form>`). Presentation only.
+ */
+export function radiantEnemySize(identity: string): number {
+  if (identity.startsWith('war:')) return radiantBearerSize(Number(identity.split(':')[2]));
+  const art = getCreature(identity).art;
+  return (art && enemyArtworkScales.get(art)) || 1;
+}

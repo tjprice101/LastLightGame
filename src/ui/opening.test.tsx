@@ -84,7 +84,7 @@ describe('React opening screens', () => {
   it('renders only account entry and offline play without save controls or writes', async () => {
     const offline = vi.fn(), online = vi.fn();
     await render(<TitleScreen onOffline={offline} onOnline={online} />);
-    expect(host.querySelectorAll('.ll-button')).toHaveLength(2);
+    expect(host.querySelectorAll('.lk-button')).toHaveLength(2);
     await click('Play Offline'); await click('Sign-in / Create Account');
     expect(offline).toHaveBeenCalledOnce(); expect(online).toHaveBeenCalledOnce();
     expect(host.textContent).not.toContain('Player info');
@@ -93,10 +93,19 @@ describe('React opening screens', () => {
     expect(host.textContent).not.toContain('save data');
     expect(host.querySelector('input[type=file]')).toBeNull();
   });
+  it('builds the Title on the kit: one wordmark heading, one flavour line, a primary sign-in and a glass Play Offline (N8c)', async () => {
+    await render(<TitleScreen onOffline={vi.fn()} onOnline={vi.fn()} />);
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+    expect(host.querySelector('h1')?.textContent).toBe('LASTLIGHT');
+    expect(host.querySelectorAll('.lk-flavour')).toHaveLength(1);
+    expect(host.querySelector('#online-account-open')?.getAttribute('data-variant')).toBe('primary');
+    expect(host.querySelector('#enter')?.getAttribute('data-variant')).toBe('secondary');
+    expect(host.querySelector('[class^="ll-"], [class*=" ll-"]')).toBeNull();
+  });
   it('plays one finite title entrance and none under Reduce motion (D-463)', async () => {
     await render(<TitleScreen onOffline={vi.fn()} onOnline={vi.fn()} />);
     expect(host.querySelectorAll('.luster-stagger-item').length).toBeGreaterThan(2);
-    expect(host.querySelector('.ll-title-name .luster-sheen')).not.toBeNull();
+    expect(host.querySelector('.lk-title-name .luster-sheen')).not.toBeNull();
   });
   it('saves and exports current progress, with explicit error reporting before a starter exists', async () => {
     await render(<OfflineSavePanel onChanged={vi.fn()} />);
@@ -225,6 +234,22 @@ describe('React account onboarding', () => {
     await act(async () => host.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true })));
     expect(close).toHaveBeenCalledOnce();
   });
+  it('uses the kit dialog anatomy: lit head, named round close, account tabs as a segmented control (N8c)', async () => {
+    const close = vi.fn();
+    await render(<OnlineAccountDialog onClose={close} />);
+    const dialog = host.querySelector('dialog')!;
+    expect(dialog.classList).toContain('lk-dialog');
+    expect(dialog.getAttribute('aria-labelledby')).toBe('online-account-heading');
+    expect(dialog.querySelector('.lk-dialog-head h2#online-account-heading')?.textContent).toBe('Online account');
+    const closer = dialog.querySelector<HTMLButtonElement>('.lk-dialog-head .lk-icon-button')!;
+    expect(closer.getAttribute('aria-label')).toBe('Close Online account');
+    expect(dialog.querySelectorAll('.lk-seg button[aria-pressed]')).toHaveLength(3);
+    expect(dialog.querySelector('.lk-seg button[aria-pressed="true"]')?.textContent).toBe('Sign in');
+    expect(dialog.querySelector('[name=username]')?.classList).toContain('lk-input');
+    expect(dialog.querySelector('[class^="ll-"], [class*=" ll-"]')).toBeNull();
+    await act(async () => closer.click());
+    expect(close).toHaveBeenCalledOnce();
+  });
   it('keeps registration focused on access and never changes staged or offline saves', async () => {
     loadOfflineSave(localStorage, fixture());
     localStorage.setItem(PENDING_IMPORT_KEY, 'old staging');
@@ -287,7 +312,7 @@ describe('React account onboarding', () => {
       const play = vi.fn().mockResolvedValue(undefined), close = vi.fn();
       await render(<OnlineAccountDialog onClose={close} onPlay={play} />);
       expect(play).not.toHaveBeenCalled();
-      const form = host.querySelector<HTMLFormElement>('.ll-password-reset')!;
+      const form = host.querySelector<HTMLFormElement>('[data-password-reset]')!;
       form.querySelector<HTMLInputElement>('input')!.value = 'new-secure-password';
       await act(async () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
       expect(mocks.updateUser).toHaveBeenCalledWith({ password: 'new-secure-password' });
@@ -304,7 +329,10 @@ describe('Player info save-data ownership', () => {
     const close = vi.fn(), actions = props();
     await render(<PlayerInfoScreen {...actions} onClose={close} />);
     expect(host.querySelector('h1')?.textContent).toBe('Player info');
-    expect(host.querySelectorAll('.ll-save-actions button')).toHaveLength(4);
+    expect(host.querySelector('.lk-screen[data-menu-screen="player-info"] .lk-screen-body .lk-save-data')).not.toBeNull();
+    expect(host.querySelectorAll('.lk-panel .lk-panel-title')).toHaveLength(2);
+    expect(host.querySelector('[class^="ll-"], [class*=" ll-"]')).toBeNull();
+    expect(host.querySelectorAll('.lk-save-actions button')).toHaveLength(4);
     await click('Delete Save Data');
     expect(actions.onChanged).toHaveBeenCalledWith('deleted');
     expect(localStorage.getItem(SAVE_KEY)).toBeNull();
@@ -425,7 +453,7 @@ describe('Player info save-data ownership', () => {
     await render(<PlayerSaveData {...props()} />);
     expect(host.querySelector('[name=save-choice]')).toBeNull();
     expect(host.textContent).toContain('This account has already started');
-    expect(host.querySelectorAll('.ll-save-actions button')).toHaveLength(4);
+    expect(host.querySelectorAll('.lk-save-actions button')).toHaveLength(4);
   });
   it('blocks actions during upload and ignores the result after unmount', async () => {
     let finish!: (text: string) => void;
