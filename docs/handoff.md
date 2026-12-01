@@ -1,5 +1,82 @@
 # Current state and handoff
 
+## UI rework step N10, part 2: Calamitic Ascension on the kit, first legacy CSS deletions (D-498, 2026-12-01)
+
+**Implemented on branch `ui-vfx-shader-kit`, four local commits, unreleased
+(not pushed).** Client only; no authority, combat, economy or save change.
+Specs: `docs/menus-and-inventory.md` (Calamitic Ascension section),
+`docs/calamitic-characters.md`.
+
+**What changed:**
+- **Pending work committed** (8b63e9e6): N8c, N9, N10 part 1 and N10a in one
+  commit (they share files). `living-world-ui-audit-plan.md` left out.
+- **Calamitic Ascension on the kit** (e1f7db00): kit dialog in Calamity
+  crimson with lit head and close, the Element-Bearer standing in crimson
+  light, name, `Evo. N · Rarity`, Shards and an `n / 4 steps` bar; four framed
+  step rows with the exact effect and a 25 Shards chip. **All four steps show
+  from the start**; Imbue buttons read "Ascend first" until Ascend is saved
+  (they were hidden before). Inline confirmation on kit pills. After a saved
+  step only: the body scrolls back to the hero, the crown burst plays on the
+  figure (the shared Calamitic shimmer now fades in a soft disc instead of a
+  hard-edged block), plus the kit `actionFx` ring and a luster sheen on the
+  completed row. `calamitic-ascension.css`, the legacy `ascensionEntry` and
+  its dead entry CSS are gone; celebration labels use Radiant kit names.
+- **N10b batch 1** (5e15aefb): 14 dead legacy stylesheets deleted:
+  `sanctuary`, `sanctuary-layout`, `sanctuary-polish`, `sanctuary-reference`,
+  `menu-reference`, `menu-reference-rollout`, `mono-reference`,
+  `activity-hub`, `celestial-panels`, `settings-panel`, `unit-workshop`,
+  `conduit-loadout`, `battle-focus` and `ui-kit/legacy-host.css`. Three live
+  rules moved into the kit (`.ui-icon` size, banner rate filters, Conduit
+  Details spacing). Legacy budget 46 / 387 / 23 (was 59 / 886 / 88).
+- **Measurement tools** (dev only): `tools/legacy_css_tour.mjs` tours the
+  isolated workspace (every page reachable from Home, Team tabs, Summon
+  rates, Settings, Help, a confirmation, Calamitic Ascension, a Training
+  battle; 1672x857 and 390x844), records which rules of every non-kit sheet
+  match the DOM and saves stills; `tools/compare_stills.mjs` pixel-diffs two
+  runs. Batch 1 was chosen from its report and checked with the diff.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors. `npm run build`: succeeds; built CSS is
+  615,081 bytes in 3 files (no before figure was taken).
+- `npx vitest run` (full): 11,347 of 11,351. Failures: `offline-save.test.ts`
+  still expected two Settings call sites after N10a left one shared drawer
+  (fixed; passes), and three load timeouts (`creature-loot-dialog` and
+  others in the known set), which pass when run alone. Also fixed stale
+  assertions for the removed legacy dialogs host and `migratedPages`.
+- Calamitic Ascension in the real dev page (in-memory data, nothing saved)
+  at 1672x857 and 390x844 (Reduce motion): four rows, locked and
+  insufficient states, confirm panel, saved step with burst, no sideways
+  overflow, no control under 44px, no console errors. Pixels reviewed.
+- Batch 1: before/after tour stills (two sizes, every toured state)
+  pixel-identical except decode noise inside three banner images.
+
+**Not done / known:**
+- The earlier N10 plan called `battle-cinematic.css` dead; it is not
+  (`battle-effects.ts`, used by the Radiant battle, emits its flair classes).
+  It stays, as does `battle-cutin.css`.
+- `battle-view.ts` and `battle-client.ts` have no live importer (they never
+  ship) but back about 40 legacy tests; left for the Radiant "legacy code"
+  row in Future Plans.
+- Still to clean (live global rules, need moving into the kit with a
+  pixel check): `reference-layout.css` (base type, rates tables, Information
+  topics), `bubble-ui.css` (backdrop, inputs, dialog base), `style.css`,
+  `button-style.css` (disabled state), `leader-theme.css` (focus, ambient
+  bloom), `neutral-theme.css`, `character-screen.css` (celebration rules),
+  `menu-workspace.css` (debug banner), `battle-mono`/`battle-ui`/
+  `bubble-battle`. Then the N10c performance pass and N10d (Rose tests on a
+  fixed clock, load timeouts) from the earlier plan file.
+- Not measured by the tour: battle results, cut-ins, statuses, rewards, Max
+  Level (the test save has no Element-Bearer at a level cap), toasts.
+- Headless Chromium throttles CSS animation clocks, so a full-motion still
+  taken right after a dialog opens shows the dialog mid-fade; not a game bug.
+
+**Next:** owner check in `npm run dev`: Team > an Element-Bearer at final
+form and max level > Evolve > Calamitic Ascension (it appears only at the
+final form's level cap; without 25 Shards the steps read "Not enough
+Shards"). The dialog was checked with in-memory data in the dev page, not
+from a real save. Then continue N10b in
+a fresh session (Opus, Plan mode) with the tour tools.
+
 ## UI rework step N10, part 1: battle frame, unit size tiers, Conduit wheel and equip lag (D-498, 2026-12-01)
 
 **Implemented on branch `ui-vfx-shader-kit`, local and unreleased (not

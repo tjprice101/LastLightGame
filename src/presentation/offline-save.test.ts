@@ -40,10 +40,10 @@ describe('offline save presentation', () => {
     expect(() => readSaveCode('LLSAVE1:' + 'A'.repeat(Math.ceil(SAVE_FILE_LIMIT / 3) * 4 + 1))).toThrow('4 MB');
     expect(values.get(ACCOUNT_KEY)).toBe(JSON.stringify(save.account));
   });
-  it('keeps every save-data mount in Player info, not title or either Settings path', () => {
+  it('keeps every save-data mount in Player info, not title or the shared Settings drawer', () => {
     const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
     const settingsPaths = main.match(/settingsPanel\(motionPreference, bindings, speed, musicPreferences\)[^\n]*/g);
-    expect(settingsPaths).toHaveLength(2);
+    expect(settingsPaths).toHaveLength(1); // one drawer serves the menu and the battle
     for (const path of settingsPaths!) expect(path).not.toMatch(/offlineSave|playerSave|ll-player-save/);
     expect(main).toContain('playerInfoOpen = !response.starterId && !progressReady');
     expect(main).toContain('onReady: () => enterOnline(true)');
