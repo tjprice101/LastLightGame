@@ -6,7 +6,6 @@
  */
 import { reducedMotion } from './settings';
 import { type CinematicTier, type FxPalette } from './rarity-art';
-import '../bubble-battle.css';
 
 const glyphs = ['\u2726', '\u2727', '\u2736', '\u273A', '\u00B7'];
 let effects: HTMLElement | null = null;
@@ -250,7 +249,7 @@ export function installBubbleUi(app: HTMLElement): () => void {
   updateMotion();
   const battleObserver = new MutationObserver(() => {
     const battle = Boolean(app.querySelector('.battle-screen'));
-    document.body.classList.toggle('bubble-battle', battle);
+    document.body.classList.toggle('lk-battle-page', battle);
     if (battle) enhanceVictory(app);
     else enhanceSkillCards(app);
   });

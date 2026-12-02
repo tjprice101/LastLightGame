@@ -39,6 +39,19 @@
 :where(.lk-dialog) :is(button, a, summary) { font-weight: 600; }
 :root[data-leader-element] :is(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) :is(input, progress) { accent-color: var(--ui-accent); }
 
+/* Portraits breathe in place (static under Reduce motion), mirrored art faces the other way, and art still pending in a
+   battle cut-in shows a neutral silhouette (moved from neutral-theme.css, N10 S3). */
+@keyframes character-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) img[data-mirrored="true"] { scale: -1 1; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .character-idle { display: block; width: 100%; height: 100%; transform-origin: center; animation: character-breathe 5s ease-in-out infinite; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .character-idle[data-character="tide"] { animation-delay: -1.7s; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .character-idle[data-character="sprout"] { animation-delay: -3.2s; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .owned-companion > .character-idle { width: min(220px, 100%); height: auto; margin: auto; }
+:root[data-motion="reduced"] :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .character-idle { animation: none; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .pending-enemy-art { display: grid; place-content: center; justify-items: center; gap: 16px; width: 100%; height: 100%; }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .pending-enemy-art > span { width: 70px; height: 90px; border: 2px solid var(--element); border-radius: 45% 45% 30% 30%; background: var(--pending-art-fill); box-shadow: 0 0 20px var(--pending-art-glow); }
+:where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle, .lk-battle-fx) .pending-enemy-art small { color: var(--pending-art-ink); font-size: 10px; letter-spacing: .12em; }
+
 /* Older text classes still emitted inside kit markup keep their neutral ink (moved from neutral-theme.css, N10). */
 :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) footer, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .eyebrow, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .text-button { color: var(--text-neutral); }
 :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .quiet, :where(.lk-shell, .lk-opening, .lk-dialog, .lk-battle) .subtitle { color: var(--text-neutral-muted); }

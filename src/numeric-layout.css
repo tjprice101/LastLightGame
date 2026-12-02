@@ -1,4 +1,0 @@
-/* Battle result figures (moved into the battle kit with the legacy battle sheets in S3). */
-.battle-screen .battle-result-rewards li { flex-wrap: wrap; }
-.battle-screen .battle-result-rewards strong { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.battle-screen .unit-health, .battle-screen .unit-gauge, .battle-screen .unit-stats { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }

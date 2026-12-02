@@ -150,6 +150,15 @@
   --notice-edge: #ffffff40;
   --notice-fill: #111;
   --notice-ink: #fff;
+  /* Battle page: root text, the status line, focus rings, result reward rows; pending cut-in art. */
+  --battle-root-ink: #f5f7fa;
+  --battle-status-fill: #111b16ed;
+  --battle-status-ink: #fff;
+  --battle-focus: #fff;
+  --battle-reward-row: #ffffff04;
+  --pending-art-fill: #171719;
+  --pending-art-glow: #ffffff18;
+  --pending-art-ink: #ccc;
   --tile-tint: #ffffff0d;
   --tile-shade: #00000029;
   --well: #0000004d;

@@ -6,7 +6,6 @@ import { bindSquadLoadouts, selectSquadLoadout, savedLoadoutOperation, type Save
 import { saveSquadLoadout, renameSquadLoadout, equipSquadLoadout, deleteSquadLoadout,
   saveConduitConfiguration, renameConduitConfiguration, equipConduitConfiguration } from './game/account';
 import { showStatusToast, type ToastTone } from './presentation/status-toast';
-import './neutral-theme.css';
 import { settingsPanel } from './presentation/settings-panel';
 import './creature-glossary.css';
 import './interface.css';
@@ -15,7 +14,6 @@ import { bindSelectionPanels } from './presentation/selection-panel';
 import { bindStageLoot } from './presentation/stage-loot';
 import { maxLevelPreview } from './presentation/max-level';
 import { convergentLightMaxPlan, levelCharacterToMaximum, type MaxLevelPlan } from './game/account';
-import './numeric-layout.css';
 import './ambient-background.css';
 import { ambientBackground, type AmbientScreen } from './presentation/ambient-background';
 import { bindCreatureGlossary } from './presentation/creature-glossary';
@@ -713,7 +711,7 @@ function frame(body: string, battle = false, sanctuary = false, chrome: ShellChr
   // The living scene follows the screen and sleeps in battle, which frees the GPU for the battle effect layer (D-484, D-496).
   sceneContext.show(backgroundScreen, leader);
   // Menu shell (D-498 step N2): a fixed page of top bar, left rail and stage; Tab runs top bar, rail, content.
-  app.innerHTML = battle ? `<div class="battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status lk-battle-status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
+  app.innerHTML = battle ? `<div class="battle-screen lk-battle-screen">${body}${ambientBackground(backgroundScreen)}<p id="status" class="status lk-battle-status" role="alert"></p></div>` : sanctuary && chrome ? `<div class="lk-shell" data-lk-page="${menuPage}">
     ${chrome.top}
     ${chrome.rail}
     <div class="lk-stage">${body}<p id="status" class="status lk-toast" role="alert"></p></div>
@@ -991,7 +989,7 @@ function renderMenu(): void {
                     : menuPage === 'profile' ? profileScreen()
                       : '';
   frame(menuPage === 'battle' ? `${walletAlert}
-    <div id="battle-root"></div>${dialogs}` : `${walletAlert}${screenHtml}`, menuPage === 'battle', menuPage !== 'battle', chrome);
+    <div id="battle-root" class="lk-battle-root"></div>${dialogs}` : `${walletAlert}${screenHtml}`, menuPage === 'battle', menuPage !== 'battle', chrome);
   pendingMaxLevel = null;
   bindSquadLoadouts(app);
   app.querySelector(`[data-character-category="${characterCategory}"]`)?.setAttribute('aria-current', 'page');

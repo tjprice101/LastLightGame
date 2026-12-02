@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { countUp, lusterSheen, staggerIn } from './luster';
@@ -127,7 +127,7 @@ describe('Jewel & Gold tokens', () => {
   });
 
   it('drops the neutral gold override and the peach accent', () => {
-    expect(css('neutral-theme.css')).not.toContain('--gold:');
+    expect(existsSync(join(process.cwd(), 'src', 'neutral-theme.css'))).toBe(false);
     expect(css('ui-kit/screens/social.css')).not.toMatch(/peach|#ffa15d/i);
   });
 

@@ -11,6 +11,26 @@
 /* ---------- Frame ---------- */
 .battle-screen:has(.lk-battle) { height: 100dvh; min-height: 0; padding: 0; overflow: clip; background: var(--surface-inset); }
 .battle-screen:has(.lk-battle) #battle-root { display: block; height: 100%; min-width: 0; }
+/* Battle page frame (moved from style.css, battle-ui.css, battle-mono.css, bubble-battle.css and numeric-layout.css,
+   N10 S3): the page fills the window and never scrolls, the battle root is a three-row grid, focus rings and
+   disabled buttons, the status line and the result reward rows. Hooks use `:where`, so weights are unchanged. */
+#battle-root:where(.lk-battle-root) { color: var(--battle-root-ink); font-size: 16px; line-height: 1.6; }
+#battle-root:where(.lk-battle-root) button:disabled { opacity: 1; }
+#battle-root:where(.lk-battle-root) button:focus-visible { outline: 3px solid var(--battle-focus); outline-offset: 3px; }
+.battle-screen:where(.lk-battle-screen) { position: relative; isolation: isolate; min-height: 100svh; padding: 12px clamp(10px, 2vw, 28px); display: flex; flex-direction: column; }
+.battle-screen:where(.lk-battle-screen) #battle-root { display: flex; flex-direction: column; flex: 1; }
+.battle-screen .lk-battle-status:empty { display: none; }
+.battle-screen > .lk-battle-status { background: var(--battle-status-fill); color: var(--battle-status-ink); padding: 8px; }
+.battle-screen:where(.lk-battle-screen) button:focus-visible, .battle-screen:where(.lk-battle-screen) summary:focus-visible, .battle-screen:where(.lk-battle-screen) select:focus-visible { outline: 2px solid var(--battle-focus); outline-offset: 3px; }
+.battle-screen:where(.lk-battle-screen) button:disabled { opacity: .65; cursor: not-allowed; }
+.battle-screen:where(.lk-battle-screen) .battle-result-rewards li { background: var(--battle-reward-row); }
+.battle-screen:where(.lk-battle-screen) { height: 100dvh; min-height: 0; padding: 0; overflow: hidden; background: var(--surface-inset); color: var(--text-primary); }
+.battle-screen:where(.lk-battle-screen) #battle-root { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100%; isolation: isolate; }
+html:has(body.lk-battle-page), body.lk-battle-page { overflow: hidden; height: 100%; }
+body.lk-battle-page .battle-result-rewards strong { letter-spacing: .03em; }
+.battle-screen:where(.lk-battle-screen) .battle-result-rewards li { flex-wrap: wrap; }
+.battle-screen:where(.lk-battle-screen) .battle-result-rewards strong { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
 .lk-battle {
   --radiant-unit-height: clamp(150px, 15vw, 240px);
   --radiant-unit-width: clamp(90px, 12vw, 170px);

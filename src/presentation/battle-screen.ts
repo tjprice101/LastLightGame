@@ -23,8 +23,6 @@ import { radiantImpactFrames, radiantReadout, type RadiantImpactFrame, type Radi
 import './battle-cinematic.css';
 import './battle-results.css';
 import './battle-cutin.css';
-import './battle-ui.css';
-import './battle-mono.css';
 import './battle-screen.css';
 import '../ui-kit/screens/battle.css';
 import { radiantArenaArt, radiantEnemyArt, radiantAllyArt } from './battle-art';
@@ -1632,7 +1630,7 @@ export class RadiantBattleView {
   private fxLayer(): HTMLElement {
     let layer = this.host.querySelector<HTMLElement>(':scope > .radiant-fx-layer');
     if (!layer) {
-      layer = document.createElement('div'); layer.className = 'radiant-fx-layer'; layer.setAttribute('aria-hidden', 'true');
+      layer = document.createElement('div'); layer.className = 'radiant-fx-layer lk-battle-fx'; layer.setAttribute('aria-hidden', 'true');
       this.host.append(layer);
     }
     return layer;
