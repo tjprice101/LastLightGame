@@ -22280,6 +22280,11 @@ var eventFields = {
   // Signature bookkeeping (Step 2b, D-475 to D-478): journals of settled encounters carry it.
   signature: { text: ["bearerId", "op"], number: ["amount"] }
 };
+function positiveTenth(value2) {
+  if (typeof value2 !== "number" || !Number.isFinite(value2) || value2 <= 0 || value2 > Number.MAX_SAFE_INTEGER / 10) return false;
+  const tenths = value2 * 10;
+  return Math.round(tenths) >= 1 && Math.abs(tenths - Math.round(tenths)) < 1e-6;
+}
 function validSource(value2) {
   return record4(value2) && (value2.kind === "enemy" ? validId(value2.enemyId) : ["normal", "skill", "flare", "passive", "role", "master", "leader"].includes(String(value2.kind)) ? validId(value2.bearerId) : value2.kind === "gear" && validId(value2.bearerId) && validId(value2.conduitId));
 }
@@ -22309,7 +22314,7 @@ function validEvent(value2) {
   if (value2.type === "revive" && (!record4(value2.source) || !["gear", "master"].includes(String(value2.source.kind)) || !validSource(value2.source) || !Number.isSafeInteger(value2.amount) || Number(value2.amount) < 1)) return false;
   if (value2.type === "signature" && (!radiantSignatureOps.has(String(value2.op)) || value2.holderId !== void 0 && !validId(value2.holderId))) return false;
   if (value2.boosts !== void 0 && (!["damage", "heal", "shield"].includes(value2.type) || !Array.isArray(value2.boosts) || !value2.boosts.every((boost) => record4(boost) && validSource(boost.source) && record4(boost.source) && ["gear", "master", "leader"].includes(String(boost.source.kind)) && Number.isSafeInteger(boost.amount) && Number(boost.amount) > 0))) return false;
-  if (value2.gained !== void 0 && (value2.type !== "charge" || value2.gearSource === void 0 || !Number.isSafeInteger(value2.gained) || Number(value2.gained) < 1)) return false;
+  if (value2.gained !== void 0 && (value2.type !== "charge" || value2.gearSource === void 0 || !positiveTenth(value2.gained))) return false;
   return value2.gearSource === void 0 || validSource(value2.gearSource);
 }
 function validateRadiantRunResponse(value2) {
