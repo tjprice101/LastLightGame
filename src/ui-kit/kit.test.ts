@@ -152,6 +152,15 @@ describe('interface kit stylesheets keep the rules that make them clean', () => 
     const tokens = readFileSync(join(process.cwd(), 'src', 'interface.css'), 'utf8');
     expect(tokens).toContain("@property --lk-edge-angle { syntax: '<angle>';");
   });
+  it('drops every remaining blur at low quality (N10c)', () => {
+    expect(withoutComments(read('overlay.css'))).toContain(':root[data-scene-quality="low"] .lk-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }');
+    expect(withoutComments(read('screens/battle.css'))).toMatch(/:root\[data-scene-quality="low"\] [^{]*#status[^{]*\{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/);
+    for (const name of kitCss) {
+      const css = withoutComments(read(name));
+      if (!/backdrop-filter: (var\(--glass-blur\)|blur)/.test(css)) continue;
+      expect(css, name).toContain(':root[data-scene-quality="low"]');
+    }
+  });
   it('runs the idle shimmer only with full motion and never on a disabled action', () => {
     const css = read('motion.css');
     expect(css.split('\n').filter(line => line.includes('animation: lk-sheen')).every(line => line.startsWith(':root[data-motion-effective="full"]') && line.includes(':not(:disabled)'))).toBe(true);

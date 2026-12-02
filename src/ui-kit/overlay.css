@@ -43,6 +43,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .lk-dialog[open] { background: var(--glass-strong); }
 }
+:root[data-scene-quality="low"] .lk-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-scene-quality="low"] .lk-dialog[open] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

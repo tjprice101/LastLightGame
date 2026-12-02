@@ -50,6 +50,7 @@ import { checkForUpdate } from './presentation/update-check';
 import { bindArtworkLoading } from './presentation/artwork-loading';
 import { detectAvif } from './presentation/image-format';
 import { createSceneBackdrop } from './scene/scene-backdrop';
+import { useQualityStorage } from './scene/scene-quality';
 import { createSceneContext } from './scene/scene-context';
 import { applyMotion, loadMotion, saveMotion, reducedMotion, type MotionPreference } from './presentation/settings';
 import { commands, defaultBindings, loadBindings, saveBindings, validateBindings } from './game/hotkeys';
@@ -162,6 +163,8 @@ import './ui-kit/screens/celebration.css';
 
 const gameStorage = menuWorkspace ? createMenuWorkspaceStorage() : new DebugProfileStorage(window.localStorage, import.meta.env.DEV);
 const preferencesStorage = menuWorkspace ? gameStorage : window.localStorage;
+// A slow-frame quality downgrade is remembered here (N10c); the workspace keeps it in its isolated test save.
+useQualityStorage(preferencesStorage);
 document.documentElement.dataset.menuWorkspace = '';
 let musicPreferences = { ...defaultMusicPreferences };
 let musicSettingsError = '';

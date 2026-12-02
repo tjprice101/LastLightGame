@@ -27,6 +27,8 @@
 .battle-screen:where(.lk-battle-screen) { height: 100dvh; min-height: 0; padding: 0; overflow: hidden; background: var(--surface-inset); color: var(--text-primary); }
 .battle-screen:where(.lk-battle-screen) #battle-root { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100%; isolation: isolate; }
 html:has(body.lk-battle-page), body.lk-battle-page { overflow: hidden; height: 100%; }
+/* Low quality (N10c): the battle toast keeps its opaque fill and drops the blur. */
+:root[data-scene-quality="low"] .battle-screen:where(.lk-battle-screen) > #status.lk-battle-status:not(:empty) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.lk-battle-page .battle-result-rewards strong { letter-spacing: .03em; }
 .battle-screen:where(.lk-battle-screen) .battle-result-rewards li { flex-wrap: wrap; }
 .battle-screen:where(.lk-battle-screen) .battle-result-rewards strong { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

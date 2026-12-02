@@ -16,6 +16,7 @@ import type { FlashGovernor } from './spectacle-timing';
 import { kitSlowFrameLimit, kitSlowFrameMs, softwareRenderer, SpectacleFxState, type CritFlashOptions, type EdgeBloomOptions, type EdgeStrength, type FxView,
   type GodRaysOptions, type VeilOptions } from './shaders/spectacle-fx';
 import { SpectacleFxPipeline, spectaclePipelineKey } from './shaders/spectacle-pipeline';
+import { interfaceQualityLow, lowerInterfaceQuality, weakDevice } from '../scene/scene-quality';
 
 /** Which clock drives the scene's tweens, timers and overlays (D-495 S1). */
 export type SpectacleClock = 'battle' | 'ui';
@@ -90,8 +91,8 @@ export class SpectacleScene extends Phaser.Scene {
 
   constructor() {
     super({ key: 'spectacle', active: true });
-    const navigatorInfo = navigator as Navigator & { deviceMemory?: number };
-    this.quality = (navigator.hardwareConcurrency || 8) <= 4 || (navigatorInfo.deviceMemory ?? 8) <= 4 ? 'low' : 'high';
+    // The same switch as the kit and the living scene (N10c): a weak device, missing GPU or remembered downgrade.
+    this.quality = weakDevice() || interfaceQualityLow() ? 'low' : 'high';
     this.stats = { quality: this.quality, cap: particleCaps[this.quality], peakParticles: 0, activeFrames: 0,
       averageFrameMs: 0, maximumFrameMs: 0, slowFrames: 0, liveObjects: 0,
       shaderKit: false };
@@ -130,7 +131,7 @@ export class SpectacleScene extends Phaser.Scene {
   private attachShaderKit(renderer: Phaser.Renderer.WebGL.WebGLRenderer): void {
     try {
       const info = renderer.gl.getExtension('WEBGL_debug_renderer_info');
-      if (softwareRenderer(info ? String(renderer.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : null)) return;
+      if (softwareRenderer(info ? String(renderer.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : null)) { lowerInterfaceQuality(); return; }
       if (!renderer.pipelines.postPipelineClasses.has(spectaclePipelineKey))
         renderer.pipelines.addPostPipeline(spectaclePipelineKey, SpectacleFxPipeline);
       const camera = this.cameras.main;
@@ -253,6 +254,7 @@ export class SpectacleScene extends Phaser.Scene {
     if (this.quality === 'high' && this.frameSamples.length === 60 &&
         this.frameSamples.reduce((sum, value) => sum + value, 0) / 60 > 22) {
       this.quality = 'low'; stats.quality = 'low'; stats.cap = particleCaps.low;
+      lowerInterfaceQuality({ remember: true });
     }
   }
   private aliveParticles(): number {

@@ -1,13 +1,14 @@
 /**
  * The menu backdrop (D-496): mounts the living scene engine in `#backdrop` and shows the scene for the
- * current screen. Without WebGL, on software rendering, or if no scene compiles, nothing is mounted and
- * the CSS backdrop underneath stays (`html.scene-live` is what hides it).
+ * current screen. Without WebGL, on software rendering, or if no scene compiles, nothing is mounted, the CSS
+ * backdrop underneath stays (`html.scene-live` is what hides it) and the interface drops to low quality.
  */
 import { type ElementId } from '../content/activities';
 import { type AmbientScreen } from '../presentation/ambient-background';
 import { motionAllowed } from '../ui-kit/motion';
 import { softwareRenderer } from '../vfx/shaders/spectacle-fx';
 import { SceneEngine, type SceneQuality } from './scene-engine';
+import { lowerInterfaceQuality, rememberedLowQuality, weakDevice } from './scene-quality';
 import { sceneFor, type SceneFocus } from './scene-palettes';
 
 export interface SceneBackdrop {
@@ -19,13 +20,8 @@ export interface SceneBackdrop {
   kick(amount?: number): void;
 }
 
-function deviceQuality(): SceneQuality {
-  const info = navigator as Navigator & { deviceMemory?: number };
-  return (navigator.hardwareConcurrency || 8) <= 4 || (info.deviceMemory ?? 8) <= 4 ? 'low' : 'high';
-}
-
-/** Tells the kit to drop its blur (`data-scene-quality="low"`): a weak device, or one that could not keep pace. */
-function lowerInterfaceQuality(): void { document.documentElement.dataset.sceneQuality = 'low'; }
+/** Low on a weak device, or when an earlier session's slow-frame guard stepped down (remembered). */
+function deviceQuality(): SceneQuality { return weakDevice() || rememberedLowQuality() ? 'low' : 'high'; }
 
 export function createSceneBackdrop(host: HTMLElement): SceneBackdrop {
   const quality = deviceQuality();
@@ -45,17 +41,19 @@ export function createSceneBackdrop(host: HTMLElement): SceneBackdrop {
     engine = new SceneEngine(canvas, {
       quality,
       motionAllowed,
-      onFail: () => { stop(); engine.dispose(); },
-      onSlow: lowerInterfaceQuality,
+      onFail: () => { stop(); engine.dispose(); lowerInterfaceQuality(); },
+      onSlow: () => lowerInterfaceQuality({ remember: true }),
     });
   } catch (error) {
     console.error('The living backdrop could not start; the static backdrop is shown instead.', error);
     stop();
+    lowerInterfaceQuality();
     return fallback;
   }
   if (!engine.supported || softwareRenderer(engine.renderer)) {
     stop();
     engine.dispose();
+    lowerInterfaceQuality();
     return fallback;
   }
   live = true;

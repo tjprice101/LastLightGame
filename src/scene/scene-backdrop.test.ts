@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSceneBackdrop } from './scene-backdrop';
 import { sceneSlowFrameLimit } from './scene-engine';
+import { SCENE_QUALITY_KEY, useQualityStorage } from './scene-quality';
 import { elementScenes, sceneFor } from './scene-palettes';
 
 /** A WebGL stand-in that records the accent colour of each draw and reports the given GPU name. */
@@ -41,7 +42,7 @@ describe('scene backdrop', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => now);
   });
   afterEach(() => {
-    vi.unstubAllGlobals(); vi.restoreAllMocks();
+    vi.unstubAllGlobals(); vi.restoreAllMocks(); useQualityStorage(null);
     document.documentElement.className = '';
     delete document.documentElement.dataset.sceneQuality;
   });
@@ -93,5 +94,21 @@ describe('scene backdrop', () => {
     backdrop.kick();
     step(16);
     expect(accents).toHaveLength(0);
+    expect(document.documentElement.dataset.sceneQuality).toBe('low');
+  });
+  it('remembers a slow-frame downgrade, and a later session starts low', () => {
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } };
+    useQualityStorage(storage);
+    const { backdrop } = mount();
+    backdrop.show('home', null);
+    step(16);
+    expect(values.has(SCENE_QUALITY_KEY)).toBe(false);
+    for (let index = 0; index <= sceneSlowFrameLimit; index++) step(80);
+    expect(values.get(SCENE_QUALITY_KEY)).toBe('low');
+    delete document.documentElement.dataset.sceneQuality;
+    const later = mount();
+    expect(later.backdrop.live).toBe(true);
+    expect(document.documentElement.dataset.sceneQuality).toBe('low');
   });
 });
