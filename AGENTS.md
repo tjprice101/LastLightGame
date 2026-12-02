@@ -110,10 +110,10 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
 
 ## UI, motion and presentation
 
-- **The current UI look is rejected (D-498).** Every screen and the battle UI are being
-  rebuilt on the Radiance look, judged against Magnum Opus REBORN's real screens
-  (colourful, simple, see-through glass, glowing pill buttons); plan in Future Plans
-  `ui-vfx-polish-toolkit.md` section 12. Do not polish or extend the old look.
+- **The Radiance look is THE UI (D-498, rebuilt in N1-N10, D-503).** Every screen and
+  the battle UI use it, judged against Magnum Opus REBORN's real screens (colourful,
+  simple, see-through glass, glowing pill buttons); history in Future Plans
+  `ui-vfx-polish-toolkit.md` section 12. Never bring back the old look.
 - Every screen/action must feel alive, elegant and unique to Last Light: light, bloom,
   motion and reward choreography are acceptance criteria. Reuse shared reward/
   rarity-feedback/upgrade foundations (`reward-screen.ts`, `summon-presentation.ts`,
@@ -125,13 +125,14 @@ Per-decision history lives in docs/decisions.md (see D-460), the system docs and
 - Information is professionally organized, concise and nonredundant while keeping exact
   mechanics. Navigation has purpose; no disconnected half-finished panels.
 - Navigation/menu contract: docs/menus-and-inventory.md (persistent left rail of six
-  destinations (D-498, step N2; the released game keeps the dock until the rework ships), caller-based Back with in-memory
-  history, Settings-only return to title). New and rebuilt UI uses `src/ui-kit` only
-  (`lk-` classes); legacy stylesheets only shrink. Never paint over artwork; text
-  buttons are never round icon buttons. One title, one flavour line, one action group
-  and one scrolling body per screen; rules text lives in Information. Keep 44px targets,
-  portrait DOM preservation and numeric containment (`numeric-layout.css`; exact numbers,
-  no abbreviation).
+  destinations (D-498, step N2; replaces the bottom dock), caller-based Back with in-memory
+  history, Settings-only return to title). All UI uses `src/ui-kit` only (`lk-` classes,
+  tokens, no `!important` or `:not(#_)` guards). The few remaining legacy stylesheets
+  (`legacy-budget.test.ts`) only shrink: never add rules or files to them. Never paint
+  over artwork; text buttons are never round icon buttons. One title, one flavour line,
+  one action group and one scrolling body per screen; rules text lives in Information.
+  Keep 44px targets, portrait DOM preservation and numeric containment (kit cells; exact
+  numbers, no abbreviation).
 - Never use missing-image URLs: art-pending content uses honest neutral tiles, never
   another owner's art. Images use Vite's deployment base.
 

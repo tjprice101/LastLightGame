@@ -1,5 +1,38 @@
 # Decision log
 
+## N10 complete: legacy CSS retired, preview pages retired, one quality switch; the Radiance rework ships (D-503, 2026-12-01)
+
+- **Owner direction (2026-12-01):** "Finish N10 now", after S1-S5 of the N10
+  plan ran unattended; this approves S6 (release) without a separate look
+  review and with the Title font question unanswered.
+- **Preview retirement (N10a):** the `bubble-battle`, `animation-preview` and
+  `bubble-preview` pages and their code are gone. `battle-preview.html` stays
+  as the dev-only Radiant battle harness (results, cut-ins); it is never a
+  study or demo gate and never ships as a player route.
+- **Legacy CSS (N10b, S1-S3):** every live legacy rule moved into
+  `src/ui-kit` on tokens (`lk-` classes, no `!important`, no `:not(#_)`
+  guards, specificity-neutral `:where()` scoping). `button-style`,
+  `reference-layout`, `menu-workspace`, `leader-theme`, `character-screen`,
+  `numeric-layout`, `neutral-theme`, the three legacy battle sheets and 14
+  dead sheets are deleted. Legacy budget 35 files / 55 `!important` / 0
+  guards (was 59 / 886 / 88). What remains legacy (`bubble-ui.css` scene-less
+  fallback, `style.css` reset, `interface.css` base rules, per-module battle
+  sheets) only shrinks. Built CSS 444,444 bytes (was 615,081).
+- **Quality (N10c, S4):** one switch, `html[data-scene-quality="low"]`
+  (`scene/scene-quality.ts`), set for weak devices, missing or
+  software-rendered WebGL, and slow frames; a slow-frame downgrade is
+  remembered under the preference key `last-light.scene-quality`. No Settings
+  option (owner decision). Low quality drops the glass blur.
+- **Kept as shipped, open:** the Title's "LIGHT" and plain text inside Cinzel
+  buttons render in Lora (an old blanket rule); switching them to Cinzel (the
+  N8c intent) waits for the owner.
+- **Release:** `ui-vfx-shader-kit` merges into `main` and
+  `overhaul/radiant-foundation`; this ships D-498 to D-503 (left rail, every
+  screen, dialogs, opening screens and the battle on the kit). Client only;
+  the server bundle is rebuilt for parity (element accent colours only, not
+  read by the settle replay), no authority deploy.
+- **Status:** accepted 2026-12-01. Unchanged: everything D-498 to D-502 keep.
+
 ## N8 in three parts; dialogs first; the Mailbox scrolls (D-502, 2026-11-26)
 
 - **Owner direction (2026-11-26):** N8 (toolkit section 12) is split into

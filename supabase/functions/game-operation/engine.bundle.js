@@ -7721,12 +7721,12 @@ var elementAssetIds = {
 
 // src/content/dungeon-art.ts
 var elementAccents = {
-  infernic: "#fa8d63",
-  oceanic: "#76c8f4",
-  botanic: "#93d7a2",
-  atmospheric: "#91ddd1",
-  tranquilitic: "#edb3d5",
-  chaotic: "#ed8bbe"
+  infernic: "#ff7a45",
+  oceanic: "#4db8ff",
+  botanic: "#5fe08a",
+  atmospheric: "#45e6d6",
+  tranquilitic: "#f2a2ea",
+  chaotic: "#ff5fae"
 };
 var legacyDungeonArt = {
   ominous: {

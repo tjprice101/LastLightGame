@@ -1,5 +1,43 @@
 # Current state and handoff
 
+## UI rework step N10, S6: the Radiance rework released (D-503, 2026-12-01)
+
+**Merged and pushed on owner direction ("Finish N10 now").** This ships
+D-498 to D-503: the left rail, every menu, dialog, opening screen and the
+battle on the kit, the legacy CSS retirement and the quality switch (entries
+below). Client only; no authority, combat, economy or save change except the
+preference key `last-light.scene-quality`.
+
+**What changed:**
+- `origin/main` (14694893: saved-encounter tenths fix, test calendar pin) merged
+  into `ui-vfx-shader-kit`; both fixes were already on the branch, only the
+  server bundle differed.
+- `engine.bundle.js` rebuilt with `node tools\bundle_server_game.mjs`: the only
+  change is the six brighter element accent colours from N3a
+  (`content/dungeon-art.ts`), used in dungeon/story definitions and legacy
+  battle units; the Radiant settle path never reads them. **No authority
+  deploy** (the deployed function behaves the same).
+- D-503 in `docs/decisions.md`; AGENTS.md: the Radiance look is the UI, the
+  left rail replaces the dock, legacy stylesheets only shrink (budget test),
+  numeric containment lives in kit cells (`numeric-layout.css` is gone).
+- `ui-vfx-shader-kit` fast-forwarded into `main` and
+  `overhaul/radiant-foundation`; all three pushed.
+
+**Verified before push:**
+- `npx tsc --noEmit`: 0 errors.
+- `npx vitest run` (full): 339 files, 11,356 of 11,356 passed.
+- `npm run build`: succeeds (large-chunk warning unchanged).
+- Hosted check: see the next entry or the release commit (recorded after the
+  Pages workflow finishes).
+
+**Not done / known:**
+- No look review in `npm run dev` happened before release (owner chose to
+  ship). Report anything off and it gets fixed on `main`.
+- Title "LIGHT" / Cinzel-button text still render in Lora (open, D-503).
+
+**Next:** play the hosted build: Home, Play, Team, Summon, a battle to its
+results, Settings. Then R4 (battle atmosphere, Opus) per toolkit section 10.
+
 ## UI rework step N10, part 3: S1-S5 of the remaining-work plan (D-498, 2026-12-01)
 
 **Implemented on branch `ui-vfx-shader-kit`, local commits, unreleased (not
@@ -74,10 +112,11 @@ hosted check) is left for the owner. Specs: `docs/menus-and-inventory.md`
   console errors; Max Level not reachable with the test save, as before):
   resolved styles identical to the S3 run; stills against the pre-S1 run
   differ only by artwork decode noise and the dev banner inside battle.
-- Rose tests: they use injected clocks (`roseEventEndsAt - 1` and
-  `roseEventEndsAt`) and already include "closes summon/summonTen atomically
-  at the boundary"; 12 Rose and schedule test files pass on 2026-12-01 (after
-  the close). No change made.
+- Rose tests: `src/test-setup.ts` already pins the suite's `Date` to
+  2026-11-15 12:00 New York (the same fix as `origin/main` 14694893), and the
+  closed case "closes summon/summonTen atomically at the boundary" passes an
+  explicit clock; 12 Rose and schedule test files pass on 2026-12-01. No
+  change made.
 - `npm run build`: succeeds; CSS 444,444 bytes in 3 files (was 615,081;
   -170,637, -27.7%). Large-chunk warning unchanged.
 - Grep of `src`: `sanctuary-shell` and `menu-reference` none; `lk-legacy` and
