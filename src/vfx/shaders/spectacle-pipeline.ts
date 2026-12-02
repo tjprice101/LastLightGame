@@ -6,7 +6,7 @@
  */
 import Phaser from 'phaser';
 import { blurFrag, compositeFrag, thresholdFrag } from './glsl';
-import { bloomSettings, lightBody, type FxView, type SpectacleFxState } from './spectacle-fx';
+import { arenaBody, bloomSettings, lightBody, type FxView, type SpectacleFxState } from './spectacle-fx';
 
 export const spectaclePipelineKey = 'LastLightSpectacleFx';
 
@@ -64,6 +64,11 @@ export class SpectacleFxPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXP
     this.set4fv('uVeilCore', u.veilCore, composite);
     this.set4fv('uVeilMain', u.veilMain, composite);
     this.set4fv('uVeilEdge', u.veilEdge, composite);
+    this.set4f('uArenaRect', u.arenaRect[0], u.arenaRect[1], u.arenaRect[2], u.arenaRect[3], composite);
+    this.set4fv('uArenaA', u.arenaA, composite);
+    this.set4fv('uArenaB', u.arenaB, composite);
+    this.set4fv('uArenaColor', u.arenaColor, composite);
+    this.set1f('uArenaBody', arenaBody, composite);
     this.set1i('uBloomSampler', 1, composite);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, half.texture.webGLTexture);

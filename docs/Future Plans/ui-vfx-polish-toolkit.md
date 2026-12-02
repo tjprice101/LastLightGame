@@ -218,7 +218,7 @@ gold frames, element accents, neutral text, Reduce motion, WebGL 1, no GSAP.
 | R1 | Fable | `src/scene/`: shader library, ten scenes, engine, backdrop replaced, tests, `tools/capture_scenes.mjs` | Implemented 2026-11-24, unreleased |
 | R2 | Opus | Interface accent channel (`@property`, 600 ms), frame-time check | Becomes K1 (section 11) |
 | R3 | Opus | Glass tokens, shell and dialogs, arrival, action feedback with `kick` | Becomes K2 to K4 in `src/ui-kit/` (section 11) |
-| R4 | Opus | Battle atmosphere layer over the arena art; hit pulse by tier (release) | Not started; after the menu rebuild (D-497) |
+| R4 | Opus | Battle atmosphere layer over the arena art; hit pulse by tier (release) | Implemented 2026-12-02 (D-504): hit-reactive only (owner kept the N10 clean arena); one arena pulse per damaging hit, sized by tier, in the shader kit. Opus wrote the GLSL |
 | R5 | Fable, then Opus and Sonnet | Summons S2 to S6 (section 9), over the astral scene | Not started; after R4 |
 | R6 | Sonnet | Per-screen passes (former M3 to M8), most-used first | Becomes G1 to G5 (section 11) |
 | R7 | Sonnet | Performance, dead CSS cleanup, full validation | Becomes K-final (section 11) |
@@ -301,7 +301,7 @@ items. Blur is used on the top bar, dock, panels and dialogs only.
 | G4 | R6 | Sonnet | Stores, Conduit Store and Upgrade, Collections, Glossary, Codex | Not started |
 | G5 | R6 | Sonnet | Profile, Social, Settings, opening screens. Release 5 with G4 | Not started |
 | K-final | R7 | Sonnet | Delete the remaining legacy layers, performance pass. Release 6 | Not started |
-| then | R4, R5 | Opus; Fable for GLSL | Battle atmosphere, then summons S2 to S6 | Not started |
+| then | R4, R5 | Opus; Fable for GLSL | Battle atmosphere, then summons S2 to S6 | R4 implemented 2026-12-02 (D-504); R5 not started |
 
 Each group deletes its own stylesheets and luster helpers after a class-name
 search confirms nothing else uses them, and updates the tests that read CSS

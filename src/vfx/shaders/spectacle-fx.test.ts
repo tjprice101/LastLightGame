@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FlashGovernor } from '../spectacle-timing';
 import { elementStyles } from '../element-styles';
-import { bloomSettings, envelope, fxSlots, softwareRenderer, SpectacleFxState, veilMode, veilModes, type FxView } from './spectacle-fx';
+import { arenaPulseMax, bloomSettings, envelope, fxSlots, softwareRenderer, SpectacleFxState, veilMode, veilModes, type FxView } from './spectacle-fx';
 
 const view: FxView = { fieldLeft: 100, fieldTop: 50, fieldWidth: 800, fieldHeight: 400, width: 1280, height: 720 };
 const palette = elementStyles.infernic.palette;
@@ -16,6 +16,51 @@ describe('envelope', () => {
     expect(envelope(250, 100, 50, 200)).toBeCloseTo(.25);
     expect(envelope(350, 100, 50, 200)).toBe(0);
     expect(envelope(0, 0, 0, 100)).toBe(1);
+  });
+});
+
+describe('arena pulse (R4)', () => {
+  const pulse = { at: { x: 300, y: 200 }, color: 0xff8a5c, radius: 400, intensity: .4, ms: 300 };
+  it('is finite, clipped to the field, and leaves nothing once it ends', () => {
+    const fx = state(), ended = vi.fn();
+    fx.onEnd = ended;
+    expect(fx.arenaPulse(pulse)).toBe(true);
+    fx.advance(30);
+    const u = fx.pack(view);
+    expect(Array.from(u.arenaRect)).toEqual([100, 50, 800, 400]);
+    expect(u.arenaA[0]).toBe(400); expect(u.arenaA[1]).toBe(250);
+    expect(u.arenaA[3]).toBeGreaterThan(0);
+    fx.advance(269);
+    expect(ended).not.toHaveBeenCalled();
+    fx.advance(1);
+    expect(ended).toHaveBeenCalledOnce();
+    expect(fx.active).toBe(false);
+    expect(fx.pack(view).arenaA[3]).toBe(0);
+  });
+  it('the wave grows outward and its white core burns out first', () => {
+    const fx = state();
+    fx.arenaPulse({ ...pulse, core: 1 });
+    fx.advance(15);
+    const early = Array.from(fx.pack(view).arenaB);
+    const earlyRadius = fx.pack(view).arenaA[2];
+    fx.advance(150);
+    expect(fx.pack(view).arenaA[2]).toBeGreaterThan(earlyRadius);
+    expect(early[3]).toBeGreaterThan(0);
+    expect(fx.pack(view).arenaB[3]).toBe(0);
+  });
+  it('caps intensity below a full flash, refuses empty pulses and displaces the oldest', () => {
+    const fx = state(), ended = vi.fn();
+    fx.onEnd = ended;
+    expect(fx.arenaPulse({ ...pulse, intensity: 0 })).toBe(false);
+    expect(fx.arenaPulse({ ...pulse, radius: 0 })).toBe(false);
+    fx.arenaPulse({ ...pulse, intensity: 5, ms: 1000 });
+    fx.advance(80);
+    expect(fx.pack(view).arenaA[3]).toBeLessThanOrEqual(arenaPulseMax);
+    for (let index = 0; index < fxSlots.arena; index++) fx.arenaPulse(pulse);
+    expect(fx.count).toBe(fxSlots.arena);
+    expect(ended).toHaveBeenCalledOnce();
+    fx.clear();
+    expect(fx.active).toBe(false);
   });
 });
 

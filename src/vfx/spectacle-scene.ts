@@ -14,7 +14,7 @@ import { toneColor, type BurstKind, type ElementStyle, type SparkPreset, type Tr
 import { battleSpeed } from '../presentation/battle-speed';
 import type { FlashGovernor } from './spectacle-timing';
 import { kitSlowFrameLimit, kitSlowFrameMs, softwareRenderer, SpectacleFxState, type CritFlashOptions, type EdgeBloomOptions, type EdgeStrength, type FxView,
-  type GodRaysOptions, type VeilOptions } from './shaders/spectacle-fx';
+  type GodRaysOptions, type VeilOptions, type ArenaPulseOptions } from './shaders/spectacle-fx';
 import { SpectacleFxPipeline, spectaclePipelineKey } from './shaders/spectacle-pipeline';
 import { interfaceQualityLow, lowerInterfaceQuality, weakDevice } from '../scene/scene-quality';
 
@@ -717,6 +717,10 @@ export class SpectacleScene extends Phaser.Scene {
   /** The element's light language in a soft disc around a screen point. */
   veil(options: VeilOptions): void {
     this.overlay(() => this.fx.veil({ ...options, at: this.toWorld(options.at) }));
+  }
+  /** R4: light travels across the arena floor from a screen point. */
+  arenaPulse(options: ArenaPulseOptions): void {
+    this.overlay(() => this.fx.arenaPulse({ ...options, at: this.toWorld(options.at) }));
   }
 
   /** Ends every live effect now (Skip, Exit, Retry). Pending waits resolve. */

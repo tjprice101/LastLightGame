@@ -12,7 +12,7 @@ import type { ElementPalette } from '../element-styles';
 
 export type FxQuality = 'high' | 'low';
 /** Simultaneous overlays per kind; must match the array sizes in glsl.ts. */
-export const fxSlots = { edge: 2, rays: 1, crit: 3, veil: 4 } as const;
+export const fxSlots = { edge: 2, rays: 1, crit: 3, veil: 4, arena: 2 } as const;
 /** Order is the shader's mode index. */
 export const veilModes = ['infernic', 'oceanic', 'atmospheric', 'botanic', 'tranquilitic', 'chaotic'] as const;
 export type VeilMode = (typeof veilModes)[number];
@@ -37,6 +37,10 @@ export const bloomSettings: Readonly<Record<FxQuality, BloomSettings>> = {
 /** How much each kind of light also covers the page (alpha), so its color holds on bright backgrounds
  * instead of washing out to white: edge bloom, god rays, critical ring, element veil. */
 export const lightBody: readonly [number, number, number, number] = [.75, .55, .3, .4];
+/** R4: the arena pulse covers the page least of all, so it brightens the painted arena instead of hazing it. */
+export const arenaBody = .12;
+/** R4: the arena pulse's peak intensity stays well below a full flash, so it never draws on the WCAG budget. */
+export const arenaPulseMax = .8;
 
 /** Software WebGL (no GPU acceleration) runs the post pass at a few frames a second; the kit stays off there. */
 export function softwareRenderer(name: string | null | undefined): boolean {
@@ -82,6 +86,17 @@ export interface CritFlashOptions {
   radius: number;
   ms?: number; intensity?: number;
 }
+/** R4: a wave of light that travels across the arena floor from a hit, clipped to the field. */
+export interface ArenaPulseOptions {
+  at: FxPoint; color: number;
+  /** Final radius in px (the wave's horizontal reach; it is squashed vertically to lie on the ground). */
+  radius: number;
+  /** Peak intensity, capped at `arenaPulseMax`. */
+  intensity: number;
+  ms?: number;
+  /** 0 to 1: a white-hot centre on the first frames (big tiers only). */
+  core?: number;
+}
 export interface VeilOptions {
   at: FxPoint; radius: number; mode: VeilMode; palette: ElementPalette;
   ms?: number; intensity?: number;
@@ -94,6 +109,7 @@ interface Rays extends Live { at: FxPoint; color: number; radius: number; intens
   core: number; attack: number; hold: number; decay: number }
 interface Crit extends Live { at: FxPoint; color: number; radius: number; intensity: number }
 interface Veil extends Live { at: FxPoint; radius: number; mode: number; palette: ElementPalette; intensity: number }
+interface Arena extends Live { at: FxPoint; color: number; radius: number; intensity: number; core: number }
 
 /** Where the field sits on the canvas this frame (canvas px, top-left origin). */
 export interface FxView { fieldLeft: number; fieldTop: number; fieldWidth: number; fieldHeight: number; width: number; height: number }
@@ -103,6 +119,8 @@ export interface FxUniforms {
   rayA: Float32Array; rayB: Float32Array; rayColor: Float32Array;
   critA: Float32Array; critB: Float32Array; critColor: Float32Array;
   veilA: Float32Array; veilB: Float32Array; veilCore: Float32Array; veilMain: Float32Array; veilEdge: Float32Array;
+  /** The field rect (x, y, w, h) the arena pulse is clipped to, and each pulse's A, B and color. */
+  arenaRect: Float32Array; arenaA: Float32Array; arenaB: Float32Array; arenaColor: Float32Array;
 }
 
 /** Fast rise (ease-out), hold, then an ease-in fall; 0 outside its life. */
@@ -131,6 +149,7 @@ export class SpectacleFxState {
   private rays: Rays[] = [];
   private crits: Crit[] = [];
   private veils: Veil[] = [];
+  private arenas: Arena[] = [];
   private seconds = 0;
   private readonly uniforms: FxUniforms = {
     time: 0,
@@ -142,13 +161,17 @@ export class SpectacleFxState {
     veilA: new Float32Array(fxSlots.veil * 4), veilB: new Float32Array(fxSlots.veil * 4),
     veilCore: new Float32Array(fxSlots.veil * 4), veilMain: new Float32Array(fxSlots.veil * 4),
     veilEdge: new Float32Array(fxSlots.veil * 4),
+    arenaRect: new Float32Array(4), arenaA: new Float32Array(fxSlots.arena * 4),
+    arenaB: new Float32Array(fxSlots.arena * 4), arenaColor: new Float32Array(fxSlots.arena * 4),
   };
 
   constructor(private readonly random: () => number = Math.random,
     private readonly now: () => number = () => performance.now()) {}
 
   get active(): boolean { return this.count > 0; }
-  get count(): number { return this.edges.length + this.rays.length + this.crits.length + this.veils.length; }
+  get count(): number {
+    return this.edges.length + this.rays.length + this.crits.length + this.veils.length + this.arenas.length;
+  }
 
   /** Adds to a slot list; when it is full, the overlay nearest its end gives way. */
   private push<T extends Live>(list: T[], limit: number, effect: T): void {
@@ -212,11 +235,22 @@ export class SpectacleFxState {
     return true;
   }
 
+  /** R4: light travels across the arena floor from a hit. Finite; nothing stays once it ends. */
+  arenaPulse(options: ArenaPulseOptions): boolean {
+    const intensity = clamp(options.intensity, 0, arenaPulseMax);
+    if (intensity <= 0 || options.radius <= 0) return false;
+    this.push(this.arenas, fxSlots.arena, {
+      elapsed: 0, life: Math.max(1, options.ms ?? 360), seed: this.seed(), at: { ...options.at }, color: options.color,
+      radius: options.radius, intensity, core: clamp(options.core ?? 0, 0, 1),
+    });
+    return true;
+  }
+
   /** Moves every overlay forward by scaled milliseconds and retires the finished ones. */
   advance(deltaMs: number): void {
     if (deltaMs <= 0 || !this.active) return;
     this.seconds = (this.seconds + deltaMs / 1000) % 600;
-    for (const list of [this.edges, this.rays, this.crits, this.veils] as Live[][]) {
+    for (const list of [this.edges, this.rays, this.crits, this.veils, this.arenas] as Live[][]) {
       for (let index = list.length - 1; index >= 0; index--) {
         list[index].elapsed += deltaMs;
         if (list[index].elapsed < list[index].life) continue;
@@ -227,7 +261,7 @@ export class SpectacleFxState {
   }
   /** Skip, Exit, Retry: every overlay stops now. The owner resets its own bookkeeping. */
   clear(): void {
-    this.edges.length = 0; this.rays.length = 0; this.crits.length = 0; this.veils.length = 0;
+    this.edges.length = 0; this.rays.length = 0; this.crits.length = 0; this.veils.length = 0; this.arenas.length = 0;
   }
 
   /** Uniform values for this frame. The returned arrays are reused between calls. */
@@ -235,7 +269,8 @@ export class SpectacleFxState {
     const u = this.uniforms;
     u.time = this.seconds;
     for (const array of [u.edgeRect, u.edgeColor, u.edgeShape, u.rayA, u.rayB, u.rayColor, u.critA, u.critB, u.critColor,
-      u.veilA, u.veilB, u.veilCore, u.veilMain, u.veilEdge]) array.fill(0);
+      u.veilA, u.veilB, u.veilCore, u.veilMain, u.veilEdge, u.arenaA, u.arenaB, u.arenaColor]) array.fill(0);
+    u.arenaRect.set([view.fieldLeft, view.fieldTop, view.fieldWidth, view.fieldHeight]);
     const x = (point: FxPoint) => point.x + view.fieldLeft, y = (point: FxPoint) => point.y + view.fieldTop;
     this.edges.forEach((edge, index) => {
       const at = index * 4;
@@ -267,6 +302,16 @@ export class SpectacleFxState {
       u.veilA.set([x(veil.at), y(veil.at), veil.radius * (.8 + .2 * Math.min(1, t * 3)), veil.intensity * level], at);
       u.veilB.set([veil.mode, t, veil.seed, 0], at);
       rgb(u.veilCore, at, veil.palette.core, 1); rgb(u.veilMain, at, veil.palette.main, 1); rgb(u.veilEdge, at, veil.palette.edge, 1);
+    });
+    this.arenas.forEach((arena, index) => {
+      const at = index * 4, t = clamp(arena.elapsed / arena.life, 0, 1);
+      // The front races out and slows (ease-out); light rises fast and fades as the wave thins.
+      const out = 1 - (1 - t) ** 2.4;
+      const level = Math.min(1, t / .08) * (1 - t) ** 1.6;
+      u.arenaA.set([x(arena.at), y(arena.at), arena.radius * (.12 + .88 * out), arena.intensity * level], at);
+      // Front width grows with the wave; the white core burns out in the first quarter.
+      u.arenaB.set([arena.radius * (.08 + .14 * out), 1.8, arena.seed, arena.core * Math.max(0, 1 - t * 4)], at);
+      rgb(u.arenaColor, at, arena.color, 1);
     });
     return u;
   }

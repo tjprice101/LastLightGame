@@ -58,7 +58,7 @@ host.innerHTML = `<header class="radiant-preview-heading"><h1>Radiant battle · 
   <details class="radiant-preview-hosts" data-preview-host-review><summary>Review the six shop hosts</summary>
     <p>These are the existing dialogue components, not active shops. Portrait artwork is pending; no purchases are available here.</p>
     <div class="radiant-preview-host-grid">${reviewHosts.map(id => shopHost(id)).join('')}</div>
-  </details></header><div data-preview-battle></div>`;
+  </details></header><div data-preview-battle style="height: min(100vh, 860px)"></div>`;
 bindShopHosts(host);
 const battleHost = host.querySelector<HTMLElement>('[data-preview-battle]')!;
 const notice = host.querySelector<HTMLElement>('[data-preview-status]')!;

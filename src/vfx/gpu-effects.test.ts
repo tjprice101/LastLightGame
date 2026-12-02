@@ -85,7 +85,7 @@ describe('GpuBattleEffects on the GPU layer', () => {
     attach: vi.fn(), setPaused: vi.fn(), setClock: vi.fn(), shareFlashGovernor: vi.fn(), freeze: vi.fn(), chargeAura: vi.fn(), projectile: vi.fn(), slash: vi.fn(),
     pulse: vi.fn(), burst: vi.fn(), flash: vi.fn(), dim: vi.fn(), cancelAll: vi.fn(),
     converge: vi.fn(), pillar: vi.fn(), shockwave: vi.fn(), lensFlare: vi.fn(), focus: vi.fn(),
-    edgeBloom: vi.fn(), godRays: vi.fn(), critFlash: vi.fn(), veil: vi.fn(),
+    edgeBloom: vi.fn(), godRays: vi.fn(), critFlash: vi.fn(), veil: vi.fn(), arenaPulse: vi.fn(),
     wait: vi.fn(() => Promise.resolve()), idle: vi.fn(() => Promise.resolve()),
   };
   beforeEach(() => {
@@ -282,6 +282,97 @@ describe('GpuBattleEffects on the GPU layer', () => {
       vi.spyOn(element.querySelector('.radiant-field')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1200, 300));
       await effects.impact(skillHit('e1', 2), skill(2), state, beatPlan('skill2', null, 1), false, 0);
       expect(scene.veil.mock.calls[0][0].radius).toBe(300 * beatLight.cap.veil);
+    });
+    describe('arena pulse by tier (R4, D-504)', () => {
+      const field = new DOMRect(0, 0, 1200, 600);
+      async function onField() {
+        const mount = await mounted();
+        vi.spyOn(mount.element.querySelector('.radiant-field')!, 'getBoundingClientRect').mockReturnValue(field);
+        return mount;
+      }
+      const pulse = (index = -1) => scene.arenaPulse.mock.calls.at(index)![0] as { at: { x: number; y: number }; color: number;
+        radius: number; intensity: number; ms: number; core: number };
+      const flare: RadiantPlayerAction = { type: 'flare', bearerId: 'ember' };
+      const flareHit = hit('e1', { kind: 'flare', bearerId: 'ember' });
+      it('one pulse per hit at the damaged targets\' centre, in the attacker\'s element', async () => {
+        const { effects } = await onField();
+        const { beatLight } = await import('./gpu-effects');
+        const frame = { ...skillHit('e1', 2), events: [...skillHit('e1', 2).events, ...skillHit('e2', 2).events] } as RadiantImpactFrame;
+        await effects.impact(frame, skill(2), state, beatPlan('skill2', null, 1), false, 0);
+        expect(scene.arenaPulse).toHaveBeenCalledOnce();
+        // Infernis (ember) strikes two Oceanic enemies: the wave is Infernic, centred between them.
+        expect(pulse()).toMatchObject({ at: { x: 335, y: 380 }, color: 0xff8a5c, radius: 600 * beatLight.arena.skill2.size,
+          intensity: beatLight.arena.skill2.intensity, ms: beatLight.arena.skill2.ms });
+      });
+      it('grows from Normal Attack through Skills to the Ultimate finisher', async () => {
+        const { effects } = await onField();
+        await effects.impact(hit('e1'), normal, state, beatPlan('normal', null, 1));
+        await effects.impact(skillHit('e1', 1), skill(1), state, beatPlan('skill1', null, 1), false, 0);
+        await effects.impact(skillHit('e1', 2), skill(2), state, beatPlan('skill2', null, 1), false, 0);
+        for (const tier of ['sparkling', 'glimmering', 'ultimate'] as const)
+          await effects.impact(flareHit, flare, state, beatPlan('flare', tier, 1, 0), true, 0);
+        const pulses = scene.arenaPulse.mock.calls.map(call => call[0] as { radius: number; intensity: number; ms: number });
+        expect(pulses).toHaveLength(6);
+        for (let index = 1; index < pulses.length; index++) {
+          expect(pulses[index].radius).toBeGreaterThan(pulses[index - 1].radius);
+          expect(pulses[index].intensity).toBeGreaterThan(pulses[index - 1].intensity);
+          expect(pulses[index].ms).toBeGreaterThan(pulses[index - 1].ms);
+        }
+      });
+      it('ordinary Convergent Light hits grow through the run and stay below the finisher', async () => {
+        const { effects } = await onField();
+        const beats = beatPlan('flare', 'sparkling', 4, 3);
+        await effects.impact(flareHit, flare, state, beats, false, 0);
+        await effects.impact(flareHit, flare, state, beats, false, 2);
+        await effects.impact(flareHit, flare, state, beats, true, 3);
+        expect(pulse(1).radius).toBeGreaterThan(pulse(0).radius);
+        expect(pulse(2).radius).toBeGreaterThan(pulse(1).radius);
+      });
+      it('enemy tiers grow from attack to a boss special, in the enemy\'s element', async () => {
+        const { effects } = await onField();
+        const cue = (tier: EnemyActionCue['tier']): EnemyActionCue => ({ enemyId: 'e1', tier, skillName: 'Ruin', family: 'calamity',
+          starter: null, elementId: 'oceanic' });
+        const struck = hit('ember', { kind: 'enemy', enemyId: 'e1' });
+        for (const tier of ['attack', 'strike', 'overdrive', 'special'] as const)
+          await effects.impact(struck, null, state, enemyBeatPlan(tier, 1), false, 0, cue(tier));
+        const pulses = scene.arenaPulse.mock.calls.map(call => call[0] as { radius: number; intensity: number; color: number });
+        expect(pulses).toHaveLength(4);
+        expect(pulses.every(entry => entry.color === 0x6cc4ff)).toBe(true);
+        for (let index = 1; index < pulses.length; index++) {
+          expect(pulses[index].radius).toBeGreaterThan(pulses[index - 1].radius);
+          expect(pulses[index].intensity).toBeGreaterThan(pulses[index - 1].intensity);
+        }
+      });
+      it('a critical hit strengthens the pulse, an Elemental Crit most', async () => {
+        const { effects } = await onField();
+        const crit = (critical?: string) => {
+          const frame = hit('e1');
+          if (critical) (frame.events[0] as { critical?: string }).critical = critical;
+          return frame;
+        };
+        for (const critical of [undefined, 'critical', 'elemental'])
+          await effects.impact(crit(critical), normal, state, beatPlan('normal', null, 1));
+        expect(pulse(1).intensity).toBeGreaterThan(pulse(0).intensity);
+        expect(pulse(2).intensity).toBeGreaterThan(pulse(1).intensity);
+        expect(pulse(1).radius).toBeGreaterThan(pulse(0).radius);
+      });
+      it('heals, Shields and statuses never pulse the arena', async () => {
+        const { effects } = await onField();
+        const support = { events: [
+          { type: 'heal', source: { kind: 'skill', bearerId: 'ember', slot: 1 }, targetId: 'tide', effective: 20 },
+          { type: 'shield', source: { kind: 'skill', bearerId: 'ember', slot: 1 }, targetId: 'tide', amount: 20 },
+        ], readout: {}, statuses: {} } as unknown as RadiantImpactFrame;
+        await effects.impact(support, skill(1), state, beatPlan('skill1', null, 1), false, 0);
+        expect(scene.arenaPulse).not.toHaveBeenCalled();
+      });
+      it('every pulse stays below a full flash', async () => {
+        const { beatLight } = await import('./gpu-effects');
+        const { arenaPulseMax } = await import('./shaders/spectacle-fx');
+        const entries = [beatLight.arena.normal, beatLight.arena.skill1, beatLight.arena.skill2, beatLight.arena.flare,
+          ...Object.values(beatLight.arena.finisher), ...Object.values(beatLight.arena.enemy)];
+        for (const entry of entries) expect(entry.intensity).toBeLessThan(arenaPulseMax);
+        expect(arenaPulseMax).toBeLessThan(1);
+      });
     });
     it('a Conduit callout pulses a small ring in its element at the pill', async () => {
       const { effects } = await mounted();

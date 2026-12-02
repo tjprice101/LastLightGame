@@ -63,6 +63,31 @@ export const beatLight = {
   /** Largest radius per point overlay, as a fraction of the field's smaller side: a boss's large art box
    * must not push light past the battlefield onto the HUD. */
   cap: { veil: .45, crit: .4, rays: { sparkling: .7, glimmering: .85, ultimate: 1.1 } },
+  /**
+   * R4 (D-504): one wave of light across the arena per landed damaging hit, in the attacker's element. `size` is
+   * the wave's reach as a fraction of the field's smaller side; `core` a white-hot centre on big tiers. The arena
+   * is clean at rest: every pulse is finite and its peak stays below a full flash (`arenaPulseMax`).
+   */
+  arena: {
+    normal: { size: .35, intensity: .16, ms: 260, core: 0 },
+    skill1: { size: .55, intensity: .28, ms: 380, core: 0 },
+    skill2: { size: .75, intensity: .4, ms: 480, core: .2 },
+    /** Ordinary Convergent Light hits grow through the run by `grow` (at full progress). */
+    flare: { size: .5, grow: .15, intensity: .3, ms: 360, core: .1 },
+    finisher: {
+      sparkling: { size: .9, intensity: .45, ms: 650, core: .4 },
+      glimmering: { size: 1.1, intensity: .55, ms: 750, core: .6 },
+      ultimate: { size: 1.4, intensity: .7, ms: 900, core: .8 },
+    },
+    enemy: {
+      attack: { size: .3, intensity: .14, ms: 260, core: 0 },
+      strike: { size: .45, intensity: .24, ms: 340, core: 0 },
+      overdrive: { size: .6, intensity: .34, ms: 420, core: .15 },
+      special: { size: .9, intensity: .48, ms: 600, core: .3 },
+    },
+    /** Multipliers on a hit with a critical packet: reach, intensity, and extra life in ms. */
+    crit: { normal: { size: 1.1, intensity: 1.25, ms: 60 }, elemental: { size: 1.1, intensity: 1.45, ms: 60 } },
+  },
 } as const;
 
 export class GpuBattleEffects implements RadiantBattleEffects {
@@ -274,6 +299,9 @@ export class GpuBattleEffects implements RadiantBattleEffects {
     const firstHit = (hitIndex ?? 0) === 0;
     const skillVeil = (tier === 'skill1' || tier === 'skill2') && firstHit ? beatLight.veil[tier] : null;
     let veils = 0, ownLanded = false;
+    // R4: the targets this hit damaged (for the one arena pulse) and its strongest critical.
+    const damaged: Point[] = [];
+    let critical: 'normal' | 'elemental' | null = null;
     for (const packet of packets) {
       if (seen.has(packet.targetId)) continue;
       seen.add(packet.targetId);
@@ -309,6 +337,10 @@ export class GpuBattleEffects implements RadiantBattleEffects {
         const ring = beatLight.crit[packet.critical === 'elemental' ? 'elemental' : 'normal'];
         scene.critFlash({ at: point, color: style.palette.main, radius: this.capped(size * ring.size, beatLight.cap.crit), ms: ring.ms, intensity: ring.intensity });
       }
+      if (packet.type === 'damage') {
+        damaged.push(GpuBattleEffects.centre(rect));
+        if (packet.critical) critical = packet.critical === 'elemental' || critical === 'elemental' ? 'elemental' : 'normal';
+      }
       if (own) ownLanded = true;
       const mode = own && skillVeil ? veilMode(style.id) : null;
       if (mode && skillVeil && veils < 4) {
@@ -318,6 +350,10 @@ export class GpuBattleEffects implements RadiantBattleEffects {
       }
       if (finisher && own && flare && (kind === 'finisher' || kind === 'support'))
         struck.push({ point: GpuBattleEffects.centre(rect), size, style, support: kind === 'support', rect });
+    }
+    if (scene && damaged.length) {
+      const style = action && state ? this.bearerStyle(state, action.bearerId) : enemy ? this.enemyStyle(enemy) : null;
+      if (style) this.arenaPulse(scene, damaged, style, tier, enemy?.tier ?? null, flare, finisher, progress, critical);
     }
     if (scene && flare && struck.length) {
       // D-490 finisher set: a pillar of light on each target, one field shockwave and a lens flare.
@@ -338,6 +374,22 @@ export class GpuBattleEffects implements RadiantBattleEffects {
       packet.source.enemyId === enemy.enemyId))
       scene.edgeBloom({ color: this.enemyStyle(enemy).palette.main, ...beatLight.bossEdge });
     await this.wait(slot);
+  }
+  /** R4: one wave of light across the arena from the struck targets' centre, sized by the hit's tier. */
+  private arenaPulse(scene: SpectacleScene, damaged: Point[], style: ElementStyle, tier: ReturnType<typeof spectacleTier> | null,
+    enemyTier: EnemyActionCue['tier'] | null, flare: FlareTier | null, finisher: boolean, progress: number,
+    critical: 'normal' | 'elemental' | null): void {
+    const field = this.host.querySelector('.radiant-field')?.getBoundingClientRect();
+    if (!field || field.width <= 0 || field.height <= 0) return;
+    const light = beatLight.arena;
+    const base = tier === 'flare' ? flare && finisher ? light.finisher[flare]
+      : { ...light.flare, size: light.flare.size + light.flare.grow * Math.min(1, Math.max(0, progress)) }
+      : tier ? light[tier] : enemyTier ? light.enemy[enemyTier] : null;
+    if (!base) return;
+    const boost = critical ? light.crit[critical] : { size: 1, intensity: 1, ms: 0 };
+    const at = damaged.reduce((sum, point) => ({ x: sum.x + point.x / damaged.length, y: sum.y + point.y / damaged.length }), { x: 0, y: 0 });
+    scene.arenaPulse({ at, color: style.palette.main, radius: Math.min(field.width, field.height) * base.size * boost.size,
+      intensity: base.intensity * boost.intensity, ms: base.ms + boost.ms, core: base.core });
   }
   /** D-494: a Conduit, Master or Leader callout appeared at a screen point; a small ring pulse in its element. */
   calloutPulse(at: Point, elementId: string | null): void {

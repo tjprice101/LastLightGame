@@ -5,7 +5,7 @@
  *   threshold -> blur (separable) -> composite (scene + bloom + light overlays).
  *
  * Overlays are procedural (no textures): screen-edge bloom, god rays, the
- * chromatic critical-hit ring and six element veils. They add light over the
+ * chromatic critical-hit ring, six element veils and the arena pulse (R4). They add light over the
  * page; they cannot warp the DOM cutouts underneath.
  *
  * Positions are canvas pixels with a top-left origin. Slot counts must match
@@ -76,6 +76,13 @@ uniform vec4 uVeilB[4];
 uniform vec4 uVeilCore[4];
 uniform vec4 uVeilMain[4];
 uniform vec4 uVeilEdge[4];
+// Arena pulse (R4): field rect (x, y, w, h); A (x, y, radius, intensity); B (front width px, squash, seed, core);
+// color (rgb, unused); page cover.
+uniform vec4 uArenaRect;
+uniform vec4 uArenaA[2];
+uniform vec4 uArenaB[2];
+uniform vec4 uArenaColor[2];
+uniform float uArenaBody;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -227,20 +234,46 @@ vec3 veilLight(vec2 p, vec4 a, vec4 b, vec3 core, vec3 main, vec3 edge) {
   return light * mask * a.w;
 }
 
+// A wave of light across the arena floor: a ragged bright front, a dappled fill behind it and, on big tiers,
+// a white-hot centre. Squashed vertically so it lies on the ground; clipped to the field and faded out
+// toward the field's top so it never lights the HUD.
+vec3 arenaLight(vec2 p, vec4 a, vec4 b, vec4 color) {
+  if (a.w <= .001) return vec3(0.);
+  vec2 q = p - uArenaRect.xy;
+  if (q.x < 0. || q.y < 0. || q.x > uArenaRect.z || q.y > uArenaRect.w) return vec3(0.);
+  vec2 v = p - a.xy;
+  v.y *= b.y;
+  float dist = length(v);
+  float radius = max(a.z, 1.), width = max(b.x, 1.);
+  if (dist > radius * 1.2 + width * 3.) return vec3(0.);
+  float angle = atan(v.y, v.x);
+  float rag = fbm(vec2(cos(angle), sin(angle)) * 2.5 + b.z + uTime * .6);
+  float edge = radius * (.88 + .24 * rag);
+  float front = band(dist, edge, width);
+  float dapple = .6 + .8 * fbm(p * .012 + b.z + vec2(uTime * .3, 0.));
+  float fill = (1. - smoothstep(0., edge, dist)) * .35 * dapple;
+  float core = exp(-dist / max(radius * .12, 1.)) * b.w;
+  float fade = smoothstep(0., uArenaRect.w * .2, q.y) * smoothstep(0., 24., min(q.x, uArenaRect.z - q.x));
+  vec3 tone = mix(color.rgb, vec3(1.), clamp(core + front * .15, 0., 1.));
+  return tone * (front + fill + core) * a.w * fade;
+}
+
 void main() {
   vec2 p = vec2(outFragCoord.x, mix(outFragCoord.y, 1. - outFragCoord.y, uFlipY)) * uResolution;
   vec4 scene = texture2D(uMainSampler, outTexCoord);
   vec4 bloom = texture2D(uBloomSampler, outTexCoord);
-  vec3 rays = rayLight(p), edges = vec3(0.), crits = vec3(0.), veils = vec3(0.);
+  vec3 rays = rayLight(p), edges = vec3(0.), crits = vec3(0.), veils = vec3(0.), arena = vec3(0.);
   for (int i = 0; i < 2; i++) edges += edgeLight(p, uEdgeRect[i], uEdgeColor[i], uEdgeShape[i]);
   for (int i = 0; i < 3; i++) crits += critLight(p, uCritA[i], uCritB[i], uCritColor[i]);
   for (int i = 0; i < 4; i++)
     veils += veilLight(p, uVeilA[i], uVeilB[i], uVeilCore[i].rgb, uVeilMain[i].rgb, uVeilEdge[i].rgb);
+  for (int i = 0; i < 2; i++) arena += arenaLight(p, uArenaA[i], uArenaB[i], uArenaColor[i]);
   // Soft clip keeps hue when overlays stack.
-  vec3 light = 1. - exp(-(rays + edges + crits + veils));
+  vec3 light = 1. - exp(-(rays + edges + crits + veils + arena));
   // Colors add over the page. Cover (alpha) lets a color hold its hue on bright backgrounds
   // instead of washing out to white; sparkle-like light (the critical ring) covers least.
-  float cover = 1. - exp(-(peak(edges) * uBody.x + peak(rays) * uBody.y + peak(crits) * uBody.z + peak(veils) * uBody.w));
+  float cover = 1. - exp(-(peak(edges) * uBody.x + peak(rays) * uBody.y + peak(crits) * uBody.z + peak(veils) * uBody.w
+    + peak(arena) * uArenaBody));
   vec3 rgb = scene.rgb + bloom.rgb * uBloom + light;
   float alpha = scene.a + bloom.a * uBloom * .5 + cover;
   gl_FragColor = vec4(rgb, clamp(alpha, 0., 1.));

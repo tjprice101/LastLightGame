@@ -770,7 +770,9 @@ of D-469 (jewel frame, gold hairlines, red enemy Health) and D-392's chrome.
   ground anchors, unit art, the effects layer, numbers, combo, callouts,
   cut-ins and rescue bursts (callouts now read the shared element tokens).
 - **Field:** the painted arena fills the field clean, with no coloured haze
-  above and no shade at the foot (owner, N10).
+  above and no shade at the foot (owner, N10). Hits send a short wave of
+  light through it in the attacker's element, sized by tier, and nothing
+  stays between hits (R4, D-504; [combat spec](combat.md#arena-pulse-by-tier-r4-d-504-2026-12-02)).
 - **Unit size (N10):** each unit's art box is one shared base (an ordinary
   1.0 design) times its formation slot's depth scale times its design size.
   Enemies use the reviewed size tiers in `presentation/battle-scale.ts` (0.65

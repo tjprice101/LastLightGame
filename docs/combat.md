@@ -2270,6 +2270,7 @@ textures beyond the scene and its bloom.
 | God rays | `godRays` | Two counter-turning layers of light shafts around a white core | 1 |
 | Critical ring | `critFlash` | A fast shock ring whose red, green and blue bands separate as it expands | 3 |
 | Element veil | `veil` | The element's light language in a soft disc (below) | 4 |
+| Arena pulse (R4, D-504) | `arenaPulse` | A wave of light across the arena floor from a hit: a ragged bright front, a dappled fill and, on big tiers, a white-hot centre; squashed vertically to lie on the ground, clipped to the field, faded out over the field's top fifth | 2 |
 
 Element veils: Infernic heat shimmer (rising tongues), Oceanic ripples with
 caustic glints, Atmospheric re-striking arcs, Botanic drifting motes in a
@@ -2301,6 +2302,37 @@ Measured 2026-11-23 at 1280 by 720 (dev preview, `nerithe-10`): 60 frames a
 second on the owner's AMD Radeon integrated GPU with bloom, an edge bloom,
 god rays and four veils at once; about 3 on software WebGL (kit now disabled
 there).
+
+### Arena pulse by tier (R4, D-504, 2026-12-02)
+
+The painted arena is clean at rest (owner, N10): no haze, no shade, nothing
+drawn between hits. Each landed hit that deals damage sends **one** arena
+pulse in the **attacker's** element (the acting Element-Bearer's signature
+style, or the acting enemy's), centred on the damaged targets. Heals, Shields
+and statuses never pulse. Values live in `beatLight.arena`; size is a
+fraction of the battlefield's smaller side, times are at battle speed 1.
+
+| Beat | Reach | Peak | Life |
+|---|---|---|---|
+| Normal Attack | 0.35 | 0.16 | 260 ms |
+| Skill 1 | 0.55 | 0.28 | 380 ms |
+| Skill 2 | 0.75 | 0.40 (small white centre) | 480 ms |
+| Convergent Light hit | 0.50, growing to 0.65 through the run | 0.30 | 360 ms |
+| Convergent Light finisher: Sparkling / Glimmering / Ultimate | 0.9 / 1.1 / 1.4 | 0.45 / 0.55 / 0.70 (white centre) | 650 / 750 / 900 ms |
+| Enemy: attack / Strike / Overdrive / special | 0.3 / 0.45 / 0.6 / 0.9 | 0.14 / 0.24 / 0.34 / 0.48 | 260 / 340 / 420 / 600 ms |
+| Critical / Elemental Crit (multiplier) | x1.1 | x1.25 / x1.45 | +60 ms |
+
+- Peak intensity is capped at 0.8 (`arenaPulseMax`), below a full flash, so
+  the pulse never draws on the flash budget (R6). Its page cover is 0.12
+  (`arenaBody`), the lowest of any overlay: it brightens the arena art
+  instead of hazing it.
+- Two slots: rapid multi-hits displace the oldest pulse.
+- Same guards as every overlay: finite, off under Reduce motion (the view
+  never calls effects), absent when the kit is off, cheaper (two octaves)
+  on low quality. The GPU layer still sleeps between hits.
+- Checked 2026-12-02 on the real GPU (`capture_frames.mjs --gpu --stream`,
+  Story 25): with the pulse, Skill 2's field brightness returns to its
+  resting value within about 0.8 s, the same as without it.
 
 ### Overlays per battle beat (step 3)
 

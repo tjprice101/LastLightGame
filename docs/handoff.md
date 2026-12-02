@@ -1,5 +1,50 @@
 # Current state and handoff
 
+## R4: battle arena pulse by tier (D-504, 2026-12-02)
+
+**Implemented on `ui-vfx-shader-kit`.** Client only; no authority, combat,
+timing, economy or save change. Spec: `docs/combat.md` (Arena pulse by tier).
+
+**What changed:**
+- Owner chose a hit-reactive atmosphere: the arena stays clean at rest
+  (N10), and each damaging hit sends one wave of light across the arena floor
+  in the attacker's element, sized by tier (`beatLight.arena` in
+  `src/vfx/gpu-effects.ts`).
+- Shader kit: new `arenaPulse` overlay (`spectacle-fx.ts` state and packing,
+  `arenaLight()` in `glsl.ts`, uniforms in `spectacle-pipeline.ts`, the
+  scene wrapper in `spectacle-scene.ts`). Peak capped at 0.8, page cover
+  0.12, two slots.
+- `battle-preview.html`: the battle host gets a height again. Since N9 the
+  field had collapsed to 0 px on that dev page, so captures showed only the
+  dock.
+
+**Verified:**
+- `npx tsc --noEmit`: 0 errors.
+- `npx vitest run src/vfx src/presentation/battle src/scene`: 49 files,
+  736 / 736 passed (new: arena pulse lifecycle, cap, slots, uniform sizes,
+  tier ordering for player and enemy beats, crit boost, attacker colour, no
+  pulse on heals/Shields/statuses).
+- Full `npx vitest run`: 339 files, 11,366 / 11,366 passed. `npm run build`:
+  succeeds (large-chunk warning unchanged).
+- Real-GPU captures on the dev preview (Story 25, 1280x860): Normal Attack,
+  Skill 2 with the pulse on and off (A/B diff shows the warm wash spreading
+  across the floor; brightness back to rest within about 0.8 s), and the
+  Ultimate finisher.
+
+**Not done / known:**
+- Frame time with the pulse was not measured with `?spectacle-stats`; the
+  pulse adds one loop of two cheap slots to the existing composite pass.
+- On a bright arena (Story 25 sky) the pulse is subtle; tune
+  `beatLight.arena` after the owner's feel review if it should read
+  stronger.
+- The body-level GPU layer (z 4) paints over the battle HUD as well (the
+  A/B diff shows HUD text faintly lit). This applies to every overlay, not just R4.
+  Filed, not changed.
+
+**Next:** owner feel review of a battle (a Normal Attack, a Skill 2, a
+Convergent Light finisher, an enemy special). Then R5 (summons S2 to S6):
+Fable for the summon GLSL (S2), then Opus (S3), then Sonnet (S4 to S6).
+
 ## UI rework step N10, S6: the Radiance rework released (D-503, 2026-12-01)
 
 **Merged and pushed on owner direction ("Finish N10 now").** This ships

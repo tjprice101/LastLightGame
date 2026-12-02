@@ -1,5 +1,22 @@
 # Decision log
 
+## R4: the battle arena pulses on hits and stays clean at rest (D-504, 2026-12-02)
+
+- **Owner answers (2026-12-02, Plan mode):** R4's "battle atmosphere" is
+  **hit-reactive only**. The N10 clean arena stays: no haze over the arena,
+  no shade at its foot, nothing persistent. **Opus** writes the GLSL (no
+  Fable session for this step).
+- **Implemented:** one new shader-kit overlay, the arena pulse: a wave of
+  light across the arena floor in the attacker's element, one per damaging
+  hit, sized by tier from a Normal Attack to an Ultimate Convergent Light,
+  enemy tiers from attack to special, boosted by critical hits. Peak capped
+  below a full flash; lowest page cover of any overlay; two slots. Spec:
+  [combat](combat.md#arena-pulse-by-tier-r4-d-504-2026-12-02).
+- **Unchanged:** the N10 battle frame rules and their test, combat timing,
+  Reduce motion (no pulse), the kit-off and low-quality guards, the GPU
+  layer sleeping between hits. Client only.
+- **Status:** accepted 2026-12-02. Next: R5 (summons S2 to S6).
+
 ## N10 complete: legacy CSS retired, preview pages retired, one quality switch; the Radiance rework ships (D-503, 2026-12-01)
 
 - **Owner direction (2026-12-01):** "Finish N10 now", after S1-S5 of the N10

@@ -21,6 +21,8 @@ describe('shader sources', () => {
     expect(compositeFrag).toContain(`i < ${fxSlots.edge}; i++) edges += edgeLight`);
     expect(compositeFrag).toContain(`i < ${fxSlots.crit}; i++) crits += critLight`);
     expect(compositeFrag).toContain(`i < ${fxSlots.veil}; i++)`);
+    for (const name of ['uArenaA', 'uArenaB', 'uArenaColor']) expect(size(name)).toBe(fxSlots.arena);
+    expect(compositeFrag).toContain(`i < ${fxSlots.arena}; i++) arena += arenaLight`);
   });
   it('names every element veil in mode order', () => {
     const positions = veilModes.map(mode => compositeFrag.indexOf(`// ${mode[0].toUpperCase()}${mode.slice(1)}:`));
