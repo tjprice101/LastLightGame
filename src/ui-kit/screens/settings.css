@@ -20,7 +20,7 @@
 .lk-set-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .lk-set-row .lk-eyebrow { margin: 0; }
 .lk-set-value { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums lining-nums; }
-/* Attribute selectors keep the legacy host's generic input rule (`.sanctuary-shell input`, until N10) from restyling these. */
+/* The slider and checkboxes set their own surface; the attribute selectors also keep them clear of the kit's text-field rule. */
 .lk-set-range[type="range"] { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--accent); }
 .lk-set-check { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; color: var(--text-primary); }
 .lk-set-check { justify-content: flex-start; width: fit-content; }

@@ -327,27 +327,11 @@ select[data-selection-source] { display: none !important; }
   font-weight: 600;
 }
 #app :is(h1, h2, h3, h4, strong, b), #app #battle-root :is(h1, h2, h3, h4, strong, b) { font-weight: 700; }
-.sanctuary-shell .sanctuary-title .eyebrow { display: none; }
-.sanctuary-shell .sanctuary-brand small { font-size: 11px; }
-.sanctuary-shell .sanctuary-header { padding-block: var(--space-4); }
-.sanctuary-shell .sanctuary-title h1 { font-size: 28px; font-weight: 600; }
-.sanctuary-shell .home-hub {
-  grid-template-columns: minmax(0, 1fr) minmax(380px, 1.1fr);
-  grid-template-areas: "identity destinations" "team launch";
-  gap: 24px;
-}
-.sanctuary-shell .home-hub .hub-showcase { align-self: center; }
 .destination-group header p:empty { display: none; }
 .destination-group h2 { font-size: 18px; }
 .destination-card strong { font-size: 17px; }
 .destination-card { min-height: 120px; padding: 16px; gap: 10px; }
 .destination-card small { font-size: 12px; margin-top: 5px; }
-.sanctuary-shell .home-hub .hub-info { display: flex; flex-wrap: wrap; gap: 12px; padding: 18px; }
-.sanctuary-shell .home-hub .hub-info > .team-heading { width: 100%; }
-.sanctuary-shell .home-hub .hub-info > .team-companion { flex: 1 1 180px; }
-.sanctuary-shell .home-hub .hub-info > :is(.eyebrow, h2) { display: none; }
-.sanctuary-shell .home-hub .hub-info .information-modal h2 { display: block; }
-.sanctuary-shell .home-hub .hub-launch { align-self: start; }
 .information-modal .drawer-heading { align-items: start; }
 .information-modal .upgrade-resources { display: grid; grid-template-columns: minmax(0, 1fr); }
 .information-modal .upgrade-stat-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
@@ -356,12 +340,6 @@ select[data-selection-source] { display: none !important; }
 .information-modal [role="alert"]:empty { display: none; }
 
 .shell:not(.battle-screen) :is(.enter-button, .star-shine) { animation: none; }
-.sanctuary-shell .sanctuary-content,
-.sanctuary-shell .activity-group:not([hidden]),
-.sanctuary-shell .character-detail-content { animation-duration: 180ms; }
-@media (max-width: 900px) {
-  .sanctuary-shell .home-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "destinations" "team" "launch"; }
-}
 @media (max-width: 600px) {
   .destination-card { min-height: 120px; }
 }

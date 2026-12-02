@@ -3,7 +3,7 @@
  * One screen in the stage's single scroll body: the hub (squad panel and six destination tiles), the
  * Element-Bearer collection (one card grid, each card in its element), an Element-Bearer (the figure large in
  * its own light beside a glass plate of exact values, the sections behind tabs) and the squad (three slots and
- * a picker). Parts still drawn by legacy markup sit in `.lk-legacy-embed` until step N6b.
+ * a picker).
  */
 .lk-team { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .lk-team-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

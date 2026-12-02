@@ -322,7 +322,7 @@ describe('reference Team upgrade presentation', () => {
       expect(account).toEqual(before);
     }
   });
-  it.each(starters.filter(starter => characterReleased(starter.id)))('$name uses the Collections silhouette treatment and actual next form', { timeout: 30_000 }, starter => {
+  it.each(starters.filter(starter => characterReleased(starter.id)))('$name uses the Collections silhouette treatment and actual next form', { timeout: 90_000 }, starter => {
     const account = emptyAccount();
     account.characters[starter.id] = { level: 0, evolution: 1 };
     account.squad = [starter.id];

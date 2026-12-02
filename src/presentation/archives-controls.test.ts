@@ -52,7 +52,8 @@ function fixture(prepare?: (account: ReturnType<typeof emptyAccount>) => void) {
   return { host, account, before, select, visible };
 }
 
-describe('Collections controls', { timeout: 30_000 }, () => {
+// Renders every gallery card; under a full parallel run one case took 41 s (N10 S5), alone it is far quicker.
+describe('Collections controls', { timeout: 120_000 }, () => {
   it('shows every card of all three galleries in one grid and narrows it when a filter changes', () => {
     const host = document.createElement('main');
     host.innerHTML = archives(emptyAccount());

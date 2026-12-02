@@ -29,4 +29,3 @@ html[data-motion="reduced"] .conduit-omnic::after { animation: none; opacity: .3
 .conduit-equipment-slot select { width: 100%; min-width: 0; min-height: 44px; padding: var(--space-1); border: 1px solid var(--gild-line); border-radius: 8px; background: #252529; color: #fff; font: 12px var(--ui-font); }
 .conduit-equipment-slot label { display: block; margin-bottom: var(--space-2); }
 .conduit-equipment-slot > span { display: block; white-space: normal; overflow-wrap: anywhere; margin-top: var(--space-2); }
-.sanctuary-shell .character-hub .artifact-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }

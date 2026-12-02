@@ -210,23 +210,41 @@ The released game keeps the D-497 top bar and dock until the rework ships.
 - **Compact mode:** automatic by width. Under 1100px currency names hide;
   under 900px the rail shows icons only; under 860px the Back label hides.
   Balances are never abbreviated.
-- **Scrolling:** the stage never scrolls. A rebuilt screen scrolls only in
-  its `.lk-screen-body`; a legacy screen scrolls in its `.sanctuary-content`
-  (stable gutter, slim accent scrollbar). Nested legacy scrollers remain
-  until each screen is rebuilt. The stage is a size container (`stage`), so
-  rebuilt screens size their columns by `@container stage`, not the window.
-- **Stage:** a rebuilt screen is a `.lk-screen` built with
-  `src/ui-kit/html.ts` and owns the page's `<h1>`. A screen not yet rebuilt
-  renders inside `.shell.sanctuary-shell.lk-legacy`, and the top bar carries
-  a screen-reader `<h1>` for it. Rebuilt screens are listed in
-  `migratedPages` in `renderMenu()` (`src/main.ts`): Home (N4) and Play
-  (`gameplay`, `story`; G1b). On a
-  rebuilt screen the still-legacy Settings drawer, Help and Max Level dialogs
-  render in a box-less legacy host (`.lk-legacy-dialogs`, `display:
-  contents`) so their old styles still match; deleted with the bridge.
-  A still-legacy part inside a rebuilt screen (a Play category or Calamity
-  tab not yet rebuilt) renders in `.lk-legacy-embed`, which keeps its old
-  ancestor classes and draws no box (rules in `legacy-host.css`).
+- **Scrolling:** the stage never scrolls. A screen scrolls only in its
+  `.lk-screen-body` (stable gutter, slim accent scrollbar). The stage is a
+  size container (`stage`), so screens size their columns by
+  `@container stage`, not the window.
+- **Stage:** every screen is a `.lk-screen` built with `src/ui-kit/html.ts`
+  and owns the page's `<h1>`. The legacy host, `migratedPages`, the
+  `.lk-legacy-dialogs` host and `.lk-legacy-embed` are gone (N10). A page's
+  dialogs (Settings drawer, Help, Max Level, Rates & Information) render in
+  `.lk-shell-dialogs` inside the shell; confirmations, receipts, the
+  selection panel and Detailed Loot are kit dialogs (`.lk-dialog`) mounted
+  on `<body>`; in battle the drawers sit beside `#battle-root` in
+  `.battle-screen`.
+- **Base styles (N10, 2026-12-01):** `src/style.css` is only the document
+  reset (box sizing, page colours and background, `[hidden]`, the scene
+  backdrop, the app layer, global Reduce motion); `interface.css` holds the
+  tokens. Everything else is in `src/ui-kit`: one gray disabled state for
+  every button on a kit surface (`controls.css`; the battle keeps its own),
+  one sunken pill for text fields, reading line height 1.6 and balanced
+  headings (`kit.css`, scoped `#app :where(kit roots)` so screens' own
+  ID-weighted rules still win), the leader accent on checkboxes, sliders
+  and meters, the battle page frame (`screens/battle.css`), and the upgrade
+  celebration and Master art (`screens/celebration.css`). Older text classes
+  still emitted inside kit markup (`.eyebrow`, `.quiet`, `.text-button`) keep
+  their neutral ink from `kit.css`. Plain text in the opening frame and in
+  dialogs keeps the reading face even inside a Cinzel control (the Title's
+  "LIGHT", button labels); that is how it shipped and is an open owner
+  decision. The local workspace / debug banner is `.lk-debug`.
+- **Interface quality (N10c):** `data-scene-quality="low"` on `<html>`
+  (`src/scene/scene-quality.ts`) drops every glass blur (panels, top bar,
+  rail, dialogs and their backdrop, toasts, the battle toast) and the
+  travelling frame edge. It is set for a weak device (four or fewer cores or
+  4 GB or less), when WebGL is missing or software-rendered, and after a
+  slow-frame downgrade by the living scene or the battle effect layer; the
+  downgrade is remembered under `last-light.scene-quality` in the
+  preferences storage so later sessions start low. No Settings option.
 - **Arrival** plays only when the page changes, not when a save re-renders
   the same page.
 - **Accent:** `--ui-accent` is the accent of the scene behind the screen and

@@ -48,6 +48,7 @@ function mount(allDefeated = false) {
   return { host, account, before };
 }
 
+// Builds every stage's loot tables; under a full parallel run one case took 25 s (N10 S5), so these allow 90 s.
 describe('enemy loot dialogs and Conduit details', () => {
   it('explains capture eligibility and alternative currency amounts without mission or sale rewards', () => {
     const { host } = mount(true);
@@ -69,7 +70,7 @@ describe('enemy loot dialogs and Conduit details', () => {
     for (const table of Array.from(host.querySelectorAll('.glossary-loot'))) {
       expect(table.textContent).not.toContain('Account first clear');
     }
-  }, 20000);
+  }, 90_000);
   it('shows baseline chances regardless of ownership on initial display and stage changes', () => {
     const account = emptyAccount();
     account.conduits = Object.fromEntries(conduits.filter(c => c.rarity === 'Rare' && c.id !== 'duplex-heart').map(c => [c.id, 2]));
@@ -135,7 +136,7 @@ describe('enemy loot dialogs and Conduit details', () => {
       }
     }
     expect(account).toEqual(before);
-  }, 20000);
+  }, 90_000);
 
   it('uses actual stage-specific tables for every defeated enemy, with details for every Conduit', () => {
     const { host } = mount(true);
@@ -165,7 +166,7 @@ describe('enemy loot dialogs and Conduit details', () => {
         });
       }
     }
-  }, 20000);
+  }, 90_000);
 
   it('opens shared Conduit information from loot and retains the parent stage through close/Escape', () => {
     const { host, account, before } = mount();

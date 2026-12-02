@@ -1,7 +1,7 @@
 /*
  * Interface kit shell (D-498 step N2): a page fixed to the window. The left rail runs the full height; the top
- * bar and the stage share the column beside it. The stage never scrolls itself: a rebuilt `.lk-screen` scrolls
- * only in its body, and a legacy screen in `.lk-legacy` scrolls only in its content (legacy-host.css).
+ * bar and the stage share the column beside it. The stage never scrolls itself: a `.lk-screen` scrolls only in
+ * its body.
  */
 .lk-shell {
   position: fixed;

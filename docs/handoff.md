@@ -1,5 +1,124 @@
 # Current state and handoff
 
+## UI rework step N10, part 3: S1-S5 of the remaining-work plan (D-498, 2026-12-01)
+
+**Implemented on branch `ui-vfx-shader-kit`, local commits, unreleased (not
+pushed, not merged, no deploy).** Client only; no authority, combat, economy
+or save change except one new preference key (below). Run unattended by owner
+request; S6 (review, decision-log entry, AGENTS.md wording, merge, push,
+hosted check) is left for the owner. Specs: `docs/menus-and-inventory.md`
+(Menu shell: Stage, Base styles, Interface quality), toolkit N10 row.
+
+**What changed:**
+- **S1, kit base rules** (700253fd): one gray disabled state for every button
+  on a kit surface (`controls.css`; the battle keeps its own), one sunken pill
+  for text fields, reading line height 1.6 and balanced headings (`kit.css`,
+  `#app :where(kit roots)` so they weigh what the legacy `#app` rules did),
+  leader accent on inputs and meters, battle drawer focus tint.
+  `button-style.css`/`.ts` (`installButtonStyle`) and `debug-profile.css`
+  deleted; the workspace/debug banner is a kit element (`.lk-debug`). About
+  710 dead rules removed from `style.css`, `bubble-ui.css`,
+  `reference-layout.css` and `leader-theme.css`.
+- **S2, feature rules** (020c8e7d): rates tables and filters to
+  `screens/summon.css` (hooks renamed `lk-rate-*`, thead `lk-sr-only`);
+  Information topics and the leader-lit chosen selection option to
+  `dialog.css`; upgrade celebration, the Radiant category box and Master art
+  to new `screens/celebration.css`; ambient wash and bloom to
+  `ambient-background.css`; role medal, Max Level stat preview, the loading
+  notice (`.lk-loading`) and text ink to the kit. `reference-layout.css`,
+  `menu-workspace.css`, `leader-theme.css` and `character-screen.css`
+  deleted. `bubble-ui.ts` pure helpers moved to `presentation/rarity-art.ts`
+  (with a test).
+- **S3, legacy battle sheets** (bc2de222): `battle-mono.css`,
+  `battle-ui.css`, `bubble-battle.css`, `numeric-layout.css`,
+  `neutral-theme.css` and the battle part of `style.css` deleted (they styled
+  the retired `battle-view.ts`). The live rules (page frame, three-row battle
+  root, focus, disabled, status line, result reward rows, page lock) are in
+  `screens/battle.css` on `:where(.lk-battle-screen / .lk-battle-root /
+  .lk-battle-page)` hooks; portrait idle, mirroring and pending cut-in art are
+  in `kit.css`; cut-ins mount in `.lk-battle-fx`. The legacy sizing test
+  `battle-squad-art.test.ts` was removed with its sheet.
+- **S4, performance** (0465a9d5): new `scene/scene-quality.ts` owns
+  `data-scene-quality="low"`: weak device, WebGL missing or software-rendered
+  (backdrop fallback paths, battle shader check), or a slow-frame downgrade,
+  which is remembered under the **new key `last-light.scene-quality`** (value
+  `low`) in the preferences storage (the workspace keeps it in its test save).
+  The battle effect layer reads and sets the same switch. Low-quality
+  fallbacks added for the dialog `::backdrop` blur and the battle toast. No
+  Settings option.
+- **S5** (final commit): dead `.sanctuary-shell` rules removed from
+  `interface.css`, `conduit-store.css` and `growth-layout.css`; stale kit
+  comments fixed; per-file timeouts raised for three load-heavy test files
+  (`creature-loot-dialog`, `archives-controls`, `upgrade-reference`).
+- **Tools** (dev only): `legacy_css_tour.mjs --styles` writes resolved-style
+  dumps; new `tools/compare_styles.mjs` diffs two runs.
+
+**Verified:**
+- Method for S1-S3: before/after `node tools/legacy_css_tour.mjs <dir>
+  --styles`, then `node tools/compare_stills.mjs` and
+  `node tools/compare_styles.mjs`, at 1672x857 and 390x844; every diff image
+  opened. Each session: stills and resolved styles identical except artwork
+  decode noise, a pill radius 99px -> 999px (same pixels), hidden table heads,
+  and the dev banner inside battle (below). Extra scratch probes (in-memory
+  data only, nothing saved): Title, sign-in, starter selection; Max Level,
+  upgrade celebration, selection panel, loading notice (against an S1 dev
+  server); game Training results, battle-preview Victory and Defeat; four
+  cut-in kinds injected into the game battle (against an S2 dev server). All
+  identical.
+- `npx tsc --noEmit`: 0 errors after each session.
+- `npx vitest run` (full, 339 files): 11,355 of 11,356 before the last
+  timeout raise (the failure: `upgrade-reference.test.ts` timed out at 30 s
+  under load, passes alone 89/89, now allows 90 s). **Final full run after
+  S5: 339 of 339 files, 11,356 of 11,356 tests passed** (514 s).
+- Final tour (`node tools/legacy_css_tour.mjs <dir> --styles`, both sizes, no
+  console errors; Max Level not reachable with the test save, as before):
+  resolved styles identical to the S3 run; stills against the pre-S1 run
+  differ only by artwork decode noise and the dev banner inside battle.
+- Rose tests: they use injected clocks (`roseEventEndsAt - 1` and
+  `roseEventEndsAt`) and already include "closes summon/summonTen atomically
+  at the boundary"; 12 Rose and schedule test files pass on 2026-12-01 (after
+  the close). No change made.
+- `npm run build`: succeeds; CSS 444,444 bytes in 3 files (was 615,081;
+  -170,637, -27.7%). Large-chunk warning unchanged.
+- Grep of `src`: `sanctuary-shell` and `menu-reference` none; `lk-legacy` and
+  `data-button-surface` only in negative test assertions.
+- Legacy budget 35 files / 55 `!important` / 0 guards (was 46 / 387 / 23).
+- Frame time (headless Chromium, 1672x857, full motion, 6 s of rAF deltas):
+  AMD Radeon iGPU via ANGLE/D3D11, Home and idle battle at 60 fps (16.7 ms
+  mean) with blur on or off. SwiftShader software rendering, blur on -> off:
+  Home 268 -> 188 ms per frame (3.7 -> 5.3 fps), idle battle 95 -> 58 ms
+  (10.5 -> 17.3 fps). Before S4, no-WebGL and SwiftShader sessions kept the
+  14px blur; now they drop it. rAF deltas are not GPU timings.
+
+**Not done / known:**
+- Dev-only: inside battle the workspace/debug banner's button no longer takes
+  the legacy battle gel pill (`bubble-battle.css` is gone); everywhere else it
+  is pixel-identical.
+- On `battle-preview.html` the pending cut-in silhouette is now styled (the
+  preview never loaded `neutral-theme.css`; the game always did).
+- Still legacy, kept on purpose: `bubble-ui.css` (no-WebGL fallback bubbles,
+  click effects, cinematics; the bubbles are hidden under the living scene
+  but are the fallback without it), `style.css` (reset plus a few live text
+  rules such as `.status` and `.quiet`), `interface.css` legacy base rules,
+  per-module sheets (`battle-screen.css`, `battle-cutin.css`,
+  `battle-cinematic.css`, `battle-results.css`, `calamity.css` and others).
+- Not opened by any check: Detailed Loot, reward receipts, toasts (their own
+  rules were not moved; only the shared base changed).
+- `battle-view.ts` / `battle-client.ts` and their legacy tests remain (Future
+  Plans legacy-code row).
+- Headless frame timing is capped at 60 Hz; no physical-GPU profile.
+
+**Owner decisions needed:**
+- The Title's "LIGHT" and plain text inside Cinzel buttons in the opening
+  frame and dialogs render in Lora (an old blanket rule); kept as shipped.
+  Switch them to Cinzel (the N8c intent)?
+- Approve S6: review in `npm run dev`, then the decision-log entry, AGENTS.md
+  wording ("legacy stylesheets only shrink", dock transition), merge to `main`
+  and `overhaul/radiant-foundation`, push, hosted check.
+
+**Next:** owner review in `npm run dev` (any screen, a battle to its
+results, the Title), then S6 in a fresh session (Sonnet).
+
 ## UI rework step N10, part 2: Calamitic Ascension on the kit, first legacy CSS deletions (D-498, 2026-12-01)
 
 **Implemented on branch `ui-vfx-shader-kit`, four local commits, unreleased
