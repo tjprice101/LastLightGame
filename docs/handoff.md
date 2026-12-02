@@ -27,8 +27,11 @@ preference key `last-light.scene-quality`.
 - `npx tsc --noEmit`: 0 errors.
 - `npx vitest run` (full): 339 files, 11,356 of 11,356 passed.
 - `npm run build`: succeeds (large-chunk warning unchanged).
-- Hosted check: see the next entry or the release commit (recorded after the
-  Pages workflow finishes).
+- Hosted check: Deploy Last Light run 46805150606 succeeded (build with the
+  full suite 8m59s, deploy 27s); the hosted `version.json` reports
+  `d9568b7f`. The hosted Title (headless, no GPU, so the CSS scene fallback)
+  shows the kit opening frame, Sign-in / Play Offline, no console errors.
+  Not signed in; nothing saved.
 
 **Not done / known:**
 - No look review in `npm run dev` happened before release (owner chose to
