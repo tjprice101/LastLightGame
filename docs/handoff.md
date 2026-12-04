@@ -2,8 +2,19 @@
 
 ## R4: battle arena pulse by tier (D-504, 2026-12-02)
 
-**Implemented on `ui-vfx-shader-kit`.** Client only; no authority, combat,
-timing, economy or save change. Spec: `docs/combat.md` (Arena pulse by tier).
+**Released 2026-12-03.** Commit `e233eb07` fast-forwarded to `main` and
+`overhaul/radiant-foundation`, all three branches pushed. Deploy Last Light
+run 47251127286 succeeded, and the hosted `version.json` reports `e233eb07`. Client only;
+no authority, combat, timing, economy or save change. No Supabase redeploy:
+`node tools\bundle_server_game.mjs` regenerated the committed bundle
+byte-identical. Spec: `docs/combat.md` (Arena pulse by tier).
+
+**Cleanup (2026-12-03):** the fully merged `battle-flurry-phase3` branch
+was deleted locally and on GitHub (its content is in `main` since D-493;
+older docs that name it describe history). The stale local `.ui-check/`
+captures, `tools/__pycache__/` and the old pre-Radiance
+`last-light-menu-mockup.html` (all gitignored) were removed. Remaining branches:
+`main`, `overhaul/radiant-foundation`, `ui-vfx-shader-kit` (active).
 
 **What changed:**
 - Owner chose a hit-reactive atmosphere: the arena stays clean at rest
